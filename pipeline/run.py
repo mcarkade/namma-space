@@ -1,0 +1,138 @@
+"""Namma Space: phone video in, walkable web scene out.
+
+    python pipeline/run.py VIDEO [VIDEO ...] --id home --name "Our home"
+    python pipeline/run.py --images FOLDER --id room --name "Test room"
+    python pipeline/run.py VIDEO ... --check     # quick on-site check, about 10 minutes
+
+Stages: frames -> sfm -> align -> train -> nav -> export. Each stage writes its
+results under --work (default work/runs/<id>) and is skipped next time if its
+output exists, so an interrupted run carries on where it stopped. --redo STAGE
+reruns that stage and everything after it.
+
+--check stops after camera poses at low resolution and reports, by clip and
+time, the parts of the video that are blurry or could not be placed, so they
+can be filmed again before leaving the site.
+"""
+import argparse
+import sys
+import time
+from pathlib import Path
+
+from common import REPO, WORK, log, read_json, run
+
+PY = sys.executable
+HERE = Path(__file__).resolve().parent
+STAGES = ["frames", "sfm", "align", "train", "nav", "export"]
+
+
+def stage(name, args, done, cmd):
+    """Run a stage unless its output exists. Once a stage runs, every later stage runs too."""
+    forced = args.ran or (args.redo and STAGES.index(name) >= STAGES.index(args.redo))
+    if done.exists() and not forced:
+        log(f"{name}: already done ({done})")
+        return
+    args.ran = True
+    log(f"=== {name} ===")
+    t = time.time()
+    run([PY, HERE / f"{cmd[0]}.py", *cmd[1:]], args.work / "pipeline.log")
+    log(f"{name} took {(time.time() - t) / 60:.1f} min")
+
+
+def fmt(t):
+    return f"{int(t // 60)}:{t % 60:04.1f}"
+
+
+def check_report(work):
+    frames = read_json(work / "frames.json")
+    sfm = read_json(work / "sfm" / "sfm_report.json")
+    by_name = {f["name"]: f for f in frames["frames"]}
+    lost = sorted((by_name[n]["clip"], by_name[n]["time"]) for n in sfm["unregistered"] if n in by_name)
+    spans, cur = [], None
+    for clip, t in lost:
+        if cur and cur[0] == clip and t - cur[2] <= 3.0:
+            cur[2] = t
+        else:
+            if cur:
+                spans.append(cur)
+            cur = [clip, t, t]
+    if cur:
+        spans.append(cur)
+    print("\n================ ON-SITE CHECK ================")
+    print(f"Placed {sfm['registered']} of {sfm['images']} frames ({100 * sfm['registered_fraction']:.0f}%).")
+    problems = 0
+    if sfm["models"] > 1:
+        print(f"! The walk broke into {sfm['models']} pieces that do not connect. Re-film the joins below.")
+        problems += 1
+    for clip, a, b in spans:
+        if b - a >= 1.0:
+            print(f"! Clip {clip}, {fmt(a)} to {fmt(b)}: could not be placed. Film that area again, slower.")
+            problems += 1
+    for clip, a, b in frames["blurry_spans"]:
+        print(f"! Clip {clip}, {fmt(a)} to {fmt(b)}: blurry. Film that area again, slower and steadier.")
+        problems += 1
+    ok = sfm["registered_fraction"] >= 0.95 and sfm["models"] == 1
+    print("RESULT:", "GOOD - safe to leave." if ok and not problems else "RE-FILM the parts listed above.")
+    print("===============================================\n")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("videos", nargs="*", type=Path, help="capture videos in filming order, or a folder of them")
+    ap.add_argument("--images", type=Path, help="use a folder of photos instead of videos")
+    ap.add_argument("--id", required=True, help="short scene id, used in the viewer URL")
+    ap.add_argument("--name", help="scene name shown in the viewer")
+    ap.add_argument("--work", type=Path, help="working folder (default work/runs/<id>)")
+    ap.add_argument("--check", action="store_true", help="quick on-site check only")
+    ap.add_argument("--redo", choices=STAGES, help="rerun this stage and the ones after it")
+    ap.add_argument("--fps", type=float, default=3.0)
+    ap.add_argument("--steps", type=int, default=30000)
+    ap.add_argument("--cap-max", type=int, default=1500000, help="Gaussian budget (1.5M for 24 GB, 400k for 6 GB)")
+    ap.add_argument("--data-factor", type=int, default=1, help="training image downscale")
+    ap.add_argument("--camera-height", type=float, default=1.30)
+    args = ap.parse_args()
+    if not args.videos and not args.images:
+        ap.error("give capture videos or --images")
+    if args.check and args.images:
+        ap.error("--check works on videos")
+    args.ran = False
+    args.work = args.work or WORK / "runs" / (args.id + ("_check" if args.check else ""))
+    args.work.mkdir(parents=True, exist_ok=True)
+    w = args.work
+    t0 = time.time()
+
+    if args.images:
+        images = args.images
+    else:
+        images = w / "frames"
+        fps, width = (1.0, 960) if args.check else (args.fps, 1920)
+        stage("frames", args, w / "frames.json",
+              ["frames", *args.videos, "--out", images, "--fps", fps, "--width", width])
+    sfm_cmd = ["sfm", "--images", images, "--work", w / "sfm"]
+    if args.check:
+        sfm_cmd += ["--overlap", 10, "--loop-every", 10, "--max-features", 4096]
+    stage("sfm", args, w / "sfm" / "sfm_report.json", sfm_cmd)
+    if args.check:
+        check_report(w)
+        return
+
+    scene = w / "sfm" / "scene"
+    stage("align", args, scene / "alignment.json", ["align", "--scene", scene, "--camera-height", args.camera_height])
+    train = w / "train"
+    train_cmd = ["train", "--scene", scene, "--out", train, "--steps", args.steps,
+                 "--cap-max", args.cap_max, "--data-factor", args.data_factor, "--lpips", "download"]
+    if (train / "checkpoint.pt").exists() and not (train / "point_cloud.ply").exists():
+        train_cmd += ["--resume", train / "checkpoint.pt"]
+    stage("train", args, train / "point_cloud.ply", train_cmd)
+    stage("nav", args, w / "nav" / "nav.json",
+          ["nav", "--splats", train / "point_cloud.ply", "--scene", scene, "--out", w / "nav"])
+    stage("export", args, REPO / "viewer" / "public" / "scenes" / args.id / "manifest.json",
+          ["export", "--splats", train / "point_cloud.ply", "--scene", scene, "--nav", w / "nav",
+           "--id", args.id, "--name", args.name or args.id])
+    metrics = train / "metrics.json"
+    if metrics.exists():
+        log(f"Held-out quality: {read_json(metrics)}")
+    log(f"Done in {(time.time() - t0) / 60:.0f} min. Open the viewer with ?scene={args.id}")
+
+
+if __name__ == "__main__":
+    main()

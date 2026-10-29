@@ -1,0 +1,205 @@
+"""Stage 5: build the walkable map the viewer uses for collision, stairs and the minimap.
+
+Splats have no surfaces, so walls and floors are inferred from how much opacity
+the Gaussians pile up in each place. Training builds walls from many faint,
+overlapping Gaussians (the median opacity is about 0.06), so opacity is summed
+rather than counting only the opaque ones:
+  * The camera path is known to be walkable. The foot point under every frame
+    is the camera position minus the camera height, which also gives the height
+    of every stair the person climbed.
+  * From those seeds a flood fill spreads over 5 cm cells. A neighbour cell is
+    walkable if it has floor opacity within a small step of the current height
+    and too little opacity between ankle and head height above it to be a wall
+    or furniture.
+  * The fill never goes further than --reach metres from the camera path, so
+    mirror reflections and views through windows cannot leak the map outside.
+Surfaces stacked above each other (two storeys) go into separate layers.
+
+Output: nav.bin (Int16 millimetres, -32768 = blocked), nav.json (grid geometry
+for the manifest) and nav_preview.png for a visual check.
+"""
+import argparse
+from collections import deque
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pycolmap
+from plyfile import PlyData
+
+from common import log, read_json, write_json
+
+BLOCKED = -32768
+STEP = 0.06          # floor height change allowed between neighbouring cells off the camera path (m)
+ANKLE, HEAD = 0.25, 1.70
+SAME_SURFACE = 0.5   # heights closer than this in one cell are the same surface (m)
+MAX_LAYERS = 4
+BODY = 0.25          # half-width of the space a walking person occupies (m)
+FLOOR_OPACITY = 0.3  # summed opacity near a height that counts as floor
+
+
+def load_gaussians(ply, min_opacity, max_size):
+    """Centres and opacities of Gaussians that are not negligible and not huge (huge ones are background)."""
+    v = PlyData.read(str(ply))["vertex"]
+    xyz = np.stack([v["x"], v["y"], v["z"]], 1).astype(np.float32)
+    alpha = 1 / (1 + np.exp(-np.asarray(v["opacity"], np.float64)))
+    size = np.exp(np.max(np.stack([v["scale_0"], v["scale_1"], v["scale_2"]], 1), 1))
+    keep = (alpha > min_opacity) & (size < max_size)
+    return xyz[keep], alpha[keep]
+
+
+class CellIndex:
+    """Gaussian heights and opacities grouped by grid cell and sorted by height, for fast range sums."""
+
+    def __init__(self, xyz, alpha, origin, cell, w, d):
+        col = np.floor((xyz[:, 0] - origin[0]) / cell).astype(np.int64)
+        row = np.floor((xyz[:, 2] - origin[1]) / cell).astype(np.int64)
+        ok = (col >= 0) & (col < w) & (row >= 0) & (row < d)
+        key = row[ok] * w + col[ok]
+        y, a = xyz[ok, 1], alpha[ok]
+        order = np.lexsort((y, key))
+        self.key, self.y, self.a = key[order], y[order], a[order]
+        self.cum = np.r_[0.0, np.cumsum(self.a)]
+        self.start = np.searchsorted(self.key, np.arange(w * d + 1))
+        self.w = w
+
+    def span(self, r, c, lo, hi):
+        k = r * self.w + c
+        s, e = self.start[k], self.start[k + 1]
+        h = self.y[s:e]
+        return s + np.searchsorted(h, lo), s + np.searchsorted(h, hi)
+
+    def opacity(self, r, c, lo, hi):
+        i, j = self.span(r, c, lo, hi)
+        return float(self.cum[j] - self.cum[i])
+
+    def floor_near(self, r, c, h):
+        """Opacity-weighted floor height within STEP of h, or None if there is too little floor there."""
+        i, j = self.span(r, c, h - STEP, h + STEP)
+        wsum = self.cum[j] - self.cum[i]
+        if wsum < FLOOR_OPACITY:
+            return None
+        return float(np.dot(self.y[i:j], self.a[i:j]) / wsum)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--splats", type=Path, required=True, help="trained point_cloud.ply in the aligned frame")
+    ap.add_argument("--scene", type=Path, required=True, help="aligned scene folder (sparse/ and alignment.json)")
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--cell", type=float, default=0.05)
+    ap.add_argument("--reach", type=float, default=3.0, help="max distance from the camera path (m)")
+    ap.add_argument("--obstacle-opacity", type=float, default=1.5,
+                    help="summed opacity between ankle and head height that makes a cell a wall (default 1.5)")
+    args = ap.parse_args()
+
+    align = read_json(args.scene / "alignment.json")
+    cam_h = align["camera_height_m"]
+    rec = pycolmap.Reconstruction(args.scene / "sparse")
+    cams = np.array([im.projection_center() for im in sorted(rec.images.values(), key=lambda im: im.name)])
+    feet = cams - np.array([0, cam_h, 0])
+
+    g, alpha = load_gaussians(args.splats, 0.02, 0.25)
+    cell = args.cell
+    lo = cams[:, [0, 2]].min(0) - args.reach - 0.5
+    hi = cams[:, [0, 2]].max(0) + args.reach + 0.5
+    w, d = (np.ceil((hi - lo) / cell)).astype(int)
+    log(f"{len(g)} Gaussians, grid {w} x {d} cells of {cell * 100:.0f} cm")
+    idx = CellIndex(g, alpha, lo, cell, w, d)
+
+    # Distance from the camera path in plan view, used to bound the fill.
+    path_img = np.zeros((d, w), np.uint8)
+    fc = np.floor((feet[:, [0, 2]] - lo) / cell).astype(int)
+    for a, b in zip(fc[:-1], fc[1:]):
+        if np.abs(a - b).max() < int(1.0 / cell):     # do not draw across jumps between clips
+            cv2.line(path_img, tuple(map(int, a)), tuple(map(int, b)), 1, 1)
+    path_img[fc[:, 1], fc[:, 0]] = 1
+    dist = cv2.distanceTransform(1 - path_img, cv2.DIST_L2, 5) * cell
+
+    layers = np.full((MAX_LAYERS, d, w), np.nan, np.float32)
+
+    def place(r, c, h):
+        """Store height h in the first layer that is free or already holds this surface. False if already there."""
+        for L in range(MAX_LAYERS):
+            cur = layers[L, r, c]
+            if np.isnan(cur):
+                layers[L, r, c] = h
+                return True
+            if abs(cur - h) < SAME_SURFACE:
+                return False
+        return False
+
+    def clear_above(r, c, h):
+        return idx.opacity(r, c, h + ANKLE, h + HEAD) < args.obstacle_opacity
+
+    # Seeds: the foot path, interpolated so stairs are continuous and widened to the
+    # space a person occupies, since the person physically walked there.
+    queue = deque()
+    k = int(round(BODY / cell))
+    disk = [(dr, dc) for dr in range(-k, k + 1) for dc in range(-k, k + 1) if dr * dr + dc * dc <= k * k]
+    for a, b in zip(feet[:-1], feet[1:]):
+        if np.linalg.norm((a - b)[[0, 2]]) > 1.0:
+            continue
+        n = max(1, int(np.linalg.norm((a - b)[[0, 2]]) / (cell / 2)))
+        for t in np.linspace(0, 1, n + 1):
+            p = a + t * (b - a)
+            c, r = np.floor((p[[0, 2]] - lo) / cell).astype(int)
+            for dr, dc in disk:
+                if 0 <= r + dr < d and 0 <= c + dc < w and place(r + dr, c + dc, float(p[1])):
+                    queue.append((r + dr, c + dc, float(p[1])))
+
+    # Flood fill over floor evidence near the current height.
+    while queue:
+        r, c, h = queue.popleft()
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            rr, cc = r + dr, c + dc
+            if not (0 <= rr < d and 0 <= cc < w) or dist[rr, cc] > args.reach:
+                continue
+            nh = idx.floor_near(rr, cc, h)
+            if nh is None:
+                # No floor Gaussians in this cell: allow it only next to the path (plain floors can be sparse).
+                if dist[rr, cc] > 0.5:
+                    continue
+                nh = h
+            if clear_above(rr, cc, nh) and place(rr, cc, nh):
+                queue.append((rr, cc, nh))
+
+    # Close pinholes in each layer where nothing blocks them.
+    for L in range(MAX_LAYERS):
+        m = ~np.isnan(layers[L])
+        if not m.any():
+            continue
+        closed = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)).astype(bool)
+        fill = closed & ~m
+        if fill.any():
+            hv = np.where(m, layers[L], 0)
+            avg = cv2.blur(hv, (3, 3)) / np.maximum(cv2.blur(m.astype(np.float32), (3, 3)), 1e-6)
+            for r, c in zip(*np.nonzero(fill)):
+                if clear_above(r, c, avg[r, c]):
+                    layers[L, r, c] = avg[r, c]
+
+    used = [L for L in range(MAX_LAYERS) if (~np.isnan(layers[L])).any()]
+    layers = layers[used]
+    out = np.where(np.isnan(layers), BLOCKED, np.clip(np.round(layers * 1000), -32767, 32767)).astype("<i2")
+    args.out.mkdir(parents=True, exist_ok=True)
+    out.tofile(args.out / "nav.bin")
+    meta = {"file": "nav.bin", "origin": [round(float(lo[0]), 4), round(float(lo[1]), 4)], "cell": cell,
+            "width": int(w), "depth": int(d), "layers": len(used)}
+    write_json(args.out / "nav.json", meta)
+
+    # Preview: walkable cells coloured by height, camera path in red.
+    walk = ~np.isnan(layers)
+    top = np.where(walk, layers, -np.inf).max(0)
+    anyw = walk.any(0)
+    img = np.full((d, w, 3), 30, np.uint8)
+    if anyw.any():
+        t = (top - top[anyw].min()) / max(np.ptp(top[anyw]), 0.1)
+        img[anyw] = cv2.applyColorMap((t[anyw] * 200 + 40).astype(np.uint8)[:, None], cv2.COLORMAP_VIRIDIS)[:, 0]
+    img[path_img > 0] = (0, 0, 255)
+    cv2.imwrite(str(args.out / "nav_preview.png"), img)
+    area = walk.any(0).sum() * cell * cell
+    log(f"Walkable area {area:.1f} m2 in {len(used)} layer(s); saved {args.out / 'nav.bin'}")
+
+
+if __name__ == "__main__":
+    main()

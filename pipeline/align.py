@@ -1,0 +1,177 @@
+"""Stage 3: put the reconstruction in a walkable frame: metres, +Y up, floor at y = 0.
+
+  * Up: the phone is held upright, so the cameras' image "up" directions average
+    to world up. That estimate is then refined with a plane fitted to the floor.
+  * Floors: under each camera, the floor is the lowest dense surface. The floor
+    heights of all cameras cluster into one level per storey; cameras between
+    levels are on the stairs.
+  * Scale: the SOP has the phone held at chest height, so the median camera
+    height above the floor is set to --camera-height (1.30 m by default). Within
+    the usual spread of people's heights this is right to about 10%, which is
+    enough for walking speed, eye height and step limits.
+  * Yaw: walls are turned to line up with the X and Z axes, so the minimap reads
+    naturally.
+  * Origin: the floor point under the first frame, the start of the walk.
+
+The model in <scene>/sparse is rewritten in place; alignment.json records the
+transform and the floors.
+"""
+import argparse
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pycolmap
+
+from common import log, write_json
+
+
+def unit(v):
+    return v / np.linalg.norm(v)
+
+
+def rotation_to_y(u):
+    """Rotation matrix taking unit vector u to +Y."""
+    y = np.array([0.0, 1.0, 0.0])
+    v, c = np.cross(u, y), float(np.dot(u, y))
+    if np.linalg.norm(v) < 1e-9:
+        return np.eye(3) if c > 0 else np.diag([1.0, -1.0, -1.0])
+    k = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+    return np.eye(3) + k + k @ k / (1 + c)
+
+
+def local_floors(cams, pts, radius, below):
+    """Height of the lowest dense surface under each camera (heights are along +Y)."""
+    floors = np.full(len(cams), np.nan)
+    for i, c in enumerate(cams):
+        d2 = (pts[:, 0] - c[0]) ** 2 + (pts[:, 2] - c[2]) ** 2
+        h = pts[(d2 < radius ** 2) & (pts[:, 1] < c[1] - below), 1]
+        if len(h) >= 20:
+            floors[i] = np.percentile(h, 5)
+    return floors
+
+
+def cluster_levels(values, gap, min_count):
+    """Group sorted 1-D values split at gaps larger than gap; keep groups with enough members."""
+    order = np.argsort(values)
+    groups, cur = [], [order[0]]
+    for a, b in zip(order[:-1], order[1:]):
+        if values[b] - values[a] > gap:
+            groups.append(cur)
+            cur = []
+        cur.append(b)
+    groups.append(cur)
+    return [g for g in groups if len(g) >= min_count]
+
+
+def manhattan_yaw(pts, cell):
+    """Angle (radians) of the dominant wall direction in plan view, folded into [-45°, 45°)."""
+    xz = pts[:, [0, 2]]
+    lo = xz.min(0)
+    ij = ((xz - lo) / cell).astype(int)
+    size = ij.max(0) + 1
+    if size.max() > 4000:
+        return 0.0
+    img = np.zeros((size[1], size[0]), np.float32)
+    np.add.at(img, (ij[:, 1], ij[:, 0]), 1.0)
+    img = cv2.GaussianBlur(np.minimum(img, 5.0), (0, 0), 1.5)
+    gx, gy = cv2.Sobel(img, cv2.CV_32F, 1, 0), cv2.Sobel(img, cv2.CV_32F, 0, 1)
+    mag = np.hypot(gx, gy).ravel()
+    ang = np.mod(np.arctan2(gy, gx).ravel(), np.pi / 2)
+    hist, edges = np.histogram(ang, bins=90, range=(0, np.pi / 2), weights=mag)
+    hist = np.convolve(np.r_[hist[-2:], hist, hist[:2]], np.ones(5) / 5, "valid")
+    best = (edges[np.argmax(hist)] + edges[1] / 2)
+    return float(best if best < np.pi / 4 else best - np.pi / 2)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--scene", type=Path, required=True, help="undistorted scene folder with sparse/")
+    ap.add_argument("--camera-height", type=float, default=1.30, help="camera height above the floor in metres")
+    args = ap.parse_args()
+
+    rec = pycolmap.Reconstruction(args.scene / "sparse")
+    images = sorted(rec.images.values(), key=lambda im: im.name)
+    centers = np.array([im.projection_center() for im in images])
+    rots = np.array([im.cam_from_world().rotation.matrix() for im in images])
+    pts = np.array([p.xyz for p in rec.points3D.values()])
+
+    # 1. Up from the cameras: image y points down, so world up is -R^T e_y.
+    up = unit(-rots[:, 1, :].mean(0))
+    R = rotation_to_y(up)
+    c, p = centers @ R.T, pts @ R.T
+
+    # 2. Floors under the cameras, measured in model units first.
+    rough = np.median(c[:, 1]) - np.percentile(p[p[:, 1] < np.median(c[:, 1]), 1], 5)
+    floors = local_floors(c, p, 0.6 * rough, 0.3 * rough)
+    ok = ~np.isnan(floors)
+    if ok.sum() < max(5, 0.2 * len(c)):
+        raise SystemExit("Could not find the floor under enough cameras. Film the floor more (the second, tilted-down round).")
+    heights = c[ok, 1] - floors[ok]
+    unit_h = np.median(heights)
+
+    # 3. Refine up with a plane through floor points under the cameras of the main level.
+    levels = cluster_levels(floors[ok], 0.5 * unit_h, max(5, int(0.05 * ok.sum())))
+    main = max(levels, key=len)
+    idx = np.flatnonzero(ok)[main]
+    sel = np.zeros(len(p), bool)
+    for i in idx:
+        d2 = (p[:, 0] - c[i, 0]) ** 2 + (p[:, 2] - c[i, 2]) ** 2
+        sel |= (d2 < (0.6 * unit_h) ** 2) & (np.abs(p[:, 1] - floors[i]) < 0.05 * unit_h)
+    fp = p[sel]
+    if len(fp) >= 50:
+        n = np.linalg.svd(fp - fp.mean(0), full_matrices=False)[2][2]
+        n = n if n[1] > 0 else -n
+        tilt = np.degrees(np.arccos(np.clip(n[1], -1, 1)))
+        if tilt < 10:
+            R = rotation_to_y(n) @ R
+            c, p = centers @ R.T, pts @ R.T
+            floors = local_floors(c, p, 0.6 * unit_h, 0.3 * unit_h)
+            ok = ~np.isnan(floors)
+            heights = c[ok, 1] - floors[ok]
+            log(f"Floor plane refined the up direction by {tilt:.1f} degrees")
+        else:
+            log(f"Floor plane disagrees with the cameras by {tilt:.0f} degrees; keeping the camera estimate")
+
+    # 4. Scale from the camera height above the floor.
+    scale = args.camera_height / float(np.median(heights))
+
+    # 5. Yaw from the walls (points between knee and head height above their floor).
+    wall = (p[:, 1] > np.nanmin(floors) + 0.3 * unit_h) & (p[:, 1] < np.nanmax(floors) + 1.3 * unit_h)
+    yaw = manhattan_yaw(p[wall], 0.02 * unit_h)
+    Ry = np.array([[np.cos(yaw), 0, np.sin(yaw)], [0, 1, 0], [-np.sin(yaw), 0, np.cos(yaw)]])
+    R = Ry @ R
+
+    # 6. Origin under the first frame.
+    first_floor = floors[0] if ok[0] else np.nanmedian(floors)
+    start = R @ centers[0]
+    origin = np.array([start[0], first_floor, start[2]])
+    t = -scale * origin
+    sim = pycolmap.Sim3d(scale, pycolmap.Rotation3d(R), t)
+    rec.transform(sim)
+    rec.write(args.scene / "sparse")
+
+    # Report floors and the start pose in the new frame.
+    c = np.array([im.projection_center() for im in sorted(rec.images.values(), key=lambda im: im.name)])
+    floors_m = scale * (floors - first_floor)
+    levels = cluster_levels(floors_m[ok], 0.6 * args.camera_height, max(5, int(0.05 * ok.sum())))
+    levels = sorted(levels, key=lambda g: np.median(floors_m[ok][g]))
+    floor_list = [{"y": round(float(np.median(floors_m[ok][g])), 3), "cameras": len(g)} for g in levels]
+    fwd = sorted(rec.images.values(), key=lambda im: im.name)[0].cam_from_world().rotation.matrix()[2]
+    spawn_yaw = float(np.arctan2(-fwd[0], -fwd[2]))
+    report = {
+        "scale_to_metres": scale, "camera_height_m": args.camera_height,
+        "rotation": R.tolist(), "translation": t.tolist(), "yaw_correction_deg": round(np.degrees(yaw), 2),
+        "floors": floor_list,
+        "spawn": {"position": [round(float(c[0, 0]), 3), 0.0, round(float(c[0, 2]), 3)], "yaw": round(spawn_yaw, 4)},
+        "camera_height_spread_m": round(float(np.std(scale * heights)), 3),
+        "bounds": {"min": np.percentile(np.array([pp.xyz for pp in rec.points3D.values()]), 1, axis=0).round(3).tolist(),
+                   "max": np.percentile(np.array([pp.xyz for pp in rec.points3D.values()]), 99, axis=0).round(3).tolist()},
+    }
+    write_json(args.scene / "alignment.json", report)
+    log(f"Aligned: scale {scale:.4f}, yaw correction {report['yaw_correction_deg']} deg, "
+        f"{len(floor_list)} floor(s) at {[f['y'] for f in floor_list]} m")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,10 @@
+[
+  {
+    "id": "room",
+    "name": "Test room (Mip-NeRF 360)"
+  },
+  {
+    "id": "test-house",
+    "name": "Test house"
+  }
+]
