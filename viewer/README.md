@@ -17,7 +17,8 @@ npm run preview
 
 URL options: `?scene=<id>` (default: first entry of `public/scenes/index.json`),
 `?debug=1` (FPS, frame time, position, layer, **F** toggles flying for everyone),
-`?lod=0` (disable Spark LoD), `?power=low` (ask the browser for the integrated GPU).
+`?lod=0` (disable Spark LoD), `?power=low` (ask the browser for the integrated GPU),
+`?tour=1` (after Start, walk hands-free along the filmed path; used to record the demo).
 
 ## Scene contract
 
@@ -31,6 +32,7 @@ URL options: `?scene=<id>` (default: first entry of `public/scenes/index.json`),
 - `nav.bin`: Int16 little-endian, no header, index `layer*(D*W) + row*W + col`, value = walkable
   floor height in millimetres (world Y), `-32768` = not walkable. Column runs along +X, row along +Z,
   cell centre `x = x0 + (col+0.5)*cell`, `z = z0 + (row+0.5)*cell`.
+- optional `tour.json`: `{step, points: [[x, eyeY, z, yaw, pitch], ...]}`, points `step` metres apart.
 
 World frame: metres, +Y up, yaw 0 looks toward -Z. Without `nav` the viewer is free-flight with no collision.
 

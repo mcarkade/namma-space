@@ -13,6 +13,8 @@ import { $, showScreen, setLoading, showError, toast, flashFloor, mb } from './u
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
 const NO_LOCK = DEBUG && params.get('lock') === '0'; // test hook: look by dragging, never capture the mouse
+const TOUR = params.get('tour') === '1'; // hands-free walk along the filmed path (for recording the demo)
+const TOUR_SPEED = 0.8; // m/s
 const IS_TOUCH = matchMedia('(pointer: coarse)').matches && 'ontouchstart' in window;
 const BASE_LOOK = 0.0022; // rad per mouse pixel at sensitivity 1
 const FOV = 70;
@@ -31,6 +33,8 @@ let lastLevel = null;
 let framesRendered = 0;
 let blockedFor = 0;
 let flyTipAt = -Infinity;
+let tour = null;
+let tourAt = 0; // index into tour.points, fractional
 
 boot().catch(fatal);
 window.addEventListener('unhandledrejection', (e) => state === 'loading' && fatal(e.reason));
@@ -64,6 +68,7 @@ async function boot() {
   });
   const navResult = await navPromise;
   nav = navResult.nav;
+  if (TOUR) tour = await fetch(`${manifest.base}/tour.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
   setLoading({ text: 'Preparing scene…', fraction: null });
   buildScene(bytes);
@@ -195,7 +200,10 @@ function frame(now) {
   const t0 = performance.now();
   const dt = (now - last) / 1000;
   last = now;
-  if (state === 'playing') {
+  if (state === 'playing' && tour) {
+    tourStep(dt);
+    updateHud();
+  } else if (state === 'playing') {
     player.update(dt, input.axes());
     blockedFor = player.blocked ? blockedFor + dt : 0;
     if (blockedFor > 0.7 && !IS_TOUCH && now - flyTipAt > 20000) {
@@ -214,6 +222,20 @@ function frame(now) {
     debugAt = now;
     updateDebug();
   }
+}
+
+/** Move along the tour at walking pace, interpolating position and view between path points. */
+function tourStep(dt) {
+  if (!(dt > 0)) return; // the first frame after a click can carry a negative interval
+  const pts = tour.points;
+  tourAt = Math.min(tourAt + (TOUR_SPEED * Math.min(dt, 0.1)) / tour.step, pts.length - 1);
+  const i = Math.min(Math.floor(tourAt), pts.length - 2);
+  const f = tourAt - i;
+  const [x, y, z, yaw, pitch] = pts[i].map((v, k) => v + (pts[i + 1][k] - v) * f);
+  player.pos = { x, y: y - player.eyeHeight, z };
+  player.eyeY = y;
+  player.yaw = yaw;
+  player.pitch = pitch;
 }
 
 function waitFrames(n) {

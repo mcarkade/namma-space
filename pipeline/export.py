@@ -1,7 +1,8 @@
 """Stage 6: package a trained scene for the web viewer.
 
-Writes <viewer>/public/scenes/<id>/ with scene.spz, nav.bin and manifest.json,
-and adds the scene to index.json. Splats far outside the walkable area (sky
+Writes <viewer>/public/scenes/<id>/ with scene.spz, nav.bin, manifest.json and
+tour.json (the filmed path, for a hands-free walkthrough), and adds the scene to
+index.json. Splats far outside the walkable area (sky
 seen through windows, floaters) are clipped. The free Vercel plan accepts at
 most 100 MB per upload for the whole site, so if the scene is over 80 MB its
 colour detail (spherical-harmonic degree) is reduced until it fits.
@@ -11,6 +12,10 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
+
+import numpy as np
+import pycolmap
+from scipy import ndimage
 
 from common import REPO, log, read_json, write_json
 
@@ -27,6 +32,23 @@ def to_spz(ply, out, max_sh, clip):
     if res.returncode != 0:
         raise SystemExit(f"SPZ export failed:\n{res.stderr[-2000:]}")
     return json.loads(res.stdout.strip().splitlines()[-1])
+
+
+def tour(scene, step=0.1, turn=0.5):
+    """The filmed camera path, smoothed and resampled every `step` metres for the viewer's ?tour=1
+    playback. A radian of turning counts as `turn` metres, so the playback turns at walking pace."""
+    ims = sorted(pycolmap.Reconstruction(scene / "sparse").images.values(), key=lambda im: im.name)
+    pos = np.array([im.projection_center() for im in ims])
+    fwd = np.array([im.cam_from_world().rotation.matrix()[2] for im in ims])   # camera +Z in the world
+    pos = ndimage.gaussian_filter1d(pos, 6, axis=0, mode="nearest")
+    fwd = ndimage.gaussian_filter1d(fwd, 9, axis=0, mode="nearest")
+    fwd /= np.linalg.norm(fwd, axis=1, keepdims=True)
+    yaw = np.unwrap(np.arctan2(-fwd[:, 0], -fwd[:, 2]))
+    pitch = np.clip(0.6 * np.arcsin(fwd[:, 1]), -0.4, 0.25)
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pos[:, [0, 2]], axis=0), axis=1) + turn * np.abs(np.diff(yaw)))]
+    at = np.arange(0, s[-1], step)
+    cols = [np.interp(at, s, v) for v in (pos[:, 0], pos[:, 1], pos[:, 2], yaw, pitch)]
+    return {"step": step, "points": np.round(np.stack(cols, 1), 3).tolist()}
 
 
 def main():
@@ -74,6 +96,7 @@ def main():
         "bounds": {"min": clip[:3], "max": clip[3:]},
     }
     write_json(out / "manifest.json", manifest)
+    (out / "tour.json").write_text(json.dumps(tour(args.scene), separators=(",", ":")), encoding="utf-8")
 
     index_path = args.viewer / "public" / "scenes" / "index.json"
     index = read_json(index_path) if index_path.exists() else []

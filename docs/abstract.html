@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Namma Space: technical abstract</title>
+<style>
+  @page { size: A4; margin: 14mm 16mm 15mm 16mm; }
+  :root { --ink:#1b2430; --muted:#5b6675; --rule:#c9ced6; --accent:#0f6e74; --soft:#eef3f4; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin:0; font-family:"Segoe UI", Arial, sans-serif; font-size:10pt; line-height:1.42; color:var(--ink); }
+  h1 { font-size:20pt; margin:0 0 2pt; font-weight:650; }
+  h2 { font-size:12.2pt; margin:11pt 0 4pt; font-weight:650; color:var(--accent); border-bottom:0.8pt solid var(--rule); padding-bottom:2pt; }
+  h3 { font-size:10.4pt; margin:7pt 0 2pt; font-weight:650; }
+  p { margin:0 0 5pt; }
+  ul, ol { margin:0 0 5pt; padding-left:16pt; }
+  li { margin:0 0 2.5pt; }
+  .sub { color:var(--muted); margin:0 0 6pt; }
+  .links { background:var(--soft); padding:5pt 8pt; margin:6pt 0 4pt; }
+  .links div { margin:1pt 0; }
+  figure { margin:5pt 0 7pt; break-inside:avoid; }
+  figure img { width:100%; display:block; }
+  figcaption { color:var(--muted); font-size:9pt; margin-top:2pt; }
+  table { border-collapse:collapse; width:100%; margin:3pt 0 7pt; break-inside:avoid; }
+  th, td { border:0.6pt solid var(--rule); padding:3pt 6pt; vertical-align:top; text-align:left; }
+  th { background:var(--soft); font-weight:650; }
+  td.n { text-align:right; white-space:nowrap; }
+  code { font-family:Consolas, monospace; font-size:9.2pt; background:var(--soft); padding:0 3pt; }
+  h2, h3 { break-after:avoid; }
+</style>
+</head>
+<body>
+
+<h1>Namma Space: phone video to a walkable 3D building</h1>
+<p class="sub">Technical abstract, Round 1. Team mcarkade (TM-2B1D2B59B4C): Abhinav Pullela (lead), Siddhant Singh, Naman Mittal, Yarnav Tanwar.</p>
+
+<p>One person films a building with a phone, following a two-page procedure. One command turns the video into a photoreal 3D Gaussian-splat model in metres, with the floor level and every storey found, plus a map of where a person can walk. Visitors explore the result in first person in a desktop browser: no install, WASD and mouse, with walls, stairs and a minimap.</p>
+
+<div class="links">
+  <div><b>Viewer:</b> https://namma-space-mcarkade.vercel.app</div>
+  <div><b>Code:</b> https://github.com/mcarkade/namma-space (setup, pipeline, viewer, sample clip in <code>test/</code>)</div>
+</div>
+
+<h2>1  System architecture</h2>
+<figure><img src="fig/pipeline.svg" alt="Pipeline"></figure>
+<p>The system has three parts with fixed interfaces between them:</p>
+<ul>
+  <li><b>Capture</b>: a phone and the procedure in section 2. No markers, rigs, depth sensors or apps.</li>
+  <li><b>Reconstruction</b>: six Python stages on one NVIDIA GPU laptop (an RTX 5090, 24 GB). Each stage writes its results to a run folder and is skipped on the next run if it finished, so an interrupted run carries on.</li>
+  <li><b>Viewer</b>: a static website. A scene is three files: the splats (<code>scene.spz</code>), the walkable map (<code>nav.bin</code>) and <code>manifest.json</code> (floors, spawn point, map geometry). Any static host can serve it; we use Vercel.</li>
+</ul>
+<p>Everything runs on open-source software: COLMAP for camera poses, gsplat for training and Spark with three.js for rendering. The capture procedure, the alignment, the walkable-map builder, the export and the viewer are our own.</p>
+
+<h2>2  Capture procedure (SOP)</h2>
+<p>The procedure is designed for a large multi-floor space filmed by one person in about 20 minutes. The full two-page version, with diagrams, is in the submission folder. Its rules follow from how camera poses are recovered: each frame must share enough detail with its neighbours, and the camera must move, not just rotate.</p>
+<table>
+  <tr><th style="width:24%">Step</th><th>Rule and reason</th></tr>
+  <tr><td>Phone</td><td>4K at 60 fps on the main lens, landscape, HDR and extra stabilisation off, exposure and focus locked on a typical view. Sharp frames and constant brightness make matching reliable.</td></tr>
+  <tr><td>Route</td><td>Two or more floors joined by stairs. One clip per floor, each starting at a place already filmed, finishing where the walk began. Overlap between clips connects them.</td></tr>
+  <tr><td>Movement</td><td>Chest height, half walking speed, and turns only while stepping, taking at least 3 s per quarter turn. Turning on the spot gives no depth.</td></tr>
+  <tr><td>Distance</td><td>At least 1 m from whatever fills the view. A blank wall, a door or the floor filling the frame has nothing to match and breaks the walk.</td></tr>
+  <tr><td>Rooms and doors</td><td>Two rounds of each room along the walls: one level, one tilted 30° down at the floor and furniture. At every doorway, look through before crossing and look back after. This links the two rooms.</td></tr>
+  <tr><td>Check on site</td><td><code>run.py CLIP --check</code> runs stages 1 and 2 at reduced resolution and lists, by clip and time, any part that is blurred or could not be placed. Those parts are filmed again before leaving.</td></tr>
+</table>
+
+<h2>3  Pipeline design</h2>
+<table>
+  <tr><th style="width:17%">Stage</th><th>Method</th><th style="width:30%">Why</th></tr>
+  <tr><td>1 Frames</td><td>Each video is decoded once. In every 1/6 s window the sharpest frame (variance of the Laplacian) is kept. A no-reference blur score reports any stretch that is still blurred. HDR video is tone-mapped to SDR.</td><td>Skips motion-blurred frames without leaving gaps in the walk.</td></tr>
+  <tr><td>2 Camera poses</td><td>COLMAP 4.2: GPU SIFT features, each frame matched to its next 20 frames, and every fifth frame looked up against the whole walk in an image-retrieval index (loop closure). The global mapper solves all poses at once. Image pairs with fewer than 50 verified matches are ignored. Every second placed frame, at most 2,000, is undistorted for training.</td><td>Dense frames keep neighbours overlapping through turns; loop closure stops drift. Weak links were found to bend the whole model, so a real gap is reported instead.</td></tr>
+  <tr><td>3 Align</td><td>Up is the common normal of all the cameras' sideways axes, then refined by a plane fitted to the floor. Floors are found under the camera path and grouped into storeys. Scale comes from the known chest height of the camera. Walls are turned onto the axes.</td><td>A phone video carries no gravity or scale. The sideways axis of a level-held phone stays horizontal however far it tilts up or down.</td></tr>
+  <tr><td>4 Train</td><td>gsplat 3D Gaussian splatting with MCMC densification (up to 1.5 million Gaussians), anti-aliased rendering, spherical harmonics to degree 3, and a bilateral grid that absorbs exposure and white-balance changes. Every eighth frame is held out and scored with PSNR, SSIM and LPIPS.</td><td>MCMC keeps a fixed Gaussian budget that fits the web limit. Held-out frames measure quality honestly.</td></tr>
+  <tr><td>5 Walkable map</td><td>A 5 cm height grid with one layer per storey. Starting from the floor under every frame, a flood fill spreads to cells with floor beneath them and nothing between ankle and head height. It stays within reach of the walked path, so mirrors and windows cannot extend it. Small enclosed gaps on plain floors are filled.</td><td>Splats have no surfaces to collide with. The walked path is the one place known to be walkable, including every stair.</td></tr>
+  <tr><td>6 Export</td><td>Splats far outside the walkable area are clipped. The scene is written in Spark's compressed SPZ format, and colour detail is reduced if needed to keep it under 80 MB, so the whole site fits one 100 MB upload.</td><td>Fast loading on an ordinary connection.</td></tr>
+</table>
+
+<h2>4  Web viewer</h2>
+<ul>
+  <li><b>Rendering:</b> three.js with Spark, which sorts and draws millions of splats in WebGL2. Quality presets (low, medium, high) are chosen from the GPU and can be changed in the menu.</li>
+  <li><b>Movement:</b> WASD and mouse with pointer lock, Shift to run, and a touch joystick on phones. Each step looks up the walkable map. The nearest floor within 0.3 m up or 0.5 m down is taken, which climbs stairs and stops at walls. A 0.2 m body radius slides along walls, and fast frames are sub-stepped so thin walls cannot be crossed. F toggles flying.</li>
+  <li><b>Orientation:</b> a minimap per storey, drawn from the walkable map, with a full-screen map and click-to-teleport.</li>
+  <li><b>Delivery:</b> a static site with progress-bar loading and clear error messages. The walkable map's movement rules have unit tests.</li>
+</ul>
+
+<h2>5  Results</h2>
+<h3>Building (Round 1 capture)</h3>
+<table>
+  <tr><th>Measure</th><th class="n">Result</th><th>Target</th></tr>
+  <tr><td>Video filmed, clips, floors</td><td class="n">—</td><td>two or more floors</td></tr>
+  <tr><td>Frames placed by camera-pose recovery, pieces</td><td class="n">—</td><td>at least 95%, one piece</td></tr>
+  <tr><td>Held-out quality: PSNR / SSIM / LPIPS</td><td class="n">—</td><td>PSNR 24 to 28 for indoor phone video</td></tr>
+  <tr><td>Walkable area, storeys</td><td class="n">—</td><td>every room and stair walked</td></tr>
+  <tr><td>Scene size (SPZ)</td><td class="n">—</td><td>at most 80 MB</td></tr>
+  <tr><td>Viewer frame rate (laptop GPU)</td><td class="n">—</td><td>smooth, 60 fps or more</td></tr>
+  <tr><td>Processing time on the RTX 5090</td><td class="n">—</td><td>about an hour</td></tr>
+</table>
+
+<h3>Development tests</h3>
+<ul>
+  <li><b>Sample room</b> (209 photographs, RTX 4050 laptop): every photo placed; held-out PSNR 30.3, SSIM 0.924, LPIPS 0.075; 140 fps in the viewer.</li>
+  <li><b>First building capture</b> (10 min, 30 fps): the first version of the pipeline placed only 23% of frames, in 38 pieces, and the model trained on the largest piece was blurred (held-out PSNR 14). We traced this to three causes and fixed each, measuring on a 40 s sample:
+    <ul>
+      <li>Frames were sampled at 3 per second, which left too little overlap through turns. At 5 per second, 97% of frames were placed, in two pieces split only at a door close-up.</li>
+      <li>Joining the two pieces through the few weak matches at that door bent the whole model. Ignoring image pairs with fewer than 50 matches keeps such a gap open and reports it for re-filming; the affected section's held-out PSNR rose from 13–15 to 20.9 (2,000 training steps).</li>
+      <li>The footage itself had blank walls and a door filling the frame, and it was shot at 30 fps. The procedure in section 2 now rules these out, and the on-site check catches them.</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>6  Next rounds</h2>
+<p>The walkable map already holds what Round 2 needs: points of interest are positions on it, search is a lookup over named points, and paths are shortest routes over its cells, across storeys by the stairs. For Round 3 the procedure, the on-site check and the one-command pipeline are built for capturing an unfamiliar building with people present in a single day.</p>
+
+<h2>7  Credits</h2>
+<p>COLMAP (BSD-3-Clause), gsplat (Apache-2.0; <code>train.py</code> adapts its examples), Spark (MIT), three.js (MIT), PyTorch, NumPy, SciPy, OpenCV, pycolmap, plyfile, torchmetrics, FFmpeg. Methods: 3D Gaussian Splatting (Kerbl et al., 2023); 3DGS as MCMC (Kheradmand et al., 2024); bilateral grids for appearance (Wang et al., 2024); Crété-Roffet blur metric (2007).</p>
+
+</body>
+</html>

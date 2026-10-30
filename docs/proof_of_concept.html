@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Namma Space: proof of concept</title>
+<style>
+  @page { size: A4; margin: 14mm 16mm 15mm 16mm; }
+  :root { --ink:#1b2430; --muted:#5b6675; --rule:#c9ced6; --accent:#0f6e74; --soft:#eef3f4; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin:0; font-family:"Segoe UI", Arial, sans-serif; font-size:10.4pt; line-height:1.45; color:var(--ink); }
+  h1 { font-size:20pt; margin:0 0 2pt; font-weight:650; }
+  h2 { font-size:12.2pt; margin:11pt 0 4pt; font-weight:650; color:var(--accent); border-bottom:0.8pt solid var(--rule); padding-bottom:2pt; break-after:avoid; }
+  p { margin:0 0 5pt; }
+  ul { margin:0 0 5pt; padding-left:16pt; }
+  li { margin:0 0 2.5pt; }
+  .sub { color:var(--muted); margin:0 0 8pt; }
+  .link { background:var(--soft); border-left:3pt solid var(--accent); padding:7pt 10pt; font-size:12.5pt; margin:4pt 0 8pt; }
+  .link a { color:var(--accent); font-weight:650; text-decoration:none; }
+  table { border-collapse:collapse; width:100%; margin:3pt 0 7pt; }
+  td { border:0.6pt solid var(--rule); padding:3pt 7pt; }
+  td:first-child { width:30%; background:var(--soft); }
+  kbd { font-family:Consolas, monospace; font-size:9.2pt; border:0.6pt solid var(--rule); border-radius:2pt; padding:0 3pt; background:#fff; }
+  figure { margin:5pt 0 7pt; break-inside:avoid; }
+  figure img { width:100%; display:block; border:0.6pt solid var(--rule); }
+  figcaption { color:var(--muted); font-size:9pt; margin-top:2pt; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:6pt; }
+</style>
+</head>
+<body>
+<h1>Proof of concept: free-roaming viewer</h1>
+<p class="sub">Namma Space, team mcarkade (TM-2B1D2B59B4C). Round 1.</p>
+
+<div class="link">Open: <a href="https://namma-space-mcarkade.vercel.app">https://namma-space-mcarkade.vercel.app</a></div>
+
+<p>The link opens our reconstructed building in the browser. Nothing to install and no sign-in. Click <b>Start</b>, then walk through the building in first person: through the rooms, along the corridors and up the stairs to the next floor.</p>
+
+<h2>Controls</h2>
+<table>
+  <tr><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> and mouse</td><td>walk and look (click the scene to capture the mouse)</td></tr>
+  <tr><td><kbd>Shift</kbd></td><td>walk faster</td></tr>
+  <tr><td><kbd>M</kbd></td><td>full map of the current floor; click a spot on it to go there</td></tr>
+  <tr><td><kbd>F</kbd></td><td>fly through walls (<kbd>Space</kbd> up, <kbd>C</kbd> down); <kbd>F</kbd> again to land</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>pause menu: quality setting and controls</td></tr>
+  <tr><td>Phone or tablet</td><td>left thumb moves, right thumb looks</td></tr>
+</table>
+<p>Walls and furniture stop you, stairs carry you between floors, and the minimap in the corner shows where you are.</p>
+
+<h2>Requirements</h2>
+<ul>
+  <li>A desktop or laptop browser with WebGL2: current Chrome, Edge or Firefox. A dedicated or recent integrated GPU gives the smoothest result.</li>
+  <li>The scene is about <b>— MB</b> and downloads once, with a progress bar.</li>
+  <li>For a slower computer, choose <b>Low</b> quality in the pause menu.</li>
+</ul>
+
+<h2>What you are seeing</h2>
+<p>The building was filmed with one phone in about — minutes, following our capture procedure, and reconstructed by our pipeline as 3D Gaussian splats (— million) with a walkable map of — m² over — floors. Details are in the technical abstract.</p>
+
+<div class="grid">
+  <figure><img src="fig/poc_1.png" alt=""><figcaption>—</figcaption></figure>
+  <figure><img src="fig/poc_2.png" alt=""><figcaption>—</figcaption></figure>
+  <figure><img src="fig/poc_3.png" alt=""><figcaption>—</figcaption></figure>
+  <figure><img src="fig/poc_4.png" alt=""><figcaption>Full map with click-to-go</figcaption></figure>
+</div>
+
+<h2>Run it yourself</h2>
+<p>The code and a sample clip are at https://github.com/mcarkade/namma-space. The README gives setup, one command to rebuild a scene from the sample clip, and how to serve the viewer locally.</p>
+</body>
+</html>
