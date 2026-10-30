@@ -1,0 +1,2 @@
+stream|width=3840|height=2160|color_transfer=bt709|avg_frame_rate=600/19|
+format|duration=609.551667

@@ -1,0 +1,861 @@
+{
+  "videos": [
+    "test/sample_clip.mp4"
+  ],
+  "fps": 3.0,
+  "width": 1920,
+  "frames": [
+    {
+      "name": "c01_00000.jpg",
+      "clip": 1,
+      "time": 0.167,
+      "sharpness": 31.3,
+      "blur": 0.486
+    },
+    {
+      "name": "c01_00001.jpg",
+      "clip": 1,
+      "time": 0.417,
+      "sharpness": 27.8,
+      "blur": 0.503
+    },
+    {
+      "name": "c01_00002.jpg",
+      "clip": 1,
+      "time": 0.75,
+      "sharpness": 30.1,
+      "blur": 0.506
+    },
+    {
+      "name": "c01_00003.jpg",
+      "clip": 1,
+      "time": 1.25,
+      "sharpness": 32.2,
+      "blur": 0.522
+    },
+    {
+      "name": "c01_00004.jpg",
+      "clip": 1,
+      "time": 1.333,
+      "sharpness": 30.2,
+      "blur": 0.524
+    },
+    {
+      "name": "c01_00005.jpg",
+      "clip": 1,
+      "time": 1.833,
+      "sharpness": 30.7,
+      "blur": 0.529
+    },
+    {
+      "name": "c01_00006.jpg",
+      "clip": 1,
+      "time": 2.0,
+      "sharpness": 30.2,
+      "blur": 0.528
+    },
+    {
+      "name": "c01_00007.jpg",
+      "clip": 1,
+      "time": 2.5,
+      "sharpness": 33.0,
+      "blur": 0.514
+    },
+    {
+      "name": "c01_00008.jpg",
+      "clip": 1,
+      "time": 2.667,
+      "sharpness": 30.1,
+      "blur": 0.523
+    },
+    {
+      "name": "c01_00009.jpg",
+      "clip": 1,
+      "time": 3.167,
+      "sharpness": 29.1,
+      "blur": 0.52
+    },
+    {
+      "name": "c01_00010.jpg",
+      "clip": 1,
+      "time": 3.583,
+      "sharpness": 29.2,
+      "blur": 0.531
+    },
+    {
+      "name": "c01_00011.jpg",
+      "clip": 1,
+      "time": 3.917,
+      "sharpness": 37.7,
+      "blur": 0.51
+    },
+    {
+      "name": "c01_00012.jpg",
+      "clip": 1,
+      "time": 4.25,
+      "sharpness": 38.4,
+      "blur": 0.501
+    },
+    {
+      "name": "c01_00013.jpg",
+      "clip": 1,
+      "time": 4.333,
+      "sharpness": 33.6,
+      "blur": 0.518
+    },
+    {
+      "name": "c01_00014.jpg",
+      "clip": 1,
+      "time": 4.917,
+      "sharpness": 39.0,
+      "blur": 0.532
+    },
+    {
+      "name": "c01_00015.jpg",
+      "clip": 1,
+      "time": 5.083,
+      "sharpness": 45.2,
+      "blur": 0.515
+    },
+    {
+      "name": "c01_00016.jpg",
+      "clip": 1,
+      "time": 5.583,
+      "sharpness": 40.5,
+      "blur": 0.518
+    },
+    {
+      "name": "c01_00017.jpg",
+      "clip": 1,
+      "time": 5.667,
+      "sharpness": 45.0,
+      "blur": 0.51
+    },
+    {
+      "name": "c01_00018.jpg",
+      "clip": 1,
+      "time": 6.167,
+      "sharpness": 41.7,
+      "blur": 0.521
+    },
+    {
+      "name": "c01_00019.jpg",
+      "clip": 1,
+      "time": 6.333,
+      "sharpness": 40.3,
+      "blur": 0.516
+    },
+    {
+      "name": "c01_00020.jpg",
+      "clip": 1,
+      "time": 6.833,
+      "sharpness": 34.8,
+      "blur": 0.519
+    },
+    {
+      "name": "c01_00021.jpg",
+      "clip": 1,
+      "time": 7.25,
+      "sharpness": 40.4,
+      "blur": 0.499
+    },
+    {
+      "name": "c01_00022.jpg",
+      "clip": 1,
+      "time": 7.583,
+      "sharpness": 44.0,
+      "blur": 0.5
+    },
+    {
+      "name": "c01_00023.jpg",
+      "clip": 1,
+      "time": 7.833,
+      "sharpness": 46.4,
+      "blur": 0.509
+    },
+    {
+      "name": "c01_00024.jpg",
+      "clip": 1,
+      "time": 8.0,
+      "sharpness": 46.1,
+      "blur": 0.51
+    },
+    {
+      "name": "c01_00025.jpg",
+      "clip": 1,
+      "time": 8.583,
+      "sharpness": 47.1,
+      "blur": 0.519
+    },
+    {
+      "name": "c01_00026.jpg",
+      "clip": 1,
+      "time": 8.667,
+      "sharpness": 48.5,
+      "blur": 0.52
+    },
+    {
+      "name": "c01_00027.jpg",
+      "clip": 1,
+      "time": 9.0,
+      "sharpness": 45.4,
+      "blur": 0.544
+    },
+    {
+      "name": "c01_00028.jpg",
+      "clip": 1,
+      "time": 9.583,
+      "sharpness": 35.5,
+      "blur": 0.531
+    },
+    {
+      "name": "c01_00029.jpg",
+      "clip": 1,
+      "time": 9.75,
+      "sharpness": 40.5,
+      "blur": 0.513
+    },
+    {
+      "name": "c01_00030.jpg",
+      "clip": 1,
+      "time": 10.25,
+      "sharpness": 45.5,
+      "blur": 0.493
+    },
+    {
+      "name": "c01_00031.jpg",
+      "clip": 1,
+      "time": 10.583,
+      "sharpness": 41.6,
+      "blur": 0.502
+    },
+    {
+      "name": "c01_00032.jpg",
+      "clip": 1,
+      "time": 10.917,
+      "sharpness": 40.0,
+      "blur": 0.509
+    },
+    {
+      "name": "c01_00033.jpg",
+      "clip": 1,
+      "time": 11.0,
+      "sharpness": 45.4,
+      "blur": 0.494
+    },
+    {
+      "name": "c01_00034.jpg",
+      "clip": 1,
+      "time": 11.5,
+      "sharpness": 44.8,
+      "blur": 0.512
+    },
+    {
+      "name": "c01_00035.jpg",
+      "clip": 1,
+      "time": 11.667,
+      "sharpness": 40.8,
+      "blur": 0.522
+    },
+    {
+      "name": "c01_00036.jpg",
+      "clip": 1,
+      "time": 12.0,
+      "sharpness": 42.1,
+      "blur": 0.532
+    },
+    {
+      "name": "c01_00037.jpg",
+      "clip": 1,
+      "time": 12.583,
+      "sharpness": 37.7,
+      "blur": 0.567
+    },
+    {
+      "name": "c01_00038.jpg",
+      "clip": 1,
+      "time": 12.833,
+      "sharpness": 40.8,
+      "blur": 0.54
+    },
+    {
+      "name": "c01_00039.jpg",
+      "clip": 1,
+      "time": 13.0,
+      "sharpness": 38.3,
+      "blur": 0.528
+    },
+    {
+      "name": "c01_00040.jpg",
+      "clip": 1,
+      "time": 13.583,
+      "sharpness": 37.6,
+      "blur": 0.528
+    },
+    {
+      "name": "c01_00041.jpg",
+      "clip": 1,
+      "time": 13.667,
+      "sharpness": 38.9,
+      "blur": 0.522
+    },
+    {
+      "name": "c01_00042.jpg",
+      "clip": 1,
+      "time": 14.083,
+      "sharpness": 46.5,
+      "blur": 0.549
+    },
+    {
+      "name": "c01_00043.jpg",
+      "clip": 1,
+      "time": 14.583,
+      "sharpness": 31.9,
+      "blur": 0.582
+    },
+    {
+      "name": "c01_00044.jpg",
+      "clip": 1,
+      "time": 14.667,
+      "sharpness": 37.6,
+      "blur": 0.572
+    },
+    {
+      "name": "c01_00045.jpg",
+      "clip": 1,
+      "time": 15.25,
+      "sharpness": 32.5,
+      "blur": 0.585
+    },
+    {
+      "name": "c01_00046.jpg",
+      "clip": 1,
+      "time": 15.333,
+      "sharpness": 36.2,
+      "blur": 0.576
+    },
+    {
+      "name": "c01_00047.jpg",
+      "clip": 1,
+      "time": 15.917,
+      "sharpness": 32.8,
+      "blur": 0.58
+    },
+    {
+      "name": "c01_00048.jpg",
+      "clip": 1,
+      "time": 16.0,
+      "sharpness": 35.5,
+      "blur": 0.566
+    },
+    {
+      "name": "c01_00049.jpg",
+      "clip": 1,
+      "time": 16.583,
+      "sharpness": 30.4,
+      "blur": 0.574
+    },
+    {
+      "name": "c01_00050.jpg",
+      "clip": 1,
+      "time": 16.75,
+      "sharpness": 33.6,
+      "blur": 0.564
+    },
+    {
+      "name": "c01_00051.jpg",
+      "clip": 1,
+      "time": 17.0,
+      "sharpness": 30.0,
+      "blur": 0.581
+    },
+    {
+      "name": "c01_00052.jpg",
+      "clip": 1,
+      "time": 17.333,
+      "sharpness": 27.9,
+      "blur": 0.581
+    },
+    {
+      "name": "c01_00053.jpg",
+      "clip": 1,
+      "time": 17.833,
+      "sharpness": 17.4,
+      "blur": 0.658
+    },
+    {
+      "name": "c01_00054.jpg",
+      "clip": 1,
+      "time": 18.083,
+      "sharpness": 15.8,
+      "blur": 0.674
+    },
+    {
+      "name": "c01_00055.jpg",
+      "clip": 1,
+      "time": 18.417,
+      "sharpness": 10.7,
+      "blur": 0.645
+    },
+    {
+      "name": "c01_00056.jpg",
+      "clip": 1,
+      "time": 18.667,
+      "sharpness": 2.9,
+      "blur": 0.629
+    },
+    {
+      "name": "c01_00057.jpg",
+      "clip": 1,
+      "time": 19.25,
+      "sharpness": 0.9,
+      "blur": 0.409
+    },
+    {
+      "name": "c01_00058.jpg",
+      "clip": 1,
+      "time": 19.333,
+      "sharpness": 0.8,
+      "blur": 0.384
+    },
+    {
+      "name": "c01_00059.jpg",
+      "clip": 1,
+      "time": 19.917,
+      "sharpness": 4.6,
+      "blur": 0.643
+    },
+    {
+      "name": "c01_00060.jpg",
+      "clip": 1,
+      "time": 20.25,
+      "sharpness": 8.2,
+      "blur": 0.594
+    },
+    {
+      "name": "c01_00061.jpg",
+      "clip": 1,
+      "time": 20.333,
+      "sharpness": 9.6,
+      "blur": 0.589
+    },
+    {
+      "name": "c01_00062.jpg",
+      "clip": 1,
+      "time": 20.917,
+      "sharpness": 16.4,
+      "blur": 0.71
+    },
+    {
+      "name": "c01_00063.jpg",
+      "clip": 1,
+      "time": 21.25,
+      "sharpness": 25.0,
+      "blur": 0.621
+    },
+    {
+      "name": "c01_00064.jpg",
+      "clip": 1,
+      "time": 21.417,
+      "sharpness": 26.9,
+      "blur": 0.63
+    },
+    {
+      "name": "c01_00065.jpg",
+      "clip": 1,
+      "time": 21.667,
+      "sharpness": 22.4,
+      "blur": 0.654
+    },
+    {
+      "name": "c01_00066.jpg",
+      "clip": 1,
+      "time": 22.083,
+      "sharpness": 20.8,
+      "blur": 0.579
+    },
+    {
+      "name": "c01_00067.jpg",
+      "clip": 1,
+      "time": 22.583,
+      "sharpness": 23.1,
+      "blur": 0.508
+    },
+    {
+      "name": "c01_00068.jpg",
+      "clip": 1,
+      "time": 22.667,
+      "sharpness": 20.8,
+      "blur": 0.522
+    },
+    {
+      "name": "c01_00069.jpg",
+      "clip": 1,
+      "time": 23.0,
+      "sharpness": 9.7,
+      "blur": 0.602
+    },
+    {
+      "name": "c01_00070.jpg",
+      "clip": 1,
+      "time": 23.583,
+      "sharpness": 5.8,
+      "blur": 0.525
+    },
+    {
+      "name": "c01_00071.jpg",
+      "clip": 1,
+      "time": 23.667,
+      "sharpness": 5.4,
+      "blur": 0.533
+    },
+    {
+      "name": "c01_00072.jpg",
+      "clip": 1,
+      "time": 24.25,
+      "sharpness": 5.2,
+      "blur": 0.522
+    },
+    {
+      "name": "c01_00073.jpg",
+      "clip": 1,
+      "time": 24.583,
+      "sharpness": 9.0,
+      "blur": 0.491
+    },
+    {
+      "name": "c01_00074.jpg",
+      "clip": 1,
+      "time": 24.75,
+      "sharpness": 10.3,
+      "blur": 0.489
+    },
+    {
+      "name": "c01_00075.jpg",
+      "clip": 1,
+      "time": 25.0,
+      "sharpness": 7.0,
+      "blur": 0.475
+    },
+    {
+      "name": "c01_00076.jpg",
+      "clip": 1,
+      "time": 25.583,
+      "sharpness": 4.9,
+      "blur": 0.622
+    },
+    {
+      "name": "c01_00077.jpg",
+      "clip": 1,
+      "time": 25.75,
+      "sharpness": 4.7,
+      "blur": 0.584
+    },
+    {
+      "name": "c01_00078.jpg",
+      "clip": 1,
+      "time": 26.167,
+      "sharpness": 7.7,
+      "blur": 0.619
+    },
+    {
+      "name": "c01_00079.jpg",
+      "clip": 1,
+      "time": 26.583,
+      "sharpness": 17.3,
+      "blur": 0.548
+    },
+    {
+      "name": "c01_00080.jpg",
+      "clip": 1,
+      "time": 26.833,
+      "sharpness": 18.2,
+      "blur": 0.566
+    },
+    {
+      "name": "c01_00081.jpg",
+      "clip": 1,
+      "time": 27.167,
+      "sharpness": 28.6,
+      "blur": 0.524
+    },
+    {
+      "name": "c01_00082.jpg",
+      "clip": 1,
+      "time": 27.5,
+      "sharpness": 29.7,
+      "blur": 0.548
+    },
+    {
+      "name": "c01_00083.jpg",
+      "clip": 1,
+      "time": 27.917,
+      "sharpness": 31.0,
+      "blur": 0.557
+    },
+    {
+      "name": "c01_00084.jpg",
+      "clip": 1,
+      "time": 28.167,
+      "sharpness": 36.7,
+      "blur": 0.529
+    },
+    {
+      "name": "c01_00085.jpg",
+      "clip": 1,
+      "time": 28.583,
+      "sharpness": 33.0,
+      "blur": 0.545
+    },
+    {
+      "name": "c01_00086.jpg",
+      "clip": 1,
+      "time": 28.667,
+      "sharpness": 33.3,
+      "blur": 0.54
+    },
+    {
+      "name": "c01_00087.jpg",
+      "clip": 1,
+      "time": 29.25,
+      "sharpness": 33.0,
+      "blur": 0.503
+    },
+    {
+      "name": "c01_00088.jpg",
+      "clip": 1,
+      "time": 29.417,
+      "sharpness": 35.6,
+      "blur": 0.495
+    },
+    {
+      "name": "c01_00089.jpg",
+      "clip": 1,
+      "time": 29.833,
+      "sharpness": 33.7,
+      "blur": 0.503
+    },
+    {
+      "name": "c01_00090.jpg",
+      "clip": 1,
+      "time": 30.0,
+      "sharpness": 32.6,
+      "blur": 0.51
+    },
+    {
+      "name": "c01_00091.jpg",
+      "clip": 1,
+      "time": 30.333,
+      "sharpness": 31.8,
+      "blur": 0.539
+    },
+    {
+      "name": "c01_00092.jpg",
+      "clip": 1,
+      "time": 30.75,
+      "sharpness": 36.7,
+      "blur": 0.517
+    },
+    {
+      "name": "c01_00093.jpg",
+      "clip": 1,
+      "time": 31.25,
+      "sharpness": 37.6,
+      "blur": 0.533
+    },
+    {
+      "name": "c01_00094.jpg",
+      "clip": 1,
+      "time": 31.583,
+      "sharpness": 38.3,
+      "blur": 0.511
+    },
+    {
+      "name": "c01_00095.jpg",
+      "clip": 1,
+      "time": 31.833,
+      "sharpness": 41.6,
+      "blur": 0.494
+    },
+    {
+      "name": "c01_00096.jpg",
+      "clip": 1,
+      "time": 32.25,
+      "sharpness": 41.2,
+      "blur": 0.497
+    },
+    {
+      "name": "c01_00097.jpg",
+      "clip": 1,
+      "time": 32.333,
+      "sharpness": 41.2,
+      "blur": 0.498
+    },
+    {
+      "name": "c01_00098.jpg",
+      "clip": 1,
+      "time": 32.667,
+      "sharpness": 30.8,
+      "blur": 0.527
+    },
+    {
+      "name": "c01_00099.jpg",
+      "clip": 1,
+      "time": 33.25,
+      "sharpness": 32.9,
+      "blur": 0.541
+    },
+    {
+      "name": "c01_00100.jpg",
+      "clip": 1,
+      "time": 33.333,
+      "sharpness": 31.5,
+      "blur": 0.55
+    },
+    {
+      "name": "c01_00101.jpg",
+      "clip": 1,
+      "time": 33.75,
+      "sharpness": 30.1,
+      "blur": 0.558
+    },
+    {
+      "name": "c01_00102.jpg",
+      "clip": 1,
+      "time": 34.25,
+      "sharpness": 23.1,
+      "blur": 0.566
+    },
+    {
+      "name": "c01_00103.jpg",
+      "clip": 1,
+      "time": 34.333,
+      "sharpness": 24.6,
+      "blur": 0.548
+    },
+    {
+      "name": "c01_00104.jpg",
+      "clip": 1,
+      "time": 34.75,
+      "sharpness": 26.1,
+      "blur": 0.535
+    },
+    {
+      "name": "c01_00105.jpg",
+      "clip": 1,
+      "time": 35.25,
+      "sharpness": 20.5,
+      "blur": 0.554
+    },
+    {
+      "name": "c01_00106.jpg",
+      "clip": 1,
+      "time": 35.583,
+      "sharpness": 22.6,
+      "blur": 0.542
+    },
+    {
+      "name": "c01_00107.jpg",
+      "clip": 1,
+      "time": 35.833,
+      "sharpness": 23.5,
+      "blur": 0.554
+    },
+    {
+      "name": "c01_00108.jpg",
+      "clip": 1,
+      "time": 36.083,
+      "sharpness": 24.2,
+      "blur": 0.575
+    },
+    {
+      "name": "c01_00109.jpg",
+      "clip": 1,
+      "time": 36.583,
+      "sharpness": 20.7,
+      "blur": 0.558
+    },
+    {
+      "name": "c01_00110.jpg",
+      "clip": 1,
+      "time": 36.667,
+      "sharpness": 20.2,
+      "blur": 0.553
+    },
+    {
+      "name": "c01_00111.jpg",
+      "clip": 1,
+      "time": 37.25,
+      "sharpness": 15.6,
+      "blur": 0.553
+    },
+    {
+      "name": "c01_00112.jpg",
+      "clip": 1,
+      "time": 37.333,
+      "sharpness": 13.4,
+      "blur": 0.565
+    },
+    {
+      "name": "c01_00113.jpg",
+      "clip": 1,
+      "time": 37.917,
+      "sharpness": 15.4,
+      "blur": 0.549
+    },
+    {
+      "name": "c01_00114.jpg",
+      "clip": 1,
+      "time": 38.0,
+      "sharpness": 19.1,
+      "blur": 0.538
+    },
+    {
+      "name": "c01_00115.jpg",
+      "clip": 1,
+      "time": 38.5,
+      "sharpness": 15.8,
+      "blur": 0.538
+    },
+    {
+      "name": "c01_00116.jpg",
+      "clip": 1,
+      "time": 38.917,
+      "sharpness": 10.5,
+      "blur": 0.581
+    },
+    {
+      "name": "c01_00117.jpg",
+      "clip": 1,
+      "time": 39.083,
+      "sharpness": 10.0,
+      "blur": 0.618
+    },
+    {
+      "name": "c01_00118.jpg",
+      "clip": 1,
+      "time": 39.5,
+      "sharpness": 14.4,
+      "blur": 0.555
+    },
+    {
+      "name": "c01_00119.jpg",
+      "clip": 1,
+      "time": 39.75,
+      "sharpness": 17.8,
+      "blur": 0.548
+    }
+  ],
+  "blurry_spans": [
+    [
+      1,
+      16.583,
+      18.667
+    ],
+    [
+      1,
+      20.917,
+      22.083
+    ]
+  ]
+}

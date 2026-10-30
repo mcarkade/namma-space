@@ -1,0 +1,17 @@
+[21:31:39] sample_clip.mp4: 40 s at 32 fps, keeping 3.0 sharp frames per second at 1920x1080
+[21:31:44] Kept 120 frames from 1 clip(s) in /home/siddhant-singh/namma/work/runs/sample/frames
+[21:31:44] Features for 120 images
+[21:31:44] colmap feature_extractor --database_path /home/siddhant-singh/namma/work/runs/sample/sfm/database.db --image_path /home/siddhant-singh/namma/work/runs/sample/frames --ImageReader.single_camera 1 --ImageReader.camera_model OPENCV --FeatureExtraction.type SIFT --SiftExtraction.max_num_features 8192
+[21:31:47] Sequential matching
+[21:31:47] colmap sequential_matcher --database_path /home/siddhant-singh/namma/work/runs/sample/sfm/database.db --SequentialMatching.overlap 15
+[21:31:52] Loop-closure matching: 8 keyframes, 21 pairs
+[21:31:52] colmap matches_importer --database_path /home/siddhant-singh/namma/work/runs/sample/sfm/database.db --match_list_path /home/siddhant-singh/namma/work/runs/sample/sfm/loop_pairs.txt --match_type pairs
+[21:31:52] Calibrating the camera from the matches
+[21:31:52] colmap view_graph_calibrator --database_path /home/siddhant-singh/namma/work/runs/sample/sfm/database.db
+[21:31:53] Global mapping
+[21:31:53] colmap global_mapper --database_path /home/siddhant-singh/namma/work/runs/sample/sfm/database.db --image_path /home/siddhant-singh/namma/work/runs/sample/frames --output_path /home/siddhant-singh/namma/work/runs/sample/sfm/sparse
+[21:32:02] Undistorting to PINHOLE cameras
+[21:32:02] colmap image_undistorter --image_path /home/siddhant-singh/namma/work/runs/sample/frames --input_path /home/siddhant-singh/namma/work/runs/sample/sfm/sparse/1 --output_path /home/siddhant-singh/namma/work/runs/sample/sfm/scene --output_type COLMAP
+[21:32:03] Registered 57/120 images (47.5%), 1542 points, reprojection error 0.618 px, 0.3 min
+[21:32:03] WARNING: the walk split into 2 separate pieces; only the largest is used.
+Could not find the floor under enough cameras. Film the floor more (the second, tilted-down round).
