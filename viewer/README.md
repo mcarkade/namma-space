@@ -16,7 +16,7 @@ npm run preview
 ```
 
 URL options: `?scene=<id>` (default: first entry of `public/scenes/index.json`),
-`?debug=1` (FPS, frame time, position, layer, **N** toggles noclip),
+`?debug=1` (FPS, frame time, position, layer, **F** toggles flying for everyone),
 `?lod=0` (disable Spark LoD), `?power=low` (ask the browser for the integrated GPU).
 
 ## Scene contract

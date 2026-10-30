@@ -29,6 +29,8 @@ let lockEverWorked = false;
 let mapLevel = 0;
 let lastLevel = null;
 let framesRendered = 0;
+let blockedFor = 0;
+let flyTipAt = -Infinity;
 
 boot().catch(fatal);
 window.addEventListener('unhandledrejection', (e) => state === 'loading' && fatal(e.reason));
@@ -195,6 +197,11 @@ function frame(now) {
   last = now;
   if (state === 'playing') {
     player.update(dt, input.axes());
+    blockedFor = player.blocked ? blockedFor + dt : 0;
+    if (blockedFor > 0.7 && !IS_TOUCH && now - flyTipAt > 20000) {
+      flyTipAt = now;
+      toast("You can't walk further this way. Press F to fly, F again to land.", 4500);
+    }
     updateHud();
   }
   player.applyTo(camera);
@@ -241,7 +248,7 @@ function updateDebug() {
     `${s.fps.toFixed(0)} fps  ${s.avg.toFixed(1)} ms (p95 ${s.p95.toFixed(1)}, max ${s.max.toFixed(1)})  cpu ${s.cpu.toFixed(1)} ms\n` +
     `pos ${p.x.toFixed(2)} ${p.y.toFixed(2)} ${p.z.toFixed(2)}  yaw ${((player.yaw * 180) / Math.PI).toFixed(0)}°\n` +
     `layer ${layer}  surfaces ${surf}\n` +
-    `floor ${minimap ? minimap.levels[minimap.currentLevel(p.y)].name : '-'}  mode ${player.noclip ? 'NOCLIP' : 'walk'}  state ${state}\n` +
+    `floor ${minimap ? minimap.levels[minimap.currentLevel(p.y)].name : '-'}  mode ${player.noclip ? 'fly' : 'walk'}  state ${state}\n` +
     `quality ${quality}${qualityManual ? '' : ' (auto)'}  dpr ${renderer.getPixelRatio().toFixed(2)}  ${renderer.domElement.width}x${renderer.domElement.height}\n` +
     `splats ${(mesh?.packedSplats?.numSplats || mesh?.numSplats || 0).toLocaleString('en')}  active ${spark.activeSplats?.toLocaleString?.('en') ?? '?'}`;
 }
@@ -368,10 +375,9 @@ function setupUi() {
     } else if (e.code === 'Escape') {
       if (state === 'map') closeMap(false);
       else if (state === 'playing' && (input.dragLook || IS_TOUCH)) pause();
-    } else if (e.code === 'KeyN' && DEBUG && state === 'playing') {
-      const to = !player.noclip;
-      if (!player.setNoclip(to)) toast('No floor to land on here');
-      else toast(player.noclip ? 'Noclip on (Space / C = up / down)' : 'Noclip off');
+    } else if (e.code === 'KeyF' && state === 'playing') {
+      if (!player.setNoclip(!player.noclip)) toast('No floor to land on here. Fly back over the floor.');
+      else toast(player.noclip ? 'Flying: Space / C to go up / down, F to land' : 'Walking');
     }
   });
 

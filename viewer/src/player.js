@@ -16,6 +16,7 @@ export class Player {
     this.yaw = spawn.yaw ?? 0; // radians about +Y, 0 looks toward -Z
     this.pitch = 0;
     this.noclip = !nav;
+    this.blocked = false; // pushing against the edge of the walkable area this frame
     this.eyeY = 0;
     this.eyeVel = 0;
     this.teleport(spawn.position[0], spawn.position[1], spawn.position[2], true);
@@ -89,6 +90,7 @@ export class Player {
     this.vel.z += (wz * speed - this.vel.z) * k;
     if (!moving && Math.hypot(this.vel.x, this.vel.y, this.vel.z) < 0.01) this.vel.x = this.vel.y = this.vel.z = 0;
 
+    this.blocked = false;
     if (flying) {
       this.pos.x += this.vel.x * dt;
       this.pos.y += this.vel.y * dt;
@@ -99,6 +101,7 @@ export class Player {
     }
 
     const m = this.nav.move(this.pos.x, this.pos.y, this.pos.z, this.vel.x * dt, this.vel.z * dt);
+    this.blocked = moving && (m.blockedX || m.blockedZ) && Math.hypot(m.x - this.pos.x, m.z - this.pos.z) < 0.25 * speed * dt;
     this.pos.x = m.x;
     this.pos.y = m.y;
     this.pos.z = m.z;
