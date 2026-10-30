@@ -16,6 +16,15 @@ command -v nvidia-smi >/dev/null || { echo "No NVIDIA driver found. Install the 
 if ! command -v nvcc >/dev/null; then
   for d in /usr/local/cuda-12.8 /usr/local/cuda; do [ -x "$d/bin/nvcc" ] && export PATH="$d/bin:$PATH" && break; done
 fi
+if ! command -v nvcc >/dev/null; then
+  echo "== CUDA toolkit 12.8 =="
+  . /etc/os-release
+  curl -fsSL -o /tmp/cuda-keyring.deb "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu${VERSION_ID//./}/x86_64/cuda-keyring_1.1-1_all.deb"
+  sudo dpkg -i /tmp/cuda-keyring.deb
+  sudo apt-get update
+  sudo apt-get install -y cuda-toolkit-12-8
+  export PATH="/usr/local/cuda-12.8/bin:$PATH"
+fi
 command -v nvcc >/dev/null || { echo "CUDA toolkit 12.8 (nvcc) is needed: https://developer.nvidia.com/cuda-12-8-0-download-archive"; exit 1; }
 export CUDA_HOME="$(dirname "$(dirname "$(command -v nvcc)")")"
 GPU_ARCH="$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader | head -1)"   # 12.0 on an RTX 5090
@@ -44,6 +53,8 @@ fi
 
 echo "== Python environment =="
 command -v uv >/dev/null || { curl -LsSf https://astral.sh/uv/install.sh | sh; export PATH="$HOME/.local/bin:$PATH"; }
+export UV_SYSTEM_CERTS=1   # trust the OS certificate store, needed behind a TLS-inspecting proxy such as Cloudflare WARP
+export UV_HTTP_TIMEOUT=300 UV_HTTP_RETRIES=10   # the CUDA wheels are large and the connection can be slow
 [ -d "$WORK/env" ] || uv venv --python 3.12 "$WORK/env"
 PY="$WORK/env/bin/python"
 uv pip install --python "$PY" torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
