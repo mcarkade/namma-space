@@ -40,7 +40,19 @@ def ffprobe():
     return find_tool("ffprobe", "NAMMA_FFPROBE")
 
 
-VOCAB_TREE_URL = "https://github.com/colmap/colmap/releases/download/3.11.1/vocab_tree_faiss_flickr100K_words256K.bin"
+VIDEO_EXT = {".mp4", ".mov", ".m4v", ".mkv", ".avi"}
+
+
+def video_inputs(paths):
+    """Video files in filming order (folders expanded), each with its size, so a later run
+    can tell whether the clips changed."""
+    videos = []
+    for v in paths:
+        videos += sorted(p for p in v.iterdir() if p.suffix.lower() in VIDEO_EXT) if v.is_dir() else [v]
+    return [[str(v.resolve()), v.stat().st_size] for v in videos]
+
+
+VOCAB_TREE_URL ="https://github.com/colmap/colmap/releases/download/3.11.1/vocab_tree_faiss_flickr100K_words256K.bin"
 
 
 def vocab_tree():

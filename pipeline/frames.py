@@ -16,9 +16,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from common import ffmpeg, ffprobe, log, write_json
+from common import ffmpeg, ffprobe, log, video_inputs, write_json
 
-VIDEO_EXT = {".mp4", ".mov", ".m4v", ".mkv", ".avi"}
 HDR_TRANSFERS = {"arib-std-b67", "smpte2084"}
 CANDIDATES_PER_WINDOW = 4
 BLUR_WIDTH = 960      # the blur score is measured at this width so its threshold is resolution independent
@@ -139,9 +138,8 @@ def main():
     ap.add_argument("--width", type=int, default=1920, help="frame width in pixels (default 1920)")
     args = ap.parse_args()
 
-    videos = []
-    for v in args.videos:
-        videos += sorted(p for p in v.iterdir() if p.suffix.lower() in VIDEO_EXT) if v.is_dir() else [v]
+    inputs = video_inputs(args.videos)
+    videos = [Path(p) for p, _ in inputs]
     if not videos:
         raise SystemExit("No videos found.")
     args.out.mkdir(parents=True, exist_ok=True)
@@ -155,7 +153,7 @@ def main():
     for clip, a, b in spans:
         log(f"Blurry: clip {clip} from {a // 60:.0f}:{a % 60:04.1f} to {b // 60:.0f}:{b % 60:04.1f}")
     write_json(args.out.parent / "frames.json", {
-        "videos": [str(v) for v in videos], "fps": args.fps, "width": args.width,
+        "videos": inputs, "fps": args.fps, "width": args.width,
         "frames": frames, "blurry_spans": spans})
     log(f"Kept {len(frames)} frames from {len(videos)} clip(s) in {args.out}")
 

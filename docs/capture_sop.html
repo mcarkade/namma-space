@@ -58,8 +58,8 @@
 
 <h2>4  Check before leaving</h2>
 <ul>
-  <li>Check each floor's clip while the next floor is being filmed: copy it to the laptop and run <code>python pipeline/run.py CLIP --id NAME --check</code>.</li>
-  <li>A clip passes when the check reports <b>GOOD</b>: at least 95% of frames placed, in one connected piece. Otherwise it lists clip times; film those parts again as a new clip that starts in a covered area, and check again.</li>
+  <li>Check each floor's clip while the next floor is being filmed: copy it to the laptop and run <code>../work/env/bin/python pipeline/run.py CLIP --id NAME --check</code> in the repository folder.</li>
+  <li>A clip passes when the check reports <b>GOOD</b>: at least 95% of frames placed, in one connected piece, with no blurred or unplaced stretch listed. Otherwise it lists clip times; film those parts again as a new clip that starts in a covered area, and check again.</li>
   <li>Before leaving, run the check once more on all clips together, to confirm that the floors connect.</li>
 </ul>
 

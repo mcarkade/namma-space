@@ -59,7 +59,7 @@
   <tr><td>Movement</td><td>Chest height, half walking speed, and turns only while stepping, taking at least 3 s per quarter turn. Turning on the spot gives no depth.</td></tr>
   <tr><td>Distance</td><td>At least 1 m from whatever fills the view. A blank wall, a door or the floor filling the frame has nothing to match and breaks the walk.</td></tr>
   <tr><td>Rooms and doors</td><td>Two rounds of each room along the walls: one level, one tilted 30° down at the floor and furniture. At every doorway, look through before crossing and look back after. This links the two rooms.</td></tr>
-  <tr><td>Check on site</td><td><code>run.py CLIP --check</code> runs stages 1 and 2 at reduced resolution and lists, by clip and time, any part that is blurred or could not be placed. Those parts are filmed again before leaving.</td></tr>
+  <tr><td>Check on site</td><td><code>run.py CLIP --id NAME --check</code> runs stages 1 and 2 at reduced resolution and lists, by clip and time, any part that is blurred or could not be placed. Those parts are filmed again before leaving.</td></tr>
 </table>
 
 <h2>3  Pipeline design</h2>
@@ -67,10 +67,10 @@
   <tr><th style="width:17%">Stage</th><th>Method</th><th style="width:30%">Why</th></tr>
   <tr><td>1 Frames</td><td>Each video is decoded once. In every 1/6 s window the sharpest frame (variance of the Laplacian) is kept. A no-reference blur score reports any stretch that is still blurred. HDR video is tone-mapped to SDR.</td><td>Skips motion-blurred frames without leaving gaps in the walk.</td></tr>
   <tr><td>2 Camera poses</td><td>COLMAP 4.2: GPU SIFT features, each frame matched to its next 20 frames, and every fifth frame looked up against the whole walk in an image-retrieval index (loop closure). The global mapper solves all poses at once. Image pairs with fewer than 50 verified matches are ignored. Every second placed frame, at most 2,000, is undistorted for training.</td><td>Dense frames keep neighbours overlapping through turns; loop closure stops drift. Weak links were found to bend the whole model, so a real gap is reported instead.</td></tr>
-  <tr><td>3 Align</td><td>Up is the common normal of all the cameras' sideways axes, then refined by a plane fitted to the floor. Floors are found under the camera path and grouped into storeys. Scale comes from the known chest height of the camera. Walls are turned onto the axes.</td><td>A phone video carries no gravity or scale. The sideways axis of a level-held phone stays horizontal however far it tilts up or down.</td></tr>
+  <tr><td>3 Align</td><td>Up is the common normal of all the cameras' sideways axes, then refined by a plane fitted to the floor. Floors are found under the camera path and grouped into storeys. Scale comes from the camera's height above the floor, taken as 1.30 m (chest height, adjustable). Walls are turned onto the axes.</td><td>A phone video carries no gravity or scale. The sideways axis of a level-held phone stays horizontal however far it tilts up or down.</td></tr>
   <tr><td>4 Train</td><td>gsplat 3D Gaussian splatting with MCMC densification (up to 1.5 million Gaussians), anti-aliased rendering, spherical harmonics to degree 3, and a bilateral grid that absorbs exposure and white-balance changes. Every eighth frame is held out and scored with PSNR, SSIM and LPIPS.</td><td>MCMC keeps a fixed Gaussian budget that fits the web limit. Held-out frames measure quality honestly.</td></tr>
-  <tr><td>5 Walkable map</td><td>A 5 cm height grid with one layer per storey. Starting from the floor under every frame, a flood fill spreads to cells with floor beneath them and nothing between ankle and head height. It stays within reach of the walked path, so mirrors and windows cannot extend it. Small enclosed gaps on plain floors are filled.</td><td>Splats have no surfaces to collide with. The walked path is the one place known to be walkable, including every stair.</td></tr>
-  <tr><td>6 Export</td><td>Splats far outside the walkable area are clipped. The scene is written in Spark's compressed SPZ format, and colour detail is reduced if needed to keep it under 80 MB, so the whole site fits one 100 MB upload.</td><td>Fast loading on an ordinary connection.</td></tr>
+  <tr><td>5 Walkable map</td><td>A 5 cm height grid with one layer per storey. Starting from the floor under every frame, a flood fill spreads to cells with floor beneath them and nothing between ankle and head height. It stays within 3 m of the walked path, so reflections and views through windows cannot spread it far. Small enclosed gaps on plain floors are filled.</td><td>Splats have no surfaces to collide with. The walked path is the one place known to be walkable, including every stair.</td></tr>
+  <tr><td>6 Export</td><td>Splats outside a box around the walkable map are clipped. The scene is written in Spark's compressed SPZ format, and colour detail is reduced if needed to keep it under 80 MB, so the whole site fits one 100 MB upload.</td><td>Fast loading on an ordinary connection.</td></tr>
 </table>
 
 <h2>4  Web viewer</h2>
@@ -96,11 +96,11 @@
 
 <h3>Development tests</h3>
 <ul>
-  <li><b>Sample room</b> (209 photographs, RTX 4050 laptop): every photo placed; held-out PSNR 30.3, SSIM 0.924, LPIPS 0.075; 140 fps in the viewer.</li>
+  <li><b>Sample room</b> (209 photographs, RTX 4050 laptop): every photo placed; held-out PSNR 29.2, SSIM 0.913, LPIPS 0.077 (30.3, 0.924, 0.075 after a per-view colour correction); 140 fps in the viewer.</li>
   <li><b>First building capture</b> (10 min, 30 fps): the first version of the pipeline placed only 23% of frames, in 38 pieces, and the model trained on the largest piece was blurred (held-out PSNR 14). We traced this to three causes and fixed each, measuring on a 40 s sample:
     <ul>
       <li>Frames were sampled at 3 per second, which left too little overlap through turns. At 5 per second, 97% of frames were placed, in two pieces split only at a door close-up.</li>
-      <li>Joining the two pieces through the few weak matches at that door bent the whole model. Ignoring image pairs with fewer than 50 matches keeps such a gap open and reports it for re-filming; the affected section's held-out PSNR rose from 13–15 to 20.9 (2,000 training steps).</li>
+      <li>Joining the two pieces through the few weak matches at that door bent the whole model. Ignoring image pairs with fewer than 50 matches keeps such a gap open and reports it for re-filming; the joined model scored held-out PSNR 14.4, the clean section alone 20.9 (both at 2,000 training steps).</li>
       <li>The footage itself had blank walls and a door filling the frame, and it was shot at 30 fps. The procedure in section 2 now rules these out, and the on-site check catches them.</li>
     </ul>
   </li>

@@ -19,7 +19,7 @@ from scipy import ndimage
 
 from common import REPO, log, read_json, write_json
 
-LIMIT = 80 * 1024 * 1024
+LIMIT = 80_000_000
 FLOOR_NAMES = ["Ground floor", "First floor", "Second floor", "Third floor", "Fourth floor"]
 
 
@@ -75,7 +75,7 @@ def main():
 
     for sh in (3, 2, 1, 0):
         info = to_spz(args.splats, out / "scene.spz", sh, clip)
-        log(f"scene.spz with SH degree {sh}: {info['bytes'] / 2**20:.1f} MB, {info['clipped']} splats clipped")
+        log(f"scene.spz with SH degree {sh}: {info['bytes'] / 1e6:.1f} MB, {info['clipped']} splats clipped")
         if info["bytes"] <= LIMIT:
             break
     else:

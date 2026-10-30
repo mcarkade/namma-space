@@ -41,10 +41,10 @@ Follow [docs/capture_sop.html](docs/capture_sop.html) (a two-page PDF is in the 
 |---|---|---|
 | frames | `frames.py` | Decodes each video once and keeps the sharpest frame in every 1/6 s window, tone-mapping HDR if present. Reports any stretch that is still blurred. |
 | sfm | `sfm.py` | COLMAP: GPU SIFT features, sequential matching along the walk, loop closure by image retrieval, camera self-calibration, then the global mapper. Undistorts every second placed frame (at most 2,000) to pinhole cameras for training. |
-| align | `align.py` | Puts the model in metres with +Y up and the floor at 0. Up comes from the camera orientations and is refined by a floor-plane fit. Storeys are found under the camera path, walls are lined up with the axes, and scale comes from the chest-height capture. |
+| align | `align.py` | Puts the model in metres with +Y up and the floor at 0. Up comes from the camera orientations and is refined by a floor-plane fit. Storeys are found under the camera path, walls are lined up with the axes, and scale comes from an assumed 1.30 m camera height (`--camera-height`). |
 | train | `train.py` | gsplat 3D Gaussian splatting: MCMC densification, anti-aliased rasterisation, SH degree 3, and a bilateral grid that absorbs exposure and white-balance changes. Every 8th frame is held out and scored with PSNR, SSIM and LPIPS. |
-| nav | `nav.py` | Builds the walkable map: per-storey 5 cm height grids grown from the walked path over floor splats, stopping at walls and furniture. Bounded to the path, so mirrors and windows cannot leak it. |
-| export | `export.py` | Writes `scene.spz` (Spark's compressed format, clipped to the building, kept under 80 MB so the whole site fits one 100 MB upload), `nav.bin` and `manifest.json` into `viewer/public/scenes/<id>/`. |
+| nav | `nav.py` | Builds the walkable map: per-storey 5 cm height grids grown from the walked path over floor splats, stopping at walls and furniture. Kept within 3 m of the path, so reflections and windows cannot spread it far. |
+| export | `export.py` | Writes `scene.spz` (Spark's compressed format, clipped to a box around the walkable map, kept under 80 MB so the whole site fits one 100 MB upload), `nav.bin` and `manifest.json` into `viewer/public/scenes/<id>/`. |
 
 ## Viewer
 

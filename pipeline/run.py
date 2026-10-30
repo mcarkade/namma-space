@@ -6,8 +6,9 @@
 
 Stages: frames -> sfm -> align -> train -> nav -> export. Each stage writes its
 results under --work (default work/runs/<id>) and is skipped next time if its
-output exists, so an interrupted run carries on where it stopped. --redo STAGE
-reruns that stage and everything after it.
+output exists, so an interrupted run carries on where it stopped. Different
+clips or --fps start again from frames. --redo STAGE reruns that stage and
+everything after it.
 
 --check stops after camera poses at low resolution and reports, by clip and
 time, the parts of the video that are blurry or could not be placed, so they
@@ -18,7 +19,7 @@ import sys
 import time
 from pathlib import Path
 
-from common import REPO, WORK, log, read_json, remove, run
+from common import REPO, WORK, log, read_json, remove, run, video_inputs
 
 PY = sys.executable
 HERE = Path(__file__).resolve().parent
@@ -106,8 +107,14 @@ def main():
     else:
         images = w / "frames"
         # The check samples as densely as the full run, at half the resolution, so it finds the same breaks.
-        stage("frames", args, w / "frames.json",
-              ["frames", *args.videos, "--out", images, "--fps", args.fps, "--width", 960 if args.check else 1920])
+        width = 960 if args.check else 1920
+        old = w / "frames.json"
+        if old.exists() and not args.redo:
+            o = read_json(old)
+            if [o["videos"], o["fps"], o["width"]] != [video_inputs(args.videos), args.fps, width]:
+                log("The clips or settings differ from the last run here, so starting again from frames.")
+                args.redo = "frames"
+        stage("frames", args, old, ["frames", *args.videos, "--out", images, "--fps", args.fps, "--width", width])
     sfm_cmd = ["sfm", "--images", images, "--work", w / "sfm"]
     if args.check:
         sfm_cmd += ["--max-features", 4096]
