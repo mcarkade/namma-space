@@ -1,7 +1,9 @@
 """Stage 3: put the reconstruction in a walkable frame: metres, +Y up, floor at y = 0.
 
-  * Up: the phone is held upright, so the cameras' image "up" directions average
-    to world up. That estimate is then refined with a plane fitted to the floor.
+  * Up: the phone is held level in landscape, so every frame's sideways axis is
+    horizontal however far the phone tilts up or down. World up is the direction
+    at right angles to all of them. That estimate is then refined with a plane
+    fitted to the floor.
   * Floors: under each camera, the floor is the lowest dense surface. The floor
     heights of all cameras cluster into one level per storey; cameras between
     levels are on the stairs.
@@ -38,6 +40,18 @@ def rotation_to_y(u):
         return np.eye(3) if c > 0 else np.diag([1.0, -1.0, -1.0])
     k = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
     return np.eye(3) + k + k @ k / (1 + c)
+
+
+def camera_up(rots):
+    """World up from camera orientations. Sideways axes are horizontal, so up is their common
+    normal. Falls back to the mean image-up direction when the walk hardly turns."""
+    mean_up = unit(-rots[:, 1, :].mean(0))
+    _, s, vt = np.linalg.svd(rots[:, 0, :], full_matrices=False)
+    if s[1] < 0.3 * s[0]:
+        log("The walk hardly turns; taking up from the mean camera direction")
+        return mean_up
+    n = vt[2]
+    return n if n @ mean_up > 0 else -n
 
 
 def local_floors(cams, pts, radius, below):
@@ -96,8 +110,8 @@ def main():
     rots = np.array([im.cam_from_world().rotation.matrix() for im in images])
     pts = np.array([p.xyz for p in rec.points3D.values()])
 
-    # 1. Up from the cameras: image y points down, so world up is -R^T e_y.
-    up = unit(-rots[:, 1, :].mean(0))
+    # 1. Up from the cameras.
+    up = camera_up(rots)
     R = rotation_to_y(up)
     c, p = centers @ R.T, pts @ R.T
 
