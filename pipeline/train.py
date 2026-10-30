@@ -425,9 +425,13 @@ def train(scene, splats, args, device, saved):
             else:
                 corrected = grid(pred, train_index, xy)
                 similarity = ssim(corrected, gt, mask)
+            # On crops, opacity and size penalties only on the Gaussians this crop sees. Adam rescales
+            # even a tiny gradient to a full step, so new Gaussians a crop keeps missing faded out and
+            # the model collapsed. Full images keep the standard penalty on all.
+            seen = info["gaussian_ids"].unique() if args.patch_size else slice(None)
             loss = (0.8 * masked_mean((corrected - gt).abs(), mask) + 0.2 * (1 - similarity)
-                    + 10 * grid.tv_loss(train_index) + 0.01 * splats["opacities"].sigmoid().mean()
-                    + 0.01 * splats["scales"].exp().mean())
+                    + 10 * grid.tv_loss(train_index) + 0.01 * splats["opacities"][seen].sigmoid().mean()
+                    + 0.01 * splats["scales"][seen].exp().mean() / scene.scale)
             if not torch.isfinite(loss):
                 raise FloatingPointError(f"Nonfinite loss at step {step + 1}")
             loss.backward()
@@ -437,8 +441,11 @@ def train(scene, splats, args, device, saved):
             grid_optimizer.step()
             grid_optimizer.zero_grad(set_to_none=True)
             # MCMC must run AFTER Adam. It replaces parameters and optimizer state.
+            # Its position noise is lr * covariance, tuned for a scene normalised to about 1 unit.
+            # Covariance grows with the square of the scene size and means_rate with the size,
+            # so divide by scale**2 to keep the noise the same fraction of the scene in metres.
             strategy.step_post_backward(splats, optimizers, state, step, info,
-                                        lr=means_rate * 0.01 ** ((step + 1) / args.schedule_steps))
+                                        lr=means_rate * 0.01 ** ((step + 1) / args.schedule_steps) / scene.scale ** 2)
             elapsed = previous_time + time.perf_counter() - started
             writer.writerow([step + 1, float(loss.detach()), len(splats["means"]), elapsed])
             if (step + 1) % args.log_every == 0 or step == start:
