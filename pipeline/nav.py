@@ -26,6 +26,7 @@ import cv2
 import numpy as np
 import pycolmap
 from plyfile import PlyData
+from scipy import ndimage
 
 from common import log, read_json, write_json
 
@@ -36,6 +37,7 @@ SAME_SURFACE = 0.5   # heights closer than this in one cell are the same surface
 MAX_LAYERS = 4
 BODY = 0.25          # half-width of the space a walking person occupies (m)
 FLOOR_OPACITY = 0.3  # summed opacity near a height that counts as floor
+MAX_HOLE = 2.0       # enclosed gaps up to this area with nothing standing in them are floor (m2)
 
 
 def load_gaussians(ply, min_opacity, max_size):
@@ -164,19 +166,29 @@ def main():
             if clear_above(rr, cc, nh) and place(rr, cc, nh):
                 queue.append((rr, cc, nh))
 
-    # Close pinholes in each layer where nothing blocks them.
+    # Fill gaps enclosed by walkable floor. Plain or shiny floors leave few Gaussians, and each
+    # gap would act as an invisible wall. A gap is filled cell by cell where nothing stands
+    # between ankle and head height, unless it is large or has a walked surface far below it
+    # (a stairwell opening).
     for L in range(MAX_LAYERS):
         m = ~np.isnan(layers[L])
         if not m.any():
             continue
-        closed = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)).astype(bool)
-        fill = closed & ~m
-        if fill.any():
-            hv = np.where(m, layers[L], 0)
-            avg = cv2.blur(hv, (3, 3)) / np.maximum(cv2.blur(m.astype(np.float32), (3, 3)), 1e-6)
-            for r, c in zip(*np.nonzero(fill)):
-                if clear_above(r, c, avg[r, c]):
-                    layers[L, r, c] = avg[r, c]
+        lab, n = ndimage.label(ndimage.binary_fill_holes(m) & ~m)
+        if not n:
+            continue
+        small = np.r_[False, np.bincount(lab.ravel())[1:] * cell * cell <= MAX_HOLE]
+        _, (ir, ic) = ndimage.distance_transform_edt(~m, return_indices=True)
+        others = np.delete(layers, L, axis=0)
+        filled = 0
+        for r, c in zip(*np.nonzero(small[lab])):
+            h = float(layers[L, ir[r, c], ic[r, c]])
+            if np.any(others[:, r, c] < h - SAME_SURFACE):
+                continue
+            if clear_above(r, c, h):
+                layers[L, r, c] = h
+                filled += 1
+        log(f"Layer {L}: {n} enclosed gaps, {filled} cells filled")
 
     used = [L for L in range(MAX_LAYERS) if (~np.isnan(layers[L])).any()]
     layers = layers[used]

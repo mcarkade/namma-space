@@ -279,7 +279,7 @@ check((await V(page, () => __viewer.state)) === 'playing', 'Resume returns to pl
 // --- noclip (debug)
 await ensurePlaying(page);
 await V(page, () => (__viewer.player.teleport(2.5, 0, 2.0), __viewer.setLook(0, 0)));
-await page.keyboard.press('KeyN');
+await page.keyboard.press('KeyF');
 await sleep(100);
 check(await V(page, () => __viewer.player.noclip), 'N toggles noclip on');
 await page.keyboard.down('KeyW');
@@ -290,8 +290,8 @@ await page.keyboard.up('KeyW');
   check(q.z < 0.0, 'noclip flies through the wall', `z=${q.z.toFixed(2)}`);
 }
 await V(page, () => __viewer.player.teleport(2.5, 0, 2.0));
-await page.keyboard.press('KeyN');
-// (teleport in noclip skips nav; N again re-seats on the floor)
+await page.keyboard.press('KeyF');
+// (teleport in noclip skips nav; F again re-seats on the floor)
 await sleep(200);
 check(!(await V(page, () => __viewer.player.noclip)), 'N toggles noclip off and re-seats on the floor');
 
