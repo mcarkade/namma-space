@@ -47,7 +47,7 @@ def camera_up(rots):
     normal. Falls back to the mean image-up direction when the walk hardly turns."""
     mean_up = unit(-rots[:, 1, :].mean(0))
     _, s, vt = np.linalg.svd(rots[:, 0, :], full_matrices=False)
-    if s[1] < 0.3 * s[0]:
+    if s[1] < 0.1 * s[0]:
         log("The walk hardly turns; taking up from the mean camera direction")
         return mean_up
     n = vt[2]
@@ -55,13 +55,17 @@ def camera_up(rots):
 
 
 def local_floors(cams, pts, radius, below):
-    """Height of the lowest dense surface under each camera (heights are along +Y)."""
+    """Height of the lowest dense surface under each camera (heights are along +Y). A walking
+    camera looks ahead, so where the floor at its feet was never seen the search widens, up to
+    three times the radius, rather than reaching further everywhere and into other storeys."""
     floors = np.full(len(cams), np.nan)
     for i, c in enumerate(cams):
         d2 = (pts[:, 0] - c[0]) ** 2 + (pts[:, 2] - c[2]) ** 2
-        h = pts[(d2 < radius ** 2) & (pts[:, 1] < c[1] - below), 1]
-        if len(h) >= 20:
-            floors[i] = np.percentile(h, 5)
+        for r in (radius, 2 * radius, 3 * radius):
+            h = pts[(d2 < r ** 2) & (pts[:, 1] < c[1] - below), 1]
+            if len(h) >= 20:
+                floors[i] = np.percentile(h, 5)
+                break
     return floors
 
 
@@ -156,8 +160,12 @@ def main():
     Ry = np.array([[np.cos(yaw), 0, np.sin(yaw)], [0, 1, 0], [-np.sin(yaw), 0, np.cos(yaw)]])
     R = Ry @ R
 
-    # 6. Origin under the first frame.
-    first_floor = floors[0] if ok[0] else np.nanmedian(floors)
+    # 6. Origin under the first frame, on the storey level nearest its own floor estimate (one
+    #    camera's estimate can catch a desk top or a reflection in a shiny floor).
+    groups = cluster_levels(floors[ok], 0.5 * unit_h, max(5, int(0.05 * ok.sum()))) or [np.arange(ok.sum())]
+    level_h = np.array([np.median(floors[ok][g]) for g in groups])
+    ref = floors[0] if ok[0] else np.median(floors[ok][max(groups, key=len)])
+    first_floor = float(level_h[np.argmin(np.abs(level_h - ref))])
     start = R @ centers[0]
     origin = np.array([start[0], first_floor, start[2]])
     t = -scale * origin

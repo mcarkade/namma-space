@@ -2,7 +2,7 @@
 
     python pipeline/run.py VIDEO [VIDEO ...] --id home --name "Our home"
     python pipeline/run.py --images FOLDER --id room --name "Test room"
-    python pipeline/run.py VIDEO ... --check     # quick on-site check, about 10 minutes
+    python pipeline/run.py VIDEO ... --check     # quick on-site check, camera poses only
 
 Stages: frames -> sfm -> align -> train -> nav -> export. Each stage writes its
 results under --work (default work/runs/<id>) and is skipped next time if its
@@ -18,11 +18,12 @@ import sys
 import time
 from pathlib import Path
 
-from common import REPO, WORK, log, read_json, run
+from common import REPO, WORK, log, read_json, remove, run
 
 PY = sys.executable
 HERE = Path(__file__).resolve().parent
 STAGES = ["frames", "sfm", "align", "train", "nav", "export"]
+TRAIN_FPS = 3.0   # frames per second of video kept for training; poses use more so neighbours overlap
 
 
 def stage(name, args, done, cmd):
@@ -84,7 +85,7 @@ def main():
     ap.add_argument("--work", type=Path, help="working folder (default work/runs/<id>)")
     ap.add_argument("--check", action="store_true", help="quick on-site check only")
     ap.add_argument("--redo", choices=STAGES, help="rerun this stage and the ones after it")
-    ap.add_argument("--fps", type=float, default=3.0)
+    ap.add_argument("--fps", type=float, default=6.0, help="frames per second of video used for camera poses")
     ap.add_argument("--steps", type=int, default=30000)
     ap.add_argument("--cap-max", type=int, default=1500000, help="Gaussian budget (1.5M for 24 GB, 400k for 6 GB)")
     ap.add_argument("--data-factor", type=int, default=1, help="training image downscale")
@@ -104,12 +105,14 @@ def main():
         images = args.images
     else:
         images = w / "frames"
-        fps, width = (1.0, 960) if args.check else (args.fps, 1920)
+        # The check samples as densely as the full run, at half the resolution, so it finds the same breaks.
         stage("frames", args, w / "frames.json",
-              ["frames", *args.videos, "--out", images, "--fps", fps, "--width", width])
+              ["frames", *args.videos, "--out", images, "--fps", args.fps, "--width", 960 if args.check else 1920])
     sfm_cmd = ["sfm", "--images", images, "--work", w / "sfm"]
     if args.check:
-        sfm_cmd += ["--overlap", 10, "--loop-every", 10, "--max-features", 4096]
+        sfm_cmd += ["--max-features", 4096]
+    elif not args.images:
+        sfm_cmd += ["--train-every", max(1, round(args.fps / TRAIN_FPS))]
     stage("sfm", args, w / "sfm" / "sfm_report.json", sfm_cmd)
     if args.check:
         check_report(w)
@@ -120,7 +123,9 @@ def main():
     train = w / "train"
     train_cmd = ["train", "--scene", scene, "--out", train, "--steps", args.steps,
                  "--cap-max", args.cap_max, "--data-factor", args.data_factor, "--lpips", "download"]
-    if (train / "checkpoint.pt").exists() and not (train / "point_cloud.ply").exists():
+    if args.ran or args.redo in STAGES[:STAGES.index("train") + 1]:
+        remove(train)   # an earlier stage changed, so old training output no longer matches
+    elif (train / "checkpoint.pt").exists() and not (train / "point_cloud.ply").exists():
         train_cmd += ["--resume", train / "checkpoint.pt"]
     stage("train", args, train / "point_cloud.ply", train_cmd)
     stage("nav", args, w / "nav" / "nav.json",

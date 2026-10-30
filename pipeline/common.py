@@ -40,6 +40,26 @@ def ffprobe():
     return find_tool("ffprobe", "NAMMA_FFPROBE")
 
 
+VOCAB_TREE_URL = "https://github.com/colmap/colmap/releases/download/3.11.1/vocab_tree_faiss_flickr100K_words256K.bin"
+
+
+def vocab_tree():
+    """COLMAP's image-retrieval index, used to find revisited places. Downloaded once into
+    work/cache/colmap (setup does this). Returns None if it cannot be had."""
+    path = Path(os.environ.get("NAMMA_VOCAB_TREE", WORK / "cache" / "colmap" / Path(VOCAB_TREE_URL).name))
+    if not path.exists():
+        import urllib.request
+        log(f"Downloading the image-retrieval index to {path}")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            urllib.request.urlretrieve(VOCAB_TREE_URL, path.with_suffix(".part"))
+            path.with_suffix(".part").rename(path)
+        except OSError as e:
+            log(f"WARNING: could not download it ({e}). Download {VOCAB_TREE_URL} to {path} by hand.")
+            return None
+    return path
+
+
 def model_dir():
     """Folder holding aliked-n16rot.onnx, aliked-n32.onnx and aliked-lightglue.onnx."""
     return Path(os.environ.get("NAMMA_MODELS", WORK / "colmap-models"))

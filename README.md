@@ -20,9 +20,10 @@ cd viewer && npm run dev                     # open http://127.0.0.1:5173/?scene
 ../work/env/bin/python pipeline/run.py test/sample_clip.mp4 --id sample --name "Sample" --steps 7000
 ```
 
-**On site, right after filming** (about 10 minutes), check the video before leaving:
+**On site**, check each clip right after filming it, then all clips together before leaving:
 
 ```bash
+../work/env/bin/python pipeline/run.py ~/capture/IMG_0001.MOV --id floor1 --check
 ../work/env/bin/python pipeline/run.py ~/capture/*.MOV --id home --check
 ```
 
@@ -30,7 +31,7 @@ It lists, by clip and time, any part that is blurred or could not be placed, so 
 
 ## How to film
 
-Follow [docs/capture_sop.html](docs/capture_sop.html) (a one-page PDF is in the submission folder). In short: lights on, nobody walking through, 4K 60 fps on the 1× lens, exposure locked. Walk slowly at chest height and never turn on the spot. Go round each room twice, go down and back along corridors, take the stairs slowly, and finish where you started.
+Follow [docs/capture_sop.html](docs/capture_sop.html) (a two-page PDF is in the submission folder). In short: 4K 60 fps on the 1× lens, exposure locked on a typical view. Walk slowly at chest height, stay at least 1 m from whatever fills the view, and turn only while stepping. Go round each room twice, look through each doorway before and after crossing it, take the stairs slowly, film one clip per floor, and finish where you started.
 
 ## Pipeline
 
@@ -38,8 +39,8 @@ Follow [docs/capture_sop.html](docs/capture_sop.html) (a one-page PDF is in the 
 
 | Stage | File | What it does |
 |---|---|---|
-| frames | `frames.py` | Decodes each video once and keeps the sharpest frame in every 1/3 s window, tone-mapping HDR if present. Reports any stretch that is still blurred. |
-| sfm | `sfm.py` | COLMAP: GPU SIFT features, sequential matching along the walk, loop-closure matching between keyframes, camera self-calibration, then the global mapper. Undistorts to pinhole cameras. |
+| frames | `frames.py` | Decodes each video once and keeps the sharpest frame in every 1/6 s window, tone-mapping HDR if present. Reports any stretch that is still blurred. |
+| sfm | `sfm.py` | COLMAP: GPU SIFT features, sequential matching along the walk, loop closure by image retrieval, camera self-calibration, then the global mapper. Undistorts every second placed frame (at most 2,000) to pinhole cameras for training. |
 | align | `align.py` | Puts the model in metres with +Y up and the floor at 0. Up comes from the camera orientations and is refined by a floor-plane fit. Storeys are found under the camera path, walls are lined up with the axes, and scale comes from the chest-height capture. |
 | train | `train.py` | gsplat 3D Gaussian splatting: MCMC densification, anti-aliased rasterisation, SH degree 3, and a bilateral grid that absorbs exposure and white-balance changes. Every 8th frame is held out and scored with PSNR, SSIM and LPIPS. |
 | nav | `nav.py` | Builds the walkable map: per-storey 5 cm height grids grown from the walked path over floor splats, stopping at walls and furniture. Bounded to the path, so mirrors and windows cannot leak it. |

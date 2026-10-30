@@ -67,6 +67,9 @@ if ! "$PY" -c "from gsplat import csrc" 2>/dev/null; then   # the compiled CUDA 
 fi
 "$PY" -c "import torch, gsplat; print('torch', torch.__version__, 'CUDA', torch.cuda.is_available(), torch.cuda.get_device_name(0)); print('gsplat', gsplat.__version__)"
 
+echo "== Image-retrieval index for loop closure =="
+(cd "$REPO/pipeline" && "$PY" -c "from common import vocab_tree; import sys; sys.exit(vocab_tree() is None)")
+
 echo "== Viewer =="
 (cd "$REPO/viewer" && npm ci)
 

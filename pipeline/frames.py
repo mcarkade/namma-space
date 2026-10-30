@@ -135,7 +135,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("videos", nargs="+", type=Path, help="video files or a folder of videos, in filming order")
     ap.add_argument("--out", type=Path, required=True, help="output folder for frames")
-    ap.add_argument("--fps", type=float, default=3.0, help="frames kept per second of video (default 3)")
+    ap.add_argument("--fps", type=float, default=6.0, help="frames kept per second of video (default 6)")
     ap.add_argument("--width", type=int, default=1920, help="frame width in pixels (default 1920)")
     args = ap.parse_args()
 

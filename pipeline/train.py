@@ -107,6 +107,8 @@ class Scene:
             if camera.model_name != "PINHOLE":
                 raise ValueError(f"{image.name}: expected undistorted PINHOLE, got {camera.model_name}")
             path = root / "images" / image.name
+            if not path.exists():   # sfm undistorts only a thinned set of the placed frames
+                continue
             rgb = cv2.imread(str(path), cv2.IMREAD_COLOR)
             if rgb is None:
                 raise FileNotFoundError(path)

@@ -7,50 +7,65 @@
   @page { size: A4; margin: 14mm 16mm 16mm 16mm; }
   :root { --ink:#1b2430; --muted:#5b6675; --rule:#c9ced6; --accent:#0f6e74; --soft:#eef3f4; }
   html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { margin:0; font-family:"Segoe UI", Arial, sans-serif; font-size:10.4pt; line-height:1.45; color:var(--ink); }
-  h1 { font-size:20pt; margin:0 0 2pt; font-weight:650; }
-  h2 { font-size:12.5pt; margin:11pt 0 4pt; font-weight:650; color:var(--accent); border-bottom:0.8pt solid var(--rule); padding-bottom:2pt; }
+  body { margin:0; font-family:"Segoe UI", Arial, sans-serif; font-size:10.2pt; line-height:1.42; color:var(--ink); }
+  h1 { font-size:19pt; margin:0 0 2pt; font-weight:650; }
+  h2 { font-size:12.2pt; margin:10pt 0 4pt; font-weight:650; color:var(--accent); border-bottom:0.8pt solid var(--rule); padding-bottom:2pt; }
   p { margin:0 0 5pt; }
   ol, ul { margin:0 0 5pt; padding-left:17pt; }
-  li { margin:0 0 3.5pt; }
+  li { margin:0 0 3pt; }
   .sub { color:var(--muted); margin:0 0 4pt; }
-  figure { margin:4pt 0 6pt; }
+  figure { margin:4pt 0 6pt; break-inside:avoid; }
   figure img { width:100%; display:block; }
+  table { border-collapse:collapse; width:100%; margin:2pt 0 6pt; }
+  td { border:0.6pt solid var(--rule); padding:3pt 6pt; vertical-align:top; }
+  td:first-child { width:28%; font-weight:600; background:var(--soft); }
+  code { font-family:Consolas, monospace; font-size:9.4pt; background:var(--soft); padding:0 3pt; }
 </style>
 </head>
 <body>
-<h1>How to film the space</h1>
-<p class="sub">One phone, one continuous video, about 15 minutes. Team mcarkade, Namma Space 2026.</p>
+<h1>Capture procedure</h1>
+<p class="sub">Namma Space, team mcarkade. One phone, video only. A two-floor building takes about 20 minutes to film.</p>
 
-<h2>1  Get ready</h2>
+<h2>1  Plan the route</h2>
 <ul>
-  <li>Switch on every light, switch off ceiling fans and open the doors on your route. Nobody should walk through while you film.</li>
-  <li>Charge the phone fully and free at least <b>15 GB</b>. Fifteen minutes of 4K video takes 6 to 12 GB.</li>
-  <li>Phone: video at <b>4K, 60 fps</b>, main <b>1×</b> lens, held <b>landscape</b>. Turn <b>HDR video off</b>, and turn off <b>Action mode</b> or <b>Super steady</b> if your phone has it. On an iPhone, also turn <b>Auto FPS off</b> (Settings → Camera → Record Video).</li>
-  <li>Point at a plain wall and <b>long-press until "AE/AF lock" appears</b> (on Android, until a lock icon appears). This stops the brightness changing as you walk.</li>
+  <li>Cover <b>at least two floors</b> joined by stairs, with the corridors and several rooms on each floor.</li>
+  <li>Sketch a rough plan and number the order: corridor, each room, stairs, the next floor, then back to the start.</li>
+  <li>Film when the area is quiet. Switch on every light, switch off ceiling fans and open every door on the route.</li>
 </ul>
-
-<h2>2  Film (one recording, kept running)</h2>
 <figure><img src="fig/route.svg" alt="Capture route"></figure>
+
+<h2>2  Set up the phone</h2>
+<table>
+  <tr><td>Video</td><td>4K at <b>60 fps</b>, main 1× lens, held <b>landscape</b>. Free at least 15 GB and charge fully.</td></tr>
+  <tr><td>Turn off</td><td>HDR video, Action mode or Super steady, and on an iPhone, Auto FPS. On an iPhone, turn on Lock Camera so the lens does not switch.</td></tr>
+  <tr><td>Exposure</td><td>Point at a typical view of the room (furniture and floor, not a window or a white wall) and long-press until <b>AE/AF lock</b> appears. Lock again at the start of every clip.</td></tr>
+</table>
+
+<h2>3  Film</h2>
+<figure><img src="fig/rules.svg" alt="Filming rules"></figure>
 <ol>
-  <li>Hold the phone at <b>chest height</b> and walk at <b>half your normal speed</b>.</li>
-  <li><b>Never turn on the spot.</b> Keep stepping while you turn. Depth comes from the camera moving.</li>
-  <li><b>Rooms:</b> walk around each room twice along the walls, facing into the room. First round tilted <b>up a little</b>, so the top of the walls and the ceiling are in view. Second round tilted <b>down</b> at the floor and furniture.</li>
-  <li><b>Corridors:</b> walk down and back, with the phone turned halfway toward the side wall.</li>
-  <li><b>Stairs:</b> slowly, filming the steps and both landings.</li>
-  <li><b>Mirrors and big windows:</b> walk past them at an angle. Do not stop and film them straight on.</li>
+  <li>Hold the phone at chest height and walk at <b>half your normal speed</b>.</li>
+  <li>Keep <b>at least 1 m</b> between the phone and whatever fills the view. A blank wall, a door or the floor must never fill the frame; near one, turn to look along it or back into the room.</li>
+  <li><b>Turn only while stepping</b>, taking at least 3 seconds for a quarter turn.</li>
+  <li><b>Rooms:</b> go round twice along the walls, facing into the room. First round level, second round tilted down about 30° at the floor and furniture. Where furniture repeats (rows of desks), keep a distinctive feature such as a board, window or door in view.</li>
+  <li><b>Doorways:</b> stop 1 m before the door and look into the next room for 2 seconds, walk through, then turn and look back at the doorway.</li>
+  <li><b>Corridors:</b> down one side and back along the other, with the phone turned halfway toward the side wall.</li>
+  <li><b>Stairs:</b> one step at a time, facing the direction you are walking. Turn on the landings while stepping.</li>
+  <li><b>Glass, mirrors and shiny floors:</b> pass them at an angle and do not stop in front of them. If people walk into view, keep going.</li>
+  <li><b>Clips:</b> one clip per floor. Start each new clip looking at a place the last clip already covered. If something goes wrong, stop, go back to a filmed spot and start a new clip there.</li>
   <li><b>Finish where you started</b>, looking at the same view.</li>
-  <li><b>If something goes wrong</b> (someone walks in, the phone slips, a call comes in): stop, walk back to a spot you already filmed, start a new recording there and carry on. Keep every clip.</li>
 </ol>
 
-<h2>3  Check before you leave</h2>
+<h2>4  Check before leaving</h2>
 <ul>
-  <li>Play every clip back at 2× speed. If a part is blurry, too dark or jumps, film that room again as a new clip that starts in a spot you already filmed.</li>
+  <li>Check each floor's clip while the next floor is being filmed: copy it to the laptop and run <code>python pipeline/run.py CLIP --id NAME --check</code>.</li>
+  <li>A clip passes when the check reports <b>GOOD</b>: at least 95% of frames placed, in one connected piece. Otherwise it lists clip times; film those parts again as a new clip that starts in a covered area, and check again.</li>
+  <li>Before leaving, run the check once more on all clips together, to confirm that the floors connect.</li>
 </ul>
 
-<h2>4  Send it</h2>
+<h2>5  Hand over</h2>
 <ul>
-  <li>Copy the <b>original</b> files with a cable, a pen drive or Google Drive. Never use WhatsApp or Telegram, because they ruin the quality. On an iPhone, first set Settings → Photos → Transfer to Mac or PC → Keep Originals.</li>
+  <li>Copy the <b>original</b> files by cable, pen drive or Google Drive, never through WhatsApp or Telegram. On an iPhone, first set Settings → Photos → Transfer to Mac or PC → Keep Originals.</li>
 </ul>
 </body>
 </html>
