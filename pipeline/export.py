@@ -75,7 +75,8 @@ def main():
 
     for sh in (3, 2, 1, 0):
         info = to_spz(args.splats, out / "scene.spz", sh, clip)
-        log(f"scene.spz with SH degree {sh}: {info['bytes'] / 1e6:.1f} MB, {info['clipped']} splats clipped")
+        log(f"scene.spz with SH degree {sh}: {info['bytes'] / 1e6:.1f} MB, "
+            f"{info['splats']:,} splats retained, {info['clipped']} splats clipped")
         if info["bytes"] <= LIMIT:
             break
     else:

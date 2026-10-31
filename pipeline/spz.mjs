@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { gunzipSync } from "node:zlib";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const sparkPath = resolve(here, "../viewer/node_modules/@sparkjsdev/spark/dist/spark.module.js");
@@ -24,5 +25,10 @@ if (clip) {
   options.clipXyz = { min: v.slice(0, 3), max: v.slice(3, 6) };
 }
 const { fileBytes, clippedCount } = await transcodeSpz(options);
+const header = gunzipSync(fileBytes);
+const numSplats = header.readUInt32LE(8);
+if (numSplats === 0) {
+  throw new Error("Empty SPZ export: no splats survive opacity filtering and clipping. Inspect the trained geometry before publishing.");
+}
 writeFileSync(output, fileBytes);
-console.log(JSON.stringify({ bytes: fileBytes.length, clipped: clippedCount }));
+console.log(JSON.stringify({ bytes: fileBytes.length, splats: numSplats, clipped: clippedCount }));
