@@ -97,10 +97,11 @@
 <h3>Development tests</h3>
 <ul>
   <li><b>Sample room</b> (209 photographs, RTX 4050 laptop): every photo placed; held-out PSNR 29.2, SSIM 0.913, LPIPS 0.077 (30.3, 0.924, 0.075 after a per-view colour correction); 140 fps in the viewer.</li>
-  <li><b>First building capture</b> (10 min, 30 fps): the first version of the pipeline placed only 23% of frames, in 38 pieces, and the model trained on the largest piece was blurred (held-out PSNR 14). We traced this to three causes and fixed each, measuring on a 40 s sample:
+  <li><b>First building capture</b> (10 min, 30 fps): the first version of the pipeline placed only 23% of frames, in 38 pieces, and the model trained on the largest piece was blurred (held-out PSNR 14). We traced this to four causes and fixed each, measuring on a 40 s sample:
     <ul>
       <li>Frames were sampled at 3 per second, which left too little overlap through turns. At 5 per second, 97% of frames were placed, in two pieces split only at a door close-up.</li>
       <li>Joining the two pieces through the few weak matches at that door bent the whole model. Ignoring image pairs with fewer than 50 matches keeps such a gap open and reports it for re-filming; the joined model scored held-out PSNR 14.4, the clean section alone 20.9 (both at 2,000 training steps).</li>
+      <li>Long training runs diverged. The MCMC method moves faint Gaussians with random noise tuned for a scene about one unit across. Our scenes stay in metres, so the noise grew with the square of the building's size and scattered the Gaussians. With the noise scaled to the scene, the clean section trained for 30,000 steps reached held-out PSNR 31.5, SSIM 0.981 and LPIPS 0.033, up from PSNR 15.0. Held-out frames lie between training frames of the same walk, so this is easier than a separate path.</li>
       <li>The footage itself had blank walls and a door filling the frame, and it was shot at 30 fps. The procedure in section 2 now rules these out, and the on-site check catches them.</li>
     </ul>
   </li>

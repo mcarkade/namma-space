@@ -1,10 +1,14 @@
 [
   {
+    "id": "classroom",
+    "name": "Classroom (first capture)"
+  },
+  {
     "id": "room",
-    "name": "Test room (Mip-NeRF 360)"
+    "name": "Sample room (Mip-NeRF 360 dataset)"
   },
   {
     "id": "test-house",
-    "name": "Test house"
+    "name": "Two-floor test (synthetic)"
   }
 ]
