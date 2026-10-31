@@ -44,28 +44,40 @@ def fmt(t):
     return f"{int(t // 60)}:{t % 60:04.1f}"
 
 
-def check_report(work):
-    frames = read_json(work / "frames.json")
-    sfm = read_json(work / "sfm" / "sfm_report.json")
-    by_name = {f["name"]: f for f in frames["frames"]}
-    lost = sorted((by_name[n]["clip"], by_name[n]["time"]) for n in sfm["unregistered"] if n in by_name)
-    spans, cur = [], None
-    for clip, t in lost:
+def spans(names, by_name):
+    """Frame names -> [clip, start, end] stretches, splitting where frames are more than 3 s apart."""
+    out, cur = [], None
+    for clip, t in sorted((by_name[n]["clip"], by_name[n]["time"]) for n in names if n in by_name):
         if cur and cur[0] == clip and t - cur[2] <= 3.0:
             cur[2] = t
         else:
             if cur:
-                spans.append(cur)
+                out.append(cur)
             cur = [clip, t, t]
-    if cur:
-        spans.append(cur)
+    return out + [cur] if cur else out
+
+
+def check_report(work):
+    frames = read_json(work / "frames.json")
+    sfm = read_json(work / "sfm" / "sfm_report.json")
+    by_name = {f["name"]: f for f in frames["frames"]}
+    if "other_pieces" in sfm:
+        others = sfm["other_pieces"]
+    else:   # report from before pieces were recorded: read them from the models
+        from sfm import pieces
+        others = [names for _, names in pieces(work / "sfm" / "sparse")[1:]]
+    elsewhere = {n for piece in others for n in piece}
     print("\n================ ON-SITE CHECK ================")
-    print(f"Placed {sfm['registered']} of {sfm['images']} frames ({100 * sfm['registered_fraction']:.0f}%).")
+    print(f"Placed {sfm['registered']} of {sfm['images']} frames ({100 * sfm['registered_fraction']:.0f}%) in the main walk.")
     problems = 0
     if sfm["models"] > 1:
-        print(f"! The walk broke into {sfm['models']} pieces that do not connect. Re-film the joins below.")
+        print(f"! The walk broke into {sfm['models']} pieces that do not connect.")
         problems += 1
-    for clip, a, b in spans:
+    for i, piece in enumerate(others, 2):
+        parts = ", ".join(f"clip {c} {fmt(a)}-{fmt(b)}" for c, a, b in spans(piece, by_name))
+        print(f"! Piece {i} ({len(piece)} frames: {parts}) is not joined to the main walk. "
+              f"Film a slow join from it into an area of the main walk.")
+    for clip, a, b in spans([n for n in sfm["unregistered"] if n not in elsewhere], by_name):
         if b - a >= 1.0:
             print(f"! Clip {clip}, {fmt(a)} to {fmt(b)}: could not be placed. Film that area again, slower.")
             problems += 1
@@ -109,8 +121,9 @@ def main():
         # The check samples as densely as the full run, at half the resolution, so it finds the same breaks.
         width = 960 if args.check else 1920
         old = w / "frames.json"
-        if old.exists() and not args.redo:
-            o = read_json(old)
+        o = read_json(old) if old.exists() and not args.redo else None
+        # Runs made before clip sizes were recorded list plain paths; those are not compared.
+        if o and o["videos"] and isinstance(o["videos"][0], list):
             if [o["videos"], o["fps"], o["width"]] != [video_inputs(args.videos), args.fps, width]:
                 log("The clips or settings differ from the last run here, so starting again from frames.")
                 args.redo = "frames"

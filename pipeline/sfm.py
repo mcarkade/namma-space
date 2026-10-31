@@ -35,15 +35,13 @@ def write_loop_pairs(names, every, min_gap, path):
     return len(keys), len(pairs)
 
 
-def largest_model(sparse_dir):
-    best, best_n = None, -1
-    for d in sorted(p for p in sparse_dir.iterdir() if p.is_dir()):
-        n = pycolmap.Reconstruction(d).num_reg_images()
-        if n > best_n:
-            best, best_n = d, n
-    if best is None:
+def pieces(sparse_dir):
+    """Every reconstructed piece as (folder, frame names), largest first."""
+    found = [(d, sorted(im.name for im in pycolmap.Reconstruction(d).images.values()))
+             for d in sorted(p for p in sparse_dir.iterdir() if p.is_dir())]
+    if not found:
         raise SystemExit("COLMAP did not reconstruct anything. Check that the frames overlap and are sharp.")
-    return best, best_n
+    return sorted(found, key=lambda p: -len(p[1]))
 
 
 def main():
@@ -94,10 +92,11 @@ def main():
     sparse.mkdir()
     run([c, "global_mapper", "--database_path", db, "--image_path", args.images, "--output_path", sparse,
          "--GlobalMapper.min_num_matches", MIN_MATCHES], logf)
-    model, n_reg = largest_model(sparse)
+    found = pieces(sparse)
+    model, registered = found[0][0], set(found[0][1])
+    n_reg = len(registered)
     rec = pycolmap.Reconstruction(model)
 
-    registered = {im.name for im in rec.images.values()}
     every = max(args.train_every, math.ceil(n_reg / args.train_max))
     train = sorted(registered)[::every]
     (w / "train_list.txt").write_text("\n".join(train) + "\n", encoding="utf-8")
@@ -108,7 +107,8 @@ def main():
     missing = [n for n in names if n not in registered]
     report = {
         "images": len(names), "registered": n_reg, "registered_fraction": round(n_reg / len(names), 4),
-        "models": len([p for p in sparse.iterdir() if p.is_dir()]),
+        "models": len(found),
+        "other_pieces": [p[1] for p in found[1:]],   # frames placed only in a smaller piece
         "points": rec.num_points3D(),
         "mean_reprojection_error_px": round(rec.compute_mean_reprojection_error(), 3),
         "mean_track_length": round(rec.compute_mean_track_length(), 2),
