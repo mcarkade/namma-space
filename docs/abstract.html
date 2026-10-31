@@ -68,7 +68,7 @@
   <tr><td>1 Prepare</td><td>Photos (JPEG or HEIC) are turned upright and resized to 1920 px in capture order, keeping the focal length from EXIF. Photos taken with another lens, zoom or orientation are left out and listed. Each photo gets a no-reference blur score.</td><td>COLMAP then treats all photos as one camera and starts from the right focal length.</td></tr>
   <tr><td>2 Camera poses</td><td>COLMAP 4.2: GPU SIFT, every photo matched against every other (up to 1,000), one shared self-calibrated camera, global mapper. Cameras placed far from all others are removed: a capture is a walk, so each camera has neighbours within a few steps.</td><td>Exhaustive matching is COLMAP's recommendation for a few hundred images. One misplaced photo made a house look hundreds of times larger and broke training (section 5).</td></tr>
   <tr><td>3 Align</td><td>Up is the common normal of the cameras' sideways axes, refined by a plane fitted to the floor. Floors under the camera path are grouped into storeys. Scale comes from the measured camera height. Walls are turned onto the axes.</td><td>Photos carry no gravity or scale. The sideways axis of a phone held level stays horizontal however far it tilts.</td></tr>
-  <tr><td>4 Train</td><td>gsplat 3D Gaussian splatting: MCMC densification up to 1.5 million Gaussians, anti-aliased rendering, spherical harmonics to degree 3, a bilateral grid for exposure differences between photos. Every eighth photo is held out and scored with PSNR, SSIM and LPIPS. Training stops itself if the model collapses.</td><td>A fixed Gaussian budget fits the browser. Held-out photos measure quality honestly.</td></tr>
+  <tr><td>4 Train</td><td>gsplat 3D Gaussian splatting: MCMC densification up to 1.5 million Gaussians, anti-aliased rendering, spherical harmonics to degree 3. Every eighth photo is held out and scored with PSNR, SSIM and LPIPS. Training stops itself if the model collapses.</td><td>A fixed Gaussian budget fits the browser. Held-out photos measure quality honestly.</td></tr>
   <tr><td>5 Walkable map</td><td>A 5 cm height grid per storey. From the floor under every camera, a flood fill spreads over cells with floor beneath and nothing between ankle and head height, within 3 m of the camera path.</td><td>Splats have no surfaces to collide with. Where the photographer walked is known to be walkable, including stairs.</td></tr>
   <tr><td>6 Export</td><td>Splats outside a box around the walkable map are clipped and written in Spark's compressed SPZ format, kept under 80 MB. An empty export is an error.</td><td>Fast loading on an ordinary connection.</td></tr>
 </table>
@@ -97,7 +97,7 @@
 <table>
   <tr><th>Measure</th><th class="n">Ours</th><th class="n">Published 3DGS</th></tr>
   <tr><td>Photos placed in one model</td><td class="n">262 of 263</td><td class="n">—</td></tr>
-  <tr><td>Held-out PSNR / SSIM (every 8th photo)</td><td class="n">26.60 / 0.871</td><td class="n">28.77 / 0.899</td></tr>
+  <tr><td>Held-out PSNR / SSIM (every 8th photo)</td><td class="n">28.55 / 0.884</td><td class="n">28.77 / 0.899</td></tr>
   <tr><td>Gaussians</td><td class="n">1.0 million</td><td class="n">about 2.7 million</td></tr>
   <tr><td>Browser frame rate (RTX 4050 laptop)</td><td class="n">144 fps</td><td class="n">—</td></tr>
 </table>
@@ -116,7 +116,7 @@
 <p>The walkable map already holds what Round 2 needs: points of interest are positions on it, search is a lookup over named points, and paths are shortest routes over its cells, across storeys by the stairs. For Round 3 the procedure, the on-site check and the one-command pipeline are built for capturing an unfamiliar building in a single day.</p>
 
 <h2>7  Credits</h2>
-<p>COLMAP (BSD-3-Clause), gsplat (Apache-2.0; <code>train.py</code> adapts its examples), Spark (MIT), three.js (MIT), PyTorch, NumPy, SciPy, OpenCV, Pillow, pycolmap, plyfile, torchmetrics, FFmpeg. Methods: 3D Gaussian Splatting (Kerbl et al., 2023); 3DGS as MCMC (Kheradmand et al., 2024); bilateral grids for appearance (Wang et al., 2024); Crété-Roffet blur metric (2007). Test data: Deep Blending (Hedman et al., 2018).</p>
+<p>COLMAP (BSD-3-Clause), gsplat (Apache-2.0; <code>train.py</code> adapts its examples), Spark (MIT), three.js (MIT), PyTorch, NumPy, SciPy, OpenCV, Pillow, pycolmap, plyfile, torchmetrics, FFmpeg. Methods: 3D Gaussian Splatting (Kerbl et al., 2023); 3DGS as MCMC (Kheradmand et al., 2024); Crété-Roffet blur metric (2007). Test data: Deep Blending (Hedman et al., 2018).</p>
 
 </body>
 </html>
