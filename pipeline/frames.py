@@ -116,46 +116,59 @@ def extract_clip(video, clip, out_dir, fps, width):
     return kept
 
 
-def photo_optics(image):
-    """Camera model, lens, focal length and 35 mm equivalent (changes with digital zoom) from EXIF."""
-    exif = image.getexif()
+def photo_camera(im):
+    """What must match across photos: camera, lens, focal length, 35 mm equivalent (changes with
+    digital zoom) and the displayed size (changes when the phone is held the other way round)."""
+    exif = im.getexif()
     tags = dict(exif)
     tags.update(exif.get_ifd(0x8769))
-    return tuple(str(tags.get(k, "?")) for k in (272, 42036, 37386, 41989))
+    w, h = im.size
+    if exif.get(0x0112, 1) in (5, 6, 7, 8):   # EXIF orientation: displayed rotated by 90 degrees
+        w, h = h, w
+    return tuple(str(tags.get(k, "?")) for k in (272, 42036, 37386, 41989)) + (f"{w}x{h}",)
 
 
 def extract_photos(files, out_dir, width):
-    """Copy photos to frames: one size, landscape, in capture order (file names sort in order on phones).
-    The sensor's own orientation is kept, ignoring the EXIF rotation flag, so photos taken upright and
-    sideways stay the same camera for COLMAP; the align stage finds up from the cameras."""
-    from PIL import Image
+    """Copy photos to frames, upright as displayed, in capture order (phone file names sort in order).
+    COLMAP treats them as one camera and the align stage finds up from the cameras' sideways axes, so
+    only the largest group taken with the same lens, zoom and way round is used; others are listed."""
+    from PIL import Image, ImageOps
     try:
         from pillow_heif import register_heif_opener
         register_heif_opener()
     except ImportError:
         if any(f.suffix.lower() in {".heic", ".heif"} for f in files):
             raise SystemExit("HEIC photos need pillow-heif (pip install pillow-heif), or set the iPhone to Most Compatible.")
-    kept, optics, sizes = [], {}, {}
-    for i, f in enumerate(files):
+    groups = {}
+    for f in files:
         with Image.open(f) as im:
-            optics.setdefault(photo_optics(im), []).append(f.name)
-            rgb = im.convert("RGB")
-        if rgb.height > rgb.width:   # HEIC decoders apply the rotation; undo it so all photos match
-            rgb = rgb.rotate(90, expand=True)
-        sizes.setdefault(rgb.size, []).append(f.name)
+            groups.setdefault(photo_camera(im), []).append(f)
+    camera, use = max(groups.items(), key=lambda g: len(g[1]))
+    for other, left in groups.items():
+        if other != camera:
+            log(f"WARNING: left out {len(left)} photos taken differently ({', '.join(other)}): "
+                f"{', '.join(f.name for f in left[:10])}{' ...' if len(left) > 10 else ''}")
+    use = set(use)
+    kept = []
+    for f in (f for f in files if f in use):
+        with Image.open(f) as im:
+            rgb = ImageOps.exif_transpose(im).convert("RGB")
+            # Keep camera and focal length so COLMAP starts from the right focal length; drop the rest.
+            old, exif = im.getexif(), Image.Exif()
+            for tag in (271, 272):
+                if tag in old:
+                    exif[tag] = old[tag]
+            for tag, value in old.get_ifd(0x8769).items():
+                if tag in (37386, 41989, 42036):
+                    exif.get_ifd(0x8769)[tag] = value
         w = min(width, rgb.width)
         rgb = rgb.resize((w, round(rgb.height * w / rgb.width / 2) * 2), Image.Resampling.LANCZOS)
-        name = f"p_{i:05d}.jpg"
-        rgb.save(out_dir / name, quality=95)
-        kept.append({"name": name, "clip": 1, "time": i, "source": f.name,
+        name = f"p_{len(kept):05d}.jpg"
+        rgb.save(out_dir / name, quality=95, exif=exif)
+        kept.append({"name": name, "clip": 1, "time": len(kept), "source": f.name,
                      "blur": round(blur_score(np.asarray(rgb)), 3)})
-    for what, groups in (("lens or zoom", optics), ("picture size", sizes)):
-        if len(groups) > 1:
-            detail = "; ".join(f"{k}: {len(v)} photos, e.g. {v[0]}" for k, v in groups.items())
-            raise SystemExit(f"The photos differ in {what} ({detail}). All photos must use one lens, no zoom "
-                             f"and one size. Remove the odd ones or retake them.")
-    model, lens = next(iter(optics))[:2]
-    log(f"Prepared {len(kept)} photos at {w}x{rgb.height}" + (f" ({model}, {lens})" if model != "?" else ""))
+    lens = camera[1] if camera[1] != "?" else "lens not recorded"
+    log(f"Prepared {len(kept)} photos at {rgb.width}x{rgb.height} ({lens}, {camera[3]} mm equivalent)")
     return kept
 
 

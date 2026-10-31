@@ -51,7 +51,7 @@ class TrainingVisibilityTest(unittest.TestCase):
         scratch = Path(__file__).resolve().parents[2] / 'work' / 'scratch'
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix='visibility-', dir=scratch) as out:
-            args = SimpleNamespace(out=Path(out), seed=42, cap_max=8, steps=100, opacity_reg=0.01,
+            args = SimpleNamespace(out=Path(out), seed=42, cap_max=8, steps=100, opacity_reg=0.01, grid=True, noise=1.0,
                                    schedule_steps=30000, sh_interval=1000, patch_size=patch_size,
                                    memory_efficient=memory_efficient, log_every=100, checkpoint_every=100)
             train.train(scene, splats, args, device, saved=None)

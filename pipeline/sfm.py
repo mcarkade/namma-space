@@ -59,6 +59,24 @@ def write_loop_pairs(names, every, min_gap, path):
     return len(keys), len(pairs)
 
 
+def drop_stray_cameras(rec, limit=20.0):
+    """Deregister cameras far from every other camera: a capture is a walk, so each camera has others
+    within a few steps. Distance to the third-nearest camera, over its median for the whole capture:
+    healthy captures stay under 5; misplaced photos in a DrJohnson run were 90 to 390. Strays make the
+    scene look hundreds of times larger, which sets the training rates far too high."""
+    import numpy as np
+    from scipy.spatial import cKDTree
+    images = [im for im in rec.images.values() if im.has_pose]
+    if len(images) < 10:
+        return []
+    centres = np.array([im.projection_center() for im in images])
+    gap = cKDTree(centres).query(centres, k=4)[0][:, 3]
+    stray = [im for im, g in zip(images, gap) if g > limit * np.median(gap)]
+    for im in stray:
+        rec.deregister_frame(im.frame_id)
+    return sorted(im.name for im in stray)
+
+
 def pieces(sparse_dir):
     """Every reconstructed piece as (folder, frame names), largest first."""
     found = [(d, sorted(im.name for im in pycolmap.Reconstruction(d).images.values()))
@@ -78,6 +96,9 @@ def main():
     ap.add_argument("--train-every", type=int, default=1, help="undistort every Nth placed frame for training (default 1)")
     ap.add_argument("--train-max", type=int, default=2000, help="most frames undistorted for training (default 2000)")
     ap.add_argument("--reuse-matches", action="store_true", help="map again from the existing database.db")
+    ap.add_argument("--exhaustive", action="store_true",
+                    help="match every image against every other (COLMAP's recommendation up to several hundred "
+                         "images; used for photos up to 1,000)")
     args = ap.parse_args()
 
     w = args.work
@@ -105,6 +126,10 @@ def match(c, db, args, names, w, logf):
          "--ImageReader.single_camera", 1, "--ImageReader.camera_model", "OPENCV",
          "--FeatureExtraction.type", "SIFT", "--SiftExtraction.max_num_features", args.max_features], logf)
 
+    if args.exhaustive and len(names) <= 1000:   # pairs grow with the square of the count
+        log("Exhaustive matching: every photo against every other")
+        run([c, "exhaustive_matcher", "--database_path", db], logf)
+        return
     tree = vocab_tree()
     seq = [c, "sequential_matcher", "--database_path", db, "--SequentialMatching.overlap", args.overlap]
     if tree:
@@ -129,9 +154,14 @@ def mapping(c, db, args, names, w, logf, t0):
     run([c, "global_mapper", "--database_path", db, "--image_path", args.images, "--output_path", sparse,
          "--GlobalMapper.min_num_matches", MIN_NEIGHBOUR_MATCHES], logf)
     found = pieces(sparse)
-    model, registered = found[0][0], set(found[0][1])
-    n_reg = len(registered)
+    model = found[0][0]
     rec = pycolmap.Reconstruction(model)
+    stray = drop_stray_cameras(rec)
+    if stray:
+        rec.write(model)
+        log(f"Removed {len(stray)} cameras placed far from all others: {', '.join(stray)}")
+    registered = {im.name for im in rec.images.values() if im.has_pose}
+    n_reg = len(registered)
 
     every = max(args.train_every, math.ceil(n_reg / args.train_max))
     train = sorted(registered)[::every]

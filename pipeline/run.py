@@ -112,6 +112,7 @@ def main():
     ap.add_argument("--steps", type=int, default=30000)
     ap.add_argument("--cap-max", type=int, default=1500000, help="Gaussian budget (1.5M for 24 GB, 400k for 6 GB)")
     ap.add_argument("--data-factor", type=int, default=1, help="training image downscale")
+    ap.add_argument("--patch-size", type=int, help="training crop size; 0 forces full images (default: crops only on <=8 GB GPUs)")
     ap.add_argument("--camera-height", type=float, default=1.30)
     args = ap.parse_args()
     if not args.videos and not args.images:
@@ -137,7 +138,11 @@ def main():
     sfm_cmd = ["sfm", "--images", images, "--work", w / "sfm"]
     if args.check:
         sfm_cmd += ["--max-features", 4096]
-    elif not args.images:
+    elif args.images:
+        # On DrJohnson (263 photos) exhaustive matching placed the same 262 photos as sequential but gave
+        # 54k points at 0.58 px against 34k at 0.92 px. The quick check keeps the faster sequential matching.
+        sfm_cmd += ["--exhaustive"]
+    else:
         sfm_cmd += ["--train-every", max(1, round(args.fps / TRAIN_FPS))]
     stage("sfm", args, w / "sfm" / "sfm_report.json", sfm_cmd)
     if args.check:
@@ -149,6 +154,8 @@ def main():
     train = w / "train"
     train_cmd = ["train", "--scene", scene, "--out", train, "--steps", args.steps,
                  "--cap-max", args.cap_max, "--data-factor", args.data_factor, "--lpips", "download"]
+    if args.patch_size is not None:
+        train_cmd += ["--patch-size", args.patch_size]
     if args.ran or args.redo in STAGES[:STAGES.index("train") + 1]:
         remove(train)   # an earlier stage changed, so old training output no longer matches
     elif (train / "checkpoint.pt").exists() and not (train / "point_cloud.ply").exists():

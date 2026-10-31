@@ -419,7 +419,11 @@ def train(scene, splats, args, device, saved):
             gy, gx = torch.meshgrid((torch.arange(h, device=device) + y + 0.5) / full_h,
                                     (torch.arange(w, device=device) + x + 0.5) / full_w, indexing="ij")
             xy = torch.stack((gx, gy), dim=-1)
-            if args.memory_efficient:
+            if not args.grid:
+                corrected = pred
+                similarity = (checkpoint(ssim, pred, gt, mask, use_reentrant=False) if args.memory_efficient
+                              else ssim(pred, gt, mask))
+            elif args.memory_efficient:
                 corrected = checkpoint(grid, pred, train_index, xy, use_reentrant=False)
                 similarity = checkpoint(ssim, corrected, gt, mask, use_reentrant=False)
             else:
@@ -432,7 +436,7 @@ def train(scene, splats, args, device, saved):
             visible_opacity = splats["opacities"][seen].sigmoid()
             visible_size = splats["scales"][seen].exp()
             loss = (0.8 * masked_mean((corrected - gt).abs(), mask) + 0.2 * (1 - similarity)
-                    + 10 * grid.tv_loss(train_index)
+                    + (10 * grid.tv_loss(train_index) if args.grid else 0)
                     + args.opacity_reg * visible_opacity.sum() / max(visible_opacity.numel(), 1)
                     + 0.01 * visible_size.sum() / max(visible_size.numel(), 1) / scene.scale)
             if not torch.isfinite(loss):
@@ -448,7 +452,7 @@ def train(scene, splats, args, device, saved):
             # Covariance grows with the square of the scene size and means_rate with the size,
             # so divide by scale**2 to keep the noise the same fraction of the scene in metres.
             strategy.step_post_backward(splats, optimizers, state, step, info,
-                                        lr=means_rate * 0.01 ** ((step + 1) / args.schedule_steps) / scene.scale ** 2)
+                                        lr=args.noise * means_rate * 0.01 ** ((step + 1) / args.schedule_steps) / scene.scale ** 2)
             elapsed = previous_time + time.perf_counter() - started
             writer.writerow([step + 1, float(loss.detach()), len(splats["means"]), elapsed])
             if (step + 1) % args.log_every == 0 or step == start:
@@ -485,6 +489,8 @@ def parse_args():
     parser.add_argument("--cap-max", type=int, default=1500000, help="MCMC Gaussian cap (default: 1500000 for 24 GB); use 300000 to 500000 on 6 GB")
     parser.add_argument("--opacity-reg", type=float, default=0.001,
                         help="Opacity penalty (default 0.001); lower than gsplat's 0.01 preset to test building-collapse recovery")
+    parser.add_argument("--grid", action=argparse.BooleanOptionalAction, default=True, help="bilateral grid for exposure")
+    parser.add_argument("--noise", type=float, default=1.0, help="multiplier on MCMC position noise (0 turns it off)")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--data-factor", type=int, default=2, help="CPU image downscale factor (default: 2)")
     parser.add_argument("--patch-size", type=int, default=None, help="Training crop; default 512 on <=8 GB, full images otherwise; 0 forces full images")
