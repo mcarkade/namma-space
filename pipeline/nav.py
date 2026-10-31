@@ -38,6 +38,9 @@ MAX_LAYERS = 4
 BODY = 0.25          # half-width of the space a walking person occupies (m)
 FLOOR_OPACITY = 0.3  # summed opacity near a height that counts as floor
 MAX_HOLE = 2.0       # enclosed gaps up to this area with nothing standing in them are floor (m2)
+SEED_BELOW, SEED_ABOVE = 0.4, 0.8  # the floor under a photo is searched this far below and above camera height
+                                   # minus --camera-height (m): a phone is often held lower, rarely higher
+LEVEL_SNAP = 0.1     # walkable heights this close to a storey's floor are set to it, so flat floors walk flat (m)
 
 
 def load_gaussians(ply, min_opacity, max_size):
@@ -63,7 +66,7 @@ class CellIndex:
         self.key, self.y, self.a = key[order], y[order], a[order]
         self.cum = np.r_[0.0, np.cumsum(self.a)]
         self.start = np.searchsorted(self.key, np.arange(w * d + 1))
-        self.w = w
+        self.w, self.d = w, d
 
     def span(self, r, c, lo, hi):
         k = r * self.w + c
@@ -75,6 +78,25 @@ class CellIndex:
         i, j = self.span(r, c, lo, hi)
         return float(self.cum[j] - self.cum[i])
 
+    def floor_under(self, r, c, lo, hi, k):
+        """Height of the densest surface between heights lo and hi in the disk of k cells around (r, c), or None."""
+        ys, al = [], []
+        for dr in range(-k, k + 1):
+            for dc in range(-k, k + 1):
+                rr, cc = r + dr, c + dc
+                if dr * dr + dc * dc <= k * k and 0 <= rr < self.d and 0 <= cc < self.w:
+                    i, j = self.span(rr, cc, lo, hi)
+                    ys.append(self.y[i:j])
+                    al.append(self.a[i:j])
+        y, a = np.concatenate(ys), np.concatenate(al)
+        if a.sum() < FLOOR_OPACITY:
+            return None
+        edges = np.arange(lo, hi + 0.02, 0.02)
+        hist = np.convolve(np.histogram(y, edges, weights=a)[0], [1, 2, 1], "same")
+        b = int(hist.argmax())
+        near = np.abs(y - (edges[b] + 0.01)) < 0.04
+        return float(np.dot(y[near], a[near]) / a[near].sum())
+
     def floor_near(self, r, c, h):
         """Opacity-weighted floor height within STEP of h, or None if there is too little floor there."""
         i, j = self.span(r, c, h - STEP, h + STEP)
@@ -82,6 +104,27 @@ class CellIndex:
         if wsum < FLOOR_OPACITY:
             return None
         return float(np.dot(self.y[i:j], self.a[i:j]) / wsum)
+
+
+def seed_heights(idx, feet, floor_ys, origin, cell):
+    """Floor height under each foot point (camera minus camera height), median-filtered along the walk.
+
+    A storey floor in range wins if there is floor there: below a shiny floor its reflection is
+    often as dense. Otherwise (stairs, landings) the densest surface in range is taken."""
+    k = int(round(0.2 / cell))
+    out = []
+    for f in feet:
+        c0, r0 = np.floor((f[[0, 2]] - origin) / cell).astype(int)
+        low, high = f[1] - SEED_BELOW, f[1] + SEED_ABOVE
+        levels = sorted((y for y in floor_ys if low <= y <= high), key=lambda y: abs(y - f[1]))
+        h = next((v for v in (idx.floor_under(r0, c0, y - LEVEL_SNAP, y + LEVEL_SNAP, k) for y in levels)
+                  if v is not None), None)
+        if h is None:
+            h = idx.floor_under(r0, c0, low, high, k)
+        if h is None:
+            h = levels[0] if levels else f[1]
+        out.append(h)
+    return ndimage.median_filter(np.array(out), size=5, mode="nearest")
 
 
 def main():
@@ -136,6 +179,15 @@ def main():
 
     # Seeds: the foot path, interpolated so stairs are continuous and widened to the
     # space a person occupies, since the person physically walked there.
+    # The phone is not held at exactly the same height in every photo, so the foot height
+    # under each camera is taken from the floor measured there, not camera height minus a constant.
+    floor_ys = np.array([f["y"] for f in align.get("floors", [])] or [0.0])
+    measured = seed_heights(idx, feet, floor_ys, lo, cell)
+    log(f"Floor under the photos: median {np.median(np.abs(measured - feet[:, 1])) * 100:.0f} cm "
+        f"from camera height minus {cam_h} m")
+    feet = feet.copy()
+    feet[:, 1] = measured
+
     queue = deque()
     k = int(round(BODY / cell))
     disk = [(dr, dc) for dr in range(-k, k + 1) for dc in range(-k, k + 1) if dr * dr + dc * dc <= k * k]
@@ -189,6 +241,9 @@ def main():
                 layers[L, r, c] = h
                 filled += 1
         log(f"Layer {L}: {n} enclosed gaps, {filled} cells filled")
+
+    for y0 in floor_ys:
+        layers[np.abs(layers - y0) < LEVEL_SNAP] = y0
 
     used = [L for L in range(MAX_LAYERS) if (~np.isnan(layers[L])).any()]
     layers = layers[used]
