@@ -1,0 +1,20 @@
+================ ON-SITE CHECK ================
+Placed 4701 of 8325 frames (56%).
+! The walk broke into 11 pieces that do not connect. Re-film the joins below.
+! Clip 3, 1:21.6 to 2:00.2: could not be placed. Film that area again, slower.
+! Clip 5, 0:12.9 to 0:23.7: could not be placed. Film that area again, slower.
+! Clip 9, 0:24.2 to 1:14.8: could not be placed. Film that area again, slower.
+! Clip 10, 0:00.0 to 0:43.5: could not be placed. Film that area again, slower.
+! Clip 11, 0:00.1 to 2:06.5: could not be placed. Film that area again, slower.
+! Clip 12, 0:00.0 to 1:57.3: could not be placed. Film that area again, slower.
+! Clip 13, 0:00.0 to 0:29.7: could not be placed. Film that area again, slower.
+! Clip 14, 0:00.0 to 0:47.2: could not be placed. Film that area again, slower.
+! Clip 15, 0:00.0 to 0:35.3: could not be placed. Film that area again, slower.
+! Clip 16, 0:00.1 to 0:15.1: could not be placed. Film that area again, slower.
+! Clip 17, 0:00.0 to 0:15.5: could not be placed. Film that area again, slower.
+! Clip 18, 0:00.0 to 0:21.2: could not be placed. Film that area again, slower.
+! Clip 19, 0:00.1 to 0:30.0: could not be placed. Film that area again, slower.
+! Clip 21, 0:14.3 to 0:19.7: could not be placed. Film that area again, slower.
+! Clip 22, 1:04.5 to 1:25.8: could not be placed. Film that area again, slower.
+RESULT: RE-FILM the parts listed above.
+===============================================
