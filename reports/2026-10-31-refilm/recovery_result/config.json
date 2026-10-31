@@ -1,0 +1,18 @@
+{
+  "scene": "/home/siddhant-singh/namma/work/runs/home2_recovery/sfm/scene",
+  "out": "/home/siddhant-singh/namma/work/runs/home2_recovery/train",
+  "steps": 30000,
+  "schedule_steps": 30000,
+  "cap_max": 1500000,
+  "seed": 42,
+  "data_factor": 1,
+  "patch_size": 0,
+  "memory_efficient": false,
+  "sh_interval": 1000,
+  "checkpoint_every": 5000,
+  "log_every": 100,
+  "resume": null,
+  "eval_only": false,
+  "lpips": "download",
+  "save_comparisons": 4
+}

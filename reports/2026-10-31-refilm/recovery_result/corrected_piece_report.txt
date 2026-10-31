@@ -1,0 +1,31 @@
+
+================ ON-SITE CHECK ================
+Placed 4701 of 8325 frames (56%) in the main walk.
+! The walk broke into 11 pieces that do not connect.
+! Piece 2 (2409 frames: clip 9 0:24.8-1:14.8, clip 10 0:00.0-0:43.5, clip 11 0:00.1-0:38.1, clip 11 0:47.9-2:06.5, clip 12 0:00.0-1:36.8, clip 12 1:46.8-1:57.3, clip 13 0:00.0-0:29.7, clip 14 0:00.0-0:47.2, clip 15 0:00.0-0:10.0) is not joined to the main walk. Film a slow join from it into an area of the main walk.
+! Piece 3 (333 frames: clip 15 0:10.6-0:35.3, clip 16 0:00.1-0:15.1, clip 17 0:00.0-0:15.5) is not joined to the main walk. Film a slow join from it into an area of the main walk.
+! Piece 4 (232 frames: clip 18 0:00.0-0:20.7, clip 19 0:00.1-0:08.7, clip 19 0:15.8-0:24.5) is not joined to the main walk. Film a slow join from it into an area of the main walk.
+! Piece 5 (159 frames: clip 3 1:28.8-1:55.0) is not joined to the main walk. Film a slow join from it into an area of the main walk.
+! Piece 6 (60 frames: clip 22 1:10.8-1:20.7) is not joined to the main walk. Film a slow join from it into an area of the main walk.
+! Piece 7 (40 frames: clip 5 0:15.3-0:21.8) is not joined to the main walk. Film a slow join from it into an area of the main walk.
+! Piece 8 (25 frames: clip 12 1:38.5-1:42.5) is not joined to the main walk. Film a slow join from it into an area of the main walk.
+! Piece 9 (6 frames: clip 11 0:38.2-0:39.8) is not joined to the main walk. Film a slow join from it into an area of the main walk.
+! Piece 10 (3 frames: clip 12 1:46.2-1:46.5) is not joined to the main walk. Film a slow join from it into an area of the main walk.
+! Piece 11 (3 frames: clip 11 0:38.5-0:39.9) is not joined to the main walk. Film a slow join from it into an area of the main walk.
+! Clip 3, 1:21.6 to 1:26.1: could not be placed. Film that area again, slower.
+! Clip 3, 1:55.3 to 2:00.2: could not be placed. Film that area again, slower.
+! Clip 5, 0:12.9 to 0:15.4: could not be placed. Film that area again, slower.
+! Clip 5, 0:22.0 to 0:23.7: could not be placed. Film that area again, slower.
+! Clip 11, 0:37.8 to 0:47.8: could not be placed. Film that area again, slower.
+! Clip 12, 0:43.2 to 0:45.2: could not be placed. Film that area again, slower.
+! Clip 12, 1:37.1 to 1:39.1: could not be placed. Film that area again, slower.
+! Clip 12, 1:42.8 to 1:46.1: could not be placed. Film that area again, slower.
+! Clip 13, 0:13.1 to 0:16.1: could not be placed. Film that area again, slower.
+! Clip 19, 0:09.0 to 0:15.6: could not be placed. Film that area again, slower.
+! Clip 19, 0:24.8 to 0:30.0: could not be placed. Film that area again, slower.
+! Clip 21, 0:14.3 to 0:19.7: could not be placed. Film that area again, slower.
+! Clip 22, 1:04.5 to 1:10.6: could not be placed. Film that area again, slower.
+! Clip 22, 1:20.6 to 1:25.8: could not be placed. Film that area again, slower.
+RESULT: RE-FILM the parts listed above.
+===============================================
+
