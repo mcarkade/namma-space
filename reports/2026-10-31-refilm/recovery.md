@@ -1,5 +1,7 @@
 # Recover the existing 56% reconstruction
 
+The first recovery attempt has now finished and failed: see `recovery_result/`. Its export contains zero splats. The current diagnosis, tested code fixes and fresh 5,000-step verification command are in [trainer_diagnosis.md](trainer_diagnosis.md). Do not rerun the old completed output below and mistake its stage markers for a successful scene.
+
 ## Decision
 
 Train and inspect the largest existing piece before re-filming or rerunning camera recovery. This is a partial-building candidate, not a passed capture. The report is available and has been read; waiting for another Git push is unnecessary.

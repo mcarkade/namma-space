@@ -425,13 +425,16 @@ def train(scene, splats, args, device, saved):
             else:
                 corrected = grid(pred, train_index, xy)
                 similarity = ssim(corrected, gt, mask)
-            # On crops, opacity and size penalties only on the Gaussians this crop sees. Adam rescales
-            # even a tiny gradient to a full step, so new Gaussians a crop keeps missing faded out and
-            # the model collapsed. Full images keep the standard penalty on all.
-            seen = info["gaussian_ids"].unique() if args.patch_size else slice(None)
+            # A full frame of one room still cannot see the rest of the building.
+            # Penalizing unseen Gaussians gives Adam a gradient that keeps fading
+            # them even though this image supplies no evidence about them.
+            seen = info["gaussian_ids"].unique()
+            visible_opacity = splats["opacities"][seen].sigmoid()
+            visible_size = splats["scales"][seen].exp()
             loss = (0.8 * masked_mean((corrected - gt).abs(), mask) + 0.2 * (1 - similarity)
-                    + 10 * grid.tv_loss(train_index) + 0.01 * splats["opacities"][seen].sigmoid().mean()
-                    + 0.01 * splats["scales"][seen].exp().mean() / scene.scale)
+                    + 10 * grid.tv_loss(train_index)
+                    + 0.01 * visible_opacity.sum() / max(visible_opacity.numel(), 1)
+                    + 0.01 * visible_size.sum() / max(visible_size.numel(), 1) / scene.scale)
             if not torch.isfinite(loss):
                 raise FloatingPointError(f"Nonfinite loss at step {step + 1}")
             loss.backward()
