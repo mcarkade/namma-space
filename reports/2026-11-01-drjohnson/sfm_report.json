@@ -1,0 +1,15 @@
+{
+  "images": 263,
+  "registered": 262,
+  "registered_fraction": 0.9962,
+  "models": 1,
+  "other_pieces": [],
+  "points": 62885,
+  "mean_reprojection_error_px": 0.765,
+  "mean_track_length": 4.42,
+  "training_images": 262,
+  "unregistered": [
+    "p_00102.jpg"
+  ],
+  "minutes": 1.6
+}
