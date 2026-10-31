@@ -1,0 +1,61 @@
+[05:17:24] === frames ===
+[05:17:24] python /home/siddhant-singh/namma/namma-space/pipeline/frames.py /home/siddhant-singh/capture2/01.MOV /home/siddhant-singh/capture2/02.MOV /home/siddhant-singh/capture2/03.MOV /home/siddhant-singh/capture2/04.MOV /home/siddhant-singh/capture2/05.MOV /home/siddhant-singh/capture2/06.MOV /home/siddhant-singh/capture2/07.MOV /home/siddhant-singh/capture2/08.MOV /home/siddhant-singh/capture2/09.MOV /home/siddhant-singh/capture2/10.MOV /home/siddhant-singh/capture2/11.MOV /home/siddhant-singh/capture2/12.MOV /home/siddhant-singh/capture2/13.MOV /home/siddhant-singh/capture2/14.MOV /home/siddhant-singh/capture2/15.MOV /home/siddhant-singh/capture2/16.MOV /home/siddhant-singh/capture2/17.MOV /home/siddhant-singh/capture2/18.MOV /home/siddhant-singh/capture2/19.MOV /home/siddhant-singh/capture2/20.MOV /home/siddhant-singh/capture2/21.MOV /home/siddhant-singh/capture2/22.MOV --out /home/siddhant-singh/namma/work/runs/home2_check/frames --fps 6.0 --width 960
+    [05:17:24] 01.MOV: 112 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:17:43] 02.MOV: 56 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:17:53] 03.MOV: 120 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:18:14] 04.MOV: 136 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:18:37] 05.MOV: 35 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:18:43] 06.MOV: 30 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:18:49] 07.MOV: 47 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:18:58] 08.MOV: 115 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:19:18] 09.MOV: 75 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:19:31] 10.MOV: 44 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:19:39] 11.MOV: 127 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:20:01] 12.MOV: 117 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:20:21] 13.MOV: 30 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:20:27] 14.MOV: 47 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:20:35] 15.MOV: 35 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:20:42] 16.MOV: 15 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:20:45] 17.MOV: 15 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:20:48] 18.MOV: 21 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:20:52] 19.MOV: 60 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:21:02] 20.MOV: 23 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:21:06] 21.MOV: 24 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:21:13] 22.MOV: 102 s at 60 fps, keeping 6.0 sharp frames per second at 960x540
+    [05:21:29] Kept 8325 frames from 22 clip(s) in /home/siddhant-singh/namma/work/runs/home2_check/frames
+[05:21:29] frames took 4.1 min
+[05:21:29] === sfm ===
+[05:21:29] python /home/siddhant-singh/namma/namma-space/pipeline/sfm.py --images /home/siddhant-singh/namma/work/runs/home2_check/frames --work /home/siddhant-singh/namma/work/runs/home2_check/sfm --max-features 4096
+    [05:21:29] Features for 8325 images
+    [05:21:29] colmap feature_extractor --database_path /home/siddhant-singh/namma/work/runs/home2_check/sfm/database.db --image_path /home/siddhant-singh/namma/work/runs/home2_check/frames --ImageReader.single_camera 1 --ImageReader.camera_model OPENCV --FeatureExtraction.type SIFT --SiftExtraction.max_num_features 4096
+    [05:22:33] Sequential matching with loop closure by image retrieval
+    [05:22:33] colmap sequential_matcher --database_path /home/siddhant-singh/namma/work/runs/home2_check/sfm/database.db --SequentialMatching.overlap 20 --SequentialMatching.loop_detection 1 --SequentialMatching.loop_detection_period 5 --SequentialMatching.loop_detection_num_images 50 --SequentialMatching.vocab_tree_path /home/siddhant-singh/namma/work/cache/colmap/vocab_tree_faiss_flickr100K_words256K.bin
+    [05:27:42] Global mapping
+    [05:27:42] colmap global_mapper --database_path /home/siddhant-singh/namma/work/runs/home2_check/sfm/database.db --image_path /home/siddhant-singh/namma/work/runs/home2_check/frames --output_path /home/siddhant-singh/namma/work/runs/home2_check/sfm/sparse --GlobalMapper.min_num_matches 50
+    [07:21:42] Undistorting 1567 frames (every 3) to PINHOLE cameras for training
+    [07:21:42] colmap image_undistorter --image_path /home/siddhant-singh/namma/work/runs/home2_check/frames --input_path /home/siddhant-singh/namma/work/runs/home2_check/sfm/sparse/0 --output_path /home/siddhant-singh/namma/work/runs/home2_check/sfm/scene --output_type COLMAP --image_list_path /home/siddhant-singh/namma/work/runs/home2_check/sfm/train_list.txt
+    [07:21:48] Registered 4701/8325 images (56.5%), 65975 points, reprojection error 0.761 px, 120.3 min
+    [07:21:48] WARNING: the walk split into 11 separate pieces; only the largest is used.
+[07:21:48] sfm took 120.3 min
+
+================ ON-SITE CHECK ================
+Placed 4701 of 8325 frames (56%).
+! The walk broke into 11 pieces that do not connect. Re-film the joins below.
+! Clip 3, 1:21.6 to 2:00.2: could not be placed. Film that area again, slower.
+! Clip 5, 0:12.9 to 0:23.7: could not be placed. Film that area again, slower.
+! Clip 9, 0:24.2 to 1:14.8: could not be placed. Film that area again, slower.
+! Clip 10, 0:00.0 to 0:43.5: could not be placed. Film that area again, slower.
+! Clip 11, 0:00.1 to 2:06.5: could not be placed. Film that area again, slower.
+! Clip 12, 0:00.0 to 1:57.3: could not be placed. Film that area again, slower.
+! Clip 13, 0:00.0 to 0:29.7: could not be placed. Film that area again, slower.
+! Clip 14, 0:00.0 to 0:47.2: could not be placed. Film that area again, slower.
+! Clip 15, 0:00.0 to 0:35.3: could not be placed. Film that area again, slower.
+! Clip 16, 0:00.1 to 0:15.1: could not be placed. Film that area again, slower.
+! Clip 17, 0:00.0 to 0:15.5: could not be placed. Film that area again, slower.
+! Clip 18, 0:00.0 to 0:21.2: could not be placed. Film that area again, slower.
+! Clip 19, 0:00.1 to 0:30.0: could not be placed. Film that area again, slower.
+! Clip 21, 0:14.3 to 0:19.7: could not be placed. Film that area again, slower.
+! Clip 22, 1:04.5 to 1:25.8: could not be placed. Film that area again, slower.
+RESULT: RE-FILM the parts listed above.
+===============================================
+
