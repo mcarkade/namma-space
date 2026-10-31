@@ -484,7 +484,7 @@ def parse_args():
     parser.add_argument("--schedule-steps", type=int, default=30000, help="LR/MCMC schedule horizon; keep fixed on resume")
     parser.add_argument("--cap-max", type=int, default=1500000, help="MCMC Gaussian cap (default: 1500000 for 24 GB); use 300000 to 500000 on 6 GB")
     parser.add_argument("--opacity-reg", type=float, default=0.001,
-                        help="Opacity penalty. gsplat's MCMC default of 0.01 collapses corridor-sized buildings; 0.001 trains them")
+                        help="Opacity penalty (default 0.001); lower than gsplat's 0.01 preset to test building-collapse recovery")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--data-factor", type=int, default=2, help="CPU image downscale factor (default: 2)")
     parser.add_argument("--patch-size", type=int, default=None, help="Training crop; default 512 on <=8 GB, full images otherwise; 0 forces full images")
