@@ -1,6 +1,7 @@
 """Shared helpers: tool lookup, logging, subprocess and JSON."""
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -41,15 +42,24 @@ def ffprobe():
 
 
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".mkv", ".avi"}
+PHOTO_EXT = {".jpg", ".jpeg", ".heic", ".heif", ".png"}
+
+
+def natural_key(path):
+    """IMG_9.JPG before IMG_10.JPG."""
+    return [int(s) if s.isdigit() else s.lower() for s in re.split(r"(\d+)", Path(path).name)]
 
 
 def video_inputs(paths):
-    """Video files in filming order (folders expanded), each with its size, so a later run
-    can tell whether the clips changed."""
-    videos = []
+    """Capture files (videos or photos) in order, folders expanded, each with its size, so a
+    later run can tell whether the input changed."""
+    files = []
     for v in paths:
-        videos += sorted(p for p in v.iterdir() if p.suffix.lower() in VIDEO_EXT) if v.is_dir() else [v]
-    return [[str(v.resolve()), v.stat().st_size] for v in videos]
+        if v.is_dir():
+            files += sorted((p for p in v.iterdir() if p.suffix.lower() in VIDEO_EXT | PHOTO_EXT), key=natural_key)
+        else:
+            files.append(v)
+    return [[str(v.resolve()), v.stat().st_size] for v in files]
 
 
 VOCAB_TREE_URL ="https://github.com/colmap/colmap/releases/download/3.11.1/vocab_tree_faiss_flickr100K_words256K.bin"

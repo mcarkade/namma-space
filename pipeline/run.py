@@ -10,9 +10,9 @@ output exists, so an interrupted run carries on where it stopped. Different
 clips or --fps start again from frames. --redo STAGE reruns that stage and
 everything after it.
 
---check stops after camera poses at low resolution and reports, by clip and
-time, the parts of the video that are blurry or could not be placed, so they
-can be filmed again before leaving the site.
+--check stops after camera poses at low resolution and reports the parts of
+the capture (clip and time, or photo names) that are blurry or could not be
+placed, so they can be captured again before leaving the site.
 """
 import argparse
 import sys
@@ -67,22 +67,32 @@ def check_report(work):
         from sfm import pieces
         others = [names for _, names in pieces(work / "sfm" / "sparse")[1:]]
     elsewhere = {n for piece in others for n in piece}
+    if frames.get("photos"):
+        source = {f["time"]: f["source"] for f in frames["frames"]}
+
+        def where(clip, a, b):
+            return f"photos {source[a]} to {source[b]}" if a != b else f"photo {source[a]}"
+        unit, again, min_span = "photos", "Take those photos again, with more overlap.", 0
+    else:
+        def where(clip, a, b):
+            return f"clip {clip} {fmt(a)}-{fmt(b)}"
+        unit, again, min_span = "frames", "Film that area again, slower.", 1.0
     print("\n================ ON-SITE CHECK ================")
-    print(f"Placed {sfm['registered']} of {sfm['images']} frames ({100 * sfm['registered_fraction']:.0f}%) in the main walk.")
+    print(f"Placed {sfm['registered']} of {sfm['images']} {unit} ({100 * sfm['registered_fraction']:.0f}%) in the main model.")
     problems = 0
     if sfm["models"] > 1:
-        print(f"! The walk broke into {sfm['models']} pieces that do not connect.")
+        print(f"! The capture broke into {sfm['models']} pieces that do not connect.")
         problems += 1
     for i, piece in enumerate(others, 2):
-        parts = ", ".join(f"clip {c} {fmt(a)}-{fmt(b)}" for c, a, b in spans(piece, by_name))
-        print(f"! Piece {i} ({len(piece)} frames: {parts}) is not joined to the main walk. "
-              f"Film a slow join from it into an area of the main walk.")
+        parts = ", ".join(where(c, a, b) for c, a, b in spans(piece, by_name))
+        print(f"! Piece {i} ({len(piece)} {unit}: {parts}) is not joined to the main model. "
+              f"Capture a slow, overlapping join from it into an area of the main model.")
     for clip, a, b in spans([n for n in sfm["unregistered"] if n not in elsewhere], by_name):
-        if b - a >= 1.0:
-            print(f"! Clip {clip}, {fmt(a)} to {fmt(b)}: could not be placed. Film that area again, slower.")
+        if b - a >= min_span:
+            print(f"! {where(clip, a, b)}: could not be placed. {again}")
             problems += 1
     for clip, a, b in frames["blurry_spans"]:
-        print(f"! Clip {clip}, {fmt(a)} to {fmt(b)}: blurry. Film that area again, slower and steadier.")
+        print(f"! {where(clip, a, b)}: blurry. Retake steadier.")
         problems += 1
     ok = sfm["registered_fraction"] >= 0.95 and sfm["models"] == 1
     print("RESULT:", "GOOD - safe to leave." if ok and not problems else "RE-FILM the parts listed above.")
@@ -106,28 +116,24 @@ def main():
     args = ap.parse_args()
     if not args.videos and not args.images:
         ap.error("give capture videos or --images")
-    if args.check and args.images:
-        ap.error("--check works on videos")
     args.ran = False
     args.work = args.work or WORK / "runs" / (args.id + ("_check" if args.check else ""))
     args.work.mkdir(parents=True, exist_ok=True)
     w = args.work
     t0 = time.time()
 
-    if args.images:
-        images = args.images
-    else:
-        images = w / "frames"
-        # The check samples as densely as the full run, at half the resolution, so it finds the same breaks.
-        width = 960 if args.check else 1920
-        old = w / "frames.json"
-        o = read_json(old) if old.exists() and not args.redo else None
-        # Runs made before clip sizes were recorded list plain paths; those are not compared.
-        if o and o["videos"] and isinstance(o["videos"][0], list):
-            if [o["videos"], o["fps"], o["width"]] != [video_inputs(args.videos), args.fps, width]:
-                log("The clips or settings differ from the last run here, so starting again from frames.")
-                args.redo = "frames"
-        stage("frames", args, old, ["frames", *args.videos, "--out", images, "--fps", args.fps, "--width", width])
+    sources = [args.images] if args.images else args.videos
+    images = w / "frames"
+    # The check samples as densely as the full run, at half the resolution, so it finds the same breaks.
+    width = 960 if args.check else 1920
+    old = w / "frames.json"
+    o = read_json(old) if old.exists() and not args.redo else None
+    # Runs made before clip sizes were recorded list plain paths; those are not compared.
+    if o and o["videos"] and isinstance(o["videos"][0], list):
+        if [o["videos"], o["fps"], o["width"]] != [video_inputs(sources), args.fps, width]:
+            log("The capture or settings differ from the last run here, so starting again from frames.")
+            args.redo = "frames"
+    stage("frames", args, old, ["frames", *sources, "--out", images, "--fps", args.fps, "--width", width])
     sfm_cmd = ["sfm", "--images", images, "--work", w / "sfm"]
     if args.check:
         sfm_cmd += ["--max-features", 4096]

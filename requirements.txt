@@ -2,6 +2,8 @@
 #   pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
 numpy>=2.0
 opencv-python>=4.10
+pillow>=10
+pillow-heif>=0.18
 imageio>=2.34
 plyfile>=1.1
 pycolmap==4.2.1

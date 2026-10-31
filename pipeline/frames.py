@@ -1,4 +1,6 @@
-"""Stage 1: pick sharp, evenly spaced frames from one or more capture videos.
+"""Stage 1: pick sharp, evenly spaced frames from one or more capture videos, or prepare photos.
+
+Photos are copied in file-name order at one size and scored for blur (see extract_photos).
 
 Each video is decoded once at a few times the target rate. In every window of
 1/target seconds the sharpest frame (variance of the Laplacian) is kept, so
@@ -16,7 +18,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from common import ffmpeg, ffprobe, log, video_inputs, write_json
+from common import PHOTO_EXT, ffmpeg, ffprobe, log, video_inputs, write_json
 
 HDR_TRANSFERS = {"arib-std-b67", "smpte2084"}
 CANDIDATES_PER_WINDOW = 4
@@ -114,6 +116,49 @@ def extract_clip(video, clip, out_dir, fps, width):
     return kept
 
 
+def photo_optics(image):
+    """Camera model, lens, focal length and 35 mm equivalent (changes with digital zoom) from EXIF."""
+    exif = image.getexif()
+    tags = dict(exif)
+    tags.update(exif.get_ifd(0x8769))
+    return tuple(str(tags.get(k, "?")) for k in (272, 42036, 37386, 41989))
+
+
+def extract_photos(files, out_dir, width):
+    """Copy photos to frames: one size, landscape, in capture order (file names sort in order on phones).
+    The sensor's own orientation is kept, ignoring the EXIF rotation flag, so photos taken upright and
+    sideways stay the same camera for COLMAP; the align stage finds up from the cameras."""
+    from PIL import Image
+    try:
+        from pillow_heif import register_heif_opener
+        register_heif_opener()
+    except ImportError:
+        if any(f.suffix.lower() in {".heic", ".heif"} for f in files):
+            raise SystemExit("HEIC photos need pillow-heif (pip install pillow-heif), or set the iPhone to Most Compatible.")
+    kept, optics, sizes = [], {}, {}
+    for i, f in enumerate(files):
+        with Image.open(f) as im:
+            optics.setdefault(photo_optics(im), []).append(f.name)
+            rgb = im.convert("RGB")
+        if rgb.height > rgb.width:   # HEIC decoders apply the rotation; undo it so all photos match
+            rgb = rgb.rotate(90, expand=True)
+        sizes.setdefault(rgb.size, []).append(f.name)
+        w = min(width, rgb.width)
+        rgb = rgb.resize((w, round(rgb.height * w / rgb.width / 2) * 2), Image.Resampling.LANCZOS)
+        name = f"p_{i:05d}.jpg"
+        rgb.save(out_dir / name, quality=95)
+        kept.append({"name": name, "clip": 1, "time": i, "source": f.name,
+                     "blur": round(blur_score(np.asarray(rgb)), 3)})
+    for what, groups in (("lens or zoom", optics), ("picture size", sizes)):
+        if len(groups) > 1:
+            detail = "; ".join(f"{k}: {len(v)} photos, e.g. {v[0]}" for k, v in groups.items())
+            raise SystemExit(f"The photos differ in {what} ({detail}). All photos must use one lens, no zoom "
+                             f"and one size. Remove the odd ones or retake them.")
+    model, lens = next(iter(optics))[:2]
+    log(f"Prepared {len(kept)} photos at {w}x{rgb.height}" + (f" ({model}, {lens})" if model != "?" else ""))
+    return kept
+
+
 def blurry_spans(frames, fps):
     """Return (clip, start, end) time spans of at least a second where even the sharpest frames are blurred."""
     spans, cur = [], None
@@ -132,30 +177,40 @@ def blurry_spans(frames, fps):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("videos", nargs="+", type=Path, help="video files or a folder of videos, in filming order")
+    ap.add_argument("inputs", nargs="+", type=Path, help="videos or photos, or a folder of them, in capture order")
     ap.add_argument("--out", type=Path, required=True, help="output folder for frames")
     ap.add_argument("--fps", type=float, default=6.0, help="frames kept per second of video (default 6)")
     ap.add_argument("--width", type=int, default=1920, help="frame width in pixels (default 1920)")
     args = ap.parse_args()
 
-    inputs = video_inputs(args.videos)
-    videos = [Path(p) for p, _ in inputs]
-    if not videos:
-        raise SystemExit("No videos found.")
+    inputs = video_inputs(args.inputs)
+    files = [Path(p) for p, _ in inputs]
+    if not files:
+        raise SystemExit("No videos or photos found.")
+    photos = files[0].suffix.lower() in PHOTO_EXT
+    if any((f.suffix.lower() in PHOTO_EXT) != photos for f in files):
+        raise SystemExit("Give either videos or photos, not both: they come from different cameras.")
     args.out.mkdir(parents=True, exist_ok=True)
-    for old in args.out.glob("c*_*.jpg"):
+    for old in list(args.out.glob("c*_*.jpg")) + list(args.out.glob("p_*.jpg")):
         old.unlink()
 
-    frames = []
-    for clip, video in enumerate(videos, 1):
-        frames += extract_clip(video, clip, args.out, args.fps, args.width)
-    spans = blurry_spans(frames, args.fps)
-    for clip, a, b in spans:
-        log(f"Blurry: clip {clip} from {a // 60:.0f}:{a % 60:04.1f} to {b // 60:.0f}:{b % 60:04.1f}")
+    if photos:
+        frames = extract_photos(files, args.out, args.width)
+        spans = [[1, f["time"], f["time"]] for f in frames if f["blur"] > BLUR_LIMIT]
+        for f in frames:
+            if f["blur"] > BLUR_LIMIT:
+                log(f"Blurry: {f['source']}")
+    else:
+        frames = []
+        for clip, video in enumerate(files, 1):
+            frames += extract_clip(video, clip, args.out, args.fps, args.width)
+        spans = blurry_spans(frames, args.fps)
+        for clip, a, b in spans:
+            log(f"Blurry: clip {clip} from {a // 60:.0f}:{a % 60:04.1f} to {b // 60:.0f}:{b % 60:04.1f}")
     write_json(args.out.parent / "frames.json", {
-        "videos": inputs, "fps": args.fps, "width": args.width,
+        "videos": inputs, "photos": photos, "fps": args.fps, "width": args.width,
         "frames": frames, "blurry_spans": spans})
-    log(f"Kept {len(frames)} frames from {len(videos)} clip(s) in {args.out}")
+    log(f"Kept {len(frames)} frames from {len(files)} file(s) in {args.out}")
 
 
 if __name__ == "__main__":
