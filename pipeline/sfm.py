@@ -7,6 +7,7 @@ Matching has two parts:
     against the whole walk, so a place seen again later is tied back to its
     first visit and drift does not build up. Without the index, every Nth
     frame is matched against every other Nth frame instead.
+Weak pairs are kept only between nearby frames of the same clip (see MIN_MATCHES).
 The global mapper then solves all poses at once. Frames are sampled densely so
 consecutive views overlap; training needs fewer, so only every --train-every
 frame of the largest model (at most --train-max) is undistorted to PINHOLE
@@ -22,10 +23,33 @@ import pycolmap
 from common import colmap, log, remove, run, vocab_tree, write_json
 
 IMAGE_EXT = {".jpg", ".jpeg", ".png"}
-# Image pairs with fewer verified matches are ignored by the mapper. Neighbouring frames of a good walk
-# share hundreds; joins through a few weak pairs (a door filling the frame, look-alike desks) bent the
-# whole model in testing, so a gap is left as a gap and reported for re-filming instead.
+# Pairs of frames far apart in the walk need this many verified matches: joins through a few weak
+# loop pairs (look-alike desks) bent the whole model in testing. Frames close together in the same clip
+# are known to overlap, so a weaker link is kept there; past a blank wall neighbours can share only
+# 15 to 40 matches, and dropping them split one walk into many pieces.
 MIN_MATCHES = 50
+MIN_NEIGHBOUR_MATCHES = 15
+PAIR = 2147483647   # COLMAP pair_id = image_id1 * PAIR + image_id2
+
+
+def drop_weak_far_pairs(db_path, names, window):
+    """Delete verified pairs with fewer than MIN_MATCHES matches unless the frames are within
+    `window` of each other in the same clip (names are clip_index in filming order)."""
+    import sqlite3
+    order = {n: i for i, n in enumerate(names)}
+    clip = {n: n.rsplit("_", 1)[0] for n in names}
+    db = sqlite3.connect(db_path)
+    name = dict(db.execute("SELECT image_id, name FROM images"))
+    drop = []
+    for pair_id, rows in db.execute("SELECT pair_id, rows FROM two_view_geometries WHERE rows > 0"):
+        a, b = name[pair_id // PAIR], name[pair_id % PAIR]
+        near = clip[a] == clip[b] and abs(order[a] - order[b]) <= window
+        if rows < MIN_MATCHES and not near:
+            drop.append((pair_id,))
+    db.executemany("DELETE FROM two_view_geometries WHERE pair_id = ?", drop)
+    db.commit()
+    db.close()
+    return len(drop)
 
 
 def write_loop_pairs(names, every, min_gap, path):
@@ -53,6 +77,7 @@ def main():
     ap.add_argument("--max-features", type=int, default=8192)
     ap.add_argument("--train-every", type=int, default=1, help="undistort every Nth placed frame for training (default 1)")
     ap.add_argument("--train-max", type=int, default=2000, help="most frames undistorted for training (default 2000)")
+    ap.add_argument("--reuse-matches", action="store_true", help="map again from the existing database.db")
     args = ap.parse_args()
 
     w = args.work
@@ -62,11 +87,19 @@ def main():
     names = sorted(p.name for p in args.images.iterdir() if p.suffix.lower() in IMAGE_EXT)
     if len(names) < 10:
         raise SystemExit(f"Only {len(names)} images in {args.images}; need at least 10.")
-    for old in [db, w / "sparse", w / "scene"]:
+    reuse = args.reuse_matches and db.exists()
+    for old in ([] if reuse else [db]) + [w / "sparse", w / "scene"]:
         remove(old)
     t0 = time.time()
     c = colmap()
+    if reuse:
+        log("Reusing the features and matches in the existing database")
+    else:
+        match(c, db, args, names, w, logf)
+    mapping(c, db, args, names, w, logf, t0)
 
+
+def match(c, db, args, names, w, logf):
     log(f"Features for {len(names)} images")
     run([c, "feature_extractor", "--database_path", db, "--image_path", args.images,
          "--ImageReader.single_camera", 1, "--ImageReader.camera_model", "OPENCV",
@@ -87,11 +120,14 @@ def main():
             run([c, "matches_importer", "--database_path", db, "--match_list_path", w / "loop_pairs.txt",
                  "--match_type", "pairs"], logf)
 
+
+def mapping(c, db, args, names, w, logf, t0):
+    log(f"Dropped {drop_weak_far_pairs(db, names, args.overlap)} weak pairs between distant frames")
     log("Global mapping")
     sparse = w / "sparse"
     sparse.mkdir()
     run([c, "global_mapper", "--database_path", db, "--image_path", args.images, "--output_path", sparse,
-         "--GlobalMapper.min_num_matches", MIN_MATCHES], logf)
+         "--GlobalMapper.min_num_matches", MIN_NEIGHBOUR_MATCHES], logf)
     found = pieces(sparse)
     model, registered = found[0][0], set(found[0][1])
     n_reg = len(registered)

@@ -433,7 +433,7 @@ def train(scene, splats, args, device, saved):
             visible_size = splats["scales"][seen].exp()
             loss = (0.8 * masked_mean((corrected - gt).abs(), mask) + 0.2 * (1 - similarity)
                     + 10 * grid.tv_loss(train_index)
-                    + 0.01 * visible_opacity.sum() / max(visible_opacity.numel(), 1)
+                    + args.opacity_reg * visible_opacity.sum() / max(visible_opacity.numel(), 1)
                     + 0.01 * visible_size.sum() / max(visible_size.numel(), 1) / scene.scale)
             if not torch.isfinite(loss):
                 raise FloatingPointError(f"Nonfinite loss at step {step + 1}")
@@ -454,8 +454,14 @@ def train(scene, splats, args, device, saved):
             if (step + 1) % args.log_every == 0 or step == start:
                 torch.cuda.synchronize()
                 elapsed = previous_time + time.perf_counter() - started
-                log(f"Step {step + 1:,}/{args.steps:,}, loss {float(loss.detach()):.5f}, SH {degree}, {len(splats['means']):,} GS, {(step + 1 - start) / max(elapsed - previous_time, 1e-9):.2f} steps/s, peak {torch.cuda.max_memory_allocated() / 2**30:.2f} GiB")
+                live = float((splats["opacities"].detach().sigmoid() > 0.05).float().mean())
+                log(f"Step {step + 1:,}/{args.steps:,}, loss {float(loss.detach()):.5f}, SH {degree}, {len(splats['means']):,} GS, {100 * live:.1f}% visible, {(step + 1 - start) / max(elapsed - previous_time, 1e-9):.2f} steps/s, peak {torch.cuda.max_memory_allocated() / 2**30:.2f} GiB")
                 stream.flush()
+                # A healthy run keeps well over 10% of Gaussians above opacity 0.05 (classroom: 17%).
+                # A collapsed run falls below 1% within a few thousand steps (building, opacity reg 0.01: 0.5%).
+                if step + 1 >= 3000 and live < 0.02:
+                    raise SystemExit(f"Training collapsed at step {step + 1:,}: only {100 * live:.1f}% of Gaussians "
+                                     f"are visible. Lower --opacity-reg (now {args.opacity_reg}) and start again.")
             if (step + 1) % args.checkpoint_every == 0 or step + 1 == args.steps:
                 stream.flush()
                 torch.cuda.synchronize()
@@ -477,6 +483,8 @@ def parse_args():
     parser.add_argument("--steps", type=int, default=30000, help="Total target steps, including resumed steps (default: 30000)")
     parser.add_argument("--schedule-steps", type=int, default=30000, help="LR/MCMC schedule horizon; keep fixed on resume")
     parser.add_argument("--cap-max", type=int, default=1500000, help="MCMC Gaussian cap (default: 1500000 for 24 GB); use 300000 to 500000 on 6 GB")
+    parser.add_argument("--opacity-reg", type=float, default=0.001,
+                        help="Opacity penalty. gsplat's MCMC default of 0.01 collapses corridor-sized buildings; 0.001 trains them")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--data-factor", type=int, default=2, help="CPU image downscale factor (default: 2)")
     parser.add_argument("--patch-size", type=int, default=None, help="Training crop; default 512 on <=8 GB, full images otherwise; 0 forces full images")
