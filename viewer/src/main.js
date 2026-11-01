@@ -12,7 +12,7 @@ import { $, showScreen, setLoading, showError, toast, flashFloor, mb } from './u
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
-const NO_LOCK = DEBUG && params.get('lock') === '0'; // test hook: look by dragging, never capture the mouse
+const NO_LOCK = params.get('lock') === '0'; // test hook: look by dragging, never capture the mouse
 const TOUR = params.get('tour') === '1'; // hands-free walk along the filmed path (for recording the demo)
 const TOUR_SPEED = 0.8; // m/s
 const IS_TOUCH = matchMedia('(pointer: coarse)').matches && 'ontouchstart' in window;
@@ -25,14 +25,11 @@ let renderer, camera, scene, spark, mesh, player, input, minimap, manifest, nav;
 const stats = new FrameStats();
 const settings = loadSettings();
 let quality = 'medium';
-let qualityManual = false;
 let sensitivity = settings.sensitivity ?? 1;
 let lockEverWorked = false;
 let mapLevel = 0;
 let lastLevel = null;
 let framesRendered = 0;
-let blockedFor = 0;
-let flyTipAt = -Infinity;
 let tour = null;
 let tourAt = 0; // index into tour.points, fractional
 
@@ -59,15 +56,13 @@ async function boot() {
   manifest = await loadManifest(id);
   setLoading({ name: manifest.name, text: 'Downloading…', fraction: 0 });
 
-  const navPromise = loadNav(manifest);
-  const bytes = await fetchBytes(manifest.splatUrl, `The scene file (${manifest.splat})`, (loaded, total) => {
+  const [loadedNav, bytes] = await Promise.all([loadNav(manifest), fetchBytes(manifest.splatUrl, `The scene file (${manifest.splat})`, (loaded, total) => {
     setLoading({
       text: total ? `${mb(loaded)} of ${mb(total)} MB` : `${mb(loaded)} MB`,
       fraction: total ? Math.min(loaded / total, 1) : null,
     });
-  });
-  const navResult = await navPromise;
-  nav = navResult.nav;
+  })]);
+  nav = loadedNav;
   if (TOUR) tour = await fetch(`${manifest.base}/tour.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
   setLoading({ text: 'Preparing scene…', fraction: null });
@@ -77,24 +72,17 @@ async function boot() {
     isActive: () => state === 'playing',
     onLook: (dx, dy) => player.look(dx, dy, BASE_LOOK * sensitivity),
   });
-  if (nav) {
-    minimap = new Minimap(nav, manifest.floors, { small: $('mini-canvas'), big: $('map-canvas') });
-    buildMapTabs();
-  } else {
-    $('mini').hidden = true;
-  }
+  minimap = new Minimap(nav, manifest.floors, { small: $('mini-canvas'), big: $('map-canvas') });
+  buildMapTabs();
   setupUi();
-  applyQuality(settings.quality && PRESETS[settings.quality] ? settings.quality : detectPreset(renderer.getContext()), false);
-  qualityManual = Boolean(settings.quality && PRESETS[settings.quality]);
+  applyQuality(detectPreset(renderer.getContext()));
 
   player.applyTo(camera);
   startLoop();
   await mesh.initialized; // throws on a corrupt or unsupported splat file
   await waitFrames(10); // let shaders compile and the first sort land before the click
-  if (navResult.warning) toast(navResult.warning, 6000);
   state = 'menu';
-  const count = mesh.packedSplats?.numSplats || mesh.numSplats;
-  setLoading({ text: count ? `${count.toLocaleString('en')} splats ready` : 'Ready', fraction: 1, ready: true, startLabel: IS_TOUCH ? 'Tap to explore' : 'Click to explore' });
+  setLoading({ text: 'Ready to explore', fraction: 1, ready: true });
   if (DEBUG) exposeDebug();
 }
 
@@ -137,7 +125,7 @@ function buildScene(bytes) {
 
 /* ------------------------------------------------------------------ quality */
 
-function applyQuality(name, manual) {
+function applyQuality(name) {
   quality = name;
   const p = PRESETS[name];
   renderer.setPixelRatio(pixelRatio(name));
@@ -145,12 +133,6 @@ function applyQuality(name, manual) {
   spark.maxStdDev = p.maxStdDev;
   spark.lodSplatScale = p.lodScale;
   spark.lodRenderScale = p.lodRender;
-  if (manual) {
-    qualityManual = true;
-    saveSettings({ quality: name });
-  }
-  for (const b of document.querySelectorAll('#quality button')) b.setAttribute('aria-pressed', String(b.dataset.q === name));
-  $('quality-note').textContent = qualityManual ? '' : '(auto)';
   stats.reset();
 }
 
@@ -165,7 +147,7 @@ function onResize() {
 // Auto mode: if the first seconds of play run slow, step the preset down once per window.
 let slowSince = 0;
 function autoAdapt(now) {
-  if (qualityManual || state !== 'playing') return (slowSince = 0);
+  if (state !== 'playing') return (slowSince = 0);
   const s = stats.summary(60);
   if (s.frames < 60 || s.avg < 23) return (slowSince = 0);
   slowSince ||= now;
@@ -173,8 +155,7 @@ function autoAdapt(now) {
   slowSince = 0;
   const i = ORDER.indexOf(quality);
   if (i > 0) {
-    applyQuality(ORDER[i - 1], false);
-    toast(`Switched to ${PRESETS[ORDER[i - 1]].label} quality for smoother movement`);
+    applyQuality(ORDER[i - 1]);
   }
 }
 
@@ -205,11 +186,6 @@ function frame(now) {
     updateHud();
   } else if (state === 'playing') {
     player.update(dt, input.axes());
-    blockedFor = player.blocked ? blockedFor + dt : 0;
-    if (blockedFor > 0.7 && !IS_TOUCH && now - flyTipAt > 20000) {
-      flyTipAt = now;
-      toast("You can't walk further this way. Press F to fly, F again to land.", 4500);
-    }
     updateHud();
   }
   player.applyTo(camera);
@@ -231,9 +207,12 @@ function tourStep(dt) {
   tourAt = Math.min(tourAt + (TOUR_SPEED * Math.min(dt, 0.1)) / tour.step, pts.length - 1);
   const i = Math.min(Math.floor(tourAt), pts.length - 2);
   const f = tourAt - i;
-  const [x, y, z, yaw, pitch] = pts[i].map((v, k) => v + (pts[i + 1][k] - v) * f);
-  player.pos = { x, y: y - player.eyeHeight, z };
-  player.eyeY = y;
+  const [x, , z, yaw, pitch] = pts[i].map((v, k) => v + (pts[i + 1][k] - v) * f);
+  const dx = x - player.pos.x, dz = z - player.pos.z;
+  const step = Math.min(1, TOUR_SPEED * Math.min(dt, 0.1) / Math.max(Math.hypot(dx, dz), 1e-6));
+  const p = nav.move(player.pos.x, player.pos.y, player.pos.z, dx * step, dz * step);
+  player.pos = { x: p.x, y: p.y, z: p.z };
+  player.eyeY = p.y + player.eyeHeight;
   player.yaw = yaw;
   player.pitch = pitch;
 }
@@ -270,8 +249,8 @@ function updateDebug() {
     `${s.fps.toFixed(0)} fps  ${s.avg.toFixed(1)} ms (p95 ${s.p95.toFixed(1)}, max ${s.max.toFixed(1)})  cpu ${s.cpu.toFixed(1)} ms\n` +
     `pos ${p.x.toFixed(2)} ${p.y.toFixed(2)} ${p.z.toFixed(2)}  yaw ${((player.yaw * 180) / Math.PI).toFixed(0)}°\n` +
     `layer ${layer}  surfaces ${surf}\n` +
-    `floor ${minimap ? minimap.levels[minimap.currentLevel(p.y)].name : '-'}  mode ${player.noclip ? 'fly' : 'walk'}  state ${state}\n` +
-    `quality ${quality}${qualityManual ? '' : ' (auto)'}  dpr ${renderer.getPixelRatio().toFixed(2)}  ${renderer.domElement.width}x${renderer.domElement.height}\n` +
+    `floor ${minimap ? minimap.levels[minimap.currentLevel(p.y)].name : '-'}  state ${state}\n` +
+    `quality ${quality} (auto)  dpr ${renderer.getPixelRatio().toFixed(2)}  ${renderer.domElement.width}x${renderer.domElement.height}\n` +
     `splats ${(mesh?.packedSplats?.numSplats || mesh?.numSplats || 0).toLocaleString('en')}  active ${spark.activeSplats?.toLocaleString?.('en') ?? '?'}`;
 }
 
@@ -295,6 +274,7 @@ async function requestLock() {
 
 async function enterPlay() {
   input.reset();
+  player.stop();
   state = 'playing';
   showScreen(null);
   $('hud').hidden = false;
@@ -319,6 +299,8 @@ function pause() {
   if (state !== 'playing') return;
   state = 'paused';
   input.reset();
+  player.stop();
+  $('touch').hidden = true;
   showScreen('pause');
   if (document.pointerLockElement) document.exitPointerLock();
 }
@@ -327,6 +309,8 @@ function openMap() {
   if (state !== 'playing' || !minimap) return;
   state = 'map';
   input.reset();
+  player.stop();
+  $('touch').hidden = true;
   if (document.pointerLockElement) document.exitPointerLock();
   mapLevel = minimap.currentLevel(player.pos.y);
   showScreen('map');
@@ -356,6 +340,7 @@ function buildMapTabs() {
 }
 
 function renderMapTabs() {
+  if (minimap.levels.length < 2) return;
   const buttons = minimap.levels.map((l, i) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -381,11 +366,8 @@ function setupUi() {
     showSens();
     saveSettings({ sensitivity });
   });
-  $('quality').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-q]');
-    if (b) applyQuality(b.dataset.q, true);
-  });
-
+  window.addEventListener('blur', pause);
+  document.addEventListener('visibilitychange', () => document.hidden && pause());
   document.addEventListener('pointerlockchange', () => {
     if (!document.pointerLockElement && state === 'playing' && !input.dragLook) pause();
   });
@@ -397,9 +379,6 @@ function setupUi() {
     } else if (e.code === 'Escape') {
       if (state === 'map') closeMap(false);
       else if (state === 'playing' && (input.dragLook || IS_TOUCH)) pause();
-    } else if (e.code === 'KeyF' && state === 'playing') {
-      if (!player.setNoclip(!player.noclip)) toast('No floor to land on here. Fly back over the floor.');
-      else toast(player.noclip ? 'Flying: Space / C to go up / down, F to land' : 'Walking');
     }
   });
 
@@ -413,6 +392,8 @@ function setupUi() {
   });
   // clicking the dim backdrop (not the map or tabs) closes the map
   $('map').addEventListener('click', (e) => e.target === $('map') && closeMap(true));
+
+  $('map-close').addEventListener('click', () => closeMap(true));
 
   if (IS_TOUCH) {
     input.enableTouch($('touch-left'), $('touch-right'), $('stick'), $('knob'));

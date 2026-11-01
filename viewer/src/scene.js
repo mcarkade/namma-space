@@ -80,19 +80,16 @@ export async function loadManifest(id) {
   };
 }
 
-/** nav.bin -> NavGrid. A missing or bad nav file is not fatal: the viewer drops to free flight. */
+/** nav.bin is required: never offer walking without collision data. */
 export async function loadNav(manifest) {
   const meta = manifest.navMeta;
-  if (!meta) return { nav: null, warning: null };
   try {
+    if (!meta) throw new Error('Missing nav metadata');
     const res = await fetchOk(`${manifest.base}/${meta.file}`, 'The walkability grid (nav.bin)');
     const buf = await res.arrayBuffer();
-    const expected = meta.width * meta.depth * meta.layers * 2;
-    if (buf.byteLength !== expected) throw new Error(`nav.bin is ${buf.byteLength} bytes, expected ${expected}`);
-    return { nav: new NavGrid(meta, new Int16Array(buf)), warning: null };
-  } catch (e) {
-    console.warn('[viewer] nav unavailable, using free flight:', e);
-    return { nav: null, warning: 'Collision data could not be loaded, so you can fly through walls.' };
+    return new NavGrid(meta, new Int16Array(buf));
+  } catch {
+    throw new ViewerError('Walking data unavailable', 'This scene needs a valid walkable map. Reload to try again.');
   }
 }
 

@@ -8,7 +8,7 @@ export function showScreen(name) {
   for (const s of SCREENS) $(s).hidden = s !== name;
 }
 
-export function setLoading({ name, text, fraction, ready, startLabel }) {
+export function setLoading({ name, text, fraction, ready }) {
   if (name !== undefined) {
     $('scene-name').textContent = name;
     document.title = `${name} · Namma Space`;
@@ -26,7 +26,7 @@ export function setLoading({ name, text, fraction, ready, startLabel }) {
   if (ready !== undefined) {
     $('loading').classList.toggle('ready', ready);
     $('start').disabled = !ready;
-    $('start').textContent = ready ? startLabel : 'Loading…';
+    $('start').textContent = ready ? 'Start' : 'Loading…';
   }
 }
 

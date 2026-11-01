@@ -149,6 +149,44 @@ test('a large dt step cannot tunnel through a thin wall', () => {
   assert.ok(m.x < 5, `tunnelled to x=${m.x}`);
 });
 
+test('body clearance follows the exact position, including both sides of a doorway', () => {
+  const g = makeGrid(200, 200, 1, (l, c, r) =>
+    r >= 98 && r <= 101 && (c < 95 || c >= 105) ? null : 0);
+  // The 50 cm doorway leaves 5 cm of lateral tolerance for a 40 cm body.
+  for (const x of [4.96, 5.04]) {
+    const m = g.move(x, 0, 4, 0, 2);
+    assert.ok(Math.abs(m.z - 6) < 1e-6, `doorway at x=${x}: ${JSON.stringify(m)}`);
+  }
+  // Sampling cell centres must not let the body overlap a wall near a cell edge.
+  const wall = makeGrid(200, 200, 1, (l, c) => c < 100 ? 0 : null);
+  assert.equal(wall.stand(4.81, 5, 0), null);
+  assert.equal(wall.stand(4.79, 5, 0), 0);
+  const corner = makeGrid(200, 200, 1, (l, c, r) => c === 100 && r === 100 ? null : 0);
+  assert.equal(corner.stand(4.87, 4.87, 0), null, 'body must not overlap a cell corner');
+});
+
+test('slides along a diagonal grid wall without sticking on its cell corners', () => {
+  const g = makeGrid(200, 200, 1, (l, c, r) => c + r < 200 ? 0 : null);
+  let p = { x: 4, y: 0, z: 5 };
+  const positions = [];
+  for (let i = 0; i < 180; i++) {
+    p = g.move(p.x, p.y, p.z, 0.025, 0.005);
+    assert.notEqual(g.stand(p.x, p.z, p.y), null, 'body stays clear of the wall');
+    if (i === 90) positions.push({ ...p });
+  }
+  assert.ok(p.x - positions[0].x > 0.5, `stuck on diagonal wall: ${JSON.stringify(p)}`);
+  assert.ok(p.z < positions[0].z - 0.5, 'movement follows the wall tangent');
+});
+
+test('an inside corner stops motion and reversing leaves it immediately', () => {
+  const g = makeGrid(200, 200, 1, (l, c, r) => c < 100 && r < 100 ? 0 : null);
+  const p = g.move(4, 0, 4, 2, 2);
+  assert.ok(p.x <= 4.8 + 1e-6 && p.z <= 4.8 + 1e-6);
+  const back = g.move(p.x, p.y, p.z, -0.2, -0.2);
+  assert.ok(Math.abs(back.x - p.x + 0.2) < 1e-6);
+  assert.ok(Math.abs(back.z - p.z + 0.2) < 1e-6);
+});
+
 test('place: snaps to the nearest surface ignoring step limits, nudges away from walls', () => {
   const g = makeGrid(80, 80, 2, (l, c, r) => (l === 0 ? 0 : c > 40 ? 3.05 : null));
   // in mid-air at 1.4 m over a two-layer area: nearest is the ground (1.4 vs 1.65)

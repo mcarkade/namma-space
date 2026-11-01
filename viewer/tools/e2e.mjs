@@ -70,12 +70,12 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
 
 /* ------------------------------------------------------------ phase 1: real pointer lock */
 {
-  const { context, page: lp, errors: le } = await open(`${base}?debug=1`);
+  const { context, page: lp, errors: le } = await open(`${base}?scene=test-house&debug=1`);
   await lp.waitForSelector('#start:not([disabled])', { timeout: 60000 });
   await lp.click('#start');
   await sleep(800);
   const locked = await V(lp, () => Boolean(document.pointerLockElement));
-  check(locked, 'click on "Click to explore" acquires pointer lock');
+  check(locked, 'Start acquires pointer lock');
   if (locked) {
     // a programmatic unlock stands in for Esc (Chrome swallows the Esc keydown while locked)
     await V(lp, () => document.exitPointerLock());
@@ -90,12 +90,12 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
 }
 
 /* ------------------------------------------------------------ phase 2: main scenario (lock=0: physical mouse noise cannot turn the camera) */
-const { page, errors } = await open(`${base}?debug=1&lock=0`);
+const { page, errors } = await open(`${base}?scene=test-house&debug=1&lock=0`);
 await page.waitForSelector('#start:not([disabled])', { timeout: 60000 });
 check(await page.isVisible('#loading'), 'start overlay visible');
 check((await page.textContent('#scene-name')) === 'Test house', 'scene name shown', await page.textContent('#scene-name'));
-check((await page.textContent('#start')).includes('Click to explore'), 'start button says "Click to explore"');
-check((await page.textContent('#bar-text')).includes('splats'), 'progress finished', await page.textContent('#bar-text'));
+check((await page.textContent('#start')) === 'Start', 'start button is ready');
+check((await page.textContent('#bar-text')) === 'Ready to explore', 'progress finished', await page.textContent('#bar-text'));
 await shot(page, '01-loading');
 
 const gpu = await V(page, () => __viewer.gpu);
@@ -266,37 +266,16 @@ await page.keyboard.press('Escape');
 await sleep(200);
 check((await V(page, () => __viewer.state)) === 'paused' && (await page.isVisible('#pause')), 'Esc shows the pause overlay');
 await shot(page, '09-pause');
-await page.click('#quality button[data-q="low"]');
-check((await V(page, () => __viewer.quality)) === 'low', 'quality preset switches to Low');
+check(!(await page.locator('#quality, .about').count()), 'pause has only Resume and sensitivity');
 await page.fill('#sens', '2');
 await page.dispatchEvent('#sens', 'input');
 check((await page.textContent('#sens-out')).startsWith('2.0'), 'sensitivity slider updates');
-await page.click('#quality button[data-q="high"]');
 await page.click('#resume');
 await sleep(800);
 check((await V(page, () => __viewer.state)) === 'playing', 'Resume returns to play');
 
-// --- noclip (debug)
-await ensurePlaying(page);
-await V(page, () => (__viewer.player.teleport(2.5, 0, 2.0), __viewer.setLook(0, 0)));
-await page.keyboard.press('KeyF');
-await sleep(100);
-check(await V(page, () => __viewer.player.noclip), 'N toggles noclip on');
-await page.keyboard.down('KeyW');
-await sleep(2500);
-await page.keyboard.up('KeyW');
-{
-  const q = await pos(page);
-  check(q.z < 0.0, 'noclip flies through the wall', `z=${q.z.toFixed(2)}`);
-}
-await V(page, () => __viewer.player.teleport(2.5, 0, 2.0));
-await page.keyboard.press('KeyF');
-// (teleport in noclip skips nav; F again re-seats on the floor)
-await sleep(200);
-check(!(await V(page, () => __viewer.player.noclip)), 'N toggles noclip off and re-seats on the floor');
-
 // --- frame times: stand still, then walk, at High with debug overlay on
-await V(page, () => (__viewer.player.teleport(2.5, 0, 2.0), __viewer.setLook(0, 0), __viewer.applyQuality('high', true)));
+await V(page, () => (__viewer.player.teleport(2.5, 0, 2.0), __viewer.setLook(0, 0), __viewer.applyQuality('high')));
 await sleep(1500);
 await V(page, () => __viewer.stats.reset());
 await sleep(5000);
@@ -393,12 +372,8 @@ await page.context().close();
   const { context, page: p4, errors: e4 } = await open('about:blank');
   await p4.route('**/nav.bin', (r) => r.fulfill({ status: 404, body: 'nope' }));
   await p4.goto(`${base}?scene=test-house&debug=1`);
-  await p4.waitForSelector('#start:not([disabled])', { timeout: 60000 });
-  await p4.click('#start');
-  await sleep(500);
-  const noclip = await V(p4, () => __viewer.player.noclip);
-  const miniHidden = await p4.evaluate(() => document.getElementById('mini').hidden);
-  check(noclip && miniHidden, 'missing nav.bin falls back to free flight (no minimap)', await p4.textContent('#toast'));
+  await p4.waitForSelector('#error:not([hidden])', { timeout: 60000 });
+  check((await p4.textContent('#error-title')) === 'Walking data unavailable', 'missing nav.bin shows a walking-data error');
   await context.close();
 }
 
@@ -408,7 +383,7 @@ await page.context().close();
     viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2,
   });
   await t.waitForSelector('#start:not([disabled])', { timeout: 60000 });
-  check((await t.textContent('#start')).includes('Tap'), 'touch device: start button says Tap to explore');
+  check((await t.textContent('#start')) === 'Start', 'touch device: start button is ready');
   await t.tap('#start');
   await sleep(500);
   check(await t.isVisible('#touch'), 'touch controls visible');

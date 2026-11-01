@@ -14,18 +14,6 @@ export const BODY_RADIUS = 0.2;
 const SUBSTEP = 0.04; // max travel per collision test, so fast frames cannot tunnel
 const EPS = 1e-4;
 
-function diskOffsets(radius, cell) {
-  const n = Math.ceil(radius / cell);
-  const out = [];
-  for (let dr = -n; dr <= n; dr++) {
-    for (let dc = -n; dc <= n; dc++) {
-      if (dc === 0 && dr === 0) continue;
-      if (Math.hypot(dc, dr) * cell <= radius + EPS) out.push([dc, dr]);
-    }
-  }
-  return out;
-}
-
 export class NavGrid {
   /**
    * @param {{origin:[number,number], cell:number, width:number, depth:number, layers:number}} meta
@@ -49,7 +37,6 @@ export class NavGrid {
     this.radius = opts.radius ?? BODY_RADIUS;
     this.stepUp = opts.stepUp ?? STEP_UP;
     this.stepDown = opts.stepDown ?? STEP_DOWN;
-    this.disk = diskOffsets(this.radius, cell);
   }
 
   col(x) {
@@ -105,26 +92,71 @@ export class NavGrid {
     const r = this.row(z);
     const h = this.probeCell(c, r, refY, up, down);
     if (h === null) return null;
-    // Body cells only need *some* nearby surface (void and walls fail). They use the
-    // looser symmetric limit so a legal drop is not vetoed by the ledge left behind.
+    return this.contact(x, z, h).blocked ? null : h;
+  }
+
+  /** Circle against occupied cell rectangles, with an outward contact normal. */
+  contact(x, z, h) {
     const lim = Math.max(this.stepUp, this.stepDown);
-    for (const [dc, dr] of this.disk) {
-      if (this.probeCell(c + dc, r + dr, h, lim, lim) === null) return null;
+    let nx = 0, nz = 0, blocked = false, nearest = Infinity;
+    for (let r = this.row(z - this.radius); r <= this.row(z + this.radius); r++) {
+      for (let c = this.col(x - this.radius); c <= this.col(x + this.radius); c++) {
+        // Body cells use a symmetric step limit so a legal drop is not vetoed
+        // by the ledge behind the player.
+        if (this.probeCell(c, r, h, lim, lim) !== null) continue;
+        const left = this.x0 + c * this.cell, top = this.z0 + r * this.cell;
+        const dx = x - Math.max(left, Math.min(x, left + this.cell));
+        const dz = z - Math.max(top, Math.min(z, top + this.cell));
+        const d = Math.hypot(dx, dz);
+        if (d >= this.radius - 1e-8) continue;
+        blocked = true;
+        if (d > 0 && d < nearest) {
+          nearest = d;
+          nx = dx / d;
+          nz = dz / d;
+        }
+      }
     }
-    return h;
+    return { blocked, nx, nz, depth: this.radius - nearest };
   }
 
   /**
-   * Move the feet by (dx, dz) with axis-separated wall sliding.
+   * Substep the full move, then slide along the wall contact when blocked.
    * Returns the new position plus which axes were blocked.
    */
   move(x, y, z, dx, dz) {
-    const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / SUBSTEP));
+    const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / Math.min(SUBSTEP, this.cell / 2)));
     const sx = dx / n;
     const sz = dz / n;
     let blockedX = false;
     let blockedZ = false;
     for (let i = 0; i < n; i++) {
+      const h = this.stand(x + sx, z + sz, y);
+      if (h !== null) {
+        x += sx;
+        z += sz;
+        y = h;
+        continue;
+      }
+      let tx = sx, tz = sz, slid = false;
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const contact = this.contact(x + tx, z + tz, y);
+        if (!contact.blocked || !Number.isFinite(contact.depth)) break;
+        tx += contact.nx * (contact.depth + 1e-7);
+        tz += contact.nz * (contact.depth + 1e-7);
+        const slideY = this.stand(x + tx, z + tz, y);
+        if (slideY !== null) {
+          x += tx;
+          z += tz;
+          y = slideY;
+          blockedX ||= Math.abs(tx - sx) > EPS;
+          blockedZ ||= Math.abs(tz - sz) > EPS;
+          slid = true;
+          break;
+        }
+      }
+      if (slid) continue;
+      // Steps and inside corners may have no single usable tangent.
       if (sx !== 0) {
         const h = this.stand(x + sx, z, y);
         if (h === null) blockedX = true;
@@ -147,7 +179,7 @@ export class NavGrid {
 
   /**
    * Find somewhere to stand near (x, z), ignoring the step limits for the first
-   * surface (teleport, spawn, leaving noclip). Nudges outward up to maxNudge metres.
+   * surface (teleport or spawn). Nudges outward up to maxNudge metres.
    */
   place(x, z, refY, maxNudge = 0.3) {
     for (let d = 0; d <= maxNudge + EPS; d += this.cell) {

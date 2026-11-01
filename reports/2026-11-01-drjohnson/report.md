@@ -15,7 +15,7 @@ python pipeline/run.py --images drjohnson/images --id drjohnson --name "Dr Johns
 | Gaussians | 1.0 million (6 GB GPU) | about 2.7 million (676 MB) |
 | Time | 52 min training on the RTX 4050 | - |
 | Scene | 21.9 MB SPZ, 946,522 splats; walkable map 27.6 m2 | - |
-| Browser (RTX 4050 laptop, 1280 x 720) | 144 fps; walk, map, pause, fly and tour checks pass | - |
+| Browser (RTX 4050 laptop, 1280 x 720) | 144 fps; walk, wall sliding, map, pause, phone layout and tour checks pass | - |
 
 LPIPS (AlexNet) 0.189. Published 3DGS reports VGG LPIPS, so the two are not comparable.
 

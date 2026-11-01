@@ -6,9 +6,9 @@
 //   lodScale   - multiplier on Spark's LoD splat budget (only affects LoD-enabled scenes)
 //   lodRender  - minimum on-screen splat size for LoD; larger skips sub-pixel splats
 export const PRESETS = {
-  low: { label: 'Low', dpr: 1, res: 0.75, maxStdDev: 2.0, lodScale: 0.2, lodRender: 3.0 },
-  medium: { label: 'Medium', dpr: 1.25, res: 1, maxStdDev: Math.sqrt(6), lodScale: 0.6, lodRender: 2.0 },
-  high: { label: 'High', dpr: 2, res: 1, maxStdDev: Math.sqrt(8), lodScale: 1.0, lodRender: 1.0 },
+  low: { dpr: 1, res: 0.75, maxStdDev: 2.0, lodScale: 0.2, lodRender: 3.0 },
+  medium: { dpr: 1.25, res: 1, maxStdDev: Math.sqrt(6), lodScale: 0.6, lodRender: 2.0 },
+  high: { dpr: 2, res: 1, maxStdDev: Math.sqrt(8), lodScale: 1.0, lodRender: 1.0 },
 };
 export const ORDER = ['low', 'medium', 'high'];
 

@@ -2,7 +2,7 @@
 // knows nothing about the camera or the scene.
 const MOVE_KEYS = new Set([
   'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-  'ShiftLeft', 'ShiftRight', 'Space', 'KeyC',
+  'ShiftLeft', 'ShiftRight',
 ]);
 const TOUCH_GAIN = 2.5; // touch drag px count this much more than mouse px (look sensitivity is shared)
 const STICK_RADIUS = 56; // px
@@ -26,6 +26,7 @@ export class Input {
   reset() {
     this.keys.clear();
     this.stick.x = this.stick.y = 0;
+    this.resetTouch?.();
   }
 
   axes() {
@@ -33,11 +34,9 @@ export class Input {
     const down = (c) => (k.has(c) ? 1 : 0);
     const fwd = down('KeyW') + down('ArrowUp') - down('KeyS') - down('ArrowDown');
     const right = down('KeyD') + down('ArrowRight') - down('KeyA') - down('ArrowLeft');
-    const up = down('Space') - down('KeyC');
     return {
       fwd: clamp(fwd + this.stick.y, -1, 1),
       right: clamp(right + this.stick.x, -1, 1),
-      up,
       fast: k.has('ShiftLeft') || k.has('ShiftRight'),
     };
   }
@@ -68,6 +67,12 @@ export class Input {
     let origin = null;
     let lookId = null;
     let last = null;
+    this.resetTouch = () => {
+      stickId = lookId = null;
+      origin = last = null;
+      stickEl.classList.remove('on');
+      knobEl.style.transform = 'translate(-50%, -50%)';
+    };
 
     zoneLeft.addEventListener('pointerdown', (e) => {
       if (stickId !== null || !this.isActive()) return;
@@ -80,7 +85,7 @@ export class Input {
       knobEl.style.transform = 'translate(-50%, -50%)';
     });
     zoneLeft.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== stickId) return;
+      if (e.pointerId !== stickId || !this.isActive()) return;
       let dx = e.clientX - origin.x;
       let dy = e.clientY - origin.y;
       const d = Math.hypot(dx, dy);
@@ -107,6 +112,7 @@ export class Input {
     };
     zoneLeft.addEventListener('pointerup', endStick);
     zoneLeft.addEventListener('pointercancel', endStick);
+    zoneLeft.addEventListener('lostpointercapture', endStick);
 
     zoneRight.addEventListener('pointerdown', (e) => {
       if (lookId !== null || !this.isActive()) return;
@@ -115,7 +121,7 @@ export class Input {
       capture(zoneRight, e.pointerId);
     });
     zoneRight.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== lookId) return;
+      if (e.pointerId !== lookId || !this.isActive()) return;
       this.onLook((e.clientX - last.x) * TOUCH_GAIN, (e.clientY - last.y) * TOUCH_GAIN);
       last = { x: e.clientX, y: e.clientY };
     });
@@ -124,6 +130,7 @@ export class Input {
     };
     zoneRight.addEventListener('pointerup', endLook);
     zoneRight.addEventListener('pointercancel', endLook);
+    zoneRight.addEventListener('lostpointercapture', endLook);
   }
 }
 
