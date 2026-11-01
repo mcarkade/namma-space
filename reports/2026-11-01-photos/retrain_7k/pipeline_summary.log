@@ -1,0 +1,30 @@
+[22:49:38] frames: already done (/home/siddhant-singh/namma/work/runs/home_photos/frames.json)
+[22:49:38] sfm: already done (/home/siddhant-singh/namma/work/runs/home_photos/sfm/sfm_report.json)
+[22:49:38] align: already done (/home/siddhant-singh/namma/work/runs/home_photos/sfm/scene/alignment.json)
+[22:49:38] === train ===
+[22:49:38] python /home/siddhant-singh/namma/namma-space/pipeline/train.py --scene /home/siddhant-singh/namma/work/runs/home_photos/sfm/scene --out /home/siddhant-singh/namma/work/runs/home_photos/train --steps 7000 --cap-max 1500000 --data-factor 1 --lpips download
+[22:49:58] Cached 560 training / 80 test images on CPU; 53,798 SfM points; scene LR scale 23.29
+[22:49:59] NVIDIA GeForce RTX 5090 Laptop GPU; packed AA rasterization; crop full; cap 1,500,000; recompute False
+[22:52:43] Checkpoint at step 5,000
+[22:54:44] Checkpoint at step 7,000
+[22:54:47] Evaluation LPIPS: computed: torchmetrics LPIPS AlexNet, normalize=True, full evaluation resolution
+[22:55:01] Held-out neutral {'psnr': 15.760472235588452, 'psnr_views': 80, 'ssim': 0.7575920771807432, 'ssim_views': 80, 'lpips': 0.67147848457098, 'lpips_views': 80}; corrected {'psnr': 17.26446446867744, 'psnr_views': 80, 'ssim': 0.7794398538768291, 'ssim_views': 80, 'lpips': 0.6571081195026636, '
+[22:55:01] Finished: 7,000 steps; 1,221,255 GS; 302.7s including export/eval; peak allocated 2.38 GiB, reserved 3.52 GiB
+[22:55:02] train took 5.4 min
+[22:55:02] === nav ===
+[22:55:02] python /home/siddhant-singh/namma/namma-space/pipeline/nav.py --splats /home/siddhant-singh/namma/work/runs/home_photos/train/point_cloud.ply --scene /home/siddhant-singh/namma/work/runs/home_photos/sfm/scene --out /home/siddhant-singh/namma/work/runs/home_photos/nav
+[22:55:03] 632144 Gaussians, grid 905 x 364 cells of 5 cm
+[22:55:03] Floor under the photos: median 13 cm from camera height minus 1.4 m
+[22:55:07] Layer 0: 29 enclosed gaps, 1192 cells filled
+[22:55:07] Layer 1: 9 enclosed gaps, 585 cells filled
+[22:55:07] Layer 2: 93 enclosed gaps, 541 cells filled
+[22:55:07] Layer 3: 490 enclosed gaps, 35 cells filled
+[22:55:07] Walkable area 93.8 m2 in 4 layer(s); saved /home/siddhant-singh/namma/work/runs/home_photos/nav/nav.bin
+[22:55:07] nav took 0.1 min
+[22:55:07] === export ===
+[22:55:07] python /home/siddhant-singh/namma/namma-space/pipeline/export.py --splats /home/siddhant-singh/namma/work/runs/home_photos/train/point_cloud.ply --scene /home/siddhant-singh/namma/work/runs/home_photos/sfm/scene --nav /home/siddhant-singh/namma/work/runs/home_photos/nav --id home_photos -
+[22:55:09] scene.spz with SH degree 3: 13.3 MB, 655,271 splats retained, 0 splats clipped
+[22:55:09] Exported to /home/siddhant-singh/namma/namma-space/viewer/public/scenes/home_photos
+[22:55:09] export took 0.0 min
+[22:55:09] Held-out quality: {'step': 7000, 'num_gaussians': 1221255, 'data_factor': 1, 'split': 'name-sorted indices 0,8,16,... held out', 'lpips_status': 'computed: torchmetrics LPIPS AlexNet, normalize=True, full evaluation resolution', 'colour_correction': 'global 3x4 affine RGB least squares pe
+[22:55:09] Done in 6 min. Open the viewer with ?scene=home_photos

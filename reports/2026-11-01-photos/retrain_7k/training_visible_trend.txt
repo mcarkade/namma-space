@@ -1,0 +1,7 @@
+[22:50:24] Step 1,000/7,000, loss 0.17878, SH 0, 65,389 GS, 60.4% visible, 43.46 steps/s, peak 1.10 GiB
+[22:50:50] Step 2,000/7,000, loss 0.13474, SH 1, 106,505 GS, 53.1% visible, 40.50 steps/s, peak 1.14 GiB
+[22:51:21] Step 3,000/7,000, loss 0.07722, SH 2, 173,481 GS, 53.4% visible, 37.23 steps/s, peak 1.22 GiB
+[22:51:58] Step 4,000/7,000, loss 0.09963, SH 3, 282,578 GS, 51.3% visible, 34.03 steps/s, peak 1.35 GiB
+[22:52:43] Step 5,000/7,000, loss 0.13129, SH 3, 460,283 GS, 46.8% visible, 30.83 steps/s, peak 1.54 GiB
+[22:53:37] Step 6,000/7,000, loss 0.12289, SH 3, 749,748 GS, 40.6% visible, 27.72 steps/s, peak 2.01 GiB
+[22:54:43] Step 7,000/7,000, loss 0.09070, SH 3, 1,221,255 GS, 32.3% visible, 24.80 steps/s, peak 2.38 GiB
