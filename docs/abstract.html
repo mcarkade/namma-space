@@ -104,6 +104,7 @@
   <li><b>Misplaced cameras.</b> A few frames placed tens of metres away made the scene look far larger than it was. The trainer's position learning rate is set from that size, so Gaussians were thrown about and faded out. Removing cameras that sit far from all others fixed this on the test house below.</li>
   <li><b>Opacity penalty.</b> The MCMC default opacity penalty fades out much of a large building; a corridor dataset published with the same failure trained well at one tenth of it, which we use.</li>
 </ul>
+<p>Following the photo procedure, a capture of our own home placed all 640 photos in one model with 0.93 px mean reprojection error, against 23% and 56% of frames from our videos. Training on it is not yet as good as on Dr Johnson (held-out PSNR 16), so it is not the scene in the viewer; fixing that is our first task for Round 2.</p>
 
 <h2>6  Next rounds</h2>
 <p>The walkable map already holds what Round 2 needs: points of interest are positions on it, search is a lookup over named points, and paths are shortest routes over its cells, across storeys by the stairs. For Round 3 the procedure, the on-site check and the one-command pipeline are built for capturing an unfamiliar building in a single day.</p>
