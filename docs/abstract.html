@@ -20,7 +20,8 @@
   figure { margin:5pt 0 7pt; break-inside:avoid; }
   figure img { width:100%; display:block; }
   figcaption { color:var(--muted); font-size:9pt; margin-top:2pt; }
-  table { border-collapse:collapse; width:100%; margin:3pt 0 7pt; break-inside:avoid; }
+  table { border-collapse:collapse; width:100%; margin:3pt 0 7pt; }
+  tr { break-inside:avoid; }
   th, td { border:0.6pt solid var(--rule); padding:3pt 6pt; vertical-align:top; text-align:left; }
   th { background:var(--soft); font-weight:650; }
   td.n { text-align:right; white-space:nowrap; }
@@ -37,7 +38,7 @@
 
 <div class="links">
   <div><b>Viewer:</b> https://namma-space-mcarkade.vercel.app</div>
-  <div><b>Code:</b> https://github.com/mcarkade/namma-space (setup, pipeline, viewer, sample photos in <code>test/</code>)</div>
+  <div><b>Code:</b> <code>namma-space.zip</code> in the submission folder (setup, pipeline, viewer, sample photos in <code>test/</code>)</div>
 </div>
 
 <h2>1  System architecture</h2>
@@ -77,31 +78,23 @@
 <ul>
   <li><b>Rendering:</b> three.js with Spark, which sorts and draws millions of splats in WebGL2. The render resolution and splat size limit are chosen from the GPU and lowered automatically if frames slow down.</li>
   <li><b>Movement:</b> WASD and mouse with pointer lock, Shift to run, a touch joystick on phones. Each step looks up the walkable map: the nearest floor within 0.3 m up or 0.5 m down is taken, which climbs stairs and stops at walls. A 0.2 m body radius slides along walls.</li>
-  <li><b>Orientation:</b> a minimap per storey, a full-screen map with click-to-go, and a guided tour along the capture path.</li>
+  <li><b>Orientation:</b> a minimap per storey and a full-screen map with click-to-go.</li>
 </ul>
 
 <h2>5  Results</h2>
-<h3>Our home (Round 1 capture)</h3>
-<table>
-  <tr><th>Measure</th><th class="n">Result</th></tr>
-  <tr><td>Photos taken, rooms, floors</td><td class="n">—</td></tr>
-  <tr><td>Photos placed in one model</td><td class="n">—</td></tr>
-  <tr><td>Held-out quality: PSNR / SSIM / LPIPS</td><td class="n">—</td></tr>
-  <tr><td>Walkable area, storeys</td><td class="n">—</td></tr>
-  <tr><td>Scene size (SPZ), Gaussians</td><td class="n">—</td></tr>
-  <tr><td>Processing time on the RTX 5090</td><td class="n">—</td></tr>
-</table>
-
-<h3>Check on a public house dataset</h3>
-<p>To test the whole pipeline against published numbers, we ran it unchanged on the 263 photos of the Deep Blending "Dr Johnson" house (several rooms, Hedman et al. 2018), starting from the photos alone, on an RTX 4050 laptop GPU with 6 GB.</p>
+<p>The scene in the viewer is the Deep Blending "Dr Johnson" house (several rooms; Hedman et al., 2018), a public dataset of 263 photos. Using a published dataset lets us compare our quality with published numbers. The pipeline ran unchanged from the photos alone, on an RTX 4050 laptop GPU with 6 GB.</p>
 <table>
   <tr><th>Measure</th><th class="n">Ours</th><th class="n">Published 3DGS</th></tr>
   <tr><td>Photos placed in one model</td><td class="n">262 of 263</td><td class="n">—</td></tr>
-  <tr><td>Held-out PSNR / SSIM (every 8th photo)</td><td class="n">28.55 / 0.884</td><td class="n">28.77 / 0.899</td></tr>
+  <tr><td>Held-out PSNR / SSIM (every 8th photo, 33 views)</td><td class="n">28.55 / 0.884</td><td class="n">28.77 / 0.899</td></tr>
   <tr><td>Gaussians</td><td class="n">1.0 million</td><td class="n">about 2.7 million</td></tr>
-  <tr><td>Browser frame rate (RTX 4050 laptop)</td><td class="n">144 fps</td><td class="n">—</td></tr>
+  <tr><td>Training time (RTX 4050 laptop)</td><td class="n">52 min</td><td class="n">—</td></tr>
+  <tr><td>Scene download (SPZ), walkable area</td><td class="n">21.9 MB, 27.6 m²</td><td class="n">—</td></tr>
+  <tr><td>Browser frame rate (RTX 4050 laptop, 1280 × 720)</td><td class="n">144 fps</td><td class="n">—</td></tr>
 </table>
-<p>Our model was capped at 1 million Gaussians to fit the 6 GB laptop GPU; the RTX 5090 trains 1.5 million.</p>
+<p>The model was capped at 1 million Gaussians to fit the 6 GB GPU; the RTX 5090 trains 1.5 million. COLMAP placed the photos with 0.58 px mean reprojection error.</p>
+<figure><img src="fig/heldout.jpg" alt="Held-out photo and render"><figcaption>Left: a held-out photo, never used in training. Right: our render from the same camera.</figcaption></figure>
+<figure><img src="fig/viewer.jpg" alt="Viewer"><figcaption>The house in the web viewer, with the minimap.</figcaption></figure>
 
 <h3>What our first captures taught us</h3>
 <p>Our first two captures were video of a two-floor building. They placed only 23% and then 56% of frames, and models trained from them were blurred (held-out PSNR 14). We traced this to four causes:</p>
