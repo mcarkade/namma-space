@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -20,6 +20,7 @@
   td { border:0.6pt solid var(--rule); padding:3pt 7pt; }
   td:first-child { width:30%; background:var(--soft); }
   kbd { font-family:Consolas, monospace; font-size:9.2pt; border:0.6pt solid var(--rule); border-radius:2pt; padding:0 3pt; background:#fff; }
+  code { font-family:Consolas, monospace; font-size:9.6pt; }
   figure { margin:5pt 0 7pt; break-inside:avoid; }
   figure img { width:100%; display:block; border:0.6pt solid var(--rule); }
   figcaption { color:var(--muted); font-size:9pt; margin-top:2pt; }
@@ -32,7 +33,7 @@
 
 <div class="link">Open: <a href="https://namma-space-mcarkade.vercel.app">https://namma-space-mcarkade.vercel.app</a></div>
 
-<p>The link opens our reconstructed building in the browser. Nothing to install and no sign-in. Press the start button, then walk through the building in first person: through the rooms, along the corridors and up the stairs to the next floor.</p>
+<p>The link opens a reconstructed house in the browser. Nothing to install and no sign-in. Press the start button, then walk through it in first person, from room to room.</p>
 
 <h2>Controls</h2>
 <table>
@@ -42,26 +43,25 @@
   <tr><td><kbd>Esc</kbd></td><td>pause; mouse sensitivity</td></tr>
   <tr><td>Phone or tablet</td><td>left thumb moves, right thumb looks</td></tr>
 </table>
-<p>Walls and furniture stop you, stairs carry you between floors, and the minimap in the corner shows where you are.</p>
+<p>Walls and furniture stop you and you slide along them. The minimap in the corner shows where you are.</p>
 
 <h2>Requirements</h2>
 <ul>
-  <li>A desktop or laptop browser with WebGL2: current Chrome, Edge or Firefox. A dedicated or recent integrated GPU gives the smoothest result.</li>
-  <li>The scene is about <b>— MB</b> and downloads once, with a progress bar.</li>
-  <li>For a slower computer, choose <b>Low</b> quality in the pause menu.</li>
+  <li>A desktop or laptop browser with WebGL2: current Chrome, Edge or Firefox. A dedicated or recent integrated GPU gives the smoothest result; render quality adjusts itself to the computer.</li>
+  <li>The scene is 22 MB and downloads once, with a progress bar.</li>
 </ul>
 
 <h2>What you are seeing</h2>
-<p>The space was photographed with one phone (— photos in about — minutes), following our capture procedure, and reconstructed by our pipeline as 3D Gaussian splats (— million) with a walkable map of — m² over — floors. Details are in the technical abstract.</p>
+<p>The Dr Johnson house from the Deep Blending dataset (Hedman et al., 2018): 263 photos of several rooms, taken by the dataset's authors. Our pipeline placed 262 of them, trained 1 million 3D Gaussians and built a walkable map of 27.6 m². On held-out photos it scores PSNR 28.55, against 28.77 published for 3D Gaussian splatting. Details are in the technical abstract.</p>
 
 <div class="grid">
-  <figure><img src="fig/poc_1.png" alt=""><figcaption>—</figcaption></figure>
-  <figure><img src="fig/poc_2.png" alt=""><figcaption>—</figcaption></figure>
-  <figure><img src="fig/poc_3.png" alt=""><figcaption>—</figcaption></figure>
-  <figure><img src="fig/poc_4.png" alt=""><figcaption>Full map with click-to-go</figcaption></figure>
+  <figure><img src="fig/poc_1.jpg" alt=""><figcaption>Start screen</figcaption></figure>
+  <figure><img src="fig/poc_2.jpg" alt=""><figcaption>Walking, with the minimap</figcaption></figure>
+  <figure><img src="fig/poc_3.jpg" alt=""><figcaption>Looking through to the next room</figcaption></figure>
+  <figure><img src="fig/poc_4.jpg" alt=""><figcaption>Full map with click-to-go</figcaption></figure>
 </div>
 
 <h2>Run it yourself</h2>
-<p>The code and sample photos are at https://github.com/mcarkade/namma-space. The README gives setup, one command to rebuild a scene from the sample photos, and how to serve the viewer locally.</p>
+<p>The code and sample photos are in <code>namma-space.zip</code> in the submission folder. Its README gives setup, one command to rebuild a scene from the sample photos, and how to serve the viewer locally.</p>
 </body>
 </html>

@@ -1,14 +1,6 @@
 [
   {
-    "id": "classroom",
-    "name": "Classroom (first capture)"
-  },
-  {
-    "id": "room",
-    "name": "Sample room (Mip-NeRF 360 dataset)"
-  },
-  {
-    "id": "test-house",
-    "name": "Two-floor test (synthetic)"
+    "id": "drjohnson",
+    "name": "Dr Johnson house (Deep Blending)"
   }
 ]

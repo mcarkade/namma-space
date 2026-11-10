@@ -16,11 +16,19 @@ cd viewer && npm run dev                     # open http://127.0.0.1:5173/?scene
 
 `--camera-height` is the measured height of the phone above the floor in metres; it sets the scale.
 
-**Try it on the sample data** in `test/photos/` (one room from our capture) before photographing your own:
+**Try it on the sample data** in `test/photos/` (56 photos of one classroom from our own capture) before photographing your own:
 
 ```bash
 ../work/env/bin/python pipeline/run.py --images test/photos --id sample --name "Sample" --steps 7000
 ```
+
+**Rebuild the scene in the viewer**, the Dr Johnson house from the Deep Blending dataset (Hedman et al., 2018). Download [tandt_db.zip](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/datasets/input/tandt_db.zip) (650 MB, linked from the [3D Gaussian Splatting repository](https://github.com/graphdeco-inria/gaussian-splatting#running)) and unzip it. Only the photos are used, not its camera poses:
+
+```bash
+../work/env/bin/python pipeline/run.py --images db/drjohnson/images --id drjohnson --name "Dr Johnson house"
+```
+
+Results and logs of our run are in `reports/2026-11-01-drjohnson/`.
 
 **On site**, before leaving, check that every photo fits into one model (10 to 30 minutes on a laptop GPU):
 
@@ -57,7 +65,8 @@ Follow [docs/capture_sop.html](docs/capture_sop.html) (a one-page PDF is in the 
 docs/       capture procedure and figures
 pipeline/   reconstruction stages and run.py
 setup/      environment setup
-test/       sample input data (a short capture clip)
+reports/    results and logs of test runs
+test/       sample photos
 viewer/     web viewer
 ```
 
@@ -76,4 +85,4 @@ Built on open-source software. We thank the authors.
 | [PyTorch](https://pytorch.org), NumPy, SciPy, OpenCV, pycolmap, plyfile, torchmetrics | training and processing | BSD / Apache / MIT |
 | [FFmpeg](https://ffmpeg.org) | video decoding | LGPL / GPL |
 
-Methods: 3D Gaussian Splatting (Kerbl et al., SIGGRAPH 2023); 3DGS as MCMC (Kheradmand et al., NeurIPS 2024); bilateral grids for appearance (Wang et al., 2024); the Crété-Roffet no-reference blur metric (2007).
+Methods: 3D Gaussian Splatting (Kerbl et al., SIGGRAPH 2023); 3DGS as MCMC (Kheradmand et al., NeurIPS 2024); bilateral grids for appearance (Wang et al., 2024); the Crété-Roffet no-reference blur metric (2007). Data: the Dr Johnson scene of the Deep Blending dataset (Hedman et al., SIGGRAPH Asia 2018).
