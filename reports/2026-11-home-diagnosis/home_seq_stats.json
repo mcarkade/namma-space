@@ -1,0 +1,25 @@
+{
+  "title": "home_seq (sequential)",
+  "cameras": 640,
+  "points": 44795,
+  "x_range_m": [
+    -2.065818844068139,
+    3.6632166122881626
+  ],
+  "z_range_m": [
+    -20.6900890641262,
+    1.0127503249476157
+  ],
+  "y_range_m": [
+    -0.08654519976502568,
+    2.506109248321512
+  ],
+  "camera_height_mean_m": 1.4534296766530321,
+  "camera_height_std_m": 0.7225986583194198,
+  "consecutive_step_median_m": 0.2405778315696181,
+  "consecutive_step_p99_m": 0.39832614693860635,
+  "consecutive_step_max_m": 21.440335789379976,
+  "steps_over_2m": 2,
+  "reprojection_error_px": 0.865149056661626,
+  "points_outside_view": 381
+}

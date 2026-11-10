@@ -1,0 +1,25 @@
+{
+  "title": "home_photos (exhaustive)",
+  "cameras": 640,
+  "points": 53798,
+  "x_range_m": [
+    -36.76217403029386,
+    1.480085830838686
+  ],
+  "z_range_m": [
+    -9.31300583215825,
+    1.8472054694218616
+  ],
+  "y_range_m": [
+    -0.6953776846114824,
+    3.7761061294106364
+  ],
+  "camera_height_mean_m": 1.5509432465620445,
+  "camera_height_std_m": 0.451462664590941,
+  "consecutive_step_median_m": 0.4377582334640074,
+  "consecutive_step_p99_m": 0.8205638788916072,
+  "consecutive_step_max_m": 38.87830208723067,
+  "steps_over_2m": 5,
+  "reprojection_error_px": 0.9306993129342492,
+  "points_outside_view": 872
+}
