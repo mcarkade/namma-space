@@ -34,7 +34,7 @@ echo "== System packages =="
 sudo apt-get update
 sudo apt-get install -y git cmake ninja-build build-essential ffmpeg curl \
   libboost-program-options-dev libboost-graph-dev libboost-system-dev libeigen3-dev \
-  libopenimageio-dev openimageio-tools libopenexr-dev libmetis-dev libgoogle-glog-dev libgtest-dev libgmock-dev \
+  libopenimageio-dev openimageio-tools libopenexr-dev libopencv-dev libmetis-dev libgoogle-glog-dev libgtest-dev libgmock-dev \
   libsqlite3-dev libglew-dev libcgal-dev libceres-dev libcurl4-openssl-dev libssl-dev
 if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 20 ]; then
   curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
