@@ -32,7 +32,7 @@ echo "GPU compute capability $GPU_ARCH, CUDA at $CUDA_HOME"
 
 echo "== System packages =="
 sudo apt-get update
-sudo apt-get install -y git cmake ninja-build build-essential ffmpeg curl \
+sudo apt-get install -y git cmake ninja-build build-essential ffmpeg curl python3-dev \
   libboost-program-options-dev libboost-graph-dev libboost-system-dev libeigen3-dev \
   libopenimageio-dev openimageio-tools libopenexr-dev libopencv-dev libmetis-dev libgoogle-glog-dev libgtest-dev libgmock-dev \
   libsqlite3-dev libglew-dev libcgal-dev libceres-dev libcurl4-openssl-dev libssl-dev
