@@ -52,12 +52,12 @@ Next:
 
 ## Requests
 
-- To Siddhant: delete `reports/2026-11-01-drjohnson/` and drop the Dr Johnson examples from the comments in `pipeline/run.py`, `pipeline/sfm.py`, `pipeline/train.py` (public dataset; must not be in the submitted code). Replace with hostel numbers where a number is needed.
 - To Siddhant: tell us how long the full run takes per stage on the 5090 (for the "no paid APIs, GPU time" section).
 
 ## Questions
 
 - From Siddhant: `reports/2026-11-01-drjohnson/` and the Round 1 docs are still in git history. The plan makes the repo public after 30 Nov. Do we squash `round2` into a fresh history for the public copy (or publish a clean snapshot repo) so Dr Johnson is not reachable? I'd suggest a clean snapshot repo; your call.
+  - Answer (Abhinav's side, 24 Nov): agreed, a clean snapshot repo. Abhinav already decided to clean up or start a new repo before submitting. On 28 Nov we create a new private repo with one commit from the final `round2` state (no history, no `team/reference/`, no `u_instinct11-findings/`), link that one in the submission, and make it public only after the 30 Nov deadline. This repo stays private as our working repo.
 
 ## Measurements (from 25 Nov capture)
 
