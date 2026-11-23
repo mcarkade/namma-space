@@ -1,26 +1,38 @@
 // End-to-end check in real Chrome (Playwright). Needs the dev or preview server running.
-//   node tools/e2e.mjs [baseUrl] [--shots=<dir>]
+//   node tools/e2e.mjs [baseUrl] [--headless] [--shots=<dir>]
 // Uses the test-house fixture (node tools/make_test_scene.mjs).
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-const require = createRequire('C:/Abhinav/Study/BITS/Dump/Club projects/DART/IITB tf 26/Namma Space/work/docs-build/');
-const { chromium } = require('playwright');
+import { json } from 'node:stream/consumers';
+const require = createRequire(import.meta.url);
+const docsRequire = createRequire(new URL('../../../work/docs-build/', import.meta.url));
+let playwright;
+try {
+  playwright = require('playwright');
+} catch (e) {
+  if (e.code !== 'MODULE_NOT_FOUND') throw e;
+  playwright = docsRequire('playwright');
+}
+const { chromium } = playwright;
 
 const base = (process.argv.find((a) => a.startsWith('http')) ?? 'http://127.0.0.1:5391/').replace(/\/?$/, '/');
 const shotsDir = process.argv.find((a) => a.startsWith('--shots='))?.slice(8);
 if (shotsDir) mkdirSync(shotsDir, { recursive: true });
 const shot = (page, name) => shotsDir && page.screenshot({ path: join(shotsDir, `${name}.png`) });
 
-let failed = 0;
+let failed = 0, passed = 0;
 const check = (ok, name, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
   if (!ok) failed++;
+  else passed++;
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const BENIGN = /X4122|X3203|X3550|\[vite\]|Program Info Log|GPU stall due to ReadPixels/;
 
-const browser = await chromium.launch({ channel: 'chrome', headless: false, args: ['--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({
+  channel: 'chrome', headless: process.argv.includes('--headless'), args: ['--ignore-gpu-blocklist'],
+});
 
 async function open(url, { viewport = { width: 1280, height: 720 }, ...ctxOpts } = {}) {
   const context = await browser.newContext({ viewport, ...ctxOpts });
@@ -77,10 +89,30 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
   const locked = await V(lp, () => Boolean(document.pointerLockElement));
   check(locked, 'Start acquires pointer lock');
   if (locked) {
+    await lp.keyboard.press('/');
+    await lp.waitForSelector('#place-query:focus');
+    await lp.waitForFunction(() => !document.pointerLockElement);
+    check(await lp.isVisible('#place-search'), 'search opens from pointer-locked walk');
+    await lp.fill('#place-query', 'entry');
+    await lp.click('#place-close');
+    await lp.waitForFunction(() => Boolean(document.pointerLockElement));
+    check(await lp.isHidden('#place-dialog'), 'closing search restores pointer lock');
+    await V(lp, () => __viewer.setLook(0, Math.atan2(-0.15, 1.05)));
+    await lp.waitForFunction(() => __viewer.wayfinding.aimed?.id === 'entrance');
+    await lp.keyboard.press('KeyE');
+    check(await lp.textContent('#place-title') === 'Entrance' && await lp.isVisible('#place-info'),
+      'E opens the aimed pin while pointer locked');
+    await lp.click('#place-close');
+    await lp.waitForFunction(() => Boolean(document.pointerLockElement));
+    await lp.keyboard.press('/');
+    await lp.fill('#place-query', 'reading room');
+    await lp.keyboard.press('Enter');
+    await lp.waitForFunction(() => Boolean(document.pointerLockElement && __viewer.wayfinding.route));
     // a programmatic unlock stands in for Esc (Chrome swallows the Esc keydown while locked)
     await V(lp, () => document.exitPointerLock());
     await sleep(400);
     check((await V(lp, () => __viewer.state)) === 'paused' && (await lp.isVisible('#pause')), 'losing pointer lock shows the pause overlay');
+    check(await lp.isHidden('#route-panel'), 'pointer-lock Escape clears the walking route');
     await lp.click('#resume');
     await sleep(900);
     check((await V(lp, () => __viewer.state)) === 'playing' && (await V(lp, () => Boolean(document.pointerLockElement))), 'Resume re-acquires pointer lock');
@@ -107,6 +139,100 @@ const locked = false; // this phase runs in drag-look mode
 check((await V(page, () => __viewer.state)) === 'playing', 'state is playing after click');
 check(await page.isVisible('#hud'), 'HUD visible');
 await shot(page, '02-spawn');
+
+// Search, route, click a pin on the full map, then jump to a result.
+{
+  await page.keyboard.press('/');
+  await page.waitForSelector('#place-query:focus');
+  const start = await pos(page);
+  await page.keyboard.type('librray');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowUp');
+  const after = await pos(page);
+  const text = await page.textContent('#place-results');
+  check(text.includes('Reading Room') && text.includes('First floor'), 'search finds a typo in a POI alias and labels its floor');
+  check(start.x === after.x && start.z === after.z, 'typing and arrow keys in search leave the player still');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => Boolean(__viewer.wayfinding.route?.exact));
+  check(await page.isVisible('#route-panel') && (await page.textContent('#route-cue')).includes('stairs up to First floor'),
+    'Enter starts walking directions with a floor-change cue');
+  check(await V(page, () => __viewer.wayfinding.routeGroup.children.some((m) => m.visible && m.geometry.attributes.position.count > 0) &&
+    __viewer.minimap.routes.every(Boolean)), 'directions produce a 3D ribbon and route paths on both floor maps');
+  await page.keyboard.press('KeyM');
+  await page.waitForSelector('#map:not([hidden])');
+  const pin = await V(page, () => {
+    const canvas = document.getElementById('map-canvas');
+    const { scale, tx, ty } = __viewer.minimap.bigView;
+    const rect = canvas.getBoundingClientRect();
+    return { x: rect.left + (2.5 * scale + tx) * rect.width / canvas.width,
+      y: rect.top + (0.95 * scale + ty) * rect.height / canvas.height };
+  });
+  await page.mouse.click(pin.x, pin.y);
+  check(await page.textContent('#place-title') === 'Entrance' && await page.isVisible('#place-info'),
+    'a full-map pin opens its details');
+  await page.click('#place-close');
+  await page.click('#map-close');
+  const previousRoute = await V(page, () => __viewer.wayfinding.requestId);
+  await V(page, () => __viewer.player.teleport(9, 0, 1.1));
+  await page.waitForFunction((id) => __viewer.wayfinding.requestId > id && __viewer.wayfinding.route?.points[0][0] === 9, previousRoute);
+  check((await page.textContent('#route-cue')).includes('First floor'), 'moving away from the route recomputes directions');
+  await page.click('#route-clear');
+  check(await page.isHidden('#route-panel'), 'Clear removes the route panel');
+  await page.click('#open-search');
+  await page.fill('#place-query', 'reading room');
+  await page.click('#search-jump');
+  check(Math.abs((await pos(page)).y - 3.05) < 0.02, 'Go there teleports to the correct floor');
+  await V(page, () => (__viewer.player.teleport(2.5, 0, 2.0), __viewer.setLook(0, 0)));
+  await page.getByRole('button', { name: 'Entrance', exact: true }).click();
+  check(await page.isVisible('#place-info') && (await page.textContent('#place-title')) === 'Entrance', 'clicking a 3D pin opens its details');
+  await page.click('#place-close');
+  await page.keyboard.press('/');
+  await page.fill('#place-query', 'Entrance');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => Boolean(__viewer.wayfinding.route));
+  await V(page, () => __viewer.player.teleport(2.5, 0, 1.1));
+  await page.waitForFunction(() => document.getElementById('toast').textContent === 'You have arrived');
+  check(await page.isHidden('#route-panel'), 'arriving within 1 m clears the route and shows an arrival note');
+  await V(page, async () => {
+    __viewer.player.teleport(5.2, 0, 3.575);
+    await __viewer.wayfinding.directions({ name: 'Across the wall', position: [5.2, 0, 4.525], floor: 0 });
+  });
+  check(await page.isVisible('#route-panel'), 'a destination across a wall remains active within 1 m');
+  await page.click('#route-clear');
+  await V(page, () => (__viewer.player.teleport(2.5, 0, 2.0), __viewer.setLook(0, -0.7)));
+  await page.waitForFunction(() => __viewer.camera.rotation.x < -0.65);
+
+  await page.keyboard.press('KeyT');
+  await page.click('#poi-paste summary');
+  await page.fill('#poi-names', 'Field desk\nTicket counter');
+  await page.click('#poi-add-names');
+  check((await page.textContent('#poi-select')).includes('Field desk (Unplaced)'), 'pasting names creates unplaced POIs');
+  await page.click('#poi-move');
+  await page.click('#poi-form [type=submit]');
+  check((await page.textContent('#poi-select')).includes('Field desk (Ground floor)'), 'an unplaced POI can be placed and saved');
+  await page.click('#poi-delete');
+  await page.click('#poi-new');
+  await page.fill('#poi-name', 'Marked on floor');
+  await page.click('#poi-aim-move');
+  await page.click('#poi-form [type=submit]');
+  check(await V(page, () => {
+    const poi = __viewer.wayfinding.placed.find((p) => p.name === 'Marked on floor');
+    return poi?.floor === 0 && poi.position[2] < __viewer.player.pos.z;
+  }), 'placing at the crosshair captures a walkable floor point');
+  await page.click('#poi-delete');
+  const exported = page.waitForEvent('download');
+  await page.click('#poi-export');
+  const download = await exported;
+  const places = await json(await download.createReadStream());
+  check(download.suggestedFilename() === 'pois.json' && places.some((p) => p.name === 'Ticket counter' && !p.position),
+    'export downloads the edited places and unplaced names');
+  await page.locator('#poi-file').setInputFiles({
+    name: 'pois.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(places)),
+  });
+  await page.waitForFunction(() => document.getElementById('place-status').textContent === 'Imported places.');
+  check((await page.textContent('#poi-select')).includes('Ticket counter (Unplaced)'), 'import restores the exported list');
+  await page.click('#place-close');
+}
 
 // --- movement smoothing: no instant start/stop
 await ensurePlaying(page);
@@ -266,7 +392,7 @@ await page.keyboard.press('Escape');
 await sleep(200);
 check((await V(page, () => __viewer.state)) === 'paused' && (await page.isVisible('#pause')), 'Esc shows the pause overlay');
 await shot(page, '09-pause');
-check(!(await page.locator('#quality, .about').count()), 'pause has only Resume and sensitivity');
+check(!(await page.locator('#quality, .about').count()), 'pause leaves out legacy quality and About controls');
 await page.fill('#sens', '2');
 await page.dispatchEvent('#sens', 'input');
 check((await page.textContent('#sens-out')).startsWith('2.0'), 'sensitivity slider updates');
@@ -416,7 +542,23 @@ await page.context().close();
   await context.close();
 }
 
+/* ------------------------------------------------------------ hands-free tour */
+{
+  const { context, page: t, errors } = await open('about:blank');
+  await t.route('**/tour.json', (r) => r.fulfill({ json: {
+    step: 1, points: [[2.5, 1.4, 2, 0, 0], [2.5, 1.4, 1, 0, 0]],
+  } }));
+  await t.goto(`${base}?scene=test-house&debug=1&lock=0&tour=1`);
+  await t.click('#start');
+  await t.waitForFunction(() => __viewer.player.pos.z < 1.7);
+  await t.keyboard.press('/');
+  check(await t.isHidden('#place-dialog') && await t.isHidden('#wayfinding-tools'),
+    'a supplied tour plays hands-free without navigation overlays');
+  check(errors.length === 0, 'no console errors during the tour', errors.join(' | '));
+  await context.close();
+}
+
 await browser.close();
 console.log(`focus/lock recoveries during the run: ${recovered}`);
-console.log(failed ? `\n${failed} check(s) FAILED` : '\nall checks passed');
+console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

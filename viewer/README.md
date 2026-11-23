@@ -18,7 +18,29 @@ npm run preview
 URL options: `?scene=<id>` (default: first entry of `public/scenes/index.json`),
 `?debug=1` (FPS, frame time, position, layer), `?lock=0` (drag look without mouse capture),
 `?lod=0` (disable Spark LoD), `?power=low` (ask the browser for the integrated GPU),
-`?tour=1` (after Start, walk hands-free along the filmed path; used to record the demo).
+`?tour=1` (after Start, play the supplied tour hands-free with place controls hidden).
+If no tour file is available, the viewer opens for normal exploration. The default scene
+is the synthetic test house. Development can open any local scene with `?scene=<id>`.
+Production builds ship the scenes listed in `public/scenes/index.json`.
+
+## Find and label places
+
+- Press **/** to search by name, alias, category or floor. Use the arrow keys to select a
+  result and **Enter** for directions, or choose **Go there** to jump next to it.
+- Click a pin in the walkthrough, minimap or full map. With the mouse captured, aim the
+  crosshair at a pin and press **E**. The card shows its floor and distance and offers
+  navigation or teleport. Press **M** for the full map and use its tabs to inspect each floor.
+- The cyan line marks the walking route. The panel shows remaining distance, estimated
+  walking time at 1.3 m/s and the next floor change. Routes update when you leave the line.
+  **Clear** or **Esc** removes the route. Reaching the destination within 1 m clears it
+  automatically. If a POI is unreachable, the route ends at the closest reachable grid cell.
+- Press **T** to edit places. **Add POI here** starts at your feet. To place it at the
+  crosshair, aim at a nearby floor before opening the editor. Select an existing place
+  to rename, move or delete it. **Paste names** adds unplaced entries one per line.
+  Select and place each entry when you reach its location.
+- Edits are stored per scene in the current browser. Export downloads the full edited
+  list as `pois.json`. Import replaces that scene's local list. If browser storage is
+  blocked, edits last for the current visit and can still be exported.
 
 ## Scene contract
 
@@ -33,6 +55,23 @@ URL options: `?scene=<id>` (default: first entry of `public/scenes/index.json`),
   floor height in millimetres (world Y), `-32768` = not walkable. Column runs along +X, row along +Z,
   cell centre `x = x0 + (col+0.5)*cell`, `z = z0 + (row+0.5)*cell`.
 - optional `tour.json`: `{step, points: [[x, eyeY, z, yaw, pitch], ...]}`, points `step` metres apart.
+- optional `pois.json`: an array of places. IDs are stable and unique within a scene.
+  Categories are `room`, `zone`, `item` and `facility`. Position is `[x, footY, z]` in
+  metres and `floor` is the zero-based index in the manifest's `floors` array. An
+  unplaced entry has both `position` and `floor` set to `null`.
+
+```json
+[
+  {
+    "id": "reading-room",
+    "name": "Reading Room",
+    "category": "room",
+    "aliases": ["library"],
+    "position": [3.15, 3.05, 2.2],
+    "floor": 1
+  }
+]
+```
 
 World frame: metres, +Y up, yaw 0 looks toward -Z. A valid `nav` grid is required for walking. Missing or corrupt navigation shows a loading error.
 
@@ -56,6 +95,11 @@ climbing them.
 
 ```
 src/nav.js        pure grid logic (no three.js / DOM), unit-tested
+src/route.js      layered A* with walking clearances and line-of-sight smoothing
+src/route-worker.js  runs route searches away from the render loop
+src/pois.js       per-scene edits, import/export and fuzzy search
+src/wayfinding.js  floor ribbons, projected pins and route progress
+src/navigation-ui.js  search, POI cards and editing dialog
 src/player.js    look, smoothed velocity, nav movement, critically damped eye height
 src/input.js     keyboard, pointer-lock look, touch joystick + drag look
 src/minimap.js   per-level offscreen canvas, corner map, large map, click-to-teleport
@@ -65,3 +109,6 @@ src/main.js      renderer, Spark, state machine (loading / menu / playing / paus
 tools/make_test_scene.mjs   fixture generator (also self-checks that the stairs are walkable)
 tools/e2e.mjs               Playwright run against the fixture (needs the dev server)
 ```
+
+Run `node tools/e2e.mjs http://127.0.0.1:5173/ --headless` with Chrome and Playwright
+installed. Omit `--headless` for a visible browser.
