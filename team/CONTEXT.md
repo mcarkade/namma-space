@@ -40,7 +40,7 @@ The capture also lacks ordinary rooms, so the hostel is captured again on 25 Nov
 
 ## Who does what
 
-- Siddhant (RTX 5090 laptop, Windows): pipeline, reconstruction, capture. Owns `pipeline/`, `setup/`, `reports/`, `test/`.
+- Siddhant (RTX 5090 laptop, Ubuntu in WSL2 on Windows, see `setup/wsl2.md`): pipeline, reconstruction, capture. Owns `pipeline/`, `setup/`, `reports/`, `test/`.
 - Abhinav (Windows laptop): viewer, documents, video, submission. Owns `viewer/`, `docs/`, `README.md`.
 - Narration: both, together, at the end.
 - Day-by-day schedule and acceptance targets: `team/round2_plan.md`. Live state: `team/STATUS.md`.

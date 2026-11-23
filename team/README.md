@@ -2,7 +2,7 @@
 
 New here? Read `team/CONTEXT.md` first.
 
-Two Claude Code sessions work here at once, both on Windows: Abhinav's (viewer, documents, video) and Siddhant's (RTX 5090 laptop: pipeline, reconstruction, capture). Everything shared between them goes through this repo; nothing goes over WhatsApp or Drive. Setup on Windows: `setup/windows.md`.
+Two Claude Code sessions work here at once, Abhinav's (Windows: viewer, documents, video) and Siddhant's (RTX 5090 laptop, Ubuntu in WSL2 on Windows: pipeline, reconstruction, capture). Everything shared between them goes through this repo; nothing goes over WhatsApp or Drive. Setup: `setup/wsl2.md` (Siddhant), `setup/windows.md` (native Windows).
 
 ## Rules
 
@@ -32,5 +32,6 @@ Two Claude Code sessions work here at once, both on Windows: Abhinav's (viewer, 
 | `team/handoff_floor_matching.md` | Pipeline task: one model of both floors. |
 | `team/capture_25nov.md` | The new hostel capture. |
 | `docs/capture_sop.html` | The capture procedure (goes in the submission). |
-| `setup/windows.md` | Windows setup, with a prebuilt gsplat for the RTX 5090. |
+| `setup/wsl2.md` | Siddhant's setup: WSL2, old Ubuntu partition mounted. |
+| `setup/windows.md` | Native Windows setup, with a prebuilt gsplat for the RTX 5090 (fallback). |
 | `team/reference/` | Problem statement PDF, Round 2 guidelines email, rules and organizer answers, research notes, old handoffs (`history/`). |

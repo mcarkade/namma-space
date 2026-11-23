@@ -1,6 +1,6 @@
 # Namma Space: one model of both hostel floors (RTX 5090, updated 24 Nov)
 
-Hand this to Claude Code on the RTX 5090 laptop (Windows, see `setup/windows.md`). Rules: no AI attribution in commits or files, nothing public, never commit photos, scenes or checkpoints. Work on the shared branch `round2` (see `team/README.md`); code changes and short reports are fine to commit there.
+Hand this to Claude Code on the RTX 5090 laptop (Ubuntu in WSL2, see `setup/wsl2.md`). Rules: no AI attribution in commits or files, nothing public, never commit photos, scenes or checkpoints. Work on the shared branch `round2` (see `team/README.md`); code changes and short reports are fine to commit there.
 
 This replaces the 11 Nov version. It builds on `u_instinct11-findings/findings.md`: per-floor quality is good (23.27 and 25.96), but the joined floors sit 2.09 m apart where about 3.1 m is expected.
 
@@ -102,7 +102,7 @@ Keep the run folders on the laptop.
 
 ## Timing
 
-Today (24 Nov): first set up Windows (`setup/windows.md`) and run the sample check. Bring the 640 photos and the per-floor scenes over from the Ubuntu install. Share the per-floor scenes as release `scenes-floors-1113` and the 640 photos as `photos-hostel1`. Then sections 1 to 3 on the 640 photos. This does not need the new capture: the 640 photos are the test.
+Today (24 Nov): first set up WSL2 (`setup/wsl2.md`) and run the sample check. Share the per-floor scenes as release `scenes-floors-1113` and the 640 photos as `photos-hostel1`. Then sections 1 to 3 on the 640 photos. This does not need the new capture: the 640 photos are the test.
 
 25 Nov: the new capture (`team/capture_25nov.md`) arrives in the same folder layout, about 1,000 photos with rooms. Run `--check` per folder at the hostel, then the same commands under the id `hostel2`.
 
