@@ -4,7 +4,7 @@ These follow `reports/2026-11-home-diagnosis/` on the `ubuntu` branch. All runs 
 
 ## Summary
 
-The capture covers two floors with the same layout. The whole-building runs fold the two floors onto one level, which is why quality stayed around PSNR 16. Reconstructing each floor on its own fixes most of it. At 30,000 steps, floor A reaches 23.27 and floor B 25.96 (27.25 with colour correction; Dr Johnson gets 28.55 with the same code). The two floors were then joined into one walkable scene, but the gap between them is too small (2.09 m), and the true scale still needs a tape measurement.
+The capture covers two floors with the same layout. The whole-building runs fold the two floors onto one level, which is why quality stayed around PSNR 16. Reconstructing each floor on its own fixes most of it. At 30,000 steps, floor A reaches 23.27 and floor B 25.96 (27.25 with colour correction). The two floors were then joined into one walkable scene, but the gap between them is too small (2.09 m), and the true scale still needs a tape measurement.
 
 ## 1. Training on the incremental layout did not fix quality
 

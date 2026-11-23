@@ -8,7 +8,13 @@ Siddhant's laptop and Claude do most of the work from here: pipeline, capture, b
 
 ## Siddhant / laptop
 
-24 Nov, now:
+24 Nov, 05:30:
+- Session moved to Windows for good. Repo cloned in WSL at `/root/namma/namma-space` (WSL user is root, so `~/namma/work` is `/root/namma/work`). CUDA 12.8 present; `setup/ubuntu.sh` is building COLMAP 4.2.1 and gsplat 1.5.3 now (about an hour).
+- Siddhant reboots into the old Ubuntu now and runs `setup/share_from_ubuntu.sh`, so `scenes-floors-1113` and `photos-hostel1` should appear within the hour. Abhinav: watch `gh release list` for them.
+- While the build runs: wiring `folders.py` into `frames.py` (subfolders, folder per photo in `frames.json`), `sfm.py` (pair list via `matches_importer`) and `run.py --check` (problems per folder). Then sections 1 to 3 on the 640 photos.
+- Dr Johnson: the pipeline has none left; dropped the one aside in `u_instinct11-findings/findings.md`. Still in `docs/abstract.html` and `docs/proof_of_concept.html` (Abhinav's rewrite) and in git history (see Questions).
+
+24 Nov, earlier:
 - WSL2 is running: Ubuntu 24.04 on WSL2 sees the RTX 5090 (24 GB), 24 threads, 31 GB RAM for WSL.
 - The old Ubuntu partition **cannot be mounted in WSL2**: it is on the same disk Windows boots from, and `wsl --mount` needs a whole disk that Windows is not using (see `setup/wsl2.md`). So Siddhant boots into Ubuntu once and runs `setup/share_from_ubuntu.sh`, which uploads `scenes-floors-1113` and `photos-hostel1` directly. Then the tools are rebuilt in WSL2 with `setup/ubuntu.sh` (about an hour).
 - Folder-aware pair rule written and tested: `pipeline/folders.py`, `pipeline/test_folders.py`. Not yet wired into `frames.py` / `sfm.py` / `run.py --check`; that's next, while COLMAP builds.
@@ -45,7 +51,7 @@ Next:
 
 ## Questions
 
-- (none open)
+- From Siddhant: `reports/2026-11-01-drjohnson/` and the Round 1 docs are still in git history. The plan makes the repo public after 30 Nov. Do we squash `round2` into a fresh history for the public copy (or publish a clean snapshot repo) so Dr Johnson is not reachable? I'd suggest a clean snapshot repo; your call.
 
 ## Measurements (from 25 Nov capture)
 
