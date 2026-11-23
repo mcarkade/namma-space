@@ -16,10 +16,12 @@ Done:
 
 ## Abhinav / Windows
 
-Doing now (24 Nov):
-- Viewer: routes around obstacles and across floors, POIs with edit mode, search. On the test scene first, then the hostel scenes.
+Done (24 Nov):
+- Viewer: routes around obstacles and across floors (3D line and both maps, distance, time, rerouting), POIs with edit mode (bulk names, JSON import/export), search. Tested on the synthetic two-floor test house: 30 unit tests and 69 browser checks pass; a full route search over about 1 million cells takes about 150 ms. Not yet tried on a real scene: needs `scenes-floors-1113`.
+- Dr Johnson out of the viewer build and the README. Abstract and PoC pages get rewritten for Round 2.
 - SOP v2 written: `docs/capture_sop.html` (used for tomorrow's capture).
-- Dr Johnson (public dataset) being removed from viewer, README and docs.
+
+POIs for a scene go in `viewer/public/scenes/<id>/pois.json` (see `viewer/README.md`); I tag them once a scene arrives.
 
 Next:
 - 25-26 Nov: features on hostel scenes; tag POIs; 5-page PDF draft; licence table; narration script.
@@ -28,6 +30,7 @@ Next:
 
 ## Requests
 
+- To Siddhant: delete `reports/2026-11-01-drjohnson/` and drop the Dr Johnson examples from the comments in `pipeline/run.py`, `pipeline/sfm.py`, `pipeline/train.py` (public dataset; must not be in the submitted code). Replace with hostel numbers where a number is needed.
 - To Siddhant: tell us how long the full run takes per stage on the 5090 (for the "no paid APIs, GPU time" section).
 
 ## Questions

@@ -2,7 +2,7 @@
 
 Phone photos in, photoreal walkable 3D building out. Team mcarkade, Techfest IIT Bombay 2026.
 
-One person photographs the space with a phone, following a one-page procedure. One command turns the photos into a 3D Gaussian-splat scene and a walkable map. Visitors explore it in first person in any desktop browser: no install, WASD and mouse, with walls, stairs, floors and a minimap.
+One person photographs the space with a phone, following a two-page procedure. One command turns the photos into a 3D Gaussian-splat scene and a walkable map. Visitors explore it in first person in any desktop browser: no install, WASD and mouse, with walls, stairs, floors and a minimap. They can search for a room or item and follow a walking route to it around obstacles and up stairs.
 
 ## Quick start
 
@@ -22,14 +22,6 @@ cd viewer && npm run dev                     # open http://127.0.0.1:5173/?scene
 ../work/env/bin/python pipeline/run.py --images test/photos --id sample --name "Sample" --steps 7000
 ```
 
-**Rebuild the scene in the viewer**, the Dr Johnson house from the Deep Blending dataset (Hedman et al., 2018). Download [tandt_db.zip](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/datasets/input/tandt_db.zip) (650 MB, linked from the [3D Gaussian Splatting repository](https://github.com/graphdeco-inria/gaussian-splatting#running)) and unzip it. Only the photos are used, not its camera poses:
-
-```bash
-../work/env/bin/python pipeline/run.py --images db/drjohnson/images --id drjohnson --name "Dr Johnson house"
-```
-
-Results and logs of our run are in `reports/2026-11-01-drjohnson/`.
-
 **On site**, before leaving, check that every photo fits into one model (10 to 30 minutes on a laptop GPU):
 
 ```bash
@@ -40,7 +32,7 @@ It names any photo that is blurred or could not be placed, so that part can be p
 
 ## How to capture
 
-Follow [docs/capture_sop.html](docs/capture_sop.html) (a one-page PDF is in the submission folder). In short: one lens (0.5×), landscape, JPEG; doors open and lights on. Stop, shoot, take one step: each photo shares about three quarters of the previous one. Go round each room twice (level, then tilted down), photograph through every doorway and look back, cover corridors both ways and stairs step by step, and finish where you started.
+Follow [docs/capture_sop.html](docs/capture_sop.html) (a PDF is in the submission folder). In short: one lens (0.5×), landscape, JPEG; doors open and lights on. Stop, shoot, take one step: each photo shares about three quarters of the previous one. Go round each room twice (level, then tilted down), photograph through every doorway and look back, cover corridors both ways and stairs step by step, and finish where you started.
 
 ## Pipeline
 
@@ -85,4 +77,4 @@ Built on open-source software. We thank the authors.
 | [PyTorch](https://pytorch.org), NumPy, SciPy, OpenCV, pycolmap, plyfile, torchmetrics | training and processing | BSD / Apache / MIT |
 | [FFmpeg](https://ffmpeg.org) | video decoding | LGPL / GPL |
 
-Methods: 3D Gaussian Splatting (Kerbl et al., SIGGRAPH 2023); 3DGS as MCMC (Kheradmand et al., NeurIPS 2024); bilateral grids for appearance (Wang et al., 2024); the Crété-Roffet no-reference blur metric (2007). Data: the Dr Johnson scene of the Deep Blending dataset (Hedman et al., SIGGRAPH Asia 2018).
+Methods: 3D Gaussian Splatting (Kerbl et al., SIGGRAPH 2023); 3DGS as MCMC (Kheradmand et al., NeurIPS 2024); bilateral grids for appearance (Wang et al., 2024); the Crété-Roffet no-reference blur metric (2007). All scenes are from our own captures.
