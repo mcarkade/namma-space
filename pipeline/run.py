@@ -139,8 +139,8 @@ def main():
     if args.check:
         sfm_cmd += ["--max-features", 4096]
     elif args.images:
-        # On DrJohnson (263 photos) exhaustive matching placed the same 262 photos as sequential but gave
-        # 54k points at 0.58 px against 34k at 0.92 px. The quick check keeps the faster sequential matching.
+        # Exhaustive matching gives more points at a lower reprojection error than sequential matching
+        # for photo sets of a few hundred. The quick check keeps the faster sequential matching.
         sfm_cmd += ["--exhaustive"]
     else:
         sfm_cmd += ["--train-every", max(1, round(args.fps / TRAIN_FPS))]

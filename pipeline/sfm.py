@@ -62,7 +62,7 @@ def write_loop_pairs(names, every, min_gap, path):
 def drop_stray_cameras(rec, limit=20.0):
     """Deregister cameras far from every other camera: a capture is a walk, so each camera has others
     within a few steps. Distance to the third-nearest camera, over its median for the whole capture:
-    healthy captures stay under 5; misplaced photos in a DrJohnson run were 90 to 390. Strays make the
+    healthy captures stay under 5; misplaced photos in testing were far above 20. Strays make the
     scene look hundreds of times larger, which sets the training rates far too high."""
     import numpy as np
     from scipy.spatial import cKDTree

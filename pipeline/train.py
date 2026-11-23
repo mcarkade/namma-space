@@ -491,8 +491,8 @@ def parse_args():
                         help="Opacity penalty (default 0.001); lower than gsplat's 0.01 preset to test building-collapse recovery")
     parser.add_argument("--grid", action=argparse.BooleanOptionalAction, default=False,
                         help="bilateral grid for exposure differences between images. Off by default: the viewer "
-                             "shows the scene without it, and on Dr Johnson (7k steps) held-out PSNR without "
-                             "correction was 27.6 without the grid and 24.4 with it")
+                             "shows the scene without it, and in testing it lowered held-out PSNR without "
+                             "colour correction")
     parser.add_argument("--noise", type=float, default=1.0, help="multiplier on MCMC position noise (0 turns it off)")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--data-factor", type=int, default=2, help="CPU image downscale factor (default: 2)")
