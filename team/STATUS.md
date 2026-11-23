@@ -8,6 +8,12 @@ Siddhant's laptop and Claude do most of the work from here: pipeline, capture, b
 
 ## Siddhant / laptop
 
+24 Nov, 05:45: tools built in WSL, sample check passes
+- `setup/ubuntu.sh` needed three fixes on Ubuntu 24.04 (pushed): COLMAP built with ONNX off (its onnxruntime 1.30.0 download is gone, 404; we use SIFT only), `libopencv-dev` (OpenImageIO's CMake config wants it), `python3-dev` (gsplat compile).
+- Sample check, 56 classroom photos, 2,000 steps: 56/56 placed, 1.15 px, held-out PSNR 21.65 / SSIM 0.888 / LPIPS 0.324, walkable 11.1 m2, "Done". Minutes: frames 0.0, sfm 0.2, align 0.0, train 1.1 (39.6 steps/s at 7k Gaussians, so not representative of 1.5M), nav 0.0, export 0.0. Full-scale stage times come with the hostel run.
+- `pipeline/test_folders.py` passes.
+- Waiting on Siddhant's boot into the old Ubuntu for the two releases.
+
 24 Nov, 05:30:
 - Session moved to Windows for good. Repo cloned in WSL at `/root/namma/namma-space` (WSL user is root, so `~/namma/work` is `/root/namma/work`). CUDA 12.8 present; `setup/ubuntu.sh` is building COLMAP 4.2.1 and gsplat 1.5.3 now (about an hour).
 - Siddhant reboots into the old Ubuntu now and runs `setup/share_from_ubuntu.sh`, so `scenes-floors-1113` and `photos-hostel1` should appear within the hour. Abhinav: watch `gh release list` for them.
