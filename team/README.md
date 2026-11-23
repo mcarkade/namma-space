@@ -1,5 +1,6 @@
 # How we work in this repo (Round 2)
-nNew here? Read `team/CONTEXT.md` first.
+
+New here? Read `team/CONTEXT.md` first.
 
 Two Claude Code sessions work here at once, both on Windows: Abhinav's (viewer, documents, video) and Siddhant's (RTX 5090 laptop: pipeline, reconstruction, capture). Everything shared between them goes through this repo; nothing goes over WhatsApp or Drive. Setup on Windows: `setup/windows.md`.
 
