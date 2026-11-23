@@ -5,7 +5,8 @@ Deadline 30 Nov. We submit 28 Nov. Results 7 Dec.
 ## Siddhant / laptop
 
 Next:
-1. Today 24 Nov: per-floor scene zips (floor A, floor B from the 13 Nov runs) to Drive, link here.
+0. Today 24 Nov: move to Windows per `setup/windows.md`; run the sample check; copy the 640 photos and the per-floor scenes off the Ubuntu install first.
+1. Today: per-floor scenes as release `scenes-floors-1113`, the 640 photos as `photos-hostel1`.
 2. Today: `team/handoff_floor_matching.md` sections 1 to 3 on the 640 photos (floor-aware matching, joint model, per-storey training). Report in `reports/2026-11-hostel/`.
 3. 25 Nov: capture per `team/capture_25nov.md`, then build it as `hostel2`.
 4. 26 Nov: retakes if needed, final build.

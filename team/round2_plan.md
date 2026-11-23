@@ -55,7 +55,7 @@ Spec for the laptop: `handoff/5090_floor_matching.md`.
 - Floaters and blur: remove Gaussians that are huge, nearly transparent, or seen by too few cameras; clip to the walked area. Judge by 12 fixed viewpoints before and after, with held-out PSNR unchanged or better.
 - SOP v2 (about 2 pages of the 5): device and lens; resolution, format, HDR and flash off; lights on, curtains fixed, no people; stance and phone height; step length and overlap; the two loops per room (level, tilted down) and corners; doorways shot from both sides; corridors both ways; stairs step by step in both directions; the fixed order (floor, stairs, floor, back); folder naming; the on-site check and what to retake. With photos of a good and a bad shot, a walked-path diagram and real numbers.
 - Repeatability: a teammate who has never captured follows only the SOP on one room. Report both people's results side by side.
-- Evidence on Drive: all raw photos, and an uncut film of the capture being done.
+- Evidence (in the submission folder): all raw photos, and uncut clips of the capture being done. Shared within the team as release assets.
 
 ## 3. The Round 2 capture
 
@@ -114,7 +114,7 @@ Viewer scenes, README, abstract, PoC document, `reports/2026-11-01-drjohnson/`, 
 
 | Date | Abhinav (viewer, docs) | Siddhant (laptop) | Hostel |
 |---|---|---|---|
-| 24 Nov | Routes, POIs, search. SOP v2. Dr Johnson out. | Per-floor zips to Drive. Floor-aware matching on the 640 photos. | |
+| 24 Nov | Routes, POIs, search. SOP v2. Dr Johnson out. | Move to Windows. Per-floor scenes as a release. Floor-aware matching on the 640 photos. | |
 | 25 Nov | Features on per-floor hostel scenes. PDF draft. | Build the new capture (`hostel2`). | Recapture with rooms, filmed raw clips, tape measurements (`team/capture_25nov.md`). |
 | 26 Nov | Tag POIs, floater filter, licence table, narration script. | Retakes, final build. | Retakes if any. |
 | 27 Nov | Final scene live, full test pass. | | Narration recorded together, video cut. |

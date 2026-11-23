@@ -1,6 +1,6 @@
 # Namma Space: one model of both hostel floors (RTX 5090, updated 24 Nov)
 
-Hand this to Claude Code on the Ubuntu laptop. Rules: no AI attribution in commits or files, nothing public, never commit photos, scenes or checkpoints. Work on the shared branch `round2` (see `team/README.md`); code changes and short reports are fine to commit there.
+Hand this to Claude Code on the RTX 5090 laptop (Windows, see `setup/windows.md`). Rules: no AI attribution in commits or files, nothing public, never commit photos, scenes or checkpoints. Work on the shared branch `round2` (see `team/README.md`); code changes and short reports are fine to commit there.
 
 This replaces the 11 Nov version. It builds on `u_instinct11-findings/findings.md`: per-floor quality is good (23.27 and 25.96), but the joined floors sit 2.09 m apart where about 3.1 m is expected.
 
@@ -94,15 +94,15 @@ Commit to `round2` under `reports/2026-11-hostel/`:
 - `report.md`: the table above with actual values, global against incremental mapper, tape against model, minutes per stage, and anything that failed;
 - a top-down and a side-view picture of the camera path coloured by folder, each under 1 MB.
 
-By Drive, not git:
-- today: zips of the two per-floor scenes already built (`viewer/public/scenes/` for floor A and floor B), so the viewer work can use them;
-- when ready: a zip of `viewer/public/scenes/hostel/`.
+As release assets (see `team/README.md`), not git:
+- today: release `scenes-floors-1113`, zips of the two per-floor scenes already built (their `viewer/public/scenes/<id>/` folders), so the viewer work can use them;
+- when ready: release `scenes-hostel-v1`, a zip of `viewer/public/scenes/hostel/`.
 
 Keep the run folders on the laptop.
 
 ## Timing
 
-Today (24 Nov): sections 1 to 3 on the 640 photos, and the per-floor scene zips to Drive. This does not need the new capture: the 640 photos are the test.
+Today (24 Nov): first set up Windows (`setup/windows.md`) and run the sample check. Bring the 640 photos and the per-floor scenes over from the Ubuntu install. Share the per-floor scenes as release `scenes-floors-1113` and the 640 photos as `photos-hostel1`. Then sections 1 to 3 on the 640 photos. This does not need the new capture: the 640 photos are the test.
 
 25 Nov: the new capture (`team/capture_25nov.md`) arrives in the same folder layout, about 1,000 photos with rooms. Run `--check` per folder at the hostel, then the same commands under the id `hostel2`.
 

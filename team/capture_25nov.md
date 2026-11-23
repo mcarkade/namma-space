@@ -28,7 +28,7 @@ Rooms must be complete: all four walls, every corner, floor and ceiling. The org
   3. one doorway, in and out;
   4. one flight of stairs;
   5. the laptop screen during `--check` and its result.
-  Keep every raw clip. They go on Drive as "raw capture video", as the organizers asked.
+  Keep every raw clip, unedited. They go in the submission as "raw capture video", as the organizers asked.
 - Optional but valuable: a second person captures one room by the SOP alone (without help), as a separate set. It shows the procedure works for someone else.
 
 ## Measurements (tape)
@@ -46,6 +46,6 @@ Rooms must be complete: all four walls, every corner, floor and ceiling. The org
 
 1. Copy originals to the laptop (never WhatsApp). Sort into `floor1/ stairs1-2/ floor2/ stairs2-1/` by the times (the last floor1 part goes into `floor1/`).
 2. `--check` on the whole folder if folder support is ready, otherwise on each folder separately. Retake anything it names before leaving.
-3. Upload to Drive: the photo folders, the raw clips, the sketch photo. Never into git.
+3. Share as release assets on the repo (see `team/README.md`), never in git: `photos-hostel2` (one zip per folder), `clips-25nov` (the raw clips and the sketch photo).
 4. Put the measurements and the photo count per folder into `team/STATUS.md`, commit, push.
 5. Start the full run (handoff, sections 2 and 3) under the id `hostel2`.

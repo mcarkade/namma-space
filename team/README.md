@@ -1,6 +1,6 @@
 # How we work in this repo (Round 2)
 
-Two Claude Code sessions work here at once: Abhinav's (Windows: viewer, documents, video) and Siddhant's (Ubuntu RTX 5090: pipeline, reconstruction, capture). The repo is how they talk to each other.
+Two Claude Code sessions work here at once, both on Windows: Abhinav's (viewer, documents, video) and Siddhant's (RTX 5090 laptop: pipeline, reconstruction, capture). Everything shared between them goes through this repo; nothing goes over WhatsApp or Drive. Setup on Windows: `setup/windows.md`.
 
 ## Rules
 
@@ -11,7 +11,12 @@ Two Claude Code sessions work here at once: Abhinav's (Windows: viewer, document
   - Abhinav: `viewer/`, `docs/`, `README.md`
   - both: `team/` (keep edits to your own section of `STATUS.md`)
   If you need a change in the other side's files, write it under "Requests" in `STATUS.md` instead.
-- Never commit photos, videos, scenes (`.spz`, `.ply`, `nav.bin`), checkpoints or run folders. They go on Drive.
+- Text, code and small pictures (under 1 MB) go in git.
+- Big files never go in git: photos, videos, scenes (`.spz`, `.ply`, `nav.bin`), checkpoints, run folders. Share them as assets of a GitHub release on this private repo, and write the release name in `STATUS.md`:
+  `gh release create scenes-hostel2-v1 hostel2.zip --target round2 --title "..." --notes "..."` (add files later with `gh release upload`; one file at most 2 GB, so zip photos per folder).
+  Release names: `photos-<set>`, `scenes-<id>-v<n>`, `clips-<date>`, `tools-<os>`. Download with `gh release download <name> --dir <folder>`.
+- Google Drive is only for the final submission folder.
+- Check for new pushes at the start of every session and every couple of hours while working: `git fetch origin && git log --oneline HEAD..origin/round2`.
 - No AI attribution in commits or files. Nothing public: no deploys, no public links, no making the repo public, without Abhinav saying so.
 - Every number we claim in the documents must come from a file in `reports/`.
 
@@ -24,3 +29,5 @@ Two Claude Code sessions work here at once: Abhinav's (Windows: viewer, document
 | `team/handoff_floor_matching.md` | Pipeline task: one model of both floors. |
 | `team/capture_25nov.md` | The new hostel capture. |
 | `docs/capture_sop.html` | The capture procedure (goes in the submission). |
+| `setup/windows.md` | Windows setup, with a prebuilt gsplat for the RTX 5090. |
+| `team/reference/` | Problem statement, rules and organizer answers, research notes. |
