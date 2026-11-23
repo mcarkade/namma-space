@@ -2,7 +2,16 @@
 
 Siddhant's setup from 24 Nov: Windows 11, Ubuntu in WSL2, and the old native Ubuntu partition (photos, run folders, built tools under `~/namma`) mounted into WSL. The pipeline itself is unchanged: it is the Ubuntu pipeline (`setup/ubuntu.sh`).
 
-## Mount the old Ubuntu partition
+## On Siddhant's laptop (24 Nov): the partition cannot be mounted
+
+The old Ubuntu partition is partition 5 of the same NVMe disk that Windows boots from. `wsl --mount` attaches a whole physical disk to the WSL VM, which is impossible for the disk Windows runs on. So instead:
+
+- Ubuntu 24.04 runs in WSL2 with a fresh setup (`bash setup/ubuntu.sh`, tools under `~/namma/work` on the WSL disk).
+- Data that only lives on the old partition is shared once by booting into Ubuntu and running `setup/share_from_ubuntu.sh`, which uploads the per-floor scenes (release `scenes-floors-1113`) and the 640 photos (release `photos-hostel1`). WSL then downloads them with `gh release download`.
+
+The steps below are for a laptop where the Ubuntu install is on a second disk.
+
+## Mount the old Ubuntu partition (second disk only)
 
 In an administrator PowerShell:
 

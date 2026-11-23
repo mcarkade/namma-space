@@ -8,6 +8,11 @@ Siddhant's laptop and Claude do most of the work from here: pipeline, capture, b
 
 ## Siddhant / laptop
 
+24 Nov, now:
+- WSL2 is running: Ubuntu 24.04 on WSL2 sees the RTX 5090 (24 GB), 24 threads, 31 GB RAM for WSL.
+- The old Ubuntu partition **cannot be mounted in WSL2**: it is on the same disk Windows boots from, and `wsl --mount` needs a whole disk that Windows is not using (see `setup/wsl2.md`). So Siddhant boots into Ubuntu once and runs `setup/share_from_ubuntu.sh`, which uploads `scenes-floors-1113` and `photos-hostel1` directly. Then the tools are rebuilt in WSL2 with `setup/ubuntu.sh` (about an hour).
+- Folder-aware pair rule written and tested: `pipeline/folders.py`, `pipeline/test_folders.py`. Not yet wired into `frames.py` / `sfm.py` / `run.py --check`; that's next, while COLMAP builds.
+
 Next:
 0. Today 24 Nov: WSL2 per `setup/wsl2.md` (mount the old Ubuntu partition); run the sample check; write the result here.
 1. Today: per-floor scenes as release `scenes-floors-1113` (Abhinav needs them for the viewer), the 640 photos as `photos-hostel1`.
