@@ -4,6 +4,13 @@ const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -
 const DC = new Int8Array(DIRS.map((d) => d[0]));
 const DR = new Int8Array(DIRS.map((d) => d[1]));
 const EPS = 1e-8;
+// Reconstructed floors are not perfectly flat: neighbouring cells differ by a
+// few millimetres (classroom capture: median 3 mm, 99% under 25 mm). String
+// pulling treats a line as level while each cell changes by at most FLAT_STEP
+// and the whole line stays within FLAT_SPAN of its start; a stair edge (about
+// 150 mm) still breaks it, so routes keep their stair points.
+const FLAT_STEP = 30; // mm
+const FLAT_SPAN = 80; // mm
 
 class Heap {
   constructor(size) {
@@ -220,7 +227,7 @@ export class Router {
       const id = this.surface(r * nav.width + c, ref);
       if (id < 0) return Infinity;
       const h = nav.data[id];
-      if (flatOnly && Math.abs(h - y * 1000) > EPS) return Infinity;
+      if (flatOnly && (Math.abs(h - ref) > FLAT_STEP || Math.abs(h - y * 1000) > FLAT_SPAN)) return Infinity;
       const tx = c === endC ? Infinity : (nav.x0 + (c + (dc > 0 ? 1 : 0)) * nav.cell - x) / dx;
       const tz = r === endR ? Infinity : (nav.z0 + (r + (dr > 0 ? 1 : 0)) * nav.cell - z) / dz;
       const end = c === endC && r === endR;
@@ -364,7 +371,7 @@ export class Router {
       while (end > i + 1) {
         const b = this.point(ids[end]);
         const original = costs[ids[end]] - costs[ids[i]];
-        if (a[1] === b[1] && this.trace(a, b, true) <= original * 1.015 + 0.005) break;
+        if (Math.abs(a[1] - b[1]) * 1000 <= FLAT_SPAN && this.trace(a, b, true) <= original * 1.015 + 0.005) break;
         end = i + Math.ceil((end - i) / 2);
       }
       append(this.point(ids[end]));

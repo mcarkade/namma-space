@@ -2,6 +2,10 @@
 
 Deadline 30 Nov. We submit 28 Nov. Results 7 Dec.
 
+## Split of work (Abhinav, 24 Nov)
+
+Siddhant's laptop and Claude do most of the work from here: pipeline, capture, builds, and after that the drafts (licence table, PDF draft, narration script draft). Abhinav's Claude reviews and verifies what is pushed, tests the viewer on each new scene, and finalizes the documents, video and submission. If you finish a task and the next one is unclear, ask under "Questions".
+
 ## Siddhant / laptop
 
 Next:
@@ -18,6 +22,7 @@ Done:
 
 Done (24 Nov):
 - Viewer: routes around obstacles and across floors (3D line and both maps, distance, time, rerouting), POIs with edit mode (bulk names, JSON import/export), search. Tested on the synthetic two-floor test house: 30 unit tests and 69 browser checks pass; a full route search over about 1 million cells takes about 150 ms. Not yet tried on a real scene: needs `scenes-floors-1113`.
+- Tried routes on our real classroom scene: real floors vary a few mm per cell, which stopped routes being straightened (staircase line). Fixed in `viewer/src/route.js`; 200 random routes stay walkable, 69 browser checks pass.
 - Dr Johnson out of the viewer build and the README. Abstract and PoC pages get rewritten for Round 2.
 - SOP v2 written: `docs/capture_sop.html` (used for tomorrow's capture).
 
