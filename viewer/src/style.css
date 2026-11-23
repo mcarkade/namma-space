@@ -79,7 +79,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 #error-text { margin: 0 0 22px; color: var(--muted); }
 
 /* ---------- HUD ---------- */
-#hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 7; }
 #mini { position: absolute; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); width: 168px; }
 #mini-canvas { display: block; width: 168px; height: 168px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
 #mini-label { margin-top: 6px; text-align: center; font-size: 12px; letter-spacing: 0.04em; color: var(--text); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
@@ -102,7 +102,82 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 @media (max-width: 720px) { #hint { display: none; } #mini { width: 120px; } #mini-canvas { width: 120px; height: 120px; } }
 
 /* keep the HUD quiet while any overlay is open */
-body:has(.screen:not([hidden])) :is(#mini, #hint, #floor-flash) { opacity: 0; }
+body:has(.screen:not([hidden])) :is(#mini, #hint, #floor-flash, #wayfinding-tools, #route-panel) { visibility: hidden; }
+
+/* ---------- places and directions ---------- */
+.wayfinding-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wayfinding-actions button, #place-dialog header button, #route-clear, #poi-add-names {
+  padding: 7px 11px; background: #1b2435; border: 1px solid rgba(138, 180, 255, 0.28);
+  border-radius: 9px; font-size: 13px;
+}
+.wayfinding-actions button:hover:not(:disabled), #place-dialog header button:hover, #route-clear:hover, #poi-add-names:hover {
+  background: #283a56;
+}
+.wayfinding-actions button:disabled { opacity: 0.45; cursor: default; }
+.wayfinding-actions kbd { margin-right: 0; }
+#wayfinding-tools {
+  position: absolute; top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left));
+  pointer-events: auto;
+}
+#hud:has(#debug:not([hidden])) #wayfinding-tools { top: 145px; }
+#pause-wayfinding { margin-top: 12px; }
+#route-panel {
+  position: absolute; top: 218px; right: max(16px, env(safe-area-inset-right)); width: min(255px, calc(100% - 32px));
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  padding: 12px; font-size: 13px; pointer-events: auto; overflow-wrap: anywhere;
+}
+#route-detail { color: var(--muted); }
+#route-cue { color: #89ecfb; }
+#route-clear { margin-top: 8px; }
+.wayfinding-map { pointer-events: auto; }
+.wayfinding-map.pick { cursor: pointer; }
+#poi-pins { position: absolute; inset: 0; overflow: hidden; }
+.poi-pin {
+  position: absolute; top: 0; left: 0; transform: translate(-50%, -100%); pointer-events: auto;
+  max-width: min(230px, 40vw); overflow-wrap: anywhere; padding: 5px 10px; text-align: center;
+  border: 1px solid #8ab4ff; border-radius: 10px; background: rgba(13, 27, 47, 0.94);
+  font-size: 13px; font-weight: 650; box-shadow: 0 3px 18px rgba(0, 0, 0, 0.35);
+}
+.poi-pin::after {
+  content: ''; position: absolute; left: calc(50% - 4px); bottom: -5px; width: 7px; height: 7px;
+  background: #8ab4ff; transform: rotate(45deg);
+}
+.poi-pin:hover { background: #254067; }
+#poi-aim { position: absolute; top: 50%; left: 50%; }
+#poi-aim span {
+  display: block; width: 6px; height: 6px; transform: translate(-50%, -50%);
+  border: 1px solid #f6f8fc; border-radius: 50%; background: rgba(15, 24, 41, 0.65);
+}
+#poi-aim output:not(:empty) {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  padding: 3px 8px; border-radius: 6px; background: var(--panel); font-size: 12px; white-space: nowrap;
+}
+
+#place-dialog {
+  width: min(440px, calc(100% - 32px)); max-height: min(88dvh, 700px); padding: 20px; color: var(--text);
+  background: #141a25; border: 1px solid rgba(138, 180, 255, 0.28); border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5); overflow-y: auto;
+}
+#place-dialog::backdrop { background: rgba(8, 10, 14, 0.44); }
+#place-dialog header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+#place-dialog h2 { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
+#place-dialog label { display: block; margin: 9px 0 4px; color: var(--muted); font-size: 13px; }
+#place-dialog :is(input, select, textarea) {
+  width: 100%; padding: 8px 10px; font: inherit; color: var(--text);
+  background: #0e131c; border: 1px solid var(--line); border-radius: 8px;
+}
+#place-dialog :is(select, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#place-results { margin: 8px 0 12px; max-height: min(36dvh, 275px); overflow-y: auto; }
+#place-results [role="option"] { padding: 7px 10px; border-radius: 8px; cursor: pointer; overflow-wrap: anywhere; }
+#place-results [role="option"][aria-selected="true"] { background: #263a57; }
+#place-results small { display: block; color: #c1cbdb; }
+#place-meta, #poi-location, #place-status { margin: 0 0 12px; font-size: 13px; }
+#place-status { margin: 12px 0 0; color: #b7deff; }
+#poi-form { margin-top: 10px; }
+#poi-form .wayfinding-actions, #poi-location, #poi-paste button { margin-top: 8px; }
+#poi-paste { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+#poi-paste summary { cursor: pointer; }
+@media (max-width: 720px) { #route-panel { top: 168px; width: min(213px, calc(100% - 32px)); } }
 
 /* ---------- touch ---------- */
 #touch { position: fixed; inset: 0; z-index: 6; pointer-events: none; }

@@ -9,6 +9,9 @@ import { PRESETS, ORDER, detectPreset, describeGpu, pixelRatio } from './quality
 import { loadSettings, saveSettings } from './settings.js';
 import { ViewerError, resolveSceneId, loadManifest, loadNav, fetchBytes } from './scene.js';
 import { $, showScreen, setLoading, showError, toast, flashFloor, mb } from './ui.js';
+import { PoiStore } from './pois.js';
+import { NavigationUi } from './navigation-ui.js';
+import { Wayfinding } from './wayfinding.js';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
@@ -22,6 +25,8 @@ const FOV = 70;
 /** 'loading' | 'menu' (loaded, waiting for click) | 'playing' | 'paused' | 'map' | 'error' */
 let state = 'loading';
 let renderer, camera, scene, spark, mesh, player, input, minimap, manifest, nav;
+let wayfinding, navigationUi;
+let navigationUnlockPending = false;
 const stats = new FrameStats();
 const settings = loadSettings();
 let quality = 'medium';
@@ -42,6 +47,7 @@ function fatal(err) {
   console.error('[viewer]', err);
   state = 'error';
   renderer?.setAnimationLoop(null);
+  if (navigationUi?.open) navigationUi.dialog.close();
   if (err instanceof ViewerError) showError(err.title, err.message);
   else showError('Something went wrong', 'The viewer hit an unexpected problem. Reloading usually fixes it.');
 }
@@ -54,6 +60,10 @@ async function boot() {
 
   const id = await resolveSceneId(params);
   manifest = await loadManifest(id);
+  const poisRequest = fetch(`${manifest.base}/pois.json`)
+    .then((r) => r.ok ? r.json() : [])
+    .then((data) => Array.isArray(data) ? data : [])
+    .catch(() => []);
   setLoading({ name: manifest.name, text: 'Downloading…', fraction: 0 });
 
   const [loadedNav, bytes] = await Promise.all([loadNav(manifest), fetchBytes(manifest.splatUrl, `The scene file (${manifest.splat})`, (loaded, total) => {
@@ -69,10 +79,32 @@ async function boot() {
   buildScene(bytes);
   player = new Player({ nav, eyeHeight: manifest.eyeHeight, spawn: manifest.spawn });
   input = new Input({
-    isActive: () => state === 'playing',
+    isActive: () => state === 'playing' && !navigationUi?.open,
     onLook: (dx, dy) => player.look(dx, dy, BASE_LOOK * sensitivity),
   });
   minimap = new Minimap(nav, manifest.floors, { small: $('mini-canvas'), big: $('map-canvas') });
+  if (!tour) {
+    wayfinding = new Wayfinding({
+      player, minimap, camera, scene, store: new PoiStore(id, await poisRequest),
+      redrawMap: () => state === 'map' && minimap.drawBig(player, mapLevel),
+      onPin: (poi) => state === 'playing' && navigationUi.openInfo(poi),
+    });
+    navigationUi = new NavigationUi(wayfinding, {
+      suspend: () => {
+        input.reset();
+        player.stop();
+        $('touch').hidden = true;
+        if (document.pointerLockElement) {
+          navigationUnlockPending = true;
+          document.exitPointerLock();
+        }
+      },
+      resume: enterPlay,
+      dismiss: () => state === 'playing' && enterPlay(),
+    });
+  } else {
+    $('wayfinding-hint').hidden = $('wayfinding-start-hint').hidden = true;
+  }
   buildMapTabs();
   setupUi();
   applyQuality(detectPreset(renderer.getContext()));
@@ -184,11 +216,17 @@ function frame(now) {
   if (state === 'playing' && tour) {
     tourStep(dt);
     updateHud();
-  } else if (state === 'playing') {
+  } else if (state === 'playing' && !navigationUi?.open) {
     player.update(dt, input.axes());
     updateHud();
+    wayfinding?.updateRoute(now);
   }
   player.applyTo(camera);
+  if (wayfinding) {
+    const active = state === 'playing' && !navigationUi.open;
+    wayfinding.setViewActive(active);
+    wayfinding.updateView(minimap.currentLevel(player.pos.y), Boolean(document.pointerLockElement));
+  }
   renderer.render(scene, camera);
   framesRendered++;
   // intervals over 250 ms are tab switches / stalls, not rendering cost
@@ -282,9 +320,10 @@ async function enterPlay() {
   last = performance.now();
   if (IS_TOUCH) return;
   if (NO_LOCK) return void (input.dragLook = true);
+  if (document.pointerLockElement === renderer.domElement) return;
   const ok = await requestLock();
   if (ok) return void (lockEverWorked = true);
-  if (state !== 'playing' || document.pointerLockElement) return;
+  if (state !== 'playing' || document.pointerLockElement || navigationUi?.open) return;
   if (!lockEverWorked) {
     // Mouse capture is not available here (embedded frame, automation): look by dragging instead.
     input.dragLook = true;
@@ -296,7 +335,7 @@ async function enterPlay() {
 }
 
 function pause() {
-  if (state !== 'playing') return;
+  if (state !== 'playing' || navigationUi?.open) return;
   state = 'paused';
   input.reset();
   player.stop();
@@ -369,27 +408,67 @@ function setupUi() {
   window.addEventListener('blur', pause);
   document.addEventListener('visibilitychange', () => document.hidden && pause());
   document.addEventListener('pointerlockchange', () => {
-    if (!document.pointerLockElement && state === 'playing' && !input.dragLook) pause();
+    if (document.pointerLockElement) {
+      if (navigationUi?.open) {
+        navigationUnlockPending = true;
+        document.exitPointerLock();
+      } else {
+        // The browser can deliver the unlock event after a fast relock.
+        navigationUnlockPending = false;
+      }
+      return;
+    }
+    if (navigationUnlockPending) {
+      navigationUnlockPending = false;
+      return;
+    }
+    if (state === 'playing' && !input.dragLook && !navigationUi?.open) {
+      wayfinding?.clear();
+      pause();
+    }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.repeat) return;
-    if (e.code === 'KeyM') {
+    if (e.repeat || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || navigationUi?.open) return;
+    if (e.target instanceof HTMLElement && e.target.matches('input, textarea, select, [contenteditable]')) return;
+    const canOpenNavigation = navigationUi && (state === 'playing' || state === 'paused' || state === 'map');
+    if (canOpenNavigation && e.key === '/') {
+      e.preventDefault();
+      navigationUi.openSearch();
+    } else if (canOpenNavigation && e.code === 'KeyT') {
+      e.preventDefault();
+      navigationUi.openEditor();
+    } else if (state === 'playing' && e.code === 'KeyE' && document.pointerLockElement && wayfinding?.aimed) {
+      navigationUi.openInfo(wayfinding.aimed);
+    } else if (e.code === 'KeyM') {
       if (state === 'playing') openMap();
       else if (state === 'map') closeMap(true);
     } else if (e.code === 'Escape') {
+      wayfinding?.clear();
       if (state === 'map') closeMap(false);
       else if (state === 'playing' && (input.dragLook || IS_TOUCH)) pause();
     }
   });
 
   const big = $('map-canvas');
-  big.addEventListener('mousemove', (e) => big.classList.toggle('pick', Boolean(minimap.pick(e))));
+  big.addEventListener('mousemove', (e) => big.classList.toggle('pick', Boolean(minimap.pickPoi(e) || minimap.pick(e))));
   big.addEventListener('click', (e) => {
+    const poi = minimap.pickPoi(e);
+    if (poi) return navigationUi.openInfo(poi);
     const hit = minimap.pick(e);
     if (!hit) return;
     if (!player.teleport(hit.x, hit.y, hit.z)) return toast("You can't stand there");
     closeMap(true);
   });
+  if (navigationUi) {
+    const small = $('mini-canvas');
+    small.classList.add('wayfinding-map');
+    small.addEventListener('click', (e) => {
+      if (state !== 'playing') return;
+      const poi = minimap.pickPoi(e, true);
+      if (poi) navigationUi.openInfo(poi);
+    });
+    small.addEventListener('mousemove', (e) => small.classList.toggle('pick', Boolean(minimap.pickPoi(e, true))));
+  }
   // clicking the dim backdrop (not the map or tabs) closes the map
   $('map').addEventListener('click', (e) => e.target === $('map') && closeMap(true));
 
@@ -410,7 +489,7 @@ function setupUi() {
 function exposeDebug() {
   $('debug').hidden = false;
   window.__viewer = {
-    Spark, THREE, renderer, camera, scene, spark, mesh, player, nav, minimap, input, stats, manifest,
+    Spark, THREE, renderer, camera, scene, spark, mesh, player, nav, minimap, input, stats, manifest, wayfinding,
     gpu: describeGpu(renderer.getContext()),
     get state() { return state; },
     get quality() { return quality; },

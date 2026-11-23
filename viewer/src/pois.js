@@ -42,8 +42,12 @@ export class PoiStore {
   }
 
   put(poi) {
-    if (!validPoi(poi)) throw new Error('Enter a name and a valid category.');
-    this.edits.set(poi.id, poi);
+    this.putAll([poi]);
+  }
+
+  putAll(pois) {
+    if (!pois.every(validPoi)) throw new Error('Enter a name and a valid category.');
+    for (const poi of pois) this.edits.set(poi.id, poi);
     this.save();
   }
 

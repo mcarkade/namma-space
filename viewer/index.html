@@ -14,6 +14,18 @@
 
     <!-- In-game HUD -->
     <div id="hud" hidden>
+      <div id="poi-pins" hidden></div>
+      <div id="poi-aim" hidden aria-hidden="true"><span></span><output></output></div>
+      <div id="wayfinding-tools" class="wayfinding-actions" hidden>
+        <button id="open-search" type="button">Search <kbd>/</kbd></button>
+        <button id="open-editor" type="button">Edit POIs <kbd>T</kbd></button>
+      </div>
+      <section id="route-panel" hidden aria-label="Walking directions">
+        <strong id="route-name"></strong>
+        <div id="route-detail" role="status"></div>
+        <div id="route-cue"></div>
+        <button id="route-clear" type="button">Clear</button>
+      </section>
       <div id="mini">
         <canvas id="mini-canvas" width="168" height="168"></canvas>
         <div id="mini-label"></div>
@@ -24,6 +36,7 @@
         <span>Mouse look</span>
         <span><kbd>Shift</kbd> faster</span>
         <span><kbd>M</kbd> map</span>
+        <span id="wayfinding-hint"><kbd>/</kbd> search <kbd>E</kbd> pin <kbd>T</kbd> edit</span>
         <span><kbd>Esc</kbd> menu</span>
       </div>
       <div id="toast" role="status" aria-live="polite"></div>
@@ -56,6 +69,7 @@
           <div><span class="keys"><kbd>Mouse</kbd></span><span>to look around</span></div>
           <div><span class="keys"><kbd>Shift</kbd></span><span>to walk faster</span></div>
           <div><span class="keys"><kbd>M</kbd></span><span>for the map</span></div>
+          <div id="wayfinding-start-hint"><span class="keys"><kbd>/</kbd><kbd>E</kbd><kbd>T</kbd></span><span>search, inspect a pin, edit POIs</span></div>
           <div><span class="keys"><kbd>Esc</kbd></span><span>to pause</span></div>
         </div>
         <p class="touch-note">Touch: left thumb moves, right thumb looks.</p>
@@ -67,6 +81,10 @@
       <div class="card">
         <h2>Paused</h2>
         <button id="resume" class="primary" type="button">Resume</button>
+        <div id="pause-wayfinding" class="wayfinding-actions" hidden>
+          <button id="pause-search" type="button">Search places</button>
+          <button id="pause-editor" type="button">Edit POIs</button>
+        </div>
         <div class="field">
           <label for="sens">Mouse sensitivity <output id="sens-out">1.0×</output></label>
           <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1" />
@@ -79,7 +97,7 @@
       <div class="map-wrap">
         <div id="map-tabs" role="tablist" aria-label="Floor" hidden></div>
         <canvas id="map-canvas"></canvas>
-        <div class="map-footer"><p class="muted">Select a spot to go there</p><button id="map-close" type="button">Close map</button></div>
+        <div class="map-footer"><p class="muted">Select a pin to see its details, or a floor space to go there</p><button id="map-close" type="button">Close map</button></div>
       </div>
     </section>
 
@@ -91,6 +109,69 @@
         <button id="error-reload" class="primary" type="button">Reload</button>
       </div>
     </section>
+
+    <dialog id="place-dialog" aria-labelledby="place-title">
+      <header>
+        <h2 id="place-title"></h2>
+        <button id="place-close" type="button">Close</button>
+      </header>
+      <section id="place-search" hidden>
+        <label for="place-query">Room, item, category or floor</label>
+        <input id="place-query" type="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="place-results" />
+        <div id="place-results" role="listbox" aria-label="Matching places"></div>
+        <p id="place-empty" class="muted" hidden>No matching places</p>
+        <div class="wayfinding-actions">
+          <button id="search-route" type="button">Directions</button>
+          <button id="search-jump" type="button">Go there</button>
+        </div>
+      </section>
+      <section id="place-info" hidden>
+        <p id="place-meta" class="muted"></p>
+        <div class="wayfinding-actions">
+          <button id="poi-route" type="button">Directions</button>
+          <button id="poi-jump" type="button">Go there</button>
+        </div>
+      </section>
+      <section id="place-edit" hidden>
+        <div class="wayfinding-actions">
+          <button id="poi-new" type="button">Add POI here</button>
+          <button id="poi-import" type="button">Import</button>
+          <button id="poi-export" type="button">Export</button>
+          <input id="poi-file" type="file" accept=".json,application/json" hidden />
+        </div>
+        <label for="poi-select">Existing places and unplaced names</label>
+        <select id="poi-select"></select>
+        <form id="poi-form" hidden>
+          <label for="poi-name">Name</label>
+          <input id="poi-name" required />
+          <label for="poi-category">Category</label>
+          <select id="poi-category">
+            <option value="room">Room</option>
+            <option value="zone">Zone</option>
+            <option value="item">Item</option>
+            <option value="facility">Facility</option>
+          </select>
+          <label for="poi-aliases">Aliases, separated by commas</label>
+          <input id="poi-aliases" />
+          <p id="poi-location" class="muted"></p>
+          <div class="wayfinding-actions">
+            <button id="poi-move" type="button">Move to my feet</button>
+            <button id="poi-aim-move" type="button">Place at crosshair</button>
+          </div>
+          <div class="wayfinding-actions">
+            <button type="submit">Save</button>
+            <button id="poi-delete" type="button">Delete</button>
+          </div>
+        </form>
+        <details id="poi-paste">
+          <summary>Paste names</summary>
+          <label for="poi-names">One room or item name per line</label>
+          <textarea id="poi-names" rows="4"></textarea>
+          <button id="poi-add-names" type="button">Add unplaced names</button>
+        </details>
+      </section>
+      <p id="place-status" role="status" hidden></p>
+    </dialog>
 
     <script type="module" src="./src/main.js"></script>
   </body>

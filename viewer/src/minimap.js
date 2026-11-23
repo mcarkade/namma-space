@@ -1,6 +1,6 @@
 // Corner minimap and full-screen map. Each level is rasterised ONCE into an
 // offscreen canvas (in nav-grid cell units); every later frame is just a drawImage
-// plus the player marker.
+// plus the route, POIs and player marker.
 import { levelHeights, nearestFloorIndex } from './nav.js';
 
 const RANGE = 1.2; // metres either side of the level height that still count as "this level"
@@ -22,6 +22,8 @@ export class Minimap {
     this.big = els.big.getContext('2d');
     this.bigView = null; // {level, scale, tx, ty} for click mapping
     this.lastKey = '';
+    this.pois = [];
+    this.routes = [];
   }
 
   /** Rasterise (once) and return {canvas, heights, bbox} for a level. */
@@ -79,25 +81,48 @@ export class Minimap {
     return this.levels.length === 1 ? 0 : nearestFloorIndex(this.levels, footY);
   }
 
+  setPois(pois) {
+    this.pois = this.levels.map((_, i) => pois.filter((p) => p.floor === i));
+    this.lastKey = '';
+  }
+
+  setRoute(levelSegments) {
+    this.routes = levelSegments.map((segments) => {
+      const path = new Path2D();
+      let last;
+      for (const [a, b] of segments) {
+        if (!last || a[0] !== last[0] || a[2] !== last[2]) path.moveTo(a[0], a[2]);
+        path.lineTo(b[0], b[2]);
+        last = b;
+      }
+      return segments.length ? path : null;
+    });
+    this.lastKey = '';
+  }
+
   /** Redraw the corner map. Skips work when nothing visible changed. */
   drawSmall(player) {
     const li = this.currentLevel(player.pos.y);
-    const key = `${li}|${player.pos.x.toFixed(2)}|${player.pos.z.toFixed(2)}|${player.yaw.toFixed(2)}`;
-    if (key === this.lastKey) return li;
-    this.lastKey = key;
-
     const cv = this.els.small;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const css = cv.clientWidth || 168;
+    const key = `${css}|${dpr}|${li}|${player.pos.x.toFixed(2)}|${player.pos.z.toFixed(2)}|${player.yaw.toFixed(2)}`;
+    if (key === this.lastKey) return li;
+    this.lastKey = key;
+
     if (cv.width !== Math.round(css * dpr)) cv.width = cv.height = Math.round(css * dpr);
     const ctx = this.small;
     const size = cv.width;
     const ppm = size / (2 * SMALL_VIEW);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, size, size);
-    ctx.setTransform(ppm, 0, 0, ppm, size / 2 - player.pos.x * ppm, size / 2 - player.pos.z * ppm);
+    const tx = size / 2 - player.pos.x * ppm, ty = size / 2 - player.pos.z * ppm;
+    this.smallView = { li, scale: ppm, tx, ty };
+    ctx.setTransform(ppm, 0, 0, ppm, tx, ty);
     this._drawLevel(ctx, li);
+    this._drawRoute(ctx, li, (2.8 * dpr) / ppm);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    this._drawPois(ctx, this.smallView, dpr, true);
     this._marker(ctx, size / 2, size / 2, player.yaw, dpr);
     return li;
   }
@@ -124,8 +149,10 @@ export class Minimap {
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.setTransform(scale, 0, 0, scale, tx, ty);
     this._drawLevel(ctx, li);
+    this._drawRoute(ctx, li, (4 * dpr) / scale);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    this._drawPois(ctx, this.bigView, dpr, false);
     if (this.currentLevel(player.pos.y) === li) {
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
       this._marker(ctx, player.pos.x * scale + tx, player.pos.z * scale + ty, player.yaw, dpr * 1.4);
     }
   }
@@ -136,6 +163,67 @@ export class Minimap {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(canvas, nav.x0, nav.z0, nav.width * nav.cell, nav.depth * nav.cell);
+  }
+
+  _drawRoute(ctx, li, width) {
+    const route = this.routes[li];
+    if (!route) return;
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#17355a';
+    ctx.lineWidth = width * 1.8;
+    ctx.stroke(route);
+    ctx.strokeStyle = '#20bade';
+    ctx.lineWidth = width;
+    ctx.stroke(route);
+  }
+
+  _drawPois(ctx, { li, scale, tx, ty }, dpr, small) {
+    const labelled = [];
+    const radius = (small ? 3.5 : 6) * dpr;
+    ctx.font = `600 ${(small ? 9 : 13) * dpr}px system-ui`;
+    ctx.textBaseline = 'middle';
+    for (const poi of this.pois[li] ?? []) {
+      const [x, , z] = poi.position;
+      const px = x * scale + tx, py = z * scale + ty;
+      if (px < 0 || px > ctx.canvas.width || py < 0 || py > ctx.canvas.height) continue;
+      ctx.beginPath();
+      ctx.arc(px, py, radius, 0, Math.PI * 2);
+      ctx.fillStyle = '#1f3e74';
+      ctx.fill();
+      ctx.lineWidth = dpr;
+      ctx.strokeStyle = '#eef1f6';
+      ctx.stroke();
+
+      const label = small && poi.name.length > 17 ? poi.name.slice(0, 16) + '…' : poi.name;
+      const w = ctx.measureText(label).width;
+      const gap = radius + 3 * dpr;
+      const lx = px + gap + w < ctx.canvas.width ? px + gap : px - gap - w;
+      if (lx < 0 || labelled.some((r) => lx < r.x + r.w && lx + w > r.x && Math.abs(r.y - py) < 13 * dpr)) continue;
+      labelled.push({ x: lx, y: py, w });
+      ctx.lineWidth = 2.5 * dpr;
+      ctx.strokeStyle = '#101824';
+      ctx.strokeText(label, lx, py);
+      ctx.fillStyle = '#eef1f6';
+      ctx.fillText(label, lx, py);
+    }
+  }
+
+  pickPoi(e, small = false) {
+    const view = small ? this.smallView : this.bigView;
+    if (!view) return null;
+    const canvas = small ? this.els.small : this.els.big;
+    const rect = canvas.getBoundingClientRect();
+    const px = (e.clientX - rect.left) * canvas.width / rect.width;
+    const py = (e.clientY - rect.top) * canvas.height / rect.height;
+    let best = null, distance = 13 * canvas.width / rect.width;
+    for (const poi of this.pois[view.li] ?? []) {
+      const [x, , z] = poi.position;
+      const d = Math.hypot(x * view.scale + view.tx - px, z * view.scale + view.ty - py);
+      if (d >= distance) continue;
+      best = poi;
+      distance = d;
+    }
+    return best;
   }
 
   _marker(ctx, px, py, yaw, k) {
