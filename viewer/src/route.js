@@ -1,13 +1,15 @@
 import { NOT_WALKABLE, nearestFloorIndex } from './nav.js';
 
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+const DC = new Int8Array(DIRS.map((d) => d[0]));
+const DR = new Int8Array(DIRS.map((d) => d[1]));
 const EPS = 1e-8;
 
 class Heap {
-  constructor(size, scores) {
+  constructor(size) {
     this.ids = new Int32Array(size);
     this.slots = new Int32Array(size);
-    this.scores = scores;
+    this.keys = new Float64Array(size);
   }
 
   reset() {
@@ -15,38 +17,43 @@ class Heap {
     this.slots.fill(-1);
   }
 
-  add(id) {
-    const { ids, slots, scores } = this;
+  add(id, key) {
+    const { ids, slots, keys } = this;
     let i = slots[id];
     if (i < 0) i = this.size++;
     while (i > 0) {
       const p = (i - 1) >> 1;
+      if (keys[p] <= key) break;
       const prev = ids[p];
-      if (scores[prev] <= scores[id]) break;
       ids[i] = prev;
+      keys[i] = keys[p];
       slots[prev] = i;
       i = p;
     }
     ids[i] = id;
+    keys[i] = key;
     slots[id] = i;
   }
 
   pop() {
-    const { ids, slots, scores } = this;
+    const { ids, slots, keys } = this;
     const top = ids[0];
-    const id = ids[--this.size];
+    const last = --this.size;
+    const id = ids[last], key = keys[last];
     slots[top] = -1;
     if (!this.size) return top;
     let i = 0;
     for (let child = 1; child < this.size; child = i * 2 + 1) {
-      if (child + 1 < this.size && scores[ids[child + 1]] < scores[ids[child]]) child++;
+      if (child + 1 < this.size && keys[child + 1] < keys[child]) child++;
+      if (key <= keys[child]) break;
       const next = ids[child];
-      if (scores[id] <= scores[next]) break;
       ids[i] = next;
+      keys[i] = keys[child];
       slots[next] = i;
       i = child;
     }
     ids[i] = id;
+    keys[i] = key;
     slots[id] = i;
     return top;
   }
@@ -104,15 +111,15 @@ export class Router {
     this.up = (nav.stepUp + 1e-4) * 1000;
     this.down = (nav.stepDown + 1e-4) * 1000;
     this.flat = flatDistance(nav, this.stride);
+    this.sweepClear = Math.ceil(nav.radius / nav.cell);
     this.safe = Math.ceil(nav.radius / nav.cell) + 1;
     this.wallRange = Math.ceil(0.5 / nav.cell);
     this.weights = new Float32Array(nav.data.length);
     this.checked = new Uint8Array(nav.data.length);
     this.edges = new Uint8Array(nav.data.length);
     this.costs = new Float64Array(nav.data.length);
-    this.scores = new Float64Array(nav.data.length);
     this.parents = new Int32Array(nav.data.length);
-    this.heap = new Heap(nav.data.length, this.scores);
+    this.heap = new Heap(nav.data.length);
   }
 
   surface(cell, ref) {
@@ -138,34 +145,49 @@ export class Router {
   weight(id, c, r) {
     if (this.flat[id] >= this.wallRange) return 1;
     if (this.weights[id]) return this.weights[id];
-    const { nav } = this;
-    const height = nav.data[id] / 1000;
-    const lim = Math.max(nav.stepUp, nav.stepDown);
+    const { nav, stride } = this;
+    const { data, width, depth } = nav;
+    const height = data[id];
+    const lim = Math.max(this.up, this.down);
     const range = this.wallRange;
     // Cardinal scans measure setback from corridor walls. Sweeps independently
     // check exact body clearance, including at corners.
     let nearest = range;
     for (let j = 0; j < 4; j++) {
-      const [dc, dr] = DIRS[j];
-      for (let d = 1; d < nearest; d++) {
-        if (nav.probeCell(c + dc * d, r + dr * d, height, lim, lim) !== null) continue;
+      steps: for (let d = this.flat[id] + 1; d < nearest; d++) {
+        const nc = c + DC[j] * d, nr = r + DR[j] * d;
+        if (nc >= 0 && nc < width && nr >= 0 && nr < depth) {
+          for (let cell = nr * width + nc; cell < data.length; cell += stride) {
+            const h = data[cell];
+            if (h !== NOT_WALKABLE && Math.abs(h - height) <= lim) continue steps;
+          }
+        }
         nearest = d;
         break;
       }
     }
-    return this.weights[id] = 1 + 2 * ((range - nearest) / range) ** 2;
+    const setback = (nearest - 0.5) * nav.cell;
+    return this.weights[id] = nearest < range && setback < nav.radius - EPS
+      ? Infinity : 1 + 2 * ((range - nearest) / range) ** 2;
   }
 
   // Sweep the body within one centre cell. Foot height changes only when the
   // centre crosses into the next cell and walking selects a new surface.
   sweep(ax, az, bx, bz, h) {
     const { nav } = this;
-    const rad = nav.radius, cell = nav.cell;
-    const lim = Math.max(nav.stepUp, nav.stepDown);
+    const { radius: rad, cell, data, width, depth } = nav;
+    const lim = Math.max(this.up, this.down);
     const radius2 = Math.max(0, rad - EPS) ** 2;
-    for (let r = nav.row(Math.min(az, bz) - rad); r <= nav.row(Math.max(az, bz) + rad); r++) {
-      for (let c = nav.col(Math.min(ax, bx) - rad); c <= nav.col(Math.max(ax, bx) + rad); c++) {
-        if (nav.probeCell(c, r, h, lim, lim) !== null) continue;
+    const c0 = nav.col(Math.min(ax, bx) - rad), c1 = nav.col(Math.max(ax, bx) + rad);
+    const r0 = nav.row(Math.min(az, bz) - rad), r1 = nav.row(Math.max(az, bz) + rad);
+    for (let r = r0; r <= r1; r++) {
+      cells: for (let c = c0; c <= c1; c++) {
+        if (r >= 0 && r < depth && c >= 0 && c < width) {
+          for (let id = r * width + c; id < data.length; id += this.stride) {
+            const v = data[id];
+            if (v !== NOT_WALKABLE && Math.abs(v - h) <= lim) continue cells;
+          }
+        }
         if (segmentHitsCell(ax, az, bx, bz, nav.x0 + c * cell, nav.z0 + r * cell, cell, radius2)) return false;
       }
     }
@@ -203,8 +225,8 @@ export class Router {
       const tz = r === endR ? Infinity : (nav.z0 + (r + (dr > 0 ? 1 : 0)) * nav.cell - z) / dz;
       const end = c === endC && r === endR;
       const next = end ? 1 : Math.max(t, Math.min(1, tx, tz));
-      if (this.flat[id] < this.safe &&
-        !this.sweep(x + t * dx, z + t * dz, x + next * dx, z + next * dz, h / 1000)) return Infinity;
+      if (this.flat[id] < this.sweepClear &&
+        !this.sweep(x + t * dx, z + t * dz, x + next * dx, z + next * dz, h)) return Infinity;
       if (flatOnly) cost += (next - t) * length * this.weight(id, c, r);
       if (end) return Math.abs(h - b[1] * 1000) < EPS ? cost : Infinity;
       const nc = tx <= tz + 1e-12 ? c + dc : c;
@@ -230,21 +252,22 @@ export class Router {
     return Boolean(this.edges[id] & bit);
   }
 
-  startAt(start) {
+  anchor(at, toTarget = false) {
     const { nav } = this;
-    if (nav.stand(start[0], start[2], start[1]) !== start[1]) return -1;
-    const c = nav.col(start[0]), r = nav.row(start[2]);
+    if (nav.stand(at[0], at[2], at[1], 0, 0) !== at[1]) return -1;
+    const c = nav.col(at[0]), r = nav.row(at[2]);
     let best = -1, nearest = Infinity;
     for (let j = r - 1; j <= r + 1; j++) {
       for (let i = c - 1; i <= c + 1; i++) {
         if (i < 0 || i >= nav.width || j < 0 || j >= nav.depth) continue;
-        const id = this.surface(j * nav.width + i, start[1] * 1000);
-        if (id < 0) continue;
-        const p = this.point(id);
-        const d = Math.hypot(p[0] - start[0], p[1] - start[1], p[2] - start[2]);
-        if (d < nearest && Number.isFinite(this.trace(start, p))) {
-          nearest = d;
-          best = id;
+        for (let id = j * nav.width + i; id < nav.data.length; id += this.stride) {
+          if (nav.data[id] === NOT_WALKABLE) continue;
+          const p = this.point(id);
+          const d = Math.hypot(p[0] - at[0], p[1] - at[1], p[2] - at[2]);
+          if (d < nearest && Number.isFinite(toTarget ? this.trace(p, at) : this.trace(at, p))) {
+            nearest = d;
+            best = id;
+          }
         }
       }
     }
@@ -253,28 +276,36 @@ export class Router {
 
   /** Find a body-clear walking path. An inexact result ends at the closest reachable centre. */
   find(start, target) {
-    const first = this.startAt(start);
+    const first = this.anchor(start);
     if (first < 0) return { points: [start], length: 0, floors: [nearestFloorIndex(this.floors, start[1])], exact: false };
-    const { nav, costs, scores, parents, heap, flat, safe } = this;
+    const { nav, costs, parents, heap, flat, safe, stride, wallRange } = this;
     const { width, depth, cell, data } = nav;
     const [tx, ty, tz] = target;
-    const tc = nav.col(tx), tr = nav.row(tz);
-    const targetHeight = nav.stand(tx, tz, ty, 0, 0);
-    const goal = targetHeight !== null && Math.abs(targetHeight - ty) < EPS
-      ? this.surface(tr * width + tc, ty * 1000) : -1;
-    const hasGoal = goal >= 0 && Number.isFinite(this.trace(this.point(goal), target));
+    const goal = this.anchor(target, true);
+    const hasGoal = goal >= 0;
+    const goalCell = goal % stride, goalC = goalCell % width, goalR = (goalCell / width) | 0;
+    const goalY = data[goal] / 1000;
     costs.fill(Infinity);
     heap.reset();
-    costs[first] = scores[first] = 0;
+    costs[first] = 0;
     parents[first] = -1;
-    heap.add(first);
+    heap.add(first, 0);
 
-    const remaining2 = (c, r, h) => (nav.cellX(c) - tx) ** 2 + (nav.cellZ(r) - tz) ** 2 + (h / 1000 - ty) ** 2;
+    const targetC = (tx - nav.x0) / cell - 0.5;
+    const targetR = (tz - nav.z0) / cell - 0.5;
+    const remaining2 = (c, r, h) => ((c - targetC) * cell) ** 2 + ((r - targetR) * cell) ** 2 + (h / 1000 - ty) ** 2;
+    const heuristic = (c, r, h) => {
+      const dx = Math.abs(c - goalC), dz = Math.abs(r - goalR);
+      const horizontal = (Math.max(dx, dz) + (Math.SQRT2 - 1) * Math.min(dx, dz)) * cell;
+      return Math.sqrt(horizontal * horizontal + (h / 1000 - goalY) ** 2);
+    };
+    const moves = Int32Array.from(DIRS, ([dc, dr]) => dc + dr * width);
+    const interior = Math.max(safe, wallRange);
     const diag = cell * Math.SQRT2;
     let best = first, nearest = Infinity, exact = false;
     while (heap.size) {
       const id = heap.pop();
-      const index = id % this.stride;
+      const index = id % stride;
       const c = index % width, r = (index / width) | 0;
       const h = data[id], baseCost = costs[id];
       const d2 = remaining2(c, r, h);
@@ -282,29 +313,41 @@ export class Router {
         nearest = d2;
         best = id;
       }
-      if (hasGoal && id === goal) {
+      if (hasGoal && index === goalCell && h === data[goal]) {
         best = id;
         exact = true;
         break;
       }
+      // Interior cells dominate large rooms. All eight moves are known to be
+      // flat and clear here, and all adjacent cells have unit cost.
+      if (flat[id] > interior) {
+        for (let dir = 0; dir < 8; dir++) {
+          const next = id + moves[dir];
+          const cost = baseCost + (dir < 4 ? cell : diag);
+          if (cost >= costs[next] - EPS) continue;
+          costs[next] = cost;
+          parents[next] = id;
+          heap.add(next, hasGoal ? cost + heuristic(c + DC[dir], r + DR[dir], h) : cost);
+        }
+        continue;
+      }
       const weight = this.weight(id, c, r);
       const open = flat[id] >= safe;
       for (let dir = 0; dir < 8; dir++) {
-        const [dc, dr] = DIRS[dir];
+        const dc = DC[dir], dr = DR[dir];
         const nc = c + dc, nr = r + dr;
         if (nc < 0 || nc >= width || nr < 0 || nr >= depth) continue;
-        const offset = dc + dr * width;
+        const offset = moves[dir];
         const next = open ? id + offset : this.surface(index + offset, h);
         if (next < 0 || baseCost >= costs[next]) continue;
         const step = dir < 4 ? cell : diag;
         const rise = (data[next] - h) / 1000;
         const distance = rise === 0 ? step : Math.sqrt(step * step + rise * rise);
         const cost = baseCost + distance * (weight + this.weight(next, nc, nr)) * 0.5;
-        if (cost >= costs[next] || !this.connected(id, next, dir)) continue;
+        if (cost >= costs[next] - EPS || !this.connected(id, next, dir)) continue;
         costs[next] = cost;
         parents[next] = id;
-        scores[next] = cost + (hasGoal ? Math.sqrt(remaining2(nc, nr, data[next])) : 0);
-        heap.add(next);
+        heap.add(next, hasGoal ? cost + heuristic(nc, nr, data[next]) : cost);
       }
     }
     const ids = [];

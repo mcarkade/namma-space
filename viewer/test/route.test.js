@@ -69,6 +69,30 @@ test('diagonals cannot connect blocked corners even with zero body radius', () =
   assert.equal(route.length, 0);
 });
 
+test('routing uses the directional walking step limits', () => {
+  const width = 40, depth = 20;
+  for (const [step, canClimb, canDescend] of [[300, true, true], [301, false, true], [500, false, true], [501, false, false]]) {
+    const data = Int16Array.from({ length: width * depth }, (_, i) => i % width < 20 ? 0 : step);
+    const nav = new NavGrid({ origin: [0, 0], cell: 0.05, width, depth, layers: 1 }, data);
+    const router = new Router(nav);
+    const a = [0.625, 0, 0.525], b = [1.425, step / 1000, 0.525];
+    assert.equal(router.find(a, b).exact, canClimb, `climbing ${step} mm`);
+    assert.equal(router.find(b, a).exact, canDescend, `descending ${step} mm`);
+  }
+});
+
+test('route can end at a standable point whose cell centre is blocked', () => {
+  const width = 20, depth = 20;
+  const data = Int16Array.from({ length: width * depth }, (_, i) => i % width < 2 ? NOT_WALKABLE : 0);
+  const nav = new NavGrid({ origin: [0, 0], cell: 0.1, width, depth, layers: 1 }, data, { radius: 0.27 });
+  const target = [0.48, 0, 1.05];
+  assert.equal(nav.stand(0.45, target[2], 0), null);
+  const route = new Router(nav).find([1.15, 0, 1.05], target);
+  assert.equal(route.exact, true);
+  assert.deepEqual(route.points.at(-1), target);
+  assertWalkable(nav, route);
+});
+
 test('every test-house POI is reachable from spawn', () => {
   for (const poi of pois) {
     const route = houseRouter.find(manifest.spawn.position, poi.position);
