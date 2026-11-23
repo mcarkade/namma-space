@@ -44,8 +44,9 @@ fi
 echo "== COLMAP 4.2.1 (CUDA) =="
 if [ ! -x "$WORK/colmap/bin/colmap" ]; then
   [ -d "$WORK/src/colmap" ] || git clone --depth 1 --branch 4.2.1 https://github.com/colmap/colmap.git "$WORK/src/colmap"
+  # ONNX off: the pipeline uses SIFT only, and the onnxruntime 1.30.0 download COLMAP 4.2.1 fetches is gone (404).
   cmake -S "$WORK/src/colmap" -B "$WORK/src/colmap/build" -GNinja -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_CUDA_ARCHITECTURES="${GPU_ARCH/./}" -DGUI_ENABLED=OFF -DCMAKE_INSTALL_PREFIX="$WORK/colmap"
+    -DCMAKE_CUDA_ARCHITECTURES="${GPU_ARCH/./}" -DGUI_ENABLED=OFF -DONNX_ENABLED=OFF -DCMAKE_INSTALL_PREFIX="$WORK/colmap"
   cmake --build "$WORK/src/colmap/build"
   cmake --install "$WORK/src/colmap/build"
 fi
