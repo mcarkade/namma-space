@@ -227,7 +227,7 @@ Also build the site:
 cd viewer && npm run build
 ```
 
-`viewer/public/scenes/index.json` must list only the scenes to ship: `hostel2`, and maybe `test-house` removed. Zip `dist/` as release `site-round2-v1`. Don't deploy it.
+`viewer/public/scenes/index.json` must list only the scene we ship, `hostel2-storeys` (named "Hostel, two floors"). Take `test-house` out of it. Zip `dist/` as release `site-round2-v1`. Don't deploy it.
 
 ## What Abhinav's side does on 28 Nov
 
