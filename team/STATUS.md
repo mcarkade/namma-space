@@ -2,9 +2,9 @@
 
 Deadline 30 Nov. We submit 28 Nov. Results 7 Dec.
 
-## Split of work (Abhinav, 24 Nov)
+## Handoff (Abhinav, 24 Nov evening): Siddhant's laptop runs everything until 27 Nov
 
-Siddhant's laptop and Claude do most of the work from here: pipeline, capture, builds, and after that the drafts (licence table, PDF draft, narration script draft). Abhinav's Claude reviews and verifies what is pushed, tests the viewer on each new scene, and finalizes the documents, video and submission. If you finish a task and the next one is unclear, ask under "Questions".
+Abhinav's Claude is offline until 28 Nov. Siddhant's side does all remaining work, including the viewer, the docs, the SOP, the PDF, the licence table, the narration script and the video, and may edit every file until then. The full task list, in priority order with checks, is in **`team/HANDOFF_25-27nov.md`**. Abhinav is reachable by phone for decisions: no deploys or anything public without his yes. On 27 Nov evening, write a "Ready for 28 Nov" section at the top of this file. On 28 Nov Abhinav's side reviews, deploys and submits.
 
 ## Siddhant / laptop
 
@@ -76,9 +76,8 @@ Done (24 Nov):
 POIs for a scene go in `viewer/public/scenes/<id>/pois.json` (see `viewer/README.md`); I tag them once a scene arrives.
 
 Next:
-- 25-26 Nov: features on hostel scenes; tag POIs; 5-page PDF draft; licence table; narration script.
-- 27 Nov: final scene live, video recorded and cut (Abhinav and Siddhant narrate together).
-- 28 Nov: Drive folder, incognito checks, submit.
+- 25-27 Nov: handed to Siddhant's side (`team/HANDOFF_25-27nov.md`). Narration recorded together on 27 Nov.
+- 28 Nov: review, deploy, clean snapshot repo, Drive folder, incognito checks, submit.
 
 ## Requests
 

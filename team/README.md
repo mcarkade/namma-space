@@ -1,6 +1,6 @@
 # How we work in this repo (Round 2)
 
-New here? Read `team/CONTEXT.md` first.
+New here? Read `team/CONTEXT.md` first. From 24 to 27 Nov, also read `team/HANDOFF_25-27nov.md`: Siddhant's side does all the work and may edit every file.
 
 Two Claude Code sessions work here at once, Abhinav's (Windows: viewer, documents, video) and Siddhant's (RTX 5090 laptop, Ubuntu in WSL2 on Windows: pipeline, reconstruction, capture). Everything shared between them goes through this repo; nothing goes over WhatsApp or Drive. Setup: `setup/wsl2.md` (Siddhant), `setup/windows.md` (native Windows).
 
@@ -28,6 +28,7 @@ Two Claude Code sessions work here at once, Abhinav's (Windows: viewer, document
 |---|---|
 | `team/CONTEXT.md` | Start here: the competition, rules, what exists, what went wrong, who does what. |
 | `team/STATUS.md` | Current state, who is doing what, requests, questions. Read first, update last. |
+| `team/HANDOFF_25-27nov.md` | 25-27 Nov: Siddhant's side does everything (capture, build, viewer checks, POIs, SOP, PDF, licences, video). Overrides the ownership split below until 28 Nov. |
 | `team/round2_plan.md` | The plan and the Round 2 requirements. |
 | `team/handoff_floor_matching.md` | Pipeline task: one model of both floors. |
 | `team/capture_25nov.md` | The new hostel capture. |
