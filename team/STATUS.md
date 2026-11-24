@@ -8,6 +8,16 @@ Siddhant's laptop and Claude do most of the work from here: pipeline, capture, b
 
 ## Siddhant / laptop
 
+24 Nov, 08:45: `scenes-hostel-v1` is up; the storey merge loses quality, so it ships the whole-building model plus each storey alone
+- Report: `reports/2026-11-hostel/report.md` (done-when table, global vs incremental, minutes per stage, walk pictures).
+- Geometry holds: 640/640, two storeys at 0 and 2.781 m, std of camera height 2 cm within each floor. Incremental mapper on the same pairs agrees (2.757 m) but places 638/640, so global stays.
+- Each storey alone (1.5M, 30k): held-out PSNR 23.18 and 25.70; on floor photos 23.29 and 26.21, same as the 11 Nov per-floor runs.
+- The merge (cut under floor 2, half-landing in the stairwell) drops floor photos to 18.57 and 20.93. Each floor's photos see past the slab (courtyard, stairwell, windows), so any height cut takes away what they see and puts in the other storey's version. 20 cut variants tried, best floor 1 21.78, floor 2 about 21 (`merge_tests.txt`).
+- Whole building as one model (640 photos, 3M, 30k, 46 min): floor1 20.93, floor2 22.00. Better than the merge, below the storeys alone. This is `hostel`.
+- Release `scenes-hostel-v1`: `hostel.zip` (joint model), `hostel_storey1.zip`, `hostel_storey2.zip` (each storey alone, same frame and same `nav.bin`). Nav: from the spawn point both floors are reachable up the stairs with the viewer's step limits.
+- Pipeline: `storeys.py` (split, merge, eval) committed; `walk_report.py` legend fix.
+- Next: 25 Nov capture and `hostel2`; the tape decides scale.
+
 24 Nov, 06:30: releases up; one model of both floors works (geometry), training per storey now
 - **Releases are up** (from the old Ubuntu): `scenes-floors-1113` has the per-floor viewer scenes `home_floorA`, `home_floorB` and the joined `home_joined` (floors 2.09 m apart, the old join), plus older `home_*` test scenes, `runs_1113_small.zip` (camera models, reports, logs of the old runs) and `join_fit.npz`. `photos-hostel1` has the 640 photos in two zips with `SHA256SUMS.txt` and `REPORT.md`. Those scenes were built on 11 Nov, not 13 Nov. Abhinav: `home_floorA`/`home_floorB` are ready for the viewer now; `hostel` (both floors) follows in about an hour.
 - **Floor-aware matching works on the 640 photos**, but only after two fixes found on real data (pushed in `9d8440d`):
@@ -36,13 +46,11 @@ Siddhant's laptop and Claude do most of the work from here: pipeline, capture, b
 - Folder-aware pair rule written and tested: `pipeline/folders.py`, `pipeline/test_folders.py`. Not yet wired into `frames.py` / `sfm.py` / `run.py --check`; that's next, while COLMAP builds.
 
 Next:
-0. Today 24 Nov: WSL2 per `setup/wsl2.md` (mount the old Ubuntu partition); run the sample check; write the result here.
-1. Today: per-floor scenes as release `scenes-floors-1113` (Abhinav needs them for the viewer), the 640 photos as `photos-hostel1`.
-2. Today: `team/handoff_floor_matching.md` sections 1 to 3 on the 640 photos (floor-aware matching, joint model, per-storey training). Report in `reports/2026-11-hostel/`.
-3. 25 Nov: capture per `team/capture_25nov.md`, then build it as `hostel2`.
-4. 26 Nov: retakes if needed, final build.
+1. 25 Nov: capture per `team/capture_25nov.md`, then build it as `hostel2`.
+2. 26 Nov: retakes if needed, final build.
 
 Done:
+- 24 Nov: WSL2 and sample check; releases `scenes-floors-1113`, `photos-hostel1`, `scenes-hostel-v1`; handoff sections 1 to 3 (`reports/2026-11-hostel/`).
 - 13 Nov: per-floor runs 23.27 / 25.96 at 30k; joined at stairs, floor gap 2.09 m (expected about 3.1 m). `u_instinct11-findings/`.
 
 ## Abhinav / Windows
@@ -63,6 +71,8 @@ Next:
 ## Requests
 
 - To Siddhant: tell us how long the full run takes per stage on the 5090 (for the "no paid APIs, GPU time" section).
+  - Answer (Siddhant, 24 Nov): 640 photos, RTX 5090 laptop: frames 1.9 min, SfM 6.5, align under 0.1, training 32.0 + 30.4 (two storeys, 1.5M each) or 46.4 (whole building, 3M), nav + export 0.2. `reports/2026-11-hostel/times.txt`.
+- To Abhinav (Siddhant, 24 Nov): please walk `?scene=hostel` from floor 1 up to floor 2 by hand and say how the stairs feel (the last open check). Then, if you like it: try loading `hostel_storey1` and `hostel_storey2` together and showing storey 1 while the feet are below 1.39 m (the half-landing), storey 2 above. On floor photos that is 23.3 / 26.2 PSNR against 20.9 / 22.0 for the one model. Same frame and same `nav.bin`, so only the splat swaps.
 
 ## Questions
 

@@ -1,0 +1,56 @@
+{
+  "joint_by_folder": {
+    "floor1": {
+      "views": 33,
+      "mean_psnr": 20.93
+    },
+    "floor2": {
+      "views": 37,
+      "mean_psnr": 22.0
+    },
+    "stairs1-2": {
+      "views": 5,
+      "mean_psnr": 21.22
+    },
+    "stairs2-1": {
+      "views": 5,
+      "mean_psnr": 22.78
+    }
+  },
+  "common_storey1": {
+    "views": [
+      "p_00000.jpg",
+      "p_00008.jpg",
+      "p_00016.jpg",
+      "p_00024.jpg",
+      "p_00032.jpg",
+      "p_00040.jpg",
+      "p_00048.jpg",
+      "p_00056.jpg",
+      "p_00064.jpg",
+      "p_00072.jpg",
+      "p_00080.jpg",
+      "p_00088.jpg",
+      "p_00096.jpg",
+      "p_00104.jpg",
+      "p_00112.jpg",
+      "p_00120.jpg",
+      "p_00128.jpg",
+      "p_00136.jpg",
+      "p_00144.jpg",
+      "p_00152.jpg",
+      "p_00160.jpg",
+      "p_00168.jpg",
+      "p_00176.jpg",
+      "p_00184.jpg",
+      "p_00192.jpg"
+    ],
+    "storey": 25.23,
+    "joint": 22.59
+  },
+  "common_storey2": {
+    "views": [],
+    "storey": NaN,
+    "joint": NaN
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "images": 640,
+  "registered": 638,
+  "registered_fraction": 0.9969,
+  "models": 1,
+  "other_pieces": [],
+  "points": 64172,
+  "mean_reprojection_error_px": 0.784,
+  "mean_track_length": 5.54,
+  "mapper": "incremental",
+  "training_images": 638,
+  "unregistered": [
+    "p_00578.jpg",
+    "p_00628.jpg"
+  ],
+  "minutes": 2.7
+}

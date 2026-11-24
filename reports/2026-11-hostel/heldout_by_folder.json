@@ -1,0 +1,42 @@
+{
+  "1": {
+    "floor1": {
+      "views": 34,
+      "mean_psnr": 23.29,
+      "median_psnr": 24.27,
+      "min_psnr": 9.31
+    },
+    "stairs1-2": {
+      "views": 5,
+      "mean_psnr": 22.3,
+      "median_psnr": 24.56,
+      "min_psnr": 14.18
+    },
+    "stairs2-1": {
+      "views": 5,
+      "mean_psnr": 23.37,
+      "median_psnr": 22.67,
+      "min_psnr": 19.04
+    }
+  },
+  "2": {
+    "floor2": {
+      "views": 37,
+      "mean_psnr": 26.21,
+      "median_psnr": 27.03,
+      "min_psnr": 19.05
+    },
+    "stairs1-2": {
+      "views": 6,
+      "mean_psnr": 23.43,
+      "median_psnr": 24.29,
+      "min_psnr": 15.03
+    },
+    "stairs2-1": {
+      "views": 5,
+      "mean_psnr": 24.62,
+      "median_psnr": 23.99,
+      "min_psnr": 23.1
+    }
+  }
+}

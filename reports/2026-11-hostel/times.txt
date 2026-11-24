@@ -1,0 +1,10 @@
+frames 116 s
+sfm 391 s
+align 2 s
+split 1 s
+train_storey1 1922 s
+train_storey2 1826 s
+merge 1 s
+nav_export 11 s
+train_joint 2784 s
+nav_export_joint 10 s

@@ -1,0 +1,64 @@
+{
+  "alignment_floors": [
+    {
+      "y": 0.0,
+      "cameras": 258,
+      "folder": "floor1"
+    },
+    {
+      "y": 2.757,
+      "cameras": 295,
+      "folder": "floor2"
+    }
+  ],
+  "scale_to_metres": 1.9096582375533624,
+  "camera_height_m": 1.4,
+  "folders": {
+    "floor1": {
+      "photos": 260,
+      "placed": 258,
+      "camera_y_median_m": 1.364,
+      "camera_y_std_m": 0.025,
+      "camera_y_p10_p90_m": [
+        1.33,
+        1.392
+      ]
+    },
+    "stairs1-2": {
+      "photos": 45,
+      "placed": 45,
+      "camera_y_median_m": 2.542,
+      "camera_y_std_m": 0.902,
+      "camera_y_p10_p90_m": [
+        1.377,
+        3.699
+      ]
+    },
+    "floor2": {
+      "photos": 295,
+      "placed": 295,
+      "camera_y_median_m": 4.151,
+      "camera_y_std_m": 0.022,
+      "camera_y_p10_p90_m": [
+        4.123,
+        4.179
+      ]
+    },
+    "stairs2-1": {
+      "photos": 40,
+      "placed": 40,
+      "camera_y_median_m": 2.727,
+      "camera_y_std_m": 0.961,
+      "camera_y_p10_p90_m": [
+        1.369,
+        4.118
+      ]
+    }
+  },
+  "extent_m": [
+    10.92,
+    2.9,
+    25.98
+  ],
+  "floor_to_floor_m": 2.787
+}

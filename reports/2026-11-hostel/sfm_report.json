@@ -1,0 +1,14 @@
+{
+  "images": 640,
+  "registered": 640,
+  "registered_fraction": 1.0,
+  "models": 1,
+  "other_pieces": [],
+  "points": 51976,
+  "mean_reprojection_error_px": 0.839,
+  "mean_track_length": 6.29,
+  "mapper": "global",
+  "training_images": 640,
+  "unregistered": [],
+  "minutes": 6.5
+}

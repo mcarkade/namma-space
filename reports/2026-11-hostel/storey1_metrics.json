@@ -1,0 +1,751 @@
+{
+  "step": 30000,
+  "num_gaussians": 1500000,
+  "data_factor": 1,
+  "split": "name-sorted indices 0,8,16,... held out",
+  "lpips_status": "computed: torchmetrics LPIPS AlexNet, normalize=True, full evaluation resolution",
+  "colour_correction": "global 3x4 affine RGB least squares per held-out view, up to 65536 valid unsaturated pixels; evaluation only",
+  "metric_method": "mean of per-view scores; PSNR on [0,1] sRGB RGB MSE; SSIM Gaussian 11 sigma1.5 valid windows; LPIPS AlexNet",
+  "masks": "L1/MSE exclude ignored pixels; SSIM excludes entire windows touching them; LPIPS skipped for masked views",
+  "comparison_columns": [
+    "ground_truth",
+    "neutral_render",
+    "affine_corrected_render"
+  ],
+  "views": [
+    {
+      "name": "p_00000.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 23.438293446343952,
+        "ssim": 0.776953399181366,
+        "lpips": 0.5602390766143799
+      },
+      "corrected": {
+        "psnr": 28.323047018294606,
+        "ssim": 0.7773248553276062,
+        "lpips": 0.5479864478111267
+      }
+    },
+    {
+      "name": "p_00008.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 18.883954623893278,
+        "ssim": 0.7839002013206482,
+        "lpips": 0.5548930168151855
+      },
+      "corrected": {
+        "psnr": 19.069254030263167,
+        "ssim": 0.7823501825332642,
+        "lpips": 0.5542722344398499
+      }
+    },
+    {
+      "name": "p_00016.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 17.620870307052037,
+        "ssim": 0.8708770871162415,
+        "lpips": 0.4760943055152893
+      },
+      "corrected": {
+        "psnr": 23.05006605730563,
+        "ssim": 0.8832519054412842,
+        "lpips": 0.45943450927734375
+      }
+    },
+    {
+      "name": "p_00024.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 9.308617769103108,
+        "ssim": 0.5820350646972656,
+        "lpips": 0.8389143943786621
+      },
+      "corrected": {
+        "psnr": 14.291740664520884,
+        "ssim": 0.64792400598526,
+        "lpips": 0.7715432047843933
+      }
+    },
+    {
+      "name": "p_00032.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 21.607390795528797,
+        "ssim": 0.7736079096794128,
+        "lpips": 0.6001383066177368
+      },
+      "corrected": {
+        "psnr": 22.411848715395884,
+        "ssim": 0.7880284786224365,
+        "lpips": 0.5960796475410461
+      }
+    },
+    {
+      "name": "p_00040.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 26.559388266802912,
+        "ssim": 0.8611554503440857,
+        "lpips": 0.4389961063861847
+      },
+      "corrected": {
+        "psnr": 28.53744663192442,
+        "ssim": 0.8640275001525879,
+        "lpips": 0.43645596504211426
+      }
+    },
+    {
+      "name": "p_00048.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 24.647355623756383,
+        "ssim": 0.8344366550445557,
+        "lpips": 0.43570199608802795
+      },
+      "corrected": {
+        "psnr": 27.57882818776174,
+        "ssim": 0.8422083258628845,
+        "lpips": 0.42806366086006165
+      }
+    },
+    {
+      "name": "p_00056.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 26.81685353727412,
+        "ssim": 0.8130210638046265,
+        "lpips": 0.473249614238739
+      },
+      "corrected": {
+        "psnr": 29.111872793706617,
+        "ssim": 0.8135167360305786,
+        "lpips": 0.4702875018119812
+      }
+    },
+    {
+      "name": "p_00064.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 28.11152873834114,
+        "ssim": 0.9295472502708435,
+        "lpips": 0.27293798327445984
+      },
+      "corrected": {
+        "psnr": 28.394114431832943,
+        "ssim": 0.9290030598640442,
+        "lpips": 0.27149835228919983
+      }
+    },
+    {
+      "name": "p_00072.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 28.062908059552317,
+        "ssim": 0.9385639429092407,
+        "lpips": 0.2502308189868927
+      },
+      "corrected": {
+        "psnr": 28.539144871688237,
+        "ssim": 0.9388963580131531,
+        "lpips": 0.24947771430015564
+      }
+    },
+    {
+      "name": "p_00080.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 28.07688273340318,
+        "ssim": 0.9369416236877441,
+        "lpips": 0.1986599564552307
+      },
+      "corrected": {
+        "psnr": 28.193749700504753,
+        "ssim": 0.9361833333969116,
+        "lpips": 0.19795463979244232
+      }
+    },
+    {
+      "name": "p_00088.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 32.15353250468916,
+        "ssim": 0.9585764408111572,
+        "lpips": 0.1868303120136261
+      },
+      "corrected": {
+        "psnr": 33.44657610035712,
+        "ssim": 0.9587442874908447,
+        "lpips": 0.18706060945987701
+      }
+    },
+    {
+      "name": "p_00096.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 22.436052453738068,
+        "ssim": 0.8984300494194031,
+        "lpips": 0.33730605244636536
+      },
+      "corrected": {
+        "psnr": 26.287336556821742,
+        "ssim": 0.904265284538269,
+        "lpips": 0.33243653178215027
+      }
+    },
+    {
+      "name": "p_00104.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 25.9686953744718,
+        "ssim": 0.8712038397789001,
+        "lpips": 0.3684697449207306
+      },
+      "corrected": {
+        "psnr": 26.294160111853007,
+        "ssim": 0.8701171278953552,
+        "lpips": 0.3692341446876526
+      }
+    },
+    {
+      "name": "p_00112.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 27.034594490960192,
+        "ssim": 0.9086105227470398,
+        "lpips": 0.33826979994773865
+      },
+      "corrected": {
+        "psnr": 27.242683603080874,
+        "ssim": 0.9069823622703552,
+        "lpips": 0.3396570086479187
+      }
+    },
+    {
+      "name": "p_00120.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 29.747759741731112,
+        "ssim": 0.9279379844665527,
+        "lpips": 0.2677916884422302
+      },
+      "corrected": {
+        "psnr": 30.50921937141009,
+        "ssim": 0.9299364686012268,
+        "lpips": 0.2675955891609192
+      }
+    },
+    {
+      "name": "p_00128.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 27.716973428935393,
+        "ssim": 0.9236934185028076,
+        "lpips": 0.2982826232910156
+      },
+      "corrected": {
+        "psnr": 28.723891699645712,
+        "ssim": 0.9263557195663452,
+        "lpips": 0.29927340149879456
+      }
+    },
+    {
+      "name": "p_00136.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 28.560188647740613,
+        "ssim": 0.9575910568237305,
+        "lpips": 0.19611802697181702
+      },
+      "corrected": {
+        "psnr": 31.566881931686233,
+        "ssim": 0.9575911164283752,
+        "lpips": 0.19317790865898132
+      }
+    },
+    {
+      "name": "p_00144.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 28.936766680495527,
+        "ssim": 0.9441097378730774,
+        "lpips": 0.2164105623960495
+      },
+      "corrected": {
+        "psnr": 29.602761934346574,
+        "ssim": 0.9447354674339294,
+        "lpips": 0.2170616239309311
+      }
+    },
+    {
+      "name": "p_00152.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 28.07655252572298,
+        "ssim": 0.9189221262931824,
+        "lpips": 0.2802748382091522
+      },
+      "corrected": {
+        "psnr": 28.618854962348507,
+        "ssim": 0.9200494885444641,
+        "lpips": 0.2783953547477722
+      }
+    },
+    {
+      "name": "p_00160.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 26.77024013536741,
+        "ssim": 0.9161452054977417,
+        "lpips": 0.30800801515579224
+      },
+      "corrected": {
+        "psnr": 27.142197081706854,
+        "ssim": 0.9155537486076355,
+        "lpips": 0.3077705502510071
+      }
+    },
+    {
+      "name": "p_00168.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 25.18047977176408,
+        "ssim": 0.9292646050453186,
+        "lpips": 0.2923975884914398
+      },
+      "corrected": {
+        "psnr": 28.650025153177356,
+        "ssim": 0.9284160137176514,
+        "lpips": 0.2889444828033447
+      }
+    },
+    {
+      "name": "p_00176.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 23.124758710767146,
+        "ssim": 0.934804379940033,
+        "lpips": 0.3200939893722534
+      },
+      "corrected": {
+        "psnr": 24.108480262483493,
+        "ssim": 0.9366527199745178,
+        "lpips": 0.3187265694141388
+      }
+    },
+    {
+      "name": "p_00184.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 27.927952790446206,
+        "ssim": 0.9491255879402161,
+        "lpips": 0.2590970993041992
+      },
+      "corrected": {
+        "psnr": 33.48677433266785,
+        "ssim": 0.9515705704689026,
+        "lpips": 0.2575378119945526
+      }
+    },
+    {
+      "name": "p_00192.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 23.889233889272287,
+        "ssim": 0.8408451676368713,
+        "lpips": 0.5587847828865051
+      },
+      "corrected": {
+        "psnr": 26.13727926720752,
+        "ssim": 0.8451231122016907,
+        "lpips": 0.5353666543960571
+      }
+    },
+    {
+      "name": "p_00200.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 14.179720207858074,
+        "ssim": 0.7611309289932251,
+        "lpips": 0.5715851783752441
+      },
+      "corrected": {
+        "psnr": 15.129141163019039,
+        "ssim": 0.7750943899154663,
+        "lpips": 0.5701109766960144
+      }
+    },
+    {
+      "name": "p_00208.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 19.315979688914457,
+        "ssim": 0.8478391766548157,
+        "lpips": 0.4189245402812958
+      },
+      "corrected": {
+        "psnr": 19.681897971101755,
+        "ssim": 0.8428123593330383,
+        "lpips": 0.4248560667037964
+      }
+    },
+    {
+      "name": "p_00216.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 27.723018526390458,
+        "ssim": 0.9214391708374023,
+        "lpips": 0.29407089948654175
+      },
+      "corrected": {
+        "psnr": 27.837090380275257,
+        "ssim": 0.9188698530197144,
+        "lpips": 0.2936515510082245
+      }
+    },
+    {
+      "name": "p_00224.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 25.742854792256136,
+        "ssim": 0.8861041069030762,
+        "lpips": 0.3751901686191559
+      },
+      "corrected": {
+        "psnr": 26.41595365171198,
+        "ssim": 0.8859913945198059,
+        "lpips": 0.36986875534057617
+      }
+    },
+    {
+      "name": "p_00232.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 24.56296434370882,
+        "ssim": 0.8511063456535339,
+        "lpips": 0.4333861470222473
+      },
+      "corrected": {
+        "psnr": 24.60865539078454,
+        "ssim": 0.851759135723114,
+        "lpips": 0.4324898421764374
+      }
+    },
+    {
+      "name": "p_00535.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 19.041916921668314,
+        "ssim": 0.8049616813659668,
+        "lpips": 0.5844470262527466
+      },
+      "corrected": {
+        "psnr": 19.196235410751495,
+        "ssim": 0.8068714737892151,
+        "lpips": 0.5785655379295349
+      }
+    },
+    {
+      "name": "p_00543.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 26.186626173277915,
+        "ssim": 0.8787394165992737,
+        "lpips": 0.41993698477745056
+      },
+      "corrected": {
+        "psnr": 28.390025985001863,
+        "ssim": 0.8795610070228577,
+        "lpips": 0.41812974214553833
+      }
+    },
+    {
+      "name": "p_00551.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 22.667541616333242,
+        "ssim": 0.8098921179771423,
+        "lpips": 0.5033103227615356
+      },
+      "corrected": {
+        "psnr": 23.622913178874487,
+        "ssim": 0.8108360767364502,
+        "lpips": 0.49889785051345825
+      }
+    },
+    {
+      "name": "p_00559.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 21.99767134470422,
+        "ssim": 0.8438318371772766,
+        "lpips": 0.4782196879386902
+      },
+      "corrected": {
+        "psnr": 22.100502121909543,
+        "ssim": 0.8441890478134155,
+        "lpips": 0.4745044708251953
+      }
+    },
+    {
+      "name": "p_00567.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 26.969506255731062,
+        "ssim": 0.8580060601234436,
+        "lpips": 0.4874148666858673
+      },
+      "corrected": {
+        "psnr": 27.389017374947905,
+        "ssim": 0.8552611470222473,
+        "lpips": 0.48375993967056274
+      }
+    },
+    {
+      "name": "p_00575.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 16.0226492063784,
+        "ssim": 0.7869505286216736,
+        "lpips": 0.5886996388435364
+      },
+      "corrected": {
+        "psnr": 18.05771168151342,
+        "ssim": 0.8048076033592224,
+        "lpips": 0.5740103721618652
+      }
+    },
+    {
+      "name": "p_00583.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 11.141119220857199,
+        "ssim": 0.6431798338890076,
+        "lpips": 0.7875309586524963
+      },
+      "corrected": {
+        "psnr": 12.66724335525361,
+        "ssim": 0.6947535276412964,
+        "lpips": 0.7460237741470337
+      }
+    },
+    {
+      "name": "p_00591.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 14.52571583982551,
+        "ssim": 0.7291049957275391,
+        "lpips": 0.7190572023391724
+      },
+      "corrected": {
+        "psnr": 16.73759746597326,
+        "ssim": 0.7514768838882446,
+        "lpips": 0.6842978596687317
+      }
+    },
+    {
+      "name": "p_00599.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 22.785265146014662,
+        "ssim": 0.82010817527771,
+        "lpips": 0.4909746050834656
+      },
+      "corrected": {
+        "psnr": 23.686699795881047,
+        "ssim": 0.8216354846954346,
+        "lpips": 0.4858289361000061
+      }
+    },
+    {
+      "name": "p_00607.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 20.612412491905307,
+        "ssim": 0.8264607787132263,
+        "lpips": 0.5158586502075195
+      },
+      "corrected": {
+        "psnr": 24.46037355759472,
+        "ssim": 0.8468464612960815,
+        "lpips": 0.5036085844039917
+      }
+    },
+    {
+      "name": "p_00615.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 13.967077356219766,
+        "ssim": 0.7604106664657593,
+        "lpips": 0.6656533479690552
+      },
+      "corrected": {
+        "psnr": 17.035254442697582,
+        "ssim": 0.7785254120826721,
+        "lpips": 0.6134368777275085
+      }
+    },
+    {
+      "name": "p_00623.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 20.074949194248084,
+        "ssim": 0.7897826433181763,
+        "lpips": 0.5014559030532837
+      },
+      "corrected": {
+        "psnr": 21.0541357977869,
+        "ssim": 0.7897686958312988,
+        "lpips": 0.5006439685821533
+      }
+    },
+    {
+      "name": "p_00631.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 19.12455443296675,
+        "ssim": 0.7348635792732239,
+        "lpips": 0.562433123588562
+      },
+      "corrected": {
+        "psnr": 19.95378879440439,
+        "ssim": 0.7274683117866516,
+        "lpips": 0.5808075666427612
+      }
+    },
+    {
+      "name": "p_00639.jpg",
+      "width": 1917,
+      "height": 1441,
+      "correction": "fitted global 3x4 affine RGB",
+      "neutral": {
+        "psnr": 22.83510748491146,
+        "ssim": 0.9253695011138916,
+        "lpips": 0.39506077766418457
+      },
+      "corrected": {
+        "psnr": 25.81062227171025,
+        "ssim": 0.925631046295166,
+        "lpips": 0.3937559127807617
+      }
+    }
+  ],
+  "neutral": {
+    "psnr": 23.18487443843916,
+    "psnr_views": 44,
+    "ssim": 0.8513541208072142,
+    "ssim_views": 44,
+    "lpips": 0.4345772892914035,
+    "lpips_views": 44
+  },
+  "corrected": {
+    "psnr": 24.844388528708745,
+    "psnr_views": 44,
+    "ssim": 0.8570674441077493,
+    "ssim_views": 44,
+    "lpips": 0.4273304705592719,
+    "lpips_views": 44
+  },
+  "performance": {
+    "start_step": 0,
+    "end_step": 30000,
+    "session_steps": 30000,
+    "session_training_seconds": 1900.118739436,
+    "cumulative_training_seconds": 1900.118739436,
+    "steps_per_second": 15.788486991557543,
+    "timing": "training loop including CSV, densification and checkpoint I/O; excludes initialization/evaluation",
+    "elapsed_seconds": 1912.79389423,
+    "peak_gpu_allocated_gib": 2.735711097717285,
+    "peak_gpu_reserved_gib": 4.142578125,
+    "gpu": "NVIDIA GeForce RTX 5090 Laptop GPU",
+    "torch_version": "2.8.0+cu128"
+  }
+}

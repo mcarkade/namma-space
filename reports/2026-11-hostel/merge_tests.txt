@@ -1,0 +1,43 @@
+Held-out neutral PSNR (dB) of the merged hostel model, 24 Nov, RTX 5090 laptop.
+Scripts: seam_exp.py, sweep.py, sweep2.py in this folder (run from pipeline/).
+Floor views are clean held-out views. Stairs views of one storey are training views of the other
+storey, so any model that contains the other storey has seen them: ignore the stairs columns there.
+level 1 = 0.0 m, level 2 = 2.781 m, half-landing = 1.39 m.
+
+== seam_exp.py: what the cut does (merge as committed first: storey 1 below 2.661 m, half-landing in stairwells, hull + 1.2 m)
+storey 1 views, own full               floor1 23.29  stairs1-2 22.30  stairs2-1 23.37
+storey 1 views, own cut                floor1 17.97  stairs1-2 9.51  stairs2-1 12.62
+storey 1 views, own full + other cut   floor1 20.88  stairs1-2 22.83  stairs2-1 24.69
+storey 1 views, merged                 floor1 18.57  stairs1-2 24.79  stairs2-1 28.50
+storey 2 views, own full               floor2 26.21  stairs1-2 23.43  stairs2-1 24.62
+storey 2 views, own cut                floor2 22.43  stairs1-2 18.22  stairs2-1 16.68
+storey 2 views, own full + other cut   floor2 22.85  stairs1-2 23.31  stairs2-1 24.28
+storey 2 views, merged                 floor2 20.93  stairs1-2 23.85  stairs2-1 25.10
+
+== sweep.py: cut height under floor 2 (stairwell rule as above)
+storey1 up to floor2-0.12  storey2 from floor2-0.30  |  s1: all 20.29 floor 18.42 stairs 26.66  |  s2: all 22.17 floor 21.50 stairs 24.44
+storey1 up to floor2-0.12  storey2 from floor2-0.12  |  s1: all 20.40 floor 18.57 stairs 26.65  |  s2: all 21.73 floor 20.93 stairs 24.42
+storey1 up to floor2-0.12  storey2 from floor2+0.00  |  s1: all 20.34 floor 18.52 stairs 26.55  |  s2: all 21.29 floor 20.38 stairs 24.34
+storey1 up to floor2+0.00  storey2 from floor2-0.30  |  s1: all 20.49 floor 18.67 stairs 26.66  |  s2: all 22.12 floor 21.43 stairs 24.45
+storey1 up to floor2+0.00  storey2 from floor2-0.12  |  s1: all 20.66 floor 18.89 stairs 26.65  |  s2: all 21.82 floor 21.04 stairs 24.44
+storey1 up to floor2+0.00  storey2 from floor2+0.00  |  s1: all 20.64 floor 18.90 stairs 26.58  |  s2: all 21.51 floor 20.65 stairs 24.40
+storey1 up to floor2+0.08  storey2 from floor2-0.30  |  s1: all 20.57 floor 18.77 stairs 26.66  |  s2: all 22.03 floor 21.31 stairs 24.45
+storey1 up to floor2+0.08  storey2 from floor2-0.12  |  s1: all 20.75 floor 19.02 stairs 26.65  |  s2: all 21.78 floor 20.98 stairs 24.45
+storey1 up to floor2+0.08  storey2 from floor2+0.00  |  s1: all 20.76 floor 19.04 stairs 26.59  |  s2: all 21.53 floor 20.68 stairs 24.41
+storey1 up to floor2+0.16  storey2 from floor2-0.30  |  s1: all 20.61 floor 18.83 stairs 26.65  |  s2: all 21.87 floor 21.11 stairs 24.44
+storey1 up to floor2+0.16  storey2 from floor2-0.12  |  s1: all 20.81 floor 19.09 stairs 26.65  |  s2: all 21.66 floor 20.84 stairs 24.44
+storey1 up to floor2+0.16  storey2 from floor2+0.00  |  s1: all 20.82 floor 19.12 stairs 26.58  |  s2: all 21.46 floor 20.59 stairs 24.41
+storey1 up to floor2+0.30  storey2 from floor2-0.30  |  s1: all 20.67 floor 18.91 stairs 26.65  |  s2: all 21.54 floor 20.68 stairs 24.45
+storey1 up to floor2+0.30  storey2 from floor2-0.12  |  s1: all 20.89 floor 19.19 stairs 26.64  |  s2: all 21.40 floor 20.50 stairs 24.44
+storey1 up to floor2+0.30  storey2 from floor2+0.00  |  s1: all 20.91 floor 19.24 stairs 26.58  |  s2: all 21.27 floor 20.34 stairs 24.41
+
+== sweep2.py: stairwell rule (storey 1 below 2.781, storey 2 from 2.661)
+no wells                               | s1: all 22.42 floor 21.78 stairs 24.61  |  s2: all 21.99 floor 20.55 stairs 26.83
+wells flight_only=False margin=1.2     | s1: all 20.66 floor 18.89 stairs 26.65  |  s2: all 21.82 floor 21.04 stairs 24.44
+wells flight_only=False margin=0.6     | s1: all 22.39 floor 21.27 stairs 26.19  |  s2: all 21.55 floor 20.71 stairs 24.38
+wells flight_only=True margin=0.6      | s1: all 22.61 floor 21.78 stairs 25.41  |  s2: all 21.84 floor 20.56 stairs 26.15
+wells flight_only=True margin=0.3      | s1: all 22.55 floor 21.78 stairs 25.15  |  s2: all 21.91 floor 20.56 stairs 26.43
+storey 1 only, full                    | s1: all 23.18 floor 23.29 stairs 22.84  |  s2: all 16.01 floor 12.26 stairs 28.65
+storey 2 only, full                    | s1: all 16.18 floor 11.89 stairs 30.78  |  s2: all 25.70 floor 26.21 stairs 23.97
+(flight_only: hull of the stair cameras more than 0.3 m from either floor's camera height; the full hull
+ + 1.2 m contains 33 + 12 of 260 floor1 cameras and 41 + 25 of 295 floor2 cameras, flight_only + 0.6 m none.)

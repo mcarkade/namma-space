@@ -1,0 +1,84 @@
+{
+  "levels_m": {
+    "1": 0.0,
+    "2": 2.781
+  },
+  "storeys": {
+    "1": {
+      "gaussians": 1500000,
+      "kept": 1134519,
+      "neutral": {
+        "psnr": 23.18487443843916,
+        "psnr_views": 44,
+        "ssim": 0.8513541208072142,
+        "ssim_views": 44,
+        "lpips": 0.4345772892914035,
+        "lpips_views": 44
+      },
+      "corrected": {
+        "psnr": 24.844388528708745,
+        "psnr_views": 44,
+        "ssim": 0.8570674441077493,
+        "ssim_views": 44,
+        "lpips": 0.4273304705592719,
+        "lpips_views": 44
+      },
+      "merged_neutral_psnr": 20.40482020361466,
+      "by_folder": {
+        "floor1": {
+          "views": 34,
+          "storey_psnr": 23.29,
+          "merged_psnr": 18.57
+        },
+        "stairs1-2": {
+          "views": 5,
+          "storey_psnr": 22.3,
+          "merged_psnr": 24.79
+        },
+        "stairs2-1": {
+          "views": 5,
+          "storey_psnr": 23.37,
+          "merged_psnr": 28.5
+        }
+      }
+    },
+    "2": {
+      "gaussians": 1500000,
+      "kept": 1299686,
+      "neutral": {
+        "psnr": 25.69621179519274,
+        "psnr_views": 48,
+        "ssim": 0.8783122984071573,
+        "ssim_views": 48,
+        "lpips": 0.3931008266905944,
+        "lpips_views": 48
+      },
+      "corrected": {
+        "psnr": 26.75005030830268,
+        "psnr_views": 48,
+        "ssim": 0.8811256947616736,
+        "ssim_views": 48,
+        "lpips": 0.3898790820191304,
+        "lpips_views": 48
+      },
+      "merged_neutral_psnr": 21.73091486377827,
+      "by_folder": {
+        "floor2": {
+          "views": 37,
+          "storey_psnr": 26.21,
+          "merged_psnr": 20.93
+        },
+        "stairs1-2": {
+          "views": 6,
+          "storey_psnr": 23.43,
+          "merged_psnr": 23.85
+        },
+        "stairs2-1": {
+          "views": 5,
+          "storey_psnr": 24.62,
+          "merged_psnr": 25.1
+        }
+      }
+    }
+  }
+}
