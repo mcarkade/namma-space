@@ -24,13 +24,15 @@ def draw(points, labels, order, names, axes, path, title):
     p = points[:, axes] * [1, -1]   # screen y grows downwards
     lo, hi = p.min(0) - 1, p.max(0) + 1
     scale = min(1500 / (hi[0] - lo[0]), 900 / (hi[1] - lo[1]))
+    folders = list(dict.fromkeys(labels[o] for o in order))
     size = ((hi - lo) * scale).astype(int) + [40, 80]
+    pad = max(0, 160 * len(folders) + 40 - size[0]) // 2   # wide enough for the title and legend
+    size[0] += 2 * pad
     img = np.full((size[1], size[0], 3), 255, np.uint8)
-    xy = ((p - lo) * scale).astype(int) + [20, 60]
+    xy = ((p - lo) * scale).astype(int) + [20 + pad, 60]
     for i in range(1, len(xy)):
         if labels[order[i]] == labels[order[i - 1]]:
             cv2.line(img, tuple(xy[order[i - 1]]), tuple(xy[order[i]]), (210, 210, 210), 1, cv2.LINE_AA)
-    folders = list(dict.fromkeys(labels[o] for o in order))
     for j, (pt, lab) in enumerate(zip(xy, labels)):
         cv2.circle(img, tuple(pt), 3, COLOURS[folders.index(lab) % len(COLOURS)], -1, cv2.LINE_AA)
     for rank, j in enumerate(order):
@@ -40,7 +42,7 @@ def draw(points, labels, order, names, axes, path, title):
     for k, lab in enumerate(folders):
         cv2.circle(img, (30 + 160 * k, 45), 5, COLOURS[k % len(COLOURS)], -1)
         cv2.putText(img, lab, (40 + 160 * k, 50), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1, cv2.LINE_AA)
-    cv2.putText(img, f"1 m = {scale:.0f} px", (size[0] - 140, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1)
+    cv2.putText(img, f"1 m = {scale:.0f} px", (size[0] - 140, 75 if pad else 25), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1)
     cv2.imwrite(str(path), img, [cv2.IMWRITE_PNG_COMPRESSION, 9])
 
 
