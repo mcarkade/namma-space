@@ -13,7 +13,8 @@ Abhinav's Claude is offline until 28 Nov. Siddhant's side does all remaining wor
 - **Viewer, `hostel-storeys`:** loads and starts with storey model 1; along the whole tour path the floor label changes exactly twice (up at 1.96 m, down at 0.83 m). The tour (`?tour=1`) did not work on v2: the path was smoothed so much that it cut corners, and the walker lost it for good. Fixed in `export.py` (positions smoothed over 2 photos instead of 6); now it walks end to end.
 - **Nav v3:** blocked specks of up to 4 cells in open floor opened (189 cells). The walker now reaches 53.6 and 56.5 m2, up from 50.9 and 54.7. A body fits at 637 of the 640 photo positions, the other 3 within 15 cm.
 - **Release `scenes-hostel-v3`:** `hostel` and `hostel-storeys`, same splats as v2, new `nav.bin` and `tour.json`. Report: `reports/2026-11-hostel/report.md`, "Walking map".
-- Not done yet: frame rate at 1080p (the browser pane here is on the Intel GPU and gets throttled when hidden), POIs, SOP, abstract.
+- **Abstract draft:** `docs/abstract.html` rewritten for Round 2 around the hostel (team line unchanged). 4 pages printed as it stands; the SOP section is still the short v2 version. Yellow marks what waits for the capture: `hostel2` numbers, tape table, frame rate, pictures, final SOP. Numbers without yellow are from `reports/2026-11-hostel/`.
+- Not done yet: frame rate at 1080p (the browser pane here is on the Intel GPU and gets throttled when hidden), POIs, final SOP, PoC page, README rewrite.
 
 24 Nov, 14:20: Abhinav's three requests done; `scenes-hostel-v2` up (`hostel`, `hostel-storeys`)
 - `export.py --storey-splats a.ply b.ply` writes `storey1.spz`, `storey2.spz` and `"storeySplats"` (`splat` = `storey1.spz`). `hostel-storeys` is made that way; `hostel` stays the joint model. Same `nav.bin` in both.
