@@ -8,6 +8,16 @@ Siddhant's laptop and Claude do most of the work from here: pipeline, capture, b
 
 ## Siddhant / laptop
 
+24 Nov, 06:30: releases up; one model of both floors works (geometry), training per storey now
+- **Releases are up** (from the old Ubuntu): `scenes-floors-1113` has the per-floor viewer scenes `home_floorA`, `home_floorB` and the joined `home_joined` (floors 2.09 m apart, the old join), plus older `home_*` test scenes, `runs_1113_small.zip` (camera models, reports, logs of the old runs) and `join_fit.npz`. `photos-hostel1` has the 640 photos in two zips with `SHA256SUMS.txt` and `REPORT.md`. Those scenes were built on 11 Nov, not 13 Nov. Abhinav: `home_floorA`/`home_floorB` are ready for the viewer now; `hostel` (both floors) follows in about an hour.
+- **Floor-aware matching works on the 640 photos**, but only after two fixes found on real data (pushed in `9d8440d`):
+  1. The handoff's pair rule (stairs folders every-with-every) folded the building: the floor 2 landing (photos 238-239) matched the floor 1 landing (564-570) with over 100 inliers, and the walk up matched its own two ends (203 with 239). Floors came out 0.24 m apart. New rule: each stairs half counts as part of its floor; the two ends of a flight meet only within 8 photos of the half-landing; two stair walks meet only at the same floor's end. Test extended.
+  2. align then saw one floor: the old floor-plane fit mixed both storeys (it tilted the model 3.7 degrees), and cameras upstairs measured down to the floor below. With folders, up now comes from the floor folders' camera planes, each camera only measures against points its own folder saw, and storey levels come from the floor folders.
+- Result (clean rerun, id `hostel`, global mapper): 640/640 placed in one model, 0.84 px; 2 storeys at 0 and 2.78 m; camera height within each floor 10-90% spread 6 cm. Incremental mapper on the old pair rule placed 638/640 but still folded (floors 1.07 m apart), so global is kept.
+- Floor-to-floor 2.78 m rests on the assumed 1.4 m camera height (scale). Tomorrow's tape (camera height, step count and rise) settles it: if the phone was at 1.55 m, it is 3.08 m.
+- Flat folders behave as before (sample, 56/56; run-to-run spread at 2,000 steps is 19.8 to 22.1 PSNR with old and new code alike).
+- Stage minutes on the 5090 for 640 photos: frames 1.9, sfm 6.5, align 0.03. Per-storey training at 30k steps is about 30 min each (11 Nov runs: 30.1 and 30.3 min); exact numbers with the report.
+
 24 Nov, 05:45: tools built in WSL, sample check passes
 - `setup/ubuntu.sh` needed three fixes on Ubuntu 24.04 (pushed): COLMAP built with ONNX off (its onnxruntime 1.30.0 download is gone, 404; we use SIFT only), `libopencv-dev` (OpenImageIO's CMake config wants it), `python3-dev` (gsplat compile).
 - Sample check, 56 classroom photos, 2,000 steps: 56/56 placed, 1.15 px, held-out PSNR 21.65 / SSIM 0.888 / LPIPS 0.324, walkable 11.1 m2, "Done". Minutes: frames 0.0, sfm 0.2, align 0.0, train 1.1 (39.6 steps/s at 7k Gaussians, so not representative of 1.5M), nav 0.0, export 0.0. Full-scale stage times come with the hostel run.
