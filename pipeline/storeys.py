@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 import pycolmap
-from plyfile import PlyData, PlyElement
+from ply import read_vertices, write_vertices
 from scipy.spatial import ConvexHull
 
 from common import log, read_json, write_json
@@ -118,7 +118,7 @@ def merge(run):
         + "; stairwells " + ", ".join(w[2] for w in wells))
     parts, report = [], {"levels_m": {str(k): round(v, 3) for k, v in level.items()}, "storeys": {}}
     for k in sorted(storeys):
-        v = PlyData.read(str(run / f"storey{k}" / "train" / "point_cloud.ply"))["vertex"].data
+        v = read_vertices(run / f"storey{k}" / "train" / "point_cloud.ply")
         x, y, z = (v[a].astype(np.float64) for a in "xyz")
         keep = (y < cut(k, x, z, level, wells)) & (y >= cut(k - 1, x, z, level, wells) if k - 1 in level else True)
         parts.append(v[keep])
@@ -128,7 +128,7 @@ def merge(run):
         log(f"storey {k}: keeps {keep.sum():,} of {len(v):,} Gaussians; held-out PSNR {metrics['neutral']['psnr']:.2f}")
     out = run / "train"
     out.mkdir(exist_ok=True)
-    PlyData([PlyElement.describe(np.concatenate(parts), "vertex")], text=False, byte_order="<").write(str(out / "point_cloud.ply"))
+    write_vertices(out / "point_cloud.ply", np.concatenate(parts))
     write_json(out / "metrics.json", report)
     log(f"Merged {sum(len(p) for p in parts):,} Gaussians into {out / 'point_cloud.ply'}")
 
@@ -142,7 +142,7 @@ def evaluate_merged(run):
     from types import SimpleNamespace
     import train
     device = "cuda"
-    v = PlyData.read(str(run / "train" / "point_cloud.ply"))["vertex"].data
+    v = read_vertices(run / "train" / "point_cloud.ply")
     col = lambda names: torch.from_numpy(np.stack([v[n] for n in names], 1).astype(np.float32)).to(device)
     splats = {"means": col("xyz"), "quats": col([f"rot_{i}" for i in range(4)]),
               "scales": col([f"scale_{i}" for i in range(3)]), "opacities": col(["opacity"])[:, 0],

@@ -3,12 +3,12 @@ from pathlib import Path
 from types import SimpleNamespace
 sys.path.insert(0, "/root/namma/namma-space/pipeline")
 import train, storeys
-from plyfile import PlyData
+from ply import read_vertices
 from common import read_json
 run = Path("/root/namma/work/runs/hostel"); dev = "cuda"
 st, stairs = storeys.walk(run); level, wells = storeys.levels(run, st, stairs)
 folder_of = {f["name"]: f["folder"] for f in read_json(run / "frames.json")["frames"]}
-V = {k: PlyData.read(str(run / f"storey{k}/train/point_cloud.ply"))["vertex"].data for k in (1, 2)}
+V = {k: read_vertices(run / f"storey{k}/train/point_cloud.ply") for k in (1, 2)}
 def keepmask(k, v):
     x, y, z = (v[a].astype(np.float64) for a in "xyz")
     m = y < storeys.cut(k, x, z, level, wells)

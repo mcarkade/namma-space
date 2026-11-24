@@ -4,13 +4,13 @@ from types import SimpleNamespace
 from scipy.spatial import ConvexHull
 sys.path.insert(0, "/root/namma/namma-space/pipeline")
 import train, storeys
-from plyfile import PlyData
+from ply import read_vertices
 from common import read_json
 run = Path("/root/namma/work/runs/hostel"); dev = "cuda"
 st, stairs = storeys.walk(run); level, _ = storeys.levels(run, st, stairs)
 fr = read_json(run / "frames.json")["frames"]; folder_of = {f["name"]: f["folder"] for f in fr}
 rec = pycolmap.Reconstruction(str(run / "sfm/scene/sparse")); C = {im.name: im.projection_center() for im in rec.images.values()}
-V = {k: PlyData.read(str(run / f"storey{k}/train/point_cloud.ply"))["vertex"].data for k in (1, 2)}
+V = {k: read_vertices(run / f"storey{k}/train/point_cloud.ply") for k in (1, 2)}
 P = {k: (V[k]["x"].astype(np.float64), V[k]["y"].astype(np.float64), V[k]["z"].astype(np.float64)) for k in (1, 2)}
 floor_cam = {k: np.median([C[n][1] for n in st[k] if n in C]) for k in (1, 2)}
 cam_xz = {k: np.array([C[n][[0, 2]] for n in st[k] if n in C]) for k in (1, 2)}

@@ -25,7 +25,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 import pycolmap
-from plyfile import PlyData
+from ply import read_vertices
 from scipy import ndimage
 
 from common import log, read_json, write_json
@@ -77,7 +77,7 @@ def fill_pits(layers, floor_ys):
 
 def load_gaussians(ply, min_opacity, max_size):
     """Centres and opacities of Gaussians that are not negligible and not huge (huge ones are background)."""
-    v = PlyData.read(str(ply))["vertex"]
+    v = read_vertices(ply)
     xyz = np.stack([v["x"], v["y"], v["z"]], 1).astype(np.float32)
     alpha = 1 / (1 + np.exp(-np.asarray(v["opacity"], np.float64)))
     size = np.exp(np.max(np.stack([v["scale_0"], v["scale_1"], v["scale_2"]], 1), 1))

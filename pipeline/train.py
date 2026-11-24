@@ -47,7 +47,7 @@ from torch import nn
 from torch.nn import functional as F
 from torch.utils.checkpoint import checkpoint
 from scipy.spatial import cKDTree
-from plyfile import PlyData, PlyElement
+from ply import write_vertices
 
 try:
     from .common import log, write_json
@@ -236,7 +236,7 @@ def export_ply(splats, path):
             rows[names[offset + column]] = array[:, column]
         offset += array.shape[1]
     temporary = path.with_suffix(".ply.tmp")
-    PlyData([PlyElement.describe(rows, "vertex")], text=False, byte_order="<").write(str(temporary))
+    write_vertices(temporary, rows)
     os.replace(temporary, path)
 
 

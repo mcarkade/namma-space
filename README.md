@@ -74,7 +74,9 @@ Built on open-source software. We thank the authors.
 | [gsplat](https://github.com/nerfstudio-project/gsplat) | Gaussian-splat rasterisation and MCMC strategy; `train.py` and `bilagrid.py` adapt its examples | Apache-2.0 |
 | [Spark](https://sparkjs.dev) | splat rendering in the browser and SPZ encoding | MIT |
 | [three.js](https://threejs.org) | WebGL scene graph | MIT |
-| [PyTorch](https://pytorch.org), NumPy, SciPy, OpenCV, pycolmap, plyfile, torchmetrics | training and processing | BSD / Apache / MIT |
-| [FFmpeg](https://ffmpeg.org) | video decoding | LGPL / GPL |
+| [PyTorch](https://pytorch.org), NumPy, SciPy, OpenCV, pycolmap, torchmetrics | training and processing | BSD / Apache / MIT |
+| [FFmpeg](https://ffmpeg.org) | video decoding | GPL (Ubuntu build) |
+
+Every tool with its version and licence: `docs/licences.md`.
 
 Methods: 3D Gaussian Splatting (Kerbl et al., SIGGRAPH 2023); 3DGS as MCMC (Kheradmand et al., NeurIPS 2024); bilateral grids for appearance (Wang et al., 2024); the Crété-Roffet no-reference blur metric (2007). All scenes are from our own captures.
