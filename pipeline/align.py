@@ -25,7 +25,7 @@ import cv2
 import numpy as np
 import pycolmap
 
-from common import log, write_json
+from common import log, read_json, write_json
 
 
 def unit(v):
@@ -54,15 +54,18 @@ def camera_up(rots):
     return n if n @ mean_up > 0 else -n
 
 
-def local_floors(cams, pts, radius, below):
+def local_floors(cams, pts, radius, below, seen=None):
     """Height of the lowest dense surface under each camera (heights are along +Y). A walking
     camera looks ahead, so where the floor at its feet was never seen the search widens, up to
-    three times the radius, rather than reaching further everywhere and into other storeys."""
+    three times the radius, rather than reaching further everywhere and into other storeys.
+    seen: optional per-camera boolean mask of the points it may use (in a building, the points its
+    own part of the walk saw, so a camera upstairs does not measure down to the floor below)."""
     floors = np.full(len(cams), np.nan)
     for i, c in enumerate(cams):
         d2 = (pts[:, 0] - c[0]) ** 2 + (pts[:, 2] - c[2]) ** 2
+        mine = True if seen is None else seen[i]
         for r in (radius, 2 * radius, 3 * radius):
-            h = pts[(d2 < r ** 2) & (pts[:, 1] < c[1] - below), 1]
+            h = pts[(d2 < r ** 2) & (pts[:, 1] < c[1] - below) & mine, 1]
             if len(h) >= 20:
                 floors[i] = np.percentile(h, 5)
                 break
@@ -106,6 +109,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scene", type=Path, required=True, help="undistorted scene folder with sparse/")
     ap.add_argument("--camera-height", type=float, default=1.30, help="camera height above the floor in metres")
+    ap.add_argument("--frames-json", type=Path, help="frames.json of photos sorted into floor/stairs folders (sets up from the floors)")
     args = ap.parse_args()
 
     rec = pycolmap.Reconstruction(args.scene / "sparse")
@@ -119,9 +123,41 @@ def main():
     R = rotation_to_y(up)
     c, p = centers @ R.T, pts @ R.T
 
+    # 1b. Photos sorted into floor folders: the phone is held at the same height all along one floor,
+    #     so up is the normal shared by each floor's camera plane (one offset per floor). A floor-plane
+    #     fit would mix storeys that a slight tilt has run together, so it is skipped then.
+    by_floor, seen = {}, None
+    if args.frames_json:
+        folder = {f["name"]: f.get("folder") for f in read_json(args.frames_json)["frames"]}
+        for i, im in enumerate(images):
+            if (folder.get(im.name) or "").startswith("floor"):
+                by_floor.setdefault(folder[im.name], []).append(i)
+        if any(folder.get(im.name) for im in images):
+            # Points each part of the walk saw: storeys stacked in plan must not measure each other.
+            group = [folder.get(im.name) for im in images]
+            row = {im.image_id: i for i, im in enumerate(images)}
+            masks = {g: np.zeros(len(pts), bool) for g in set(group)}
+            for j, pt in enumerate(rec.points3D.values()):
+                for el in pt.track.elements:
+                    masks[group[row[el.image_id]]][j] = True
+            seen = [masks[g] for g in group]
+    by_floor = {k: v for k, v in by_floor.items() if len(v) >= 10}
+    if by_floor:
+        stacked = np.concatenate([c[v] - c[v].mean(0) for v in by_floor.values()])
+        n = np.linalg.svd(stacked, full_matrices=False)[2][2]
+        n = n if n[1] > 0 else -n
+        tilt = np.degrees(np.arccos(np.clip(n[1], -1, 1)))
+        R = rotation_to_y(n) @ R
+        c, p = centers @ R.T, pts @ R.T
+        log(f"Up from the camera planes of {len(by_floor)} floor folder(s): {tilt:.1f} degrees from the camera estimate")
+
     # 2. Floors under the cameras, measured in model units first.
-    rough = np.median(c[:, 1]) - np.percentile(p[p[:, 1] < np.median(c[:, 1]), 1], 5)
-    floors = local_floors(c, p, 0.6 * rough, 0.3 * rough)
+    if by_floor:   # per floor: its cameras over the points it saw
+        rough = float(np.median([np.median(c[v, 1]) - np.percentile(
+            p[seen[v[0]] & (p[:, 1] < np.median(c[v, 1])), 1], 5) for v in by_floor.values()]))
+    else:
+        rough = np.median(c[:, 1]) - np.percentile(p[p[:, 1] < np.median(c[:, 1]), 1], 5)
+    floors = local_floors(c, p, 0.6 * rough, 0.3 * rough, seen)
     ok = ~np.isnan(floors)
     if ok.sum() < max(5, 0.2 * len(c)):
         raise SystemExit("Could not find the floor under enough cameras. Film the floor more (the second, tilted-down round).")
@@ -137,14 +173,14 @@ def main():
         d2 = (p[:, 0] - c[i, 0]) ** 2 + (p[:, 2] - c[i, 2]) ** 2
         sel |= (d2 < (0.6 * unit_h) ** 2) & (np.abs(p[:, 1] - floors[i]) < 0.05 * unit_h)
     fp = p[sel]
-    if len(fp) >= 50:
+    if len(fp) >= 50 and not by_floor:
         n = np.linalg.svd(fp - fp.mean(0), full_matrices=False)[2][2]
         n = n if n[1] > 0 else -n
         tilt = np.degrees(np.arccos(np.clip(n[1], -1, 1)))
         if tilt < 10:
             R = rotation_to_y(n) @ R
             c, p = centers @ R.T, pts @ R.T
-            floors = local_floors(c, p, 0.6 * unit_h, 0.3 * unit_h)
+            floors = local_floors(c, p, 0.6 * unit_h, 0.3 * unit_h, seen)
             ok = ~np.isnan(floors)
             heights = c[ok, 1] - floors[ok]
             log(f"Floor plane refined the up direction by {tilt:.1f} degrees")
@@ -162,9 +198,16 @@ def main():
 
     # 6. Origin under the first frame, on the storey level nearest its own floor estimate (one
     #    camera's estimate can catch a desk top or a reflection in a shiny floor).
-    groups = cluster_levels(floors[ok], 0.5 * unit_h, max(5, int(0.05 * ok.sum()))) or [np.arange(ok.sum())]
-    level_h = np.array([np.median(floors[ok][g]) for g in groups])
-    ref = floors[0] if ok[0] else np.median(floors[ok][max(groups, key=len)])
+    #    With floor folders, each storey's level is the median floor under that folder's cameras:
+    #    reflections and stair cameras fill the gaps between storeys, so clustering would merge them.
+    folder_level = {k: float(np.nanmedian(floors[v])) for k, v in by_floor.items()}
+    if folder_level:
+        level_h = np.array(list(folder_level.values()))
+        ref = floors[0] if ok[0] else level_h.min()
+    else:
+        groups = cluster_levels(floors[ok], 0.5 * unit_h, max(5, int(0.05 * ok.sum()))) or [np.arange(ok.sum())]
+        level_h = np.array([np.median(floors[ok][g]) for g in groups])
+        ref = floors[0] if ok[0] else np.median(floors[ok][max(groups, key=len)])
     first_floor = float(level_h[np.argmin(np.abs(level_h - ref))])
     start = R @ centers[0]
     origin = np.array([start[0], first_floor, start[2]])
@@ -176,9 +219,13 @@ def main():
     # Report floors and the start pose in the new frame.
     c = np.array([im.projection_center() for im in sorted(rec.images.values(), key=lambda im: im.name)])
     floors_m = scale * (floors - first_floor)
-    levels = cluster_levels(floors_m[ok], 0.6 * args.camera_height, max(5, int(0.05 * ok.sum())))
-    levels = sorted(levels, key=lambda g: np.median(floors_m[ok][g]))
-    floor_list = [{"y": round(float(np.median(floors_m[ok][g])), 3), "cameras": len(g)} for g in levels]
+    if folder_level:
+        floor_list = sorted(({"y": round(scale * (y - first_floor), 3), "cameras": len(by_floor[k]), "folder": k}
+                             for k, y in folder_level.items()), key=lambda f: f["y"])
+    else:
+        levels = cluster_levels(floors_m[ok], 0.6 * args.camera_height, max(5, int(0.05 * ok.sum())))
+        levels = sorted(levels, key=lambda g: np.median(floors_m[ok][g]))
+        floor_list = [{"y": round(float(np.median(floors_m[ok][g])), 3), "cameras": len(g)} for g in levels]
     fwd = sorted(rec.images.values(), key=lambda im: im.name)[0].cam_from_world().rotation.matrix()[2]
     spawn_yaw = float(np.arctan2(-fwd[0], -fwd[2]))
     report = {

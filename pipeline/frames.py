@@ -209,6 +209,17 @@ def main():
 
     if photos:
         frames = extract_photos(files, args.out, args.width)
+        # Photos sorted into one subfolder per part of the walk keep that folder (see folders.py).
+        roots = {Path(p).resolve() for p in args.inputs if Path(p).is_dir()}
+        folder_of = {f.name: f.parent.name for f in files if f.parent.resolve() not in roots}
+        if folder_of:
+            from folders import parse
+            for name in set(folder_of.values()):
+                parse(name)
+            for f in frames:
+                f["folder"] = folder_of.get(f["source"])
+            if any(f["folder"] is None for f in frames):
+                raise SystemExit("Photos are sorted into folders, but some lie outside them; move them into a folder.")
         spans = [[1, f["time"], f["time"]] for f in frames if f["blur"] > BLUR_LIMIT]
         for f in frames:
             if f["blur"] > BLUR_LIMIT:

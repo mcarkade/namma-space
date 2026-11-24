@@ -55,11 +55,20 @@ def video_inputs(paths):
     later run can tell whether the input changed."""
     files = []
     for v in paths:
-        if v.is_dir():
-            files += sorted((p for p in v.iterdir() if p.suffix.lower() in VIDEO_EXT | PHOTO_EXT), key=natural_key)
-        else:
-            files.append(v)
+        files += capture_files(v) if v.is_dir() else [v]
     return [[str(v.resolve()), v.stat().st_size] for v in files]
+
+
+def capture_files(folder):
+    """Capture files in a folder, in capture order. Photos may sit in one subfolder per part of the
+    walk (floor1/, stairs1-2/, ...; see folders.py): they are merged and sorted by file name, which
+    phones number in capture order."""
+    def media(d):
+        return [p for p in d.iterdir() if p.is_file() and p.suffix.lower() in VIDEO_EXT | PHOTO_EXT]
+    files = media(folder)
+    for sub in sorted(p for p in folder.iterdir() if p.is_dir()):
+        files += media(sub)
+    return sorted(files, key=natural_key)
 
 
 VOCAB_TREE_URL ="https://github.com/colmap/colmap/releases/download/3.11.1/vocab_tree_faiss_flickr100K_words256K.bin"

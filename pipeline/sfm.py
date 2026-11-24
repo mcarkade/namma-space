@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pycolmap
 
-from common import colmap, log, remove, run, vocab_tree, write_json
+from common import colmap, log, read_json, remove, run, vocab_tree, write_json
 
 IMAGE_EXT = {".jpg", ".jpeg", ".png"}
 # Pairs of frames far apart in the walk need this many verified matches: joins through a few weak
@@ -99,6 +99,10 @@ def main():
     ap.add_argument("--exhaustive", action="store_true",
                     help="match every image against every other (COLMAP's recommendation up to several hundred "
                          "images; used for photos up to 1,000)")
+    ap.add_argument("--frames-json", type=Path,
+                    help="frames.json; when its photos carry folders (floor1/, stairs1-2/, ...), match by the folder "
+                         "rule in folders.py instead, so identical floors only meet through the stairs")
+    ap.add_argument("--mapper", choices=("global", "incremental"), default="global")
     args = ap.parse_args()
 
     w = args.work
@@ -126,6 +130,17 @@ def match(c, db, args, names, w, logf):
          "--ImageReader.single_camera", 1, "--ImageReader.camera_model", "OPENCV",
          "--FeatureExtraction.type", "SIFT", "--SiftExtraction.max_num_features", args.max_features], logf)
 
+    folder_of = {}
+    if args.frames_json:
+        folder_of = {f["name"]: f.get("folder") for f in read_json(args.frames_json)["frames"]}
+    if any(folder_of.values()):
+        from folders import pairs
+        listed = pairs(names, folder_of)
+        (w / "folder_pairs.txt").write_text("".join(f"{a} {b}\n" for a, b in listed), encoding="utf-8")
+        log(f"Folder matching: {len(listed)} pairs; floors meet only through the stairs")
+        run([c, "matches_importer", "--database_path", db, "--match_list_path", w / "folder_pairs.txt",
+             "--match_type", "pairs"], logf)
+        return
     if args.exhaustive and len(names) <= 1000:   # pairs grow with the square of the count
         log("Exhaustive matching: every photo against every other")
         run([c, "exhaustive_matcher", "--database_path", db], logf)
@@ -148,11 +163,16 @@ def match(c, db, args, names, w, logf):
 
 def mapping(c, db, args, names, w, logf, t0):
     log(f"Dropped {drop_weak_far_pairs(db, names, args.overlap)} weak pairs between distant frames")
-    log("Global mapping")
     sparse = w / "sparse"
     sparse.mkdir()
-    run([c, "global_mapper", "--database_path", db, "--image_path", args.images, "--output_path", sparse,
-         "--GlobalMapper.min_num_matches", MIN_NEIGHBOUR_MATCHES], logf)
+    if args.mapper == "global":
+        log("Global mapping")
+        run([c, "global_mapper", "--database_path", db, "--image_path", args.images, "--output_path", sparse,
+             "--GlobalMapper.min_num_matches", MIN_NEIGHBOUR_MATCHES], logf)
+    else:
+        log("Incremental mapping")
+        run([c, "mapper", "--database_path", db, "--image_path", args.images, "--output_path", sparse,
+             "--Mapper.min_num_matches", MIN_NEIGHBOUR_MATCHES], logf)
     found = pieces(sparse)
     model = found[0][0]
     rec = pycolmap.Reconstruction(model)
@@ -178,7 +198,7 @@ def mapping(c, db, args, names, w, logf, t0):
         "points": rec.num_points3D(),
         "mean_reprojection_error_px": round(rec.compute_mean_reprojection_error(), 3),
         "mean_track_length": round(rec.compute_mean_track_length(), 2),
-        "training_images": len(train), "unregistered": missing, "minutes": round((time.time() - t0) / 60, 1),
+        "mapper": args.mapper, "training_images": len(train), "unregistered": missing, "minutes": round((time.time() - t0) / 60, 1),
     }
     write_json(w / "sfm_report.json", report)
     log(f"Registered {n_reg}/{len(names)} images ({100 * n_reg / len(names):.1f}%), "

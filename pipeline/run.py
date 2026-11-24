@@ -68,10 +68,13 @@ def check_report(work):
         others = [names for _, names in pieces(work / "sfm" / "sparse")[1:]]
     elsewhere = {n for piece in others for n in piece}
     if frames.get("photos"):
-        source = {f["time"]: f["source"] for f in frames["frames"]}
+        source = {f["time"]: (f"{f['folder']}: " if f.get("folder") else "") + f["source"] for f in frames["frames"]}
 
         def where(clip, a, b):
-            return f"photos {source[a]} to {source[b]}" if a != b else f"photo {source[a]}"
+            if a == b:
+                return f"photo {source[a]}"
+            last = source[b].split(": ")[-1]
+            return f"photos {source[a]} to {last}"
         unit, again, min_span = "photos", "Take those photos again, with more overlap.", 0
     else:
         def where(clip, a, b):
@@ -80,6 +83,16 @@ def check_report(work):
     print("\n================ ON-SITE CHECK ================")
     print(f"Placed {sfm['registered']} of {sfm['images']} {unit} ({100 * sfm['registered_fraction']:.0f}%) in the main model.")
     problems = 0
+    folders = {}
+    for f in frames["frames"]:
+        if f.get("folder"):
+            folders.setdefault(f["folder"], []).append(f["name"])
+    lost = set(sfm["unregistered"])
+    for folder, names in folders.items():   # each part of the walk must be placed on its own merits
+        placed = sum(n not in lost for n in names)
+        flag = "!" if placed < 0.95 * len(names) else " "
+        print(f"{flag} {folder}: placed {placed} of {len(names)} {unit}")
+        problems += flag == "!"
     if sfm["models"] > 1:
         print(f"! The capture broke into {sfm['models']} pieces that do not connect.")
         problems += 1
@@ -114,6 +127,7 @@ def main():
     ap.add_argument("--data-factor", type=int, default=1, help="training image downscale")
     ap.add_argument("--patch-size", type=int, help="training crop size; 0 forces full images (default: crops only on <=8 GB GPUs)")
     ap.add_argument("--camera-height", type=float, default=1.30)
+    ap.add_argument("--mapper", choices=("global", "incremental"), default="global", help="COLMAP mapper")
     args = ap.parse_args()
     if not args.videos and not args.images:
         ap.error("give capture videos or --images")
@@ -135,7 +149,9 @@ def main():
             log("The capture or settings differ from the last run here, so starting again from frames.")
             args.redo = "frames"
     stage("frames", args, old, ["frames", *sources, "--out", images, "--fps", args.fps, "--width", width])
-    sfm_cmd = ["sfm", "--images", images, "--work", w / "sfm"]
+    sfm_cmd = ["sfm", "--images", images, "--work", w / "sfm", "--mapper", args.mapper]
+    if args.images:   # photos sorted into floor/stairs folders are matched by the folder rule
+        sfm_cmd += ["--frames-json", old]
     if args.check:
         sfm_cmd += ["--max-features", 4096]
     elif args.images:
@@ -150,7 +166,10 @@ def main():
         return
 
     scene = w / "sfm" / "scene"
-    stage("align", args, scene / "alignment.json", ["align", "--scene", scene, "--camera-height", args.camera_height])
+    align_cmd = ["align", "--scene", scene, "--camera-height", args.camera_height]
+    if args.images:
+        align_cmd += ["--frames-json", old]
+    stage("align", args, scene / "alignment.json", align_cmd)
     train = w / "train"
     train_cmd = ["train", "--scene", scene, "--out", train, "--steps", args.steps,
                  "--cap-max", args.cap_max, "--data-factor", args.data_factor, "--lpips", "download"]

@@ -1,13 +1,19 @@
 """python pipeline/test_folders.py"""
-from folders import pairs
+from folders import STAIR_WINDOW, pairs
+
+N_STAIRS = 20   # longer than STAIR_WINDOW, so the two ends of a flight are further apart than it
 
 
 def walk():
     folder_of = {}
-    for folder, n in (("floor1", 6), ("stairs1-2", 4), ("floor2", 5), ("stairs2-1", 4)):
+    for folder, n in (("floor1", 6), ("stairs1-2", N_STAIRS), ("floor2", 5), ("stairs2-1", N_STAIRS)):
         for i in range(n):
-            folder_of[f"{folder}_{i}"] = folder
+            folder_of[f"{folder}_{i:02d}"] = folder
     return sorted(folder_of), folder_of
+
+
+def has(got, a, b):
+    return tuple(sorted((a, b))) in got
 
 
 def test_flat_folder_gives_all_pairs():
@@ -18,22 +24,34 @@ def test_flat_folder_gives_all_pairs():
 def test_floors_only_meet_through_stairs():
     names, folder_of = walk()
     got = set(pairs(names, folder_of))
-    f = {p: folder_of[p[0]] + "|" + folder_of[p[1]] for p in got}
-    assert not any(v == "floor1|floor2" or v == "floor2|floor1" for v in f.values())
-    # first half of stairs1-2 meets floor1 only, second half floor2 only
-    for i in range(4):
-        s = f"stairs1-2_{i}"
-        with1 = any(tuple(sorted((s, "floor1_0"))) == p for p in got)
-        with2 = any(tuple(sorted((s, "floor2_0"))) == p for p in got)
-        assert (with1, with2) == ((True, False) if i < 2 else (False, True))
+    f = {p: {folder_of[p[0]], folder_of[p[1]]} for p in got}
+    assert not any(v == {"floor1", "floor2"} for v in f.values())
+    half = N_STAIRS // 2
+    # walked up: first half meets floor1 only, second half floor2 only
+    for i in range(N_STAIRS):
+        s = f"stairs1-2_{i:02d}"
+        assert (has(got, s, "floor1_00"), has(got, s, "floor2_00")) == ((True, False) if i < half else (False, True))
     # walked down: first half on floor2, second half on floor1
-    assert tuple(sorted(("stairs2-1_0", "floor2_3"))) in got
-    assert tuple(sorted(("stairs2-1_3", "floor1_3"))) in got
-    assert tuple(sorted(("stairs2-1_0", "floor1_3"))) not in got
-    # the two flights meet each other fully
-    assert all(tuple(sorted((f"stairs1-2_{i}", f"stairs2-1_{j}"))) in got for i in range(4) for j in range(4))
-    # within a folder: every pair
+    assert has(got, "stairs2-1_00", "floor2_03")
+    assert has(got, f"stairs2-1_{N_STAIRS - 1}", "floor1_03")
+    assert not has(got, "stairs2-1_00", "floor1_03")
+    # within a floor folder: every pair
     assert sum(1 for p in got if folder_of[p[0]] == folder_of[p[1]] == "floor1") == 15
+
+
+def test_landings_of_different_floors_never_meet():
+    names, folder_of = walk()
+    got = set(pairs(names, folder_of))
+    first, last = "stairs1-2_00", f"stairs1-2_{N_STAIRS - 1}"
+    assert not has(got, first, last)                      # bottom and top of one flight
+    assert has(got, f"stairs1-2_{N_STAIRS // 2 - 1:02d}", f"stairs1-2_{N_STAIRS // 2:02d}")   # joined at the half-landing
+    assert has(got, "stairs1-2_09", f"stairs1-2_{9 + STAIR_WINDOW}")
+    assert not has(got, "stairs1-2_09", f"stairs1-2_{10 + STAIR_WINDOW}")
+    # the two stair walks: bottoms together, tops together, never a top with a bottom
+    up_bottom, up_top = "stairs1-2_00", f"stairs1-2_{N_STAIRS - 1}"
+    down_top, down_bottom = "stairs2-1_00", f"stairs2-1_{N_STAIRS - 1}"
+    assert has(got, up_bottom, down_bottom) and has(got, up_top, down_top)
+    assert not has(got, up_top, down_bottom) and not has(got, up_bottom, down_top)
 
 
 def test_stairs_between_other_floors_do_not_meet():
