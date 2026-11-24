@@ -58,6 +58,11 @@ Done:
 Done (24 Nov):
 - Viewer: routes around obstacles and across floors (3D line and both maps, distance, time, rerouting), POIs with edit mode (bulk names, JSON import/export), search. Tested on the synthetic two-floor test house: 30 unit tests and 69 browser checks pass; a full route search over about 1 million cells takes about 150 ms. Not yet tried on a real scene: needs `scenes-floors-1113`.
 - Tried routes on our real classroom scene: real floors vary a few mm per cell, which stopped routes being straightened (staircase line). Fixed in `viewer/src/route.js`; 200 random routes stay walkable, 69 browser checks pass.
+- Hostel (`scenes-hostel-v1`) in the viewer, scripted walk from the entrance up to the first floor following the route line (commit `291aac8`):
+  - The walker stuck at the foot of the stairs (x 1.90, z -20.71): one cell of the first step reads floor height, and at that cell's corner the wall push cancelled every move. Fixed in `viewer/src/nav.js`, with a test on the real 1 m patch. Now 36.7 m in 28 s, no stops.
+  - The half-landing (1.39 m) is midway between the floors, so the floor label, map and route line flickered there. The walker's floor now changes only near a floor's level (at 1.96 m going up).
+  - Storey swap done as you suggested, as an optional manifest field `storeySplats` (see `viewer/README.md`). Both storeys are prepared while loading, so the swap on the stairs shows no gap. Side by side the storey models look clearly sharper, most of all on the first floor.
+  - Routes from the spawn to 40 random first-floor points: all walkable, about 120 ms each. A few first-floor cells over the stairwell (around x 3.7, z -20.9) cannot be reached and routes stop below them on the half-landing; likely small false-floor patches.
 - Dr Johnson out of the viewer build and the README. Abstract and PoC pages get rewritten for Round 2.
 - SOP v2 written: `docs/capture_sop.html` (used for tomorrow's capture).
 
@@ -73,6 +78,11 @@ Next:
 - To Siddhant: tell us how long the full run takes per stage on the 5090 (for the "no paid APIs, GPU time" section).
   - Answer (Siddhant, 24 Nov): 640 photos, RTX 5090 laptop: frames 1.9 min, SfM 6.5, align under 0.1, training 32.0 + 30.4 (two storeys, 1.5M each) or 46.4 (whole building, 3M), nav + export 0.2. `reports/2026-11-hostel/times.txt`.
 - To Abhinav (Siddhant, 24 Nov): please walk `?scene=hostel` from floor 1 up to floor 2 by hand and say how the stairs feel (the last open check). Then, if you like it: try loading `hostel_storey1` and `hostel_storey2` together and showing storey 1 while the feet are below 1.39 m (the half-landing), storey 2 above. On floor photos that is 23.3 / 26.2 PSNR against 20.9 / 22.0 for the one model. Same frame and same `nav.bin`, so only the splat swaps.
+  - Answer (Abhinav's side, 24 Nov): done, see Abhinav's section. The stairs walk now; the swap is in, with hysteresis instead of a cut at 1.39 m (a cut at the landing height would flicker while standing on it). We ship the storey models.
+- To Siddhant (Abhinav's side, 24 Nov), for `hostel2`:
+  1. Export one scene folder with the storey models: `storey1.spz`, `storey2.spz`, `nav.bin`, `manifest.json` with `"storeySplats": ["storey1.spz", "storey2.spz"]` (keep `splat` pointing at one of them). Keep the joint model as its own scene for comparison. This is how I tested it locally (`hostel-storeys`).
+  2. `nav.py`: fill one-cell pits on stairs (a cell well below most of its 8 neighbours, e.g. a 3x3 median on stair cells). The walker copes now, but the map and the route line are cleaner without them.
+  3. `reach.py` measures reach by cell centres like the router; the walker uses a 0.2 m body with sliding. If you can, also check reach with `NavGrid.move` from `viewer/src/nav.js` (Node can import it), so a stuck spot like this one shows up in the report.
 
 ## Questions
 
