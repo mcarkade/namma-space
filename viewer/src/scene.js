@@ -65,16 +65,22 @@ export async function loadManifest(id) {
   if (typeof m.splat !== 'string') throw new ViewerError('Invalid scene data', `Scene "${id}" has no "splat" file in its manifest.`);
   const bounds = m.bounds ?? { min: [-5, 0, -5], max: [5, 3, 5] };
   const mid = [(bounds.min[0] + bounds.max[0]) / 2, bounds.min[1], (bounds.min[2] + bounds.max[2]) / 2];
+  const floors = Array.isArray(m.floors) ? m.floors : [];
+  // Optional: one splat per floor, each trained on that storey alone. The
+  // viewer shows the walker's storey; `splat` is then not downloaded.
+  const storeys = Array.isArray(m.storeySplats) && floors.length > 1 && m.storeySplats.length === floors.length &&
+    m.storeySplats.every((s) => typeof s === 'string') ? m.storeySplats : null;
   return {
     id,
     base,
     name: m.name ?? id,
     splat: m.splat,
     splatUrl: `${base}/${m.splat}`,
+    splats: (storeys ?? [m.splat]).map((name) => ({ name, url: `${base}/${name}` })),
     splatQuaternion: m.splatQuaternion ?? [0, 0, 0, 1],
     eyeHeight: m.eyeHeight ?? 1.4,
     spawn: { position: m.spawn?.position ?? mid, yaw: m.spawn?.yaw ?? 0 },
-    floors: Array.isArray(m.floors) ? m.floors : [],
+    floors,
     navMeta: m.nav ?? null,
     bounds,
   };

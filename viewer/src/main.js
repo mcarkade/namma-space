@@ -25,6 +25,7 @@ const FOV = 70;
 /** 'loading' | 'menu' (loaded, waiting for click) | 'playing' | 'paused' | 'map' | 'error' */
 let state = 'loading';
 let renderer, camera, scene, spark, mesh, player, input, minimap, manifest, nav;
+let meshes = []; // one per storey when the manifest has storeySplats; `mesh` is the visible one
 let wayfinding, navigationUi;
 let navigationUnlockPending = false;
 const stats = new FrameStats();
@@ -66,12 +67,17 @@ async function boot() {
     .catch(() => []);
   setLoading({ name: manifest.name, text: 'Downloading…', fraction: 0 });
 
-  const [loadedNav, bytes] = await Promise.all([loadNav(manifest), fetchBytes(manifest.splatUrl, `The scene file (${manifest.splat})`, (loaded, total) => {
-    setLoading({
-      text: total ? `${mb(loaded)} of ${mb(total)} MB` : `${mb(loaded)} MB`,
-      fraction: total ? Math.min(loaded / total, 1) : null,
-    });
-  })]);
+  const progress = manifest.splats.map(() => [0, 0]);
+  const [loadedNav, ...bytes] = await Promise.all([loadNav(manifest), ...manifest.splats.map((s, i) =>
+    fetchBytes(s.url, `The scene file (${s.name})`, (loaded, total) => {
+      progress[i] = [loaded, total];
+      const sum = progress.reduce((a, [l]) => a + l, 0);
+      const all = progress.every(([, t]) => t) ? progress.reduce((a, [, t]) => a + t, 0) : 0;
+      setLoading({
+        text: all ? `${mb(sum)} of ${mb(all)} MB` : `${mb(sum)} MB`,
+        fraction: all ? Math.min(sum / all, 1) : null,
+      });
+    }))]);
   nav = loadedNav;
   if (TOUR) tour = await fetch(`${manifest.base}/tour.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
@@ -111,8 +117,10 @@ async function boot() {
 
   player.applyTo(camera);
   startLoop();
-  await mesh.initialized; // throws on a corrupt or unsupported splat file
+  await Promise.all(meshes.map((m) => m.initialized)); // throws on a corrupt or unsupported splat file
   await waitFrames(10); // let shaders compile and the first sort land before the click
+  // Storey meshes: wait (up to 10 s) until each has its splats, so a swap on the stairs never shows an empty scene.
+  for (let i = 0; i < 600 && meshes.some((m) => !m.numSplats); i++) await waitFrames(1);
   state = 'menu';
   setLoading({ text: 'Ready to explore', fraction: 1, ready: true });
   if (DEBUG) exposeDebug();
@@ -137,22 +145,35 @@ function createRenderer() {
   window.addEventListener('resize', onResize);
 }
 
-function buildScene(bytes) {
+function buildScene(bytesList) {
   const q = manifest.splatQuaternion;
   const lodParam = params.get('lod');
   const useLod = lodParam === null ? true : lodParam !== '0';
-  try {
-    mesh = new SplatMesh({
-      fileBytes: bytes,
-      fileName: manifest.splat,
-      lod: useLod,
-      lodAbove: 1_000_000, // small scenes render faster without the LoD tree
-    });
-  } catch {
-    throw new ViewerError('Could not read the scene', `${manifest.splat} is not a supported splat file.`);
-  }
-  mesh.quaternion.set(q[0], q[1], q[2], q[3]);
-  scene.add(mesh);
+  meshes = bytesList.map((bytes, i) => {
+    let m;
+    try {
+      m = new SplatMesh({
+        fileBytes: bytes,
+        fileName: manifest.splats[i].name,
+        lod: useLod,
+        lodAbove: 1_000_000, // small scenes render faster without the LoD tree
+      });
+    } catch {
+      throw new ViewerError('Could not read the scene', `${manifest.splats[i].name} is not a supported splat file.`);
+    }
+    m.quaternion.set(q[0], q[1], q[2], q[3]);
+    scene.add(m); // all visible while loading: Spark prepares a mesh only once it is shown
+    return m;
+  });
+  mesh = meshes[0];
+}
+
+/** With one splat per storey, show only the walker's storey. */
+function showStorey() {
+  if (meshes.length < 2 || state === 'loading') return;
+  const li = minimap.playerLevel(player.pos.y);
+  mesh = meshes[li];
+  for (const m of meshes) m.visible = m === mesh;
 }
 
 /* ------------------------------------------------------------------ quality */
@@ -225,8 +246,9 @@ function frame(now) {
   if (wayfinding) {
     const active = state === 'playing' && !navigationUi.open;
     wayfinding.setViewActive(active);
-    wayfinding.updateView(minimap.currentLevel(player.pos.y), Boolean(document.pointerLockElement));
+    wayfinding.updateView(minimap.playerLevel(player.pos.y), Boolean(document.pointerLockElement));
   }
+  showStorey();
   renderer.render(scene, camera);
   framesRendered++;
   // intervals over 250 ms are tab switches / stalls, not rendering cost
@@ -287,7 +309,7 @@ function updateDebug() {
     `${s.fps.toFixed(0)} fps  ${s.avg.toFixed(1)} ms (p95 ${s.p95.toFixed(1)}, max ${s.max.toFixed(1)})  cpu ${s.cpu.toFixed(1)} ms\n` +
     `pos ${p.x.toFixed(2)} ${p.y.toFixed(2)} ${p.z.toFixed(2)}  yaw ${((player.yaw * 180) / Math.PI).toFixed(0)}°\n` +
     `layer ${layer}  surfaces ${surf}\n` +
-    `floor ${minimap ? minimap.levels[minimap.currentLevel(p.y)].name : '-'}  state ${state}\n` +
+    `floor ${minimap ? minimap.levels[minimap.playerLevel(p.y)].name : '-'}  state ${state}${meshes.length > 1 ? `  storey splat ${meshes.indexOf(mesh) + 1}` : ''}\n` +
     `quality ${quality} (auto)  dpr ${renderer.getPixelRatio().toFixed(2)}  ${renderer.domElement.width}x${renderer.domElement.height}\n` +
     `splats ${(mesh?.packedSplats?.numSplats || mesh?.numSplats || 0).toLocaleString('en')}  active ${spark.activeSplats?.toLocaleString?.('en') ?? '?'}`;
 }
@@ -351,7 +373,7 @@ function openMap() {
   player.stop();
   $('touch').hidden = true;
   if (document.pointerLockElement) document.exitPointerLock();
-  mapLevel = minimap.currentLevel(player.pos.y);
+  mapLevel = minimap.playerLevel(player.pos.y);
   showScreen('map');
   renderMapTabs();
   minimap.drawBig(player, mapLevel);
@@ -489,7 +511,7 @@ function setupUi() {
 function exposeDebug() {
   $('debug').hidden = false;
   window.__viewer = {
-    Spark, THREE, renderer, camera, scene, spark, mesh, player, nav, minimap, input, stats, manifest, wayfinding,
+    Spark, THREE, renderer, camera, scene, spark, mesh, meshes, player, nav, minimap, input, stats, manifest, wayfinding,
     gpu: describeGpu(renderer.getContext()),
     get state() { return state; },
     get quality() { return quality; },

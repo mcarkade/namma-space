@@ -24,6 +24,26 @@ export class Minimap {
     this.lastKey = '';
     this.pois = [];
     this.routes = [];
+    // Feet within `band` of a floor's level count as on that floor; between
+    // bands (on the stairs) the walker keeps the floor they came from.
+    const ys = this.levels.map((l) => l.y).sort((a, b) => a - b);
+    const gap = Math.min(...ys.slice(1).map((y, i) => y - ys[i]));
+    this.band = Number.isFinite(gap) ? 0.3 * gap : Infinity;
+    this.walker = undefined;
+  }
+
+  /** Floor index for a height, or null on the stairs between floors. */
+  levelAt(footY) {
+    const i = this.currentLevel(footY);
+    return Math.abs(footY - this.levels[i].y) <= this.band ? i : null;
+  }
+
+  /** The walker's floor. A half-landing midway between two floors would flip
+   * the nearest floor back and forth; this only changes near a floor's level. */
+  playerLevel(footY) {
+    const i = this.levelAt(footY);
+    if (i !== null || this.walker === undefined) this.walker = i ?? this.currentLevel(footY);
+    return this.walker;
   }
 
   /** Rasterise (once) and return {canvas, heights, bbox} for a level. */
@@ -102,7 +122,7 @@ export class Minimap {
 
   /** Redraw the corner map. Skips work when nothing visible changed. */
   drawSmall(player) {
-    const li = this.currentLevel(player.pos.y);
+    const li = this.playerLevel(player.pos.y);
     const cv = this.els.small;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const css = cv.clientWidth || 168;
@@ -152,7 +172,7 @@ export class Minimap {
     this._drawRoute(ctx, li, (4 * dpr) / scale);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     this._drawPois(ctx, this.bigView, dpr, false);
-    if (this.currentLevel(player.pos.y) === li) {
+    if (this.playerLevel(player.pos.y) === li) {
       this._marker(ctx, player.pos.x * scale + tx, player.pos.z * scale + ty, player.yaw, dpr * 1.4);
     }
   }

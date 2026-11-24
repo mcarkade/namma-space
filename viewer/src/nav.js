@@ -145,6 +145,9 @@ export class NavGrid {
         tx += contact.nx * (contact.depth + 1e-7);
         tz += contact.nz * (contact.depth + 1e-7);
         const slideY = this.stand(x + tx, z + tz, y);
+        // A push that cancels the move is not a slide: at a step edge it would
+        // hold the walker in place every frame. Try the axis moves below instead.
+        if (slideY !== null && tx * sx + tz * sz <= 1e-3 * (sx * sx + sz * sz)) break;
         if (slideY !== null) {
           x += tx;
           z += tz;

@@ -50,6 +50,10 @@ Production builds ship the scenes listed in `public/scenes/index.json`.
 - `manifest.json`: `name`, `splat` (`.spz` or `.ply`), optional `splatQuaternion [x,y,z,w]`
   (applied to the splat mesh), `eyeHeight`, `spawn {position (feet), yaw}`, `floors [{name,y}]`,
   `nav {file, origin [x0,z0], cell, width, depth, layers}`, `bounds`.
+  Optional `storeySplats ["storey1.spz", "storey2.spz", ...]`, one per entry of `floors`, each
+  trained on that storey in the shared frame: the viewer then loads these instead of `splat` and
+  shows the walker's storey. The floor changes only when the feet are within 30% of the floor
+  spacing of another floor's level, so a half-landing does not flicker between storeys.
 - the splat file (keep each file under 100 MB).
 - `nav.bin`: Int16 little-endian, no header, index `layer*(D*W) + row*W + col`, value = walkable
   floor height in millimetres (world Y), `-32768` = not walkable. Column runs along +X, row along +Z,

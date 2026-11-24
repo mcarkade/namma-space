@@ -150,7 +150,9 @@ export class Wayfinding {
   updateView(floor, locked) {
     const { camera, player } = this;
     this.routeGroup.visible = !this.pinLayer.hidden;
-    for (let i = 0; i < this.routeGroup.children.length; i++) this.routeGroup.children[i].visible = i === floor;
+    // On the stairs, show the route on both floors so the next flight stays visible.
+    const onStairs = this.minimap.levelAt(player.pos.y) === null;
+    for (let i = 0; i < this.routeGroup.children.length; i++) this.routeGroup.children[i].visible = onStairs || i === floor;
     if (this.pinLayer.hidden) {
       this.aim.hidden = true;
       return;
@@ -319,7 +321,7 @@ export class Wayfinding {
     const route = this.route;
     const { pos } = this.player;
     const [x, y, z] = route.points.at(-1);
-    const floor = this.minimap.currentLevel(pos.y);
+    const floor = this.minimap.playerLevel(pos.y);
     if (route.exact && floor === this.minimap.currentLevel(y) && Math.hypot(pos.x - x, pos.y - y, pos.z - z) <= 1) {
       // A destination can be less than a metre away on the other side of a wall.
       const step = this.nav.move(pos.x, pos.y, pos.z, x - pos.x, z - pos.z);
@@ -339,7 +341,8 @@ export class Wayfinding {
     const time = seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
     const detail = route.points.length > 1 ? `${metres(distance)} · about ${time}` : 'No walking route from here';
     const remaining = route.points.slice(progress.index + 1);
-    const next = remaining.map((p) => this.minimap.currentLevel(p[1])).find((f) => f !== floor);
+    // Stair points are skipped: a half-landing must not read as "down to the floor below".
+    const next = remaining.map((p) => this.minimap.levelAt(p[1])).find((f) => f !== null && f !== floor);
     const cue = next !== undefined
       ? `Take the stairs ${this.floors[next].y > this.floors[floor].y ? 'up' : 'down'} to ${this.floorName(next)}`
       : '';
