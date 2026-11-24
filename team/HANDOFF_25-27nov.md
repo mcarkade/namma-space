@@ -47,14 +47,12 @@ Follow `team/capture_25nov.md` and `docs/capture_sop.html`. These parts can't be
    ```
 
    Use the same folder rules, global mapper and per-storey training (1.5M Gaussians, 30k steps) as `hostel`.
-2. **Nav fixes** (requests already in `STATUS.md`):
-   - In `nav.py`, fill one-cell pits on stair cells, for example a cell well below most of its 8 neighbours, set by a 3x3 median.
-   - Also check reach with `NavGrid.move` from `viewer/src/nav.js`; Node can import it. A walker with a 0.2 m body can get stuck where cell-centre reach says the cell is fine.
-3. **Export one scene folder** containing:
-   - `storey1.spz`, `storey2.spz` and `nav.bin`;
-   - `manifest.json` with `"storeySplats": ["storey1.spz", "storey2.spz"]`, and `splat` pointing at one of them.
+2. **Nav:** the stair-pit fill, the false-corridor-floor fix and `walkcheck.mjs` are already done (`a8d3e87`). Run `node pipeline/walkcheck.mjs <scene folder>` on both exports and put the stuck-spot numbers in the report.
+3. **Export** as for `scenes-hostel-v2`:
+   - `hostel2` is the joint model;
+   - `hostel2-storeys` comes from `export.py --storey-splats` and is the one we ship.
 
-   The format is in `viewer/README.md`, section "Scene contract". Keep each `.spz` under 100 MB; the total should stay near 50 MB (hostel v1 was 23 + 25 MB). Also keep the joint model as its own scene for comparison.
+   Keep each `.spz` under 100 MB; the total should stay near 50 MB (v2 storeys were 23.9 + 25.5 MB).
 4. **Report** in `reports/2026-11-hostel2/report.md`, in the same shape as `reports/2026-11-hostel/report.md`:
    - photos placed per folder;
    - storey heights;
@@ -82,12 +80,12 @@ Follow `team/capture_25nov.md` and `docs/capture_sop.html`. These parts can't be
 
 ### 3. Test `hostel2` in the viewer, 26 Nov
 
-This is the check Abhinav's side would have done. Copy the scene folder to `viewer/public/scenes/hostel2/` (gitignored), then:
+This is the check Abhinav's side would have done. Unzip `hostel2-storeys` into `viewer/public/scenes/` (gitignored), then:
 
 ```
 cd viewer && npm install
 npm test                                   # 30+ unit tests must pass
-npm run dev                                # then open http://127.0.0.1:5173/?scene=hostel2&debug=1
+npm run dev                                # then open http://127.0.0.1:5173/?scene=hostel2-storeys&debug=1
 ```
 
 Walk it by hand, and write what you find in `STATUS.md`:
