@@ -42,7 +42,43 @@ SEED_BELOW, SEED_ABOVE = 0.4, 0.8  # the floor under a photo is searched this fa
                                    # minus --camera-height (m): a phone is often held lower, rarely higher
 LEVEL_SNAP = 0.1     # walkable heights this close to a storey's floor are set to it, so flat floors walk flat (m)
 SEED_ON_LEVEL = 0.1  # a foot point this close to a storey floor is on it, even where its floor evidence is thin (m)
+SPECK_CELLS = 4      # blocked specks up to this many cells inside flat floor are floaters, not obstacles
 PIT_DEPTH = 0.1      # a stair cell this far below most of its 8 neighbours is a hole in the evidence, not a step (m)
+
+
+def fill_specks(layers):
+    """Open tiny blocked specks inside flat walkable floor, in place; returns how many cells.
+
+    A floater between ankle and head height blocks the 5 cm cell under it. In open floor these
+    specks are invisible posts the walker bumps into. A group of up to SPECK_CELLS blocked cells
+    (8-connected) whose surrounding cells in the same layer are all walkable and within STEP of each
+    other gets their median height. Anything bigger, or at a wall or edge, stays blocked."""
+    filled = 0
+    for L in range(layers.shape[0]):
+        h = layers[L]
+        walk = ~np.isnan(h)
+        lab, n = ndimage.label(~walk, structure=np.ones((3, 3)))
+        if not n:
+            continue
+        size = np.bincount(lab.ravel())
+        d, w = h.shape
+        for k, box in enumerate(ndimage.find_objects(lab), 1):
+            if box is None or size[k] > SPECK_CELLS:
+                continue
+            r0, r1 = max(box[0].start - 1, 0), min(box[0].stop + 1, d)
+            c0, c1 = max(box[1].start - 1, 0), min(box[1].stop + 1, w)
+            cells = lab[r0:r1, c0:c1] == k
+            ring = ndimage.binary_dilation(cells, structure=np.ones((3, 3))) & ~cells
+            touches_edge = box[0].start == 0 or box[1].start == 0 or box[0].stop == d or box[1].stop == w
+            sub = h[r0:r1, c0:c1]
+            if touches_edge or not walk[r0:r1, c0:c1][ring].all():
+                continue
+            around = sub[ring]
+            if np.ptp(around) > STEP:
+                continue
+            sub[cells] = np.median(around)
+            filled += int(cells.sum())
+    return filled
 
 
 def fill_pits(layers, floor_ys):
@@ -283,7 +319,7 @@ def main():
 
     for y0 in floor_ys:
         layers[np.abs(layers - y0) < LEVEL_SNAP] = y0
-    log(f"Filled {fill_pits(layers, floor_ys)} one-cell pits on stairs")
+    log(f"Filled {fill_pits(layers, floor_ys)} one-cell pits on stairs, {fill_specks(layers)} cells of blocked specks in open floor")
 
     used = [L for L in range(MAX_LAYERS) if (~np.isnan(layers[L])).any()]
     layers = layers[used]

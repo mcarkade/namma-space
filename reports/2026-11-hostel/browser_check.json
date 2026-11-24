@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-25",
+  "where": "viewer dev server (vite) in WSL, Claude desktop browser pane on the same laptop",
+  "scene": "hostel-storeys (scenes-hostel-v3 build)",
+  "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007D67) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "downloads_kB": {"storey1.spz": 23947, "storey2.spz": 25493},
+  "start": {"pos": [0, 0, 0], "floor": "Ground floor", "storey_splat": 1},
+  "debug_line_after_start": "31 fps  32.8 ms (p95 33.4, max 33.5); quality low (auto)  dpr 0.75  768x576; splats 337,157 active",
+  "fps_note": "one reading in a 768 x 576 window; when the pane is hidden the page gets about 1 frame per second, so no frame-rate or tour-speed result comes from this pane",
+  "floor_label_changes_along_tour_path": [
+    {"to": "First floor", "foot_y_m": 1.96, "x": 2.55, "z": -19.16},
+    {"to": "Ground floor", "foot_y_m": 0.83, "x": 2.64, "z": -20.61}
+  ],
+  "tour_smoothing_test_nav_v3": {
+    "photo_spacing_m": {"median": 0.46, "p90": 0.63},
+    "sigma_photos": {
+      "6": {"tour_m": 210, "body_fits_pct": 75, "walker_max_lag_m": 21.2, "end_gap_m": 16.93},
+      "3": {"tour_m": 260, "body_fits_pct": 94, "walker_max_lag_m": 11.1, "end_gap_m": 0.02},
+      "2": {"tour_m": 279, "body_fits_pct": 97, "walker_max_lag_m": 0.79, "end_gap_m": 0.02},
+      "1": {"tour_m": 298, "body_fits_pct": 98, "walker_max_lag_m": 0.79, "end_gap_m": 0.02}
+    }
+  }
+}

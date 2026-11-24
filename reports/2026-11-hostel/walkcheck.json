@@ -12,42 +12,42 @@
     {
       "name": "Ground floor",
       "y": 0,
-      "walkable_m2": 87.4,
-      "cells_reach_m2": 87.3,
-      "body_fits_m2": 47.2,
-      "walker_reach_m2": 50.9
+      "walkable_m2": 87.6,
+      "cells_reach_m2": 87.6,
+      "body_fits_m2": 49.4,
+      "walker_reach_m2": 53.6
     },
     {
       "name": "First floor",
       "y": 2.781,
-      "walkable_m2": 93.6,
-      "cells_reach_m2": 93.5,
-      "body_fits_m2": 50.3,
-      "walker_reach_m2": 54.7
+      "walkable_m2": 93.8,
+      "cells_reach_m2": 93.8,
+      "body_fits_m2": 52.5,
+      "walker_reach_m2": 56.5
     }
   ],
-  "stuck_on_floors_m2": 0.15,
-  "stuck_between_floors_m2": 1.49,
+  "stuck_on_floors_m2": 0.72,
+  "stuck_between_floors_m2": 0.76,
   "stuck_spots": [
     {
-      "x": 2.2,
-      "z": -19.1,
-      "y": 1.09,
-      "m2": 0.943,
+      "x": 4.27,
+      "z": -19.19,
+      "y": 1,
+      "m2": 0.723,
       "on": "between floors"
     },
     {
-      "x": 4.21,
-      "z": -19.2,
-      "y": 1.57,
-      "m2": 0.51,
-      "on": "between floors"
-    },
-    {
-      "x": 4.46,
-      "z": -20.82,
+      "x": 2.82,
+      "z": -19.09,
       "y": 2.78,
-      "m2": 0.063,
+      "m2": 0.43,
+      "on": "First floor"
+    },
+    {
+      "x": 4.13,
+      "z": -20.86,
+      "y": 2.78,
+      "m2": 0.218,
       "on": "First floor"
     },
     {
@@ -56,21 +56,7 @@
       "y": 2.31,
       "m2": 0.035,
       "on": "between floors"
-    },
-    {
-      "x": 3.76,
-      "z": -20.86,
-      "y": 2.78,
-      "m2": 0.013,
-      "on": "First floor"
-    },
-    {
-      "x": 0.9,
-      "z": -19.43,
-      "y": 0,
-      "m2": 0.01,
-      "on": "Ground floor"
     }
   ],
-  "seconds": 0.505
+  "seconds": 0.504
 }

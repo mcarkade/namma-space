@@ -78,6 +78,22 @@ class PitTest(unittest.TestCase):
         self.assertAlmostEqual(float(layers[0, 10, 11]), 0.156, places=3)
 
 
+class SpeckTest(unittest.TestCase):
+    def test_small_specks_in_open_floor_open_and_nothing_else(self):
+        h = np.zeros((1, 30, 30), np.float32)
+        h[0, :, :2] = np.nan               # a wall along one side
+        h[0, 10, 10] = h[0, 10, 11] = np.nan   # 2-cell speck in open floor: opens
+        h[0, 20:22, 20:23] = np.nan        # 6-cell block (say a bin): stays
+        h[0, 5, 2] = np.nan                # speck touching the wall: stays
+        h[0, 25, 10] = np.nan              # speck next to a step: stays
+        h[0, 24:27, 11] = 0.15
+        layers = h.copy()
+        self.assertEqual(nav.fill_specks(layers), 2)
+        self.assertEqual(float(layers[0, 10, 10]), 0.0)
+        self.assertTrue(np.isnan(layers[0, 20:22, 20:23]).all())
+        self.assertTrue(np.isnan(layers[0, 5, 2]) and np.isnan(layers[0, 25, 10]))
+
+
 def scene_parts():
     parts = [patch(0, 4, 0, 4, 0.0, 0.5), patch(0, 4, 0, 4, -0.7, 0.8), patch(4, 8, 4, 6, 16 * RISE, 0.5)]
     parts += [patch(4, 5, i * TREAD, (i + 1) * TREAD, (i + 1) * RISE, 0.5) for i in range(16)]

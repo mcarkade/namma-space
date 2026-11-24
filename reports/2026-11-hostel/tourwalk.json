@@ -1,0 +1,18 @@
+{
+ "v2": {
+  "tour_points": 2356,
+  "tour_points_walker_over_0_5m_behind": 2099,
+  "tour_max_lag_m": 21.2,
+  "tour_end_gap_m": 16.94,
+  "photos": 640,
+  "photo_positions_body_fits": 637
+ },
+ "v3": {
+  "tour_points": 3047,
+  "tour_points_walker_over_0_5m_behind": 7,
+  "tour_max_lag_m": 0.77,
+  "tour_end_gap_m": 0.02,
+  "photos": 640,
+  "photo_positions_body_fits": 637
+ }
+}

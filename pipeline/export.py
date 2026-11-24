@@ -44,7 +44,10 @@ def tour(scene, step=0.1, turn=0.5):
     ims = sorted(pycolmap.Reconstruction(scene / "sparse").images.values(), key=lambda im: im.name)
     pos = np.array([im.projection_center() for im in ims])
     fwd = np.array([im.cam_from_world().rotation.matrix()[2] for im in ims])   # camera +Z in the world
-    pos = ndimage.gaussian_filter1d(pos, 6, axis=0, mode="nearest")
+    # Positions only lightly smoothed (2 photos, about 1 m): heavier smoothing cuts the corners of
+    # doorways and turns, and the walker following it in the viewer jams on the walls (hostel, 24 Nov:
+    # with 6 it lost the path for good). The view direction is smoothed more, so turns stay calm.
+    pos = ndimage.gaussian_filter1d(pos, 2, axis=0, mode="nearest")
     fwd = ndimage.gaussian_filter1d(fwd, 9, axis=0, mode="nearest")
     fwd /= np.linalg.norm(fwd, axis=1, keepdims=True)
     yaw = np.unwrap(np.arctan2(-fwd[:, 0], -fwd[:, 2]))
