@@ -17,8 +17,8 @@ Folder matching fixes the geometry: all 640 photos in one model, two flat storey
 | Camera-height spread within each storey | under 0.15 m | std 0.022 m on both floors; 10-90% range 0.061 m and 0.058 m (`walk.json`) | met |
 | Held-out PSNR at 30k, each storey | at least 23.3 and 26.0 | storey alone: 23.18 and 25.70 on all held-out views; 23.29 and 26.21 on floor views only (`heldout_by_folder.json`). In the shipped joint model: floor1 20.93, floor2 22.00 (`joint_metrics.json`) | storeys alone: met on floor views; one model: not met |
 | Training | 30k steps without collapse | both storeys and the joint run finished 30k steps | met |
-| Walkable map | stairs connect the storeys; no false floors | from the spawn point a walker reaches 80.5 of 80.6 m2 of the ground floor and all 84.9 m2 of the first floor, with the viewer's step limits (0.3 m up, 0.5 m down) and also with 0.2/0.2 (`reach.py`). False floors: not checked by eye beyond `nav_preview.png` | met |
-| Viewer | walk floor 1 to floor 2 by hand in `?scene=hostel` | not done here (viewer is Abhinav's side) | open |
+| Walkable map | stairs connect the storeys; no false floors | from the spawn point a walker reaches both floors: with the viewer's own collision (`NavGrid.move`, 0.2 m body, 0.3 m up, 0.5 m down) 50.9 and 54.7 m2 of floor centres, stuck on 0.15 m2 of floor (`walkcheck.json`, see "Walking map" below). Raised false floors: 1.5 m2 left, all at the stairwell | met |
+| Viewer | walk floor 1 to floor 2 by hand in `?scene=hostel` | Abhinav's side, 24 Nov: scripted walk from the entrance to the first floor, 36.7 m in 28 s, after a fix in `viewer/src/nav.js` (`team/STATUS.md`) | met |
 
 ## Mapper: global against incremental
 
@@ -75,11 +75,31 @@ All 640 photos, 3M Gaussians, 30k steps (`joint_metrics.json`). Held-out PSNR 21
 
 ## What is released
 
-`scenes-hostel-v1`, unzip into `viewer/public/scenes/`:
-- `hostel`: the joint model, 41.3 MB SPZ, 1,682,815 splats after the export's opacity filter, nav from this model;
-- `hostel_storey1`, `hostel_storey2`: each storey alone (23.9 and 25.5 MB), same frame, same `nav.bin` and manifest floors as `hostel`.
+`scenes-hostel-v2` (replaces v1), unzip into `viewer/public/scenes/`:
+- `hostel`: the joint model, 41.3 MB SPZ, 1,682,815 splats after the export's opacity filter;
+- `hostel-storeys`: each storey alone, `storey1.spz` and `storey2.spz` (23.9 and 25.5 MB), listed as `storeySplats` in the manifest, so the viewer shows the storey the walker is on (Abhinav's viewer, 24 Nov). Made with `export.py --storey-splats`.
 
-Suggestion for the viewer: load both storey scenes and show storey 1 while the walker's feet are below the half-landing (1.39 m) and storey 2 above. Each floor then looks as good as it trained, and the swap happens on the stairs. That is Abhinav's call; the files are there to try it.
+Both have the same frame and the same `nav.bin` (built from the joint model with the nav fixes below). In v1 the storeys came as two scenes, `hostel_storey1` and `hostel_storey2`.
+
+## Walking map
+
+`pipeline/walkcheck.mjs` floods the exported map from the spawn point twice: from cell to cell within the step limits (as the router does), and with the viewer's own `NavGrid.move` (0.2 m body, sliding). A stuck spot is a place where the body fits, which the first fill reaches and the walker does not.
+
+| | v1 nav | v2 nav |
+|---|---|---|
+| Ground floor: walkable / cell fill / body fits / walker, m2 | 80.6 / 80.5 / 43.8 / 47.0 | 87.4 / 87.3 / 47.2 / 50.9 |
+| First floor, same | 84.9 / 84.9 / 47.7 / 51.1 | 93.6 / 93.5 / 50.3 / 54.7 |
+| Stuck on a floor level, m2 | 0.13 | 0.15 |
+| Stuck on raised patches between floors, m2 | 12.05 | 1.49 |
+
+(`walkcheck_v1.json`, `walkcheck.json`. "Body fits" is under the walkable area because a 0.2 m body keeps 0.2 m off every wall; the walker's number is a bit higher because sliding lets it reach cells whose centre is too close to a wall.)
+
+What changed in `nav.py`:
+1. The v1 map had raised false floors 0.5-0.7 m above floor 1 (and about 0.4 m above floor 2) down the middle of the corridors, 12 m2 in all. The corridor floor is bare (no Gaussians at all from 0 to 1.4 m there), so the fill's rule "no floor evidence next to the path: keep the current height" carried one floater's height along the whole corridor as a second surface. That rule now applies only at a storey's floor level; stairs come from the walked path itself.
+2. A photo taken within 10 cm of a storey floor seeds that floor where its floor evidence is thin, rather than the densest surface up to 0.8 m higher.
+3. One-cell pits on stairs (a tread cell that reads the floor below, where Abhinav's walker stuck) are raised to the step around them: 85 cells. A cell counts only if 5 of its 8 neighbours and half of the 24 around it are more than 10 cm higher (test on Abhinav's stair-foot patch in `pipeline/test_nav_seeds.py`).
+
+Left: 0.15 m2 of first floor over the stairwell (x 4.46, z -20.82 and x 3.76, z -20.86, the spot Abhinav found) and about 1.5 m2 of the lower flight and half-landing that the walker passes beside but cannot step onto. Neither blocks the way up.
 
 ## Minutes per stage (`times.txt`)
 
@@ -105,5 +125,4 @@ Suggestion for the viewer: load both storey scenes and show storey 1 while the w
 ## Not done / next
 
 - Tape measurements and the two "open" rows: 25 Nov.
-- Walk test in the viewer, `?scene=hostel` and the storey swap: Abhinav's side.
-- `hostel2` from the 25 Nov capture: same commands; train storeys and the joint model, compare on floor views as here.
+- `hostel2` from the 25 Nov capture: same commands; train storeys and the joint model, compare on floor views as here; export `hostel2` (joint) and `hostel2-storeys` (`--storey-splats`); `walkcheck.mjs` on both.

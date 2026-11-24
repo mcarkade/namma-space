@@ -1,7 +1,8 @@
-"""Floor height under each photo, on a synthetic two-storey scene.
+"""Floor height under each photo, on a synthetic two-storey scene; pits on stairs.
 
 Run: python -m unittest pipeline.test_nav_seeds -v
 """
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -51,6 +52,44 @@ class SeedHeightTest(unittest.TestCase):
         treads = np.array([y for _, y, _ in stairs])
         self.assertLess(np.abs(h[n1 + 2:n2 - 2] - treads[2:-2]).max(), RISE + 0.01)  # within one step
         self.assertTrue(np.all(np.diff(h[n1:n2]) >= -0.01))                  # never steps down going up
+
+    def test_bare_floor_takes_the_level_not_a_floater(self):
+        # A photo over a bare patch of floor (no floor Gaussians) with a floater 0.6 m up.
+        flo = patch(10, 10.5, 2, 2.5, 0.6, 0.6)
+        idx = nav.CellIndex(np.concatenate([scene_xyz(), flo[0]]).astype(np.float32),
+                            np.concatenate([scene_alpha(), flo[1]]), ORIGIN, CELL, 260, 220)
+        h = nav.seed_heights(idx, np.array([[10.25, 0.03, 2.25]]), np.array([0.0, 16 * RISE]), ORIGIN, CELL)
+        self.assertAlmostEqual(float(h[0]), 0.0, places=3)
+
+
+class PitTest(unittest.TestCase):
+    def test_hostel_stair_foot(self):
+        """The 1.1 x 1 m patch at the hostel stair foot from viewer/test/nav.test.js: one cell of
+        the first step reads floor height (where the walker stuck). Only that cell is raised; a
+        floor cell next to stray raised bits stays."""
+        src = (Path(__file__).parent.parent / "viewer" / "test" / "nav.test.js").read_text(encoding="utf-8")
+        rows = re.findall(r"'([^']*)'", re.search(r"const STAIR_FOOT = \[(.*?)\];", src, re.S).group(1))
+        g = np.array([[np.nan if v == "N" else int(v) / 1000 for v in r.split(",")] for r in rows], np.float32)
+        layers = g.reshape(2, 20, 22).copy()
+        before = layers.copy()
+        self.assertEqual(nav.fill_pits(layers, [0.0, 2.781]), 1)
+        changed = np.argwhere(~np.isclose(before, layers, equal_nan=True))
+        self.assertEqual(changed.tolist(), [[0, 10, 11]])
+        self.assertAlmostEqual(float(layers[0, 10, 11]), 0.156, places=3)
+
+
+def scene_parts():
+    parts = [patch(0, 4, 0, 4, 0.0, 0.5), patch(0, 4, 0, 4, -0.7, 0.8), patch(4, 8, 4, 6, 16 * RISE, 0.5)]
+    parts += [patch(4, 5, i * TREAD, (i + 1) * TREAD, (i + 1) * RISE, 0.5) for i in range(16)]
+    return parts
+
+
+def scene_xyz():
+    return np.concatenate([p[0] for p in scene_parts()])
+
+
+def scene_alpha():
+    return np.concatenate([p[1] for p in scene_parts()])
 
 
 if __name__ == "__main__":

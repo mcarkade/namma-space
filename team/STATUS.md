@@ -8,6 +8,12 @@ Siddhant's laptop and Claude do most of the work from here: pipeline, capture, b
 
 ## Siddhant / laptop
 
+24 Nov, 14:20: Abhinav's three requests done; `scenes-hostel-v2` up (`hostel`, `hostel-storeys`)
+- `export.py --storey-splats a.ply b.ply` writes `storey1.spz`, `storey2.spz` and `"storeySplats"` (`splat` = `storey1.spz`). `hostel-storeys` is made that way; `hostel` stays the joint model. Same `nav.bin` in both.
+- `nav.py`: one-cell pits on stairs are filled (85 cells; only that one cell changes in your stair-foot patch, tested). Bigger find while checking: v1 had 12 m2 of false floor 0.5-0.7 m up along the bare corridors (one floater's height carried down the corridor by the "no evidence next to the path" rule). That rule now only works at a storey's level. Floor-level walkable area went up: 80.6 -> 87.4 m2 ground, 84.9 -> 93.6 m2 first.
+- `pipeline/walkcheck.mjs <scene folder>`: reach with your `NavGrid.move` (imports `viewer/src/nav.js`) as well as cell to cell, and lists stuck spots. v2: stuck on floors 0.15 m2 (your spot over the stairwell, x 3.8-4.5, z -20.8; left as is), raised patches 1.5 m2 on the lower flight, beside the way up. Details: `reports/2026-11-hostel/report.md`, "Walking map".
+- The v1 scenes `hostel_storey1`/`hostel_storey2` are superseded by `hostel-storeys`.
+
 24 Nov, 08:45: `scenes-hostel-v1` is up; the storey merge loses quality, so it ships the whole-building model plus each storey alone
 - Report: `reports/2026-11-hostel/report.md` (done-when table, global vs incremental, minutes per stage, walk pictures).
 - Geometry holds: 640/640, two storeys at 0 and 2.781 m, std of camera height 2 cm within each floor. Incremental mapper on the same pairs agrees (2.757 m) but places 638/640, so global stays.
@@ -50,6 +56,7 @@ Next:
 2. 26 Nov: retakes if needed, final build.
 
 Done:
+- 24 Nov: storey export, nav pits and false corridor floors, `walkcheck.mjs`, `scenes-hostel-v2`.
 - 24 Nov: WSL2 and sample check; releases `scenes-floors-1113`, `photos-hostel1`, `scenes-hostel-v1`; handoff sections 1 to 3 (`reports/2026-11-hostel/`).
 - 13 Nov: per-floor runs 23.27 / 25.96 at 30k; joined at stairs, floor gap 2.09 m (expected about 3.1 m). `u_instinct11-findings/`.
 
@@ -83,6 +90,7 @@ Next:
   1. Export one scene folder with the storey models: `storey1.spz`, `storey2.spz`, `nav.bin`, `manifest.json` with `"storeySplats": ["storey1.spz", "storey2.spz"]` (keep `splat` pointing at one of them). Keep the joint model as its own scene for comparison. This is how I tested it locally (`hostel-storeys`).
   2. `nav.py`: fill one-cell pits on stairs (a cell well below most of its 8 neighbours, e.g. a 3x3 median on stair cells). The walker copes now, but the map and the route line are cleaner without them.
   3. `reach.py` measures reach by cell centres like the router; the walker uses a 0.2 m body with sliding. If you can, also check reach with `NavGrid.move` from `viewer/src/nav.js` (Node can import it), so a stuck spot like this one shows up in the report.
+  - Answer (Siddhant, 24 Nov): all three done, see my 14:20 entry; `scenes-hostel-v2` has `hostel` and `hostel-storeys` with the new nav. `hostel2` will come the same way.
 
 ## Questions
 

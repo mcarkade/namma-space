@@ -1,0 +1,153 @@
+{
+  "scene": "Hostel, two floors",
+  "body_radius_m": 0.2,
+  "step_up_m": 0.3,
+  "step_down_m": 0.5,
+  "spawn": [
+    0,
+    0,
+    0
+  ],
+  "floors": [
+    {
+      "name": "Ground floor",
+      "y": 0,
+      "walkable_m2": 80.6,
+      "cells_reach_m2": 80.5,
+      "body_fits_m2": 43.8,
+      "walker_reach_m2": 47
+    },
+    {
+      "name": "First floor",
+      "y": 2.781,
+      "walkable_m2": 84.9,
+      "cells_reach_m2": 84.9,
+      "body_fits_m2": 47.7,
+      "walker_reach_m2": 51.1
+    }
+  ],
+  "stuck_on_floors_m2": 0.13,
+  "stuck_between_floors_m2": 12.05,
+  "stuck_spots": [
+    {
+      "x": -0.06,
+      "z": -24.55,
+      "y": 0.62,
+      "m2": 3.06,
+      "on": "between floors"
+    },
+    {
+      "x": -0.05,
+      "z": -29.38,
+      "y": 0.64,
+      "m2": 2.275,
+      "on": "between floors"
+    },
+    {
+      "x": -0.08,
+      "z": -13.14,
+      "y": 0.71,
+      "m2": 2.183,
+      "on": "between floors"
+    },
+    {
+      "x": -0.03,
+      "z": -9.22,
+      "y": 3.25,
+      "m2": 1.34,
+      "on": "between floors"
+    },
+    {
+      "x": -4.01,
+      "z": -18.22,
+      "y": 3.19,
+      "m2": 1.273,
+      "on": "between floors"
+    },
+    {
+      "x": 2.18,
+      "z": -19.11,
+      "y": 1.8,
+      "m2": 1.203,
+      "on": "between floors"
+    },
+    {
+      "x": 4.2,
+      "z": -19.23,
+      "y": 1.36,
+      "m2": 0.553,
+      "on": "between floors"
+    },
+    {
+      "x": 4.46,
+      "z": -20.82,
+      "y": 2.78,
+      "m2": 0.063,
+      "on": "First floor"
+    },
+    {
+      "x": -0.5,
+      "z": -18.62,
+      "y": 0.67,
+      "m2": 0.023,
+      "on": "between floors"
+    },
+    {
+      "x": 0.08,
+      "z": -15.46,
+      "y": 0.67,
+      "m2": 0.023,
+      "on": "between floors"
+    },
+    {
+      "x": -0.05,
+      "z": -11.08,
+      "y": 3.07,
+      "m2": 0.018,
+      "on": "between floors"
+    },
+    {
+      "x": -0.15,
+      "z": -18.49,
+      "y": 0.67,
+      "m2": 0.015,
+      "on": "between floors"
+    },
+    {
+      "x": 3.76,
+      "z": -20.86,
+      "y": 2.78,
+      "m2": 0.013,
+      "on": "First floor"
+    },
+    {
+      "x": -0.02,
+      "z": -17.88,
+      "y": 0.67,
+      "m2": 0.013,
+      "on": "between floors"
+    },
+    {
+      "x": -0.32,
+      "z": -31.35,
+      "y": 0.67,
+      "m2": 0.01,
+      "on": "between floors"
+    },
+    {
+      "x": 0.9,
+      "z": -19.43,
+      "y": 0,
+      "m2": 0.01,
+      "on": "Ground floor"
+    },
+    {
+      "x": -0.35,
+      "z": -11.26,
+      "y": 3.07,
+      "m2": 0.01,
+      "on": "between floors"
+    }
+  ],
+  "seconds": 0.683
+}

@@ -41,6 +41,38 @@ MAX_HOLE = 2.0       # enclosed gaps up to this area with nothing standing in th
 SEED_BELOW, SEED_ABOVE = 0.4, 0.8  # the floor under a photo is searched this far below and above camera height
                                    # minus --camera-height (m): a phone is often held lower, rarely higher
 LEVEL_SNAP = 0.1     # walkable heights this close to a storey's floor are set to it, so flat floors walk flat (m)
+SEED_ON_LEVEL = 0.1  # a foot point this close to a storey floor is on it, even where its floor evidence is thin (m)
+PIT_DEPTH = 0.1      # a stair cell this far below most of its 8 neighbours is a hole in the evidence, not a step (m)
+
+
+def fill_pits(layers, floor_ys):
+    """Raise one-cell pits on stairs to the step around them, in place; returns how many.
+
+    On a flight, one cell sometimes reads the floor below (too few Gaussians on that bit of tread).
+    A walkable cell counts as a pit if at least 5 of its 8 neighbours in the same layer are more
+    than PIT_DEPTH higher; it is set to the median of those neighbours, but only if that height is
+    a stair (not within LEVEL_SNAP of a storey floor), so floor edges next to a flight stay."""
+    filled = 0
+    floor_ys = np.asarray(floor_ys, np.float32)
+    for L in range(layers.shape[0]):
+        h = layers[L]
+        pad = np.pad(h, 2, constant_values=np.nan)
+        d, w = h.shape
+        ring = lambda k: np.stack([pad[2 + dr:2 + dr + d, 2 + dc:2 + dc + w]
+                                   for dr in range(-k, k + 1) for dc in range(-k, k + 1) if dr or dc])
+        nb, wide = ring(1), ring(2)
+        with np.errstate(invalid="ignore"):
+            high = nb > h[None] + PIT_DEPTH
+            area = (wide > h[None] + PIT_DEPTH).sum(0)
+        cand = ~np.isnan(h) & (high.sum(0) >= 5) & (area >= 12)
+        if not cand.any():
+            continue
+        r, c = np.nonzero(cand)
+        new = np.nanmedian(np.where(high[:, r, c], nb[:, r, c], np.nan), axis=0)
+        stair = np.abs(new[:, None] - floor_ys[None]).min(1) > LEVEL_SNAP
+        h[r[stair], c[stair]] = new[stair]
+        filled += int(stair.sum())
+    return filled
 
 
 def load_gaussians(ply, min_opacity, max_size):
@@ -110,7 +142,9 @@ def seed_heights(idx, feet, floor_ys, origin, cell):
     """Floor height under each foot point (camera minus camera height), median-filtered along the walk.
 
     A storey floor in range wins if there is floor there: below a shiny floor its reflection is
-    often as dense. Otherwise (stairs, landings) the densest surface in range is taken."""
+    often as dense. A foot point within SEED_ON_LEVEL of a storey floor takes that floor even where
+    it has little evidence (otherwise a floater above it can win). Otherwise (stairs, landings) the
+    densest surface in range is taken."""
     k = int(round(0.2 / cell))
     out = []
     for f in feet:
@@ -119,6 +153,8 @@ def seed_heights(idx, feet, floor_ys, origin, cell):
         levels = sorted((y for y in floor_ys if low <= y <= high), key=lambda y: abs(y - f[1]))
         h = next((v for v in (idx.floor_under(r0, c0, y - LEVEL_SNAP, y + LEVEL_SNAP, k) for y in levels)
                   if v is not None), None)
+        if h is None and levels and abs(levels[0] - f[1]) < SEED_ON_LEVEL:
+            h = levels[0]   # a photo taken on a storey floor: thin floor evidence, not a surface higher up
         if h is None:
             h = idx.floor_under(r0, c0, low, high, k)
         if h is None:
@@ -211,8 +247,11 @@ def main():
                 continue
             nh = idx.floor_near(rr, cc, h)
             if nh is None:
-                # No floor Gaussians in this cell: allow it only next to the path (plain floors can be sparse).
-                if dist[rr, cc] > 0.5:
+                # No floor Gaussians in this cell: allow it only next to the path (plain floors can be
+                # sparse) and only at a storey's floor level. Otherwise one floater near the path spreads
+                # its height down a whole bare corridor as a second, raised surface. Stairs come from the
+                # walked path itself.
+                if dist[rr, cc] > 0.5 or np.abs(floor_ys - h).min() > LEVEL_SNAP:
                     continue
                 nh = h
             if clear_above(rr, cc, nh) and place(rr, cc, nh):
@@ -244,6 +283,7 @@ def main():
 
     for y0 in floor_ys:
         layers[np.abs(layers - y0) < LEVEL_SNAP] = y0
+    log(f"Filled {fill_pits(layers, floor_ys)} one-cell pits on stairs")
 
     used = [L for L in range(MAX_LAYERS) if (~np.isnan(layers[L])).any()]
     layers = layers[used]

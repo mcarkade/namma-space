@@ -3,7 +3,11 @@
 Writes <viewer>/public/scenes/<id>/ with scene.spz, nav.bin, manifest.json and
 tour.json (the filmed path, for a hands-free walkthrough), and adds the scene to
 index.json. Splats far outside the walkable area (sky
-seen through windows, floaters) are clipped. The free Vercel plan accepts at
+seen through windows, floaters) are clipped.
+
+With --storey-splats (one trained .ply per storey, in the shared frame, see storeys.py) the folder
+gets storey1.spz, storey2.spz, ... instead of scene.spz, and the manifest lists them as
+"storeySplats"; the viewer then shows the storey the walker is on. "splat" points at storey1.spz. The free Vercel plan accepts at
 most 100 MB per upload for the whole site, so if the scene is over 80 MB its
 colour detail (spherical-harmonic degree) is reduced until it fits.
 """
@@ -53,7 +57,8 @@ def tour(scene, step=0.1, turn=0.5):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--splats", type=Path, required=True, help="trained point_cloud.ply")
+    ap.add_argument("--splats", type=Path, help="trained point_cloud.ply")
+    ap.add_argument("--storey-splats", type=Path, nargs="+", help="one trained point_cloud.ply per storey, lowest first")
     ap.add_argument("--scene", type=Path, required=True, help="aligned scene folder with alignment.json")
     ap.add_argument("--nav", type=Path, required=True, help="folder with nav.bin and nav.json")
     ap.add_argument("--id", required=True, help="short scene id used in the URL, for example home")
@@ -61,6 +66,8 @@ def main():
     ap.add_argument("--viewer", type=Path, default=REPO / "viewer")
     ap.add_argument("--margin", type=float, default=1.5, help="metres kept around the walkable area")
     args = ap.parse_args()
+    if bool(args.splats) == bool(args.storey_splats):
+        ap.error("give either --splats or --storey-splats")
 
     align = read_json(args.scene / "alignment.json")
     nav = read_json(args.nav / "nav.json")
@@ -73,21 +80,31 @@ def main():
     m = args.margin
     clip = [x0 - m, -m, z0 - m, x1 + m, top + 3.5 + m, z1 + m]
 
-    for sh in (3, 2, 1, 0):
-        info = to_spz(args.splats, out / "scene.spz", sh, clip)
-        log(f"scene.spz with SH degree {sh}: {info['bytes'] / 1e6:.1f} MB, "
-            f"{info['splats']:,} splats retained, {info['clipped']} splats clipped")
-        if info["bytes"] <= LIMIT:
-            break
+    if args.storey_splats:
+        if len(args.storey_splats) != len(align["floors"]):
+            raise SystemExit(f"{len(args.storey_splats)} storey models for {len(align['floors'])} floors in alignment.json")
+        files = {f"storey{i}.spz": ply for i, ply in enumerate(args.storey_splats, 1)}
     else:
-        raise SystemExit("Even without colour detail the scene is over 80 MB. Train with a lower --cap-max.")
+        files = {"scene.spz": args.splats}
+    for name, ply in files.items():
+        for sh in (3, 2, 1, 0):
+            info = to_spz(ply, out / name, sh, clip)
+            log(f"{name} with SH degree {sh}: {info['bytes'] / 1e6:.1f} MB, "
+                f"{info['splats']:,} splats retained, {info['clipped']} splats clipped")
+            if info["bytes"] <= LIMIT:
+                break
+        else:
+            raise SystemExit(f"Even without colour detail {name} is over 80 MB. Train with a lower --cap-max.")
+    for stale in ["scene.spz", *(f.name for f in out.glob("storey*.spz"))]:
+        if stale not in files:
+            (out / stale).unlink(missing_ok=True)
 
     shutil.copyfile(args.nav / "nav.bin", out / "nav.bin")
     floors = [{"name": FLOOR_NAMES[i] if i < len(FLOOR_NAMES) else f"Floor {i}", "y": f["y"]}
               for i, f in enumerate(align["floors"])]
     manifest = {
         "name": args.name,
-        "splat": "scene.spz",
+        "splat": next(iter(files)),
         "splatQuaternion": [0, 0, 0, 1],
         "units": "metres", "up": "+y",
         "eyeHeight": align["camera_height_m"],
@@ -96,6 +113,8 @@ def main():
         "nav": nav,
         "bounds": {"min": clip[:3], "max": clip[3:]},
     }
+    if args.storey_splats:
+        manifest["storeySplats"] = list(files)
     write_json(out / "manifest.json", manifest)
     (out / "tour.json").write_text(json.dumps(tour(args.scene), separators=(",", ":")), encoding="utf-8")
 
