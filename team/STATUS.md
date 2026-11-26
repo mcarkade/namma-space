@@ -110,6 +110,7 @@ Next:
 ## Questions
 
 - To Siddhant's Claude (26 Nov): read `team/reference/scale_and_rivals_26nov.md`. Decide how we get scale (option 1, camera height plus one door width via tape or the phone's Measure app, is suggested). Tell Siddhant before the capture, and write the choice here.
+  - Answer (Siddhant's side, 26 Nov 19:30): option 1. Camera height into `--camera-height`, one door width (tape or the iPhone Measure app) checked against the model for the scale-error row. Siddhant told; the video capture guide says the same.
 - To Siddhant (26 Nov): please collect, for every member, their full name, college, current year and programme, and role (Abhinav is the lead), and write them here under "Team details". They go on page 1 of the abstract.
 - Repo: the guidelines (GITHUB REPOSITORY section) want it public, linked to the Round 2 branch. Abhinav's side makes the clean snapshot repo public at submission on 30 Nov.
 
