@@ -39,7 +39,7 @@ The organizers require raw capture videos. So we capture **by video**: the raw v
 3. **Files.** Make one video per room, corridor or flight of stairs, named as in the sample: `R01_GF_Corridor.mp4`, `R02_GF_Room101.mp4`, `R05_Stairs_GF-FF.mp4`, `R06_FF_Corridor.mp4`, and so on. Each video starts by walking through the doorway it connects to. Fill in one row per file in `capture_log.csv`, with the sample's columns.
 4. **Pipeline change.** In `frames.py`, folders currently come from photo subfolders. Make each video's frames take a folder from its name (GF / FF / Stairs) so the floor-aware matching works unchanged. This is a small change: don't redesign anything.
 5. **Space.** Both floors: the corridors, the common rooms, at least two ordinary rooms per floor, and the stairs both ways.
-6. **Tape.** Measure the camera height, one corridor length, one door width, and the number of steps with the height of one step.
+6. **Two numbers.** The camera height (the pipeline scales the model from it) and one door width (to check the scale for the results table). Any tape or ruler works; nothing else is measured.
 
 ### 2. Build
 
