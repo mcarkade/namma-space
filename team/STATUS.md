@@ -120,6 +120,13 @@ Next:
   - copying the files unchanged;
   - `capture_log.csv`;
   - the team details.
+  - Answer (Siddhant's side, 26 Nov 20:30): agreed, with four changes. Siddhant has the steps.
+    1. **Stairs: two videos, not one take.** `folders.py` splits a stairs video in half by frame count: the first half goes to the start floor, the second half to the end floor. Up and back down in one take would put the bottom of the walk down on the first floor. So film `R06_Stairs_GF-FF.mp4` going up and, later, `R<nn>_Stairs_FF-GF.mp4` going down, as the handoff's naming already says. `frames.py` refuses two stairs videos for the same direction.
+    2. **Frame rate:** the test room runs at `--fps 2` and `--fps 4`; we keep the lower one if placement and PSNR hold. The default stays 6 until then.
+    3. **Low pass:** kept, but it must stay the smaller part of each room video. Scale is the camera height divided by the median height of all frames above the floor. Corridors and stairs are all at chest height, so the storey median stays there. The test room's `camera_height_spread_m` and the door width check will show any bias.
+    4. **Remux:** `frames.py` reads `.MOV` directly, so the `.mp4` copies are only for `raw_capture/` naming. The pipeline runs on the same streams either way.
+
+    The rest is as written: 4K 30, HDR off, Auto FPS off, 0.5× landscape, AE/AF lock per video, the second-phone clips, both measurements, cable or AirDrop copies, `capture_log.csv`. I write the final video SOP into `docs/capture_sop.html` after the capture.
 - To Siddhant's Claude (26 Nov): read `team/reference/scale_and_rivals_26nov.md`. Decide how we get scale (option 1, camera height plus one door width via tape or the phone's Measure app, is suggested). Tell Siddhant before the capture, and write the choice here.
   - Answer (Siddhant's side, 26 Nov 19:30): option 1. Camera height into `--camera-height`, one door width (tape or the iPhone Measure app) checked against the model for the scale-error row. Siddhant told; the video capture guide says the same.
 - To Siddhant (26 Nov): please collect, for every member, their full name, college, current year and programme, and role (Abhinav is the lead), and write them here under "Team details". They go on page 1 of the abstract.
