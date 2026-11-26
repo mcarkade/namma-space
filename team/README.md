@@ -32,7 +32,7 @@ Two Claude Code sessions work here at once, Abhinav's (Windows: viewer, document
 | `team/round2_plan.md` | The plan and the Round 2 requirements. |
 | `team/handoff_floor_matching.md` | Pipeline task: one model of both floors. |
 | `team/capture_25nov.md` | The new hostel capture. |
-| `docs/capture_sop.html` | The capture procedure (goes in the submission). |
+| `docs/capture_sop.html` | The capture procedure, video (goes in the submission). `capture_sop_photos.html` is the photo version, the fallback. |
 | `setup/wsl2.md` | Siddhant's setup: WSL2, old Ubuntu partition mounted. |
 | `setup/windows.md` | Native Windows setup, with a prebuilt gsplat for the RTX 5090 (fallback). |
 | `team/reference/` | Problem statement PDF, Round 2 guidelines email, rules and organizer answers, research notes, old handoffs (`history/`). |
