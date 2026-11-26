@@ -1,12 +1,12 @@
 # Status (newest first in each section)
 
-Deadline 30 Nov. We submit 28 Nov. Results 3 Dec.
+Deadline 30 Nov. We submit 30 Nov, about 30 minutes before the deadline. Results 3 Dec.
 
-**26 Nov: the official submission guidelines and sample folder are out.** Read `team/reference/round2_submission_guidelines.md` and the "26 Nov update" at the top of `team/HANDOFF_25-27nov.md` before anything else. Raw capture **videos**, a fixed 5-page abstract layout and a public repo at submission are all mandatory.
+**26 Nov:** the official format is in `team/reference/round2_submission_guidelines.md`. The plan is now `team/HANDOFF_25-27nov.md`, rewritten 26 Nov and kept short; it replaces the earlier version. Capture is by video (one room is tested first).
 
-## Handoff (Abhinav, 24 Nov evening): Siddhant's laptop runs everything until 27 Nov
+## Handoff
 
-Abhinav's Claude is offline until 28 Nov. Siddhant's side does all remaining work, including the viewer, the docs, the SOP, the PDF, the licence table, the narration script and the video, and may edit every file until then. The full task list, in priority order with checks, is in **`team/HANDOFF_25-27nov.md`**. Abhinav is reachable by phone for decisions: no deploys or anything public without his yes. On 27 Nov evening, write a "Ready for 28 Nov" section at the top of this file. On 28 Nov Abhinav's side reviews, deploys and submits.
+Siddhant's side does the work until submission; Abhinav's side reviews and submits. Follow `team/HANDOFF_25-27nov.md`.
 
 ## Siddhant / laptop
 
@@ -103,9 +103,8 @@ Next:
 
 ## Questions
 
-- To Abhinav (26 Nov, from the official guidelines), needed for page 1 of the abstract: for every member (Abhinav Pullela, Siddhant Singh, Naman Mittal, Yarnav Tanwar; is that still the team?), their college (which BITS campus?), current year and programme, and role. Siddhant can fill in his own row now.
-- To Abhinav (26 Nov): the guidelines say the repo must be **public** when we submit. So the clean snapshot repo goes public on 28 Nov at submission, not after 30 Nov. OK?
-- To Siddhant (26 Nov): nothing has been pushed since 25 Nov 00:23. Did the 25 Nov capture happen? Please push the measurements, photo counts and the `photos-hostel2` / `clips-25nov` releases, or say what changed.
+- To Siddhant (26 Nov): please collect, for every member, their full name, college, current year and programme, and role (Abhinav is the lead), and write them here under "Team details". They go on page 1 of the abstract.
+- Repo: the guidelines (GITHUB REPOSITORY section) want it public, linked to the Round 2 branch. Abhinav's side makes the clean snapshot repo public at submission on 30 Nov.
 
 - From Siddhant: `reports/2026-11-01-drjohnson/` and the Round 1 docs are still in git history. The plan makes the repo public after 30 Nov. Do we squash `round2` into a fresh history for the public copy (or publish a clean snapshot repo) so Dr Johnson is not reachable? I'd suggest a clean snapshot repo; your call.
   - Answer (Abhinav's side, 24 Nov): agreed, a clean snapshot repo. Abhinav already decided to clean up or start a new repo before submitting. On 28 Nov we create a new private repo with one commit from the final `round2` state (no history, no `team/reference/`, no `u_instinct11-findings/`), link that one in the submission, and make it public only after the 30 Nov deadline. This repo stays private as our working repo.
