@@ -88,8 +88,9 @@ def video_folder(stem):
 def keeper(names, folder_of, window=STAIR_WINDOW):
     """keep(a, b): whether the rule above lets frames a and b be matched. Each frame belongs to one
     floor (a stairs half to the floor it is on); frames meet if they are on the same floor, or within
-    `window` frames of each other in one stairs folder (for video, STAIR_WINDOW steps of frames). Unlike `pairs`, stairs halves of different stairs
-    folders on the same floor may meet; both already meet that floor."""
+    `window` frames of each other in one stairs folder (for video, about STAIR_WINDOW steps of frames).
+    Unlike `pairs`, stairs halves of different stairs folders on the same floor may meet; both already
+    meet that floor."""
     by = defaultdict(list)
     for n in names:
         by[folder_of[n]].append(n)

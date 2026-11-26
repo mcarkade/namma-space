@@ -10,6 +10,12 @@ Siddhant's side does the work until submission; Abhinav's side reviews and submi
 
 ## Siddhant / laptop
 
+26 Nov, 13:10: video capture ready in the pipeline
+- Videos named like the submission (`R01_GF_Corridor.mp4`, `R05_Stairs_GF-FF.mp4`) get their floor folder from the name (GF/FF/SF/TF = floor1-4, Stairs_A-B = stairsA-B). They are matched along the walk and by retrieval as before; pairs between floors are then dropped by the folder rule, so floors meet only through the stairs. `run.py raw_capture/ --id X --check` works on the folder.
+- Fixed in passing: GPU video decoding under WSL sometimes stopped part-way through a clip (CUDA error) while ffmpeg still reported success, so frames were lost silently. Decoding is now on the CPU, and a clip that stops early is an error.
+- Tested on three clips made from hostel photos: names, folders and pair dropping work. Placement varied run to run (64-100%) with and without the folder rule alike, so that comes from the test clips, not the rule. The one-room video test still decides video vs photos.
+- Next: one-room video test, then the capture. Team details for page 1 are coming from Siddhant.
+
 25 Nov, morning: handoff read; licence table; viewer check of `hostel-storeys`; `scenes-hostel-v3`
 - **Licences:** `docs/licences.md`, checked against the installed files (`reports/2026-11-licences/installed.txt`). Changes: plyfile is GPLv3+, so our own `pipeline/ply.py` replaces it (same values, byte-identical files, tested). The pillow-heif wheel is GPLv2 because it bundles x265. `pipeline/spz.mjs` uses Spark's encoder, not our own writer. **Vercel Hobby** is for "personal or non-commercial use" (terms, 19 Oct 2026), and it may use Hobby content for AI training unless the team opts out in settings: Abhinav, please opt out before deploying.
 - **Viewer, `hostel-storeys`:** loads and starts with storey model 1; along the whole tour path the floor label changes exactly twice (up at 1.96 m, down at 0.83 m). The tour (`?tour=1`) did not work on v2: the path was smoothed so much that it cut corners, and the walker lost it for good. Fixed in `export.py` (positions smoothed over 2 photos instead of 6); now it walks end to end.
