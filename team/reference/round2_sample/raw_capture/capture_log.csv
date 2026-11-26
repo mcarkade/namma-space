@@ -1,0 +1,8 @@
+file,room,floor,device,resolution_fps,exposure_focus_locked,lighting,capture_date,duration,original_phone_filename,notes
+R01_GF_LivingRoom.mp4,Living room,Ground,iPhone 13,4K 30fps,yes,daylight + room lights,2026-11-12,2:40,IMG_4412.MOV,perimeter + corners + low pass
+R02_GF_Kitchen.mp4,Kitchen,Ground,iPhone 13,4K 30fps,yes,daylight + room lights,2026-11-12,1:55,IMG_4413.MOV,
+R03_GF_Corridor.mp4,Corridor,Ground,iPhone 13,4K 30fps,yes,daylight + room lights,2026-11-12,1:10,IMG_4414.MOV,connector between rooms
+R04_Stairs.mp4,Staircase,Ground to First,iPhone 13,4K 30fps,yes,daylight + room lights,2026-11-12,0:50,IMG_4415.MOV,floor change
+R05_FF_Bedroom1.mp4,Bedroom 1,First,iPhone 13,4K 30fps,yes,daylight + room lights,2026-11-13,2:05,IMG_4420.MOV,
+R06_FF_Study.mp4,Study,First,iPhone 13,4K 30fps,yes,daylight + room lights,2026-11-13,1:45,IMG_4421.MOV,
+FloorPlan_Ground_First.jpg,All,Both,iPhone 13,photo,n/a,n/a,2026-11-13,n/a,IMG_4425.JPG,hand-drawn plan with tape measurements

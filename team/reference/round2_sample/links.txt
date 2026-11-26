@@ -1,0 +1,6 @@
+DRIVE_FOLDER=https://drive.google.com/drive/folders/XXXXXXXXXXXX
+LIVE_WEB_APP=https://team-example-ns26.vercel.app
+GITHUB_REPO=https://github.com/team-example/namma-space/tree/round-2
+ABSTRACT_PDF=https://drive.google.com/file/d/XXXXXXXXXXXX/view
+WALKTHROUGH_VIDEO=https://drive.google.com/file/d/XXXXXXXXXXXX/view
+RAW_CAPTURE_FOLDER=https://drive.google.com/drive/folders/XXXXXXXXXXXX

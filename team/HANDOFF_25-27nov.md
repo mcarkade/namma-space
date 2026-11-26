@@ -2,6 +2,46 @@
 
 Written 24 Nov by Abhinav's side. Read this after `team/CONTEXT.md` and `team/STATUS.md`.
 
+## 26 Nov update: the official submission format is out, so read this first
+
+The organizers sent the Round 2 submission guidelines and a sample folder: `team/reference/round2_submission_guidelines.md`, with the sample files in `team/reference/round2_sample/`. Anything that misses a "mandatory" item is not evaluated. Where this update disagrees with the steps below, this update wins.
+
+1. **Raw capture videos are mandatory**, and photos alone don't count. They must be unedited files straight from the phone, one per room, corridor or staircase, named `R<nn>_<floor>_<Room>.mp4` (for example `R01_GF_Corridor.mp4`, `R05_FF_Room214.mp4`, `R04_Stairs_GF-FF.mp4`). Each file needs one row in `raw_capture/capture_log.csv`, with the sample's exact columns.
+   - If the 25 Nov capture was filmed part by part, name and log those clips.
+   - If not, film now: one unedited clip per room, corridor and flight, showing the photo capture being done by the SOP on the phone. The team lives there, so this costs about an hour.
+   - Put the photos in the same folder as one zip per part (for example `R01_GF_Corridor_photos.zip`), each with its own row in `capture_log.csv` (`resolution_fps` = `photo`, `duration` = `n/a`).
+   - Release: `clips-25nov`, plus `capture_log.csv` committed under `reports/`.
+2. **The abstract follows the sample's page plan:** one page each for (1) overview, architecture and data, (2) SOP, (3) pipeline, POIs and navigation, (4) results, limits and tools, (5) own contribution.
+   - Restructure `docs/abstract.html` to match. The SOP gets **one page**, not two, so the long version stays in `docs/capture_sop.html` and goes in the repo.
+   - Page 1 must start with a team details table: for **every member**, their full name, college, current year and programme, and role, with the lead marked. Abhinav has to supply these, so it is an open question in `STATUS.md`. Leave a clearly marked gap until then.
+   - Page 2 needs **3–4 thumbnails taken from our raw videos**.
+   - Page 4 needs:
+     - every number with how it was measured;
+     - load time and FPS on a normal laptop;
+     - the scale error against the tape;
+     - a pathfinding test result, for example routes between all POI pairs on `hostel2-storeys`: how many arrive and how many cross a wall. Write it as a scripted test, run it, and keep its output in `reports/`.
+   - Page 5 needs the own-contribution table, plus the line "This abstract, the walkthrough video and the live web app all correspond to repo branch `round2`, commit `xxxxxxx`." Abhinav fills the commit on 28 Nov.
+   - The PDF is named `Abstract_TM-2B1D2B59B4C.pdf`.
+3. **The video** is `walkthrough_video_TM-2B1D2B59B4C.mp4`, from 3:00 to 5:00 long. Besides the approach, it must show on screen:
+   - the SOP being followed on the phone (the raw clips);
+   - the **live URL** in the browser;
+   - the walkthrough across all rooms and both floors;
+   - the minimap position;
+   - clicking a POI to show its label;
+   - search;
+   - the route around obstacles.
+
+   Fit the narration script (step 8) to this list.
+4. **The repo must be public at submission**, with the link pointing at the Round 2 branch. It also needs:
+   - a README with setup steps;
+   - a dependency file;
+   - sample data in `test/`;
+   - credits;
+   - no keys.
+
+   Abhinav makes the clean snapshot repo public on 28 Nov instead of after 30 Nov. Check now that nothing in the tree we ship is private: keys, personal paths, phone numbers, emails.
+5. **Results come on 3 Dec.** We still submit on 28 Nov.
+
 From now until the evening of 27 Nov, Abhinav's Claude is offline (out of usage). Siddhant's laptop and Claude do all of the remaining Round 2 work, including the parts Abhinav's side owned before (`viewer/`, `docs/`, `README.md`). Abhinav is still reachable by phone for decisions. On 28 Nov Abhinav's side comes back, reviews everything, deploys and submits.
 
 ## What changes and what doesn't
