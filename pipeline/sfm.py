@@ -52,6 +52,19 @@ def drop_weak_far_pairs(db_path, names, window):
     return len(drop)
 
 
+def drop_disallowed_pairs(db_path, keep):
+    """Delete verified pairs that keep(name_a, name_b) rejects (video frames sorted into floors)."""
+    import sqlite3
+    db = sqlite3.connect(db_path)
+    name = dict(db.execute("SELECT image_id, name FROM images"))
+    drop = [(pid,) for (pid,) in db.execute("SELECT pair_id FROM two_view_geometries WHERE rows > 0")
+            if not keep(name[pid // PAIR], name[pid % PAIR])]
+    db.executemany("DELETE FROM two_view_geometries WHERE pair_id = ?", drop)
+    db.commit()
+    db.close()
+    return len(drop)
+
+
 def write_loop_pairs(names, every, min_gap, path):
     keys = range(0, len(names), every)
     pairs = [f"{names[i]} {names[j]}" for i in keys for j in keys if j - i > min_gap]
@@ -100,8 +113,9 @@ def main():
                     help="match every image against every other (COLMAP's recommendation up to several hundred "
                          "images; used for photos up to 1,000)")
     ap.add_argument("--frames-json", type=Path,
-                    help="frames.json; when its photos carry folders (floor1/, stairs1-2/, ...), match by the folder "
-                         "rule in folders.py instead, so identical floors only meet through the stairs")
+                    help="frames.json; when its frames carry folders (floor1/, stairs1-2/, ...), photos are matched by the "
+                         "folder rule in folders.py and video pairs it forbids are dropped, so identical floors "
+                         "only meet through the stairs")
     ap.add_argument("--mapper", choices=("global", "incremental"), default="global")
     args = ap.parse_args()
 
@@ -130,10 +144,9 @@ def match(c, db, args, names, w, logf):
          "--ImageReader.single_camera", 1, "--ImageReader.camera_model", "OPENCV",
          "--FeatureExtraction.type", "SIFT", "--SiftExtraction.max_num_features", args.max_features], logf)
 
-    folder_of = {}
-    if args.frames_json:
-        folder_of = {f["name"]: f.get("folder") for f in read_json(args.frames_json)["frames"]}
-    if any(folder_of.values()):
+    frames = read_json(args.frames_json) if args.frames_json else {"frames": []}
+    folder_of = {f["name"]: f.get("folder") for f in frames["frames"]}
+    if any(folder_of.values()) and frames.get("photos"):
         from folders import pairs
         listed = pairs(names, folder_of)
         (w / "folder_pairs.txt").write_text("".join(f"{a} {b}\n" for a, b in listed), encoding="utf-8")
@@ -145,6 +158,16 @@ def match(c, db, args, names, w, logf):
         log("Exhaustive matching: every photo against every other")
         run([c, "exhaustive_matcher", "--database_path", db], logf)
         return
+    sequential(c, db, args, names, w, logf)
+    if any(folder_of.values()):
+        from folders import STAIR_WINDOW, keeper
+        # Photos are one per stair step; video at about one step a second has fps frames per step.
+        window = round(STAIR_WINDOW * frames.get("fps", 1))
+        log(f"Folder rule: dropped {drop_disallowed_pairs(db, keeper(names, folder_of, window))} pairs between "
+            f"different floors; floors meet only through the stairs (stairs window {window} frames)")
+
+
+def sequential(c, db, args, names, w, logf):
     tree = vocab_tree()
     seq = [c, "sequential_matcher", "--database_path", db, "--SequentialMatching.overlap", args.overlap]
     if tree:

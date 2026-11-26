@@ -1,5 +1,5 @@
 """python pipeline/test_folders.py"""
-from folders import STAIR_WINDOW, pairs
+from folders import STAIR_WINDOW, keeper, pairs, video_folder
 
 N_STAIRS = 20   # longer than STAIR_WINDOW, so the two ends of a flight are further apart than it
 
@@ -58,6 +58,23 @@ def test_stairs_between_other_floors_do_not_meet():
     folder_of = {"stairs1-2_0": "stairs1-2", "stairs2-3_0": "stairs2-3", "floor2_0": "floor2"}
     got = set(pairs(sorted(folder_of), folder_of))
     assert ("stairs1-2_0", "stairs2-3_0") not in got
+
+
+def test_video_names():
+    assert video_folder("R01_GF_Corridor") == "floor1"
+    assert video_folder("R07_FF_Room214") == "floor2"
+    assert video_folder("R05_Stairs_GF-FF") == "stairs1-2"
+    assert video_folder("R09_Stairs_FF-GF") == "stairs2-1"
+    assert video_folder("IMG_4412") is None
+
+
+def test_keeper_agrees_with_pairs_on_one_walk():
+    names, folder_of = walk()
+    keep = keeper(names, folder_of)
+    got = set(pairs(names, folder_of))
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            assert keep(a, b) == ((a, b) in got), (a, b)
 
 
 if __name__ == "__main__":

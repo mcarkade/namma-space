@@ -80,7 +80,9 @@ def extract_clip(video, clip, out_dir, fps, width):
         filters += ["zscale=t=linear:npl=100", "format=gbrpf32le", "zscale=p=bt709",
                     "tonemap=hable:desat=0", "zscale=t=bt709:m=bt709:r=tv"]
     filters += [f"scale={w}:{h}:flags=lanczos", "format=rgb24"]
-    cmd = [ffmpeg(), "-v", "error", "-hwaccel", "auto", "-i", str(video),
+    # Software decoding: CUDA decoding under WSL2 sometimes failed part-way through a clip
+    # (CUDA_ERROR_ILLEGAL_ADDRESS) while ffmpeg still exited 0, silently dropping the rest of the clip.
+    cmd = [ffmpeg(), "-v", "error", "-i", str(video),
            "-vf", ",".join(filters), "-f", "rawvideo", "-"]
     log(f"{video.name}: {info['duration']:.0f} s at {info['fps']:.0f} fps, keeping {fps} sharp frames per second at {w}x{h}")
 
@@ -113,6 +115,8 @@ def extract_clip(video, clip, out_dir, fps, width):
     flush()
     if proc.wait() != 0:
         raise SystemExit(f"ffmpeg could not decode {video}")
+    if n / rate < info["duration"] - 1.0:
+        raise SystemExit(f"ffmpeg stopped at {n / rate:.1f} s of {info['duration']:.1f} s in {video}")
     return kept
 
 
@@ -228,6 +232,20 @@ def main():
         frames = []
         for clip, video in enumerate(files, 1):
             frames += extract_clip(video, clip, args.out, args.fps, args.width)
+        # Videos named like R01_GF_Corridor.mp4 / R05_Stairs_GF-FF.mp4 take floor1 / stairs1-2 (folders.py).
+        from folders import video_folder
+        named = {f: video_folder(f.stem) for f in files}
+        if any(named.values()):
+            if not all(named.values()):
+                raise SystemExit("Name every video R<nn>_<GF|FF|SF|TF>_<Room> or R<nn>_Stairs_<from>-<to>, or none: "
+                                 + ", ".join(f.name for f, v in named.items() if not v))
+            stairs = [v for v in named.values() if v.startswith("stairs")]
+            if len(stairs) != len(set(stairs)):
+                raise SystemExit("Two videos of the same stairs in the same direction; keep one per direction.")
+            for f, v in named.items():
+                log(f"{f.name}: {v}")
+            for fr in frames:
+                fr["folder"] = named[files[fr["clip"] - 1]]
         spans = blurry_spans(frames, args.fps)
         for clip, a, b in spans:
             log(f"Blurry: clip {clip} from {a // 60:.0f}:{a % 60:04.1f} to {b // 60:.0f}:{b % 60:04.1f}")

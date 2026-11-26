@@ -150,8 +150,7 @@ def main():
             args.redo = "frames"
     stage("frames", args, old, ["frames", *sources, "--out", images, "--fps", args.fps, "--width", width])
     sfm_cmd = ["sfm", "--images", images, "--work", w / "sfm", "--mapper", args.mapper]
-    if args.images:   # photos sorted into floor/stairs folders are matched by the folder rule
-        sfm_cmd += ["--frames-json", old]
+    sfm_cmd += ["--frames-json", old]   # frames in floor/stairs folders follow the folder rule
     if args.check:
         sfm_cmd += ["--max-features", 4096]
     elif args.images:
@@ -166,9 +165,7 @@ def main():
         return
 
     scene = w / "sfm" / "scene"
-    align_cmd = ["align", "--scene", scene, "--camera-height", args.camera_height]
-    if args.images:
-        align_cmd += ["--frames-json", old]
+    align_cmd = ["align", "--scene", scene, "--camera-height", args.camera_height, "--frames-json", old]
     stage("align", args, scene / "alignment.json", align_cmd)
     train = w / "train"
     train_cmd = ["train", "--scene", scene, "--out", train, "--steps", args.steps,

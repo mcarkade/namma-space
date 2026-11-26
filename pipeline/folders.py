@@ -14,6 +14,11 @@ its first half (file order) belongs to floor A and its second half to floor B. T
 
 On the first hostel capture, matching the two stair walks every photo with every photo tied the
 floor 2 landing to the floor 1 landing (over 100 verified matches) and folded the building.
+
+Videos take their folder from the file name used in the submission (R<nn>_<floor>_<Room>.mp4):
+R01_GF_Corridor.mp4 is floor1, R05_Stairs_GF-FF.mp4 is stairs1-2 (GF, FF, SF, TF are floors 1 to 4).
+Video frames are too many to match every pair on a floor, so they are matched along the walk and by
+image retrieval as before, and `keeper` then drops the pairs this rule does not allow.
 """
 import re
 from collections import defaultdict
@@ -22,6 +27,10 @@ from itertools import combinations
 FLOOR = re.compile(r"floor(\d+)$")
 STAIRS = re.compile(r"stairs(\d+)-(\d+)$")
 STAIR_WINDOW = 8
+VIDEO_FLOORS = {"GF": 1, "FF": 2, "SF": 3, "TF": 4}
+_F = "(GF|FF|SF|TF)"
+VIDEO_FLOOR = re.compile(rf"R\d+_{_F}_.+", re.I)
+VIDEO_STAIRS = re.compile(rf"R\d+_Stairs_{_F}-{_F}(_.*)?", re.I)
 
 
 def parse(folder):
@@ -64,3 +73,35 @@ def pairs(names, folder_of):
             for floor in halves[f]:
                 out.update((a, b) for a in halves[f][floor] for b in halves[g][floor])
     return sorted(tuple(sorted(p)) for p in out)
+
+
+def video_folder(stem):
+    """Folder for a video named like the submission's files, or None: R01_GF_Corridor -> floor1,
+    R05_Stairs_GF-FF -> stairs1-2."""
+    if m := VIDEO_STAIRS.fullmatch(stem):
+        return f"stairs{VIDEO_FLOORS[m[1].upper()]}-{VIDEO_FLOORS[m[2].upper()]}"
+    if m := VIDEO_FLOOR.fullmatch(stem):
+        return f"floor{VIDEO_FLOORS[m[1].upper()]}"
+    return None
+
+
+def keeper(names, folder_of, window=STAIR_WINDOW):
+    """keep(a, b): whether the rule above lets frames a and b be matched. Each frame belongs to one
+    floor (a stairs half to the floor it is on); frames meet if they are on the same floor, or within
+    `window` frames of each other in one stairs folder (for video, STAIR_WINDOW steps of frames). Unlike `pairs`, stairs halves of different stairs
+    folders on the same floor may meet; both already meet that floor."""
+    by = defaultdict(list)
+    for n in names:
+        by[folder_of[n]].append(n)
+    floor_of, pos = {}, {}
+    for f, members in by.items():
+        k = parse(f)
+        for i, n in enumerate(members):
+            pos[n] = i
+            floor_of[n] = k[1] if k[0] == "floor" or i < (len(members) + 1) // 2 else k[2]
+
+    def keep(a, b):
+        if folder_of[a] == folder_of[b] and folder_of[a].startswith("stairs") and abs(pos[a] - pos[b]) <= window:
+            return True
+        return floor_of[a] == floor_of[b]
+    return keep
