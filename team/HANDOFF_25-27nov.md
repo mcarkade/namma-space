@@ -24,6 +24,8 @@ The site is hosted (Vercel), and the repo is public at submission.
 
 ### 1. Capture by video (the capture hasn't happened yet)
 
+Tonight's step-by-step plan, taken from the organizers' sample: `team/capture_26nov_video.md`.
+
 The organizers require raw capture videos. So we capture **by video**: the raw videos are then the data itself, and the SOP, the raw capture folder and the pipeline input are all the same thing. `frames.py` already takes videos and keeps the sharpest frame in each time window. We train at 1920 px anyway, so 4K video loses nothing against 12 MP photos.
 
 1. **Test first, today, one room (about 30 min).**
