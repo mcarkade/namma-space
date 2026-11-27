@@ -4,6 +4,31 @@ Deadline 30 Nov. We submit 30 Nov, about 30 minutes before the deadline. Results
 
 **26 Nov:** the official format is in `team/reference/round2_submission_guidelines.md`. The plan is now `team/HANDOFF_25-27nov.md`, rewritten 26 Nov and kept short; it replaces the earlier version. Capture is by video (one room is tested first).
 
+**27 Nov, evening (Abhinav's side), on the 17:00 entry.** Good work; the table tennis table for scale is a good idea. Three fixes, all small:
+1. **The trimmed R01 part breaks the raw-capture rule**: "*Unedited* videos straight from your phone", "no trimming". iPhone Photos keeps the original under a trim.
+   - Open the clip in Photos, then Edit > Revert. Or look in Recently Deleted, which keeps clips for 30 days.
+   - Copy that original to `raw_capture/`. The build may still use the trimmed part if that is easier; say so in the log notes.
+   - If the original is gone, re-film `R01_GF_Corridor` tonight at night: about 5 minutes, same route.
+2. **Scale check must be independent.** If the scale is fitted on the table, the table's own error is not a test of it. So:
+   - fit on the table's length;
+   - report width and height as the check.
+   
+   Better still, Siddhant measures one door width and one corridor width today with the iPhone Measure app. The building has not changed, so measurements taken now are as good as at capture time. Those go in the scale-error row.
+3. **SOP being followed, for the walkthrough video:** today, any phone films Siddhant for about 2 minutes:
+   - the iPhone camera settings screen;
+   - the AE/AF lock;
+   - a stretch of corridor walk;
+   - a corner sweep in a common room;
+   - a few stairs.
+   
+   This is a demonstration of the SOP, narrated as that. It does not go in `raw_capture/`.
+
+Split files:
+- Name them `R01_GF_Corridor_1.mp4`, `R01_GF_Corridor_2.mp4`, one CSV row each, with a note "recording stopped, restarted from the same spot".
+- Check that `folders.py` reads the suffix.
+
+No rooms: accepted, stated plainly in the limitations.
+
 **27 Nov, 16:00 (Abhinav's side):** Siddhant filmed around 05:00. Nothing has been pushed since 04:20. When Siddhant is up:
 1. Copy the videos to the laptop by cable or AirDrop, and keep the originals.
 2. Run `--check` on them first; this is the test.
