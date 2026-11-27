@@ -89,20 +89,16 @@ def main():
         config.set_constant_rig_from_world_pose(ims[i].frame_id)
     for cid in rec.cameras:
         config.set_constant_cam_intrinsics(cid)
-    before = rec.compute_mean_reprojection_error()
     options = pycolmap.BundleAdjustmentOptions()
     options.refine_focal_length = options.refine_extra_params = options.refine_principal_point = False
     options.ceres.solver_options.max_num_iterations = args.iterations
     log(f"Adjusting {len(stairs)} stairs frames against {len(anchors)} fixed floor frames, "
-        f"{len(stair_points)} points; mean reprojection error before {before:.3f} px")
-    summary = pycolmap.create_default_bundle_adjuster(options, config, rec).solve()
-    after = rec.compute_mean_reprojection_error()
-    log(f"Mean reprojection error after {after:.3f} px")
+        f"{len(stair_points)} points (the Ceres report below gives the cost before and after)")
+    pycolmap.create_default_bundle_adjuster(options, config, rec).solve()
     rec.write(args.scene / "sparse")
     write_json(args.scene / "stairs_fix.json", {
         "camera_planes_m": cam, "floor_to_floor_before_m": now, "floor_to_floor_m": args.floor_to_floor,
-        "lift_m": lift, "stairs_frames": len(stairs), "fixed_frames": len(anchors),
-        "reprojection_px_before": before, "reprojection_px_after": after})
+        "lift_m": lift, "stairs_frames": len(stairs), "fixed_frames": len(anchors)})
 
 
 if __name__ == "__main__":

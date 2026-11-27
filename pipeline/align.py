@@ -110,6 +110,10 @@ def main():
     ap.add_argument("--scene", type=Path, required=True, help="undistorted scene folder with sparse/")
     ap.add_argument("--camera-height", type=float, default=1.30, help="camera height above the floor in metres")
     ap.add_argument("--frames-json", type=Path, help="frames.json of photos sorted into floor/stairs folders (sets up from the floors)")
+    ap.add_argument("--levels-from-cameras", action="store_true",
+                    help="with floor folders: each storey's level is its camera plane minus the first storey's "
+                         "camera height, instead of the floor found under its cameras. For shiny floors, whose "
+                         "reflections read as floor below the real one (27 Nov hostel: 0.28 m too low)")
     args = ap.parse_args()
 
     rec = pycolmap.Reconstruction(args.scene / "sparse")
@@ -201,6 +205,11 @@ def main():
     #    With floor folders, each storey's level is the median floor under that folder's cameras:
     #    reflections and stair cameras fill the gaps between storeys, so clustering would merge them.
     folder_level = {k: float(np.nanmedian(floors[v])) for k, v in by_floor.items()}
+    if folder_level and args.levels_from_cameras:
+        plane = {k: float(np.median(c[v, 1])) for k, v in by_floor.items()}
+        base = min(plane, key=plane.get)
+        h_cam = plane[base] - folder_level[base]
+        folder_level = {k: plane[k] - h_cam for k in plane}
     if folder_level:
         level_h = np.array(list(folder_level.values()))
         ref = floors[0] if ok[0] else level_h.min()
