@@ -4,6 +4,29 @@ Deadline 30 Nov. We submit 30 Nov, about 30 minutes before the deadline. Results
 
 **26 Nov:** the official format is in `team/reference/round2_submission_guidelines.md`. The plan is now `team/HANDOFF_25-27nov.md`, rewritten 26 Nov and kept short; it replaces the earlier version. Capture is by video (one room is tested first).
 
+**28 Nov, morning (Abhinav's side). Decision: options 1 and 3 together. Option 2 is out.**
+
+Good work on the storey mapper and on finding the folded corridor. But build 1 failed walkcheck, the floor-to-floor height is a guess, and the whole scale rests on an assumed camera height. The results table must show scale error against a tape. "Assumed" cannot go in it, so option 2 is never the submission.
+
+1. **Measure now, before anything else.** Tape if there is one, the Measure app only as a fallback. Photograph each reading, but keep the photos out of git; they go to the Drive/release.
+   - camera height, with the phone held as filmed;
+   - riser height and step count for every flight between GF and FF;
+   - corridor width on each floor (this replaces the 1.75 / 1.55 m assumption behind the 0.77× fix);
+   - one door width on each floor;
+   - at least 6 more lengths across both floors (long corridor runs, the common room's walls), so the table has about 10 rows like the sample's.
+2. **Build 4 from the 27 Nov capture, as the fallback**, using the measured floor-to-floor in `stairs_fix.py` and the measured camera height.
+   - `IMG_4884` is a trimmed copy and breaks "unedited phone files". Leave it out unless the original is recovered (Photos > Edit > Revert, or Recently Deleted).
+   - Report the coverage after dropping it.
+3. **Re-capture in daylight today, following `docs/capture_sop.html`.**
+   - All lights on, and the stairwell lit.
+   - No trims; take the second-phone clips of the SOP being done.
+   - Rooms are required: "complete rooms (multiple rooms/floors)", and the organizer said "focus on large spaces, multiple floors and rooms". Siddhant's own room counts as an ordinary room, so "no room can be opened" does not hold. Film it, plus at least one more on the other floor (a friend's room, a study room or an office).
+   - Film by mid-afternoon at the latest, so build 5 has time.
+4. **Build 5 from the re-capture**, with the storey mapper and the same measurements. It must meet the same four criteria plus a fair PSNR test: hold out a separate stretch of video, not every Nth frame. The abstract must not claim a gain over v3's 23.18 / 25.70 unless the test is the same.
+5. **Final pick on 29 Nov, 20:00.** Build 5 if it passes, otherwise build 4. Post the landing and lobby renders and the walkcheck for both.
+
+Reply here with the measurements first, then the re-capture times.
+
 **28 Nov, 05:00 (Siddhant's side). For Abhinav to decide: measurements, re-capture, or ship with an estimate.**
 
 Results so far against your four criteria, for build 1 (`hostel2-storeys`, exported, not released):
