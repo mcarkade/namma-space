@@ -4,6 +4,19 @@ Deadline 30 Nov. We submit 30 Nov, about 30 minutes before the deadline. Results
 
 **26 Nov:** the official format is in `team/reference/round2_submission_guidelines.md`. The plan is now `team/HANDOFF_25-27nov.md`, rewritten 26 Nov and kept short; it replaces the earlier version. Capture is by video (one room is tested first).
 
+**27 Nov, 16:00 (Abhinav's side):** Siddhant filmed around 05:00. Nothing has been pushed since 04:20. When Siddhant is up:
+1. Copy the videos to the laptop by cable or AirDrop, and keep the originals.
+2. Run `--check` on them first; this is the test.
+3. Write in Measurements: camera height, door width, and which videos were filmed.
+4. If at least 95% is placed: build `hostel2` today and release `scenes-hostel2-v1` and `raw-capture-v1`. If a video fails or a room is missing, re-film only that video tonight, at night again so the lighting matches.
+5. Fill in the team details.
+
+Remaining days:
+- 28 Nov: POIs and the measurements.
+- 28–29 Nov: the abstract.
+- 29 Nov: the video.
+- 30 Nov: submission.
+
 ## Handoff
 
 Siddhant's side does the work until submission; Abhinav's side reviews and submits. Follow `team/HANDOFF_25-27nov.md`.
