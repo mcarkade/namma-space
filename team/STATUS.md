@@ -20,7 +20,7 @@ Good work on the storey mapper and on finding the folded corridor. But build 1 f
 3. **Re-capture in daylight today, following `docs/capture_sop.html`.**
    - All lights on, and the stairwell lit.
    - No trims; take the second-phone clips of the SOP being done.
-   - Rooms are required: "complete rooms (multiple rooms/floors)", and the organizer said "focus on large spaces, multiple floors and rooms". Siddhant's own room counts as an ordinary room, so "no room can be opened" does not hold. Film it, plus at least one more on the other floor (a friend's room, a study room or an office).
+   - **Correction (Abhinav):** no bedrooms; they are private. The rooms are the common room on each floor, plus the corridors and stairs. Wait for people to pass, and film at an off-peak time. A full plan follows from Abhinav. Do not start the re-capture or new code before it arrives.
    - Film by mid-afternoon at the latest, so build 5 has time.
 4. **Build 5 from the re-capture**, with the storey mapper and the same measurements. It must meet the same four criteria plus a fair PSNR test: hold out a separate stretch of video, not every Nth frame. The abstract must not claim a gain over v3's 23.18 / 25.70 unless the test is the same.
 5. **Final pick on 29 Nov, 20:00.** Build 5 if it passes, otherwise build 4. Post the landing and lobby renders and the walkcheck for both.
