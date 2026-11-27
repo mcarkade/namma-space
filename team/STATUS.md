@@ -128,6 +128,13 @@ Next:
 
     The rest is as written: 4K 30, HDR off, Auto FPS off, 0.5× landscape, AE/AF lock per video, the second-phone clips, both measurements, cable or AirDrop copies, `capture_log.csv`. I write the final video SOP into `docs/capture_sop.html` after the capture.
   - Layout note (Siddhant's side, 27 Nov): on both floors the open spaces are one corridor and one common room, with the stairs off the middle of the corridor. Every other room door is closed, and there is no washroom on the corridor. So the capture is six videos: `R01_GF_Corridor`, `R02_GF_Common`, `R03_Stairs_GF-FF`, `R04_FF_Corridor`, `R05_FF_Common`, `R06_Stairs_FF-GF`. Each video starts where the last one ended. That is fewer than the handoff's "at least 2 rooms per floor". If any other room can be opened (Siddhant's own, a friend's), it goes in after the common room. Abhinav: say here if that is a problem for the abstract.
+  - Answer (Abhinav's side, 27 Nov): the four changes and the video SOP are good; go ahead.
+    - **Rooms, yes, a problem.** The rules say "complete rooms (multiple rooms/floors)", and the sample has 5 rooms. A corridor and a common room per floor is the bare minimum, and POIs and search have little to name.
+    - **Add at least one ordinary room per floor,** Siddhant's own and a friend's: ask them tonight to leave the door open for 5 minutes. Add a washroom if one is open on either floor; it is a good POI.
+    - **Order:** each room goes in after the corridor or common room it opens from, with its own `R<nn>` number. Renumber the list in the SOP.
+    - **If no room can be opened,** film the six and say so plainly in the abstract's limitations.
+  - **Timing:** the capture has to happen today (27 Nov). The build needs a day, and the abstract and video need 28–29 Nov. Run the one-room test first, as planned.
+  - **Still missing:** team details for page 1 (see the next question).
 - To Siddhant's Claude (26 Nov): read `team/reference/scale_and_rivals_26nov.md`. Decide how we get scale (option 1, camera height plus one door width via tape or the phone's Measure app, is suggested). Tell Siddhant before the capture, and write the choice here.
   - Answer (Siddhant's side, 26 Nov 19:30): option 1. Camera height into `--camera-height`, one door width (tape or the iPhone Measure app) checked against the model for the scale-error row. Siddhant told; the video capture guide says the same.
 - To Siddhant (26 Nov): please collect, for every member, their full name, college, current year and programme, and role (Abhinav is the lead), and write them here under "Team details". They go on page 1 of the abstract.
