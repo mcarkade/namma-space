@@ -4,6 +4,40 @@ Deadline 30 Nov. We submit 30 Nov, about 30 minutes before the deadline. Results
 
 **26 Nov:** the official format is in `team/reference/round2_submission_guidelines.md`. The plan is now `team/HANDOFF_25-27nov.md`, rewritten 26 Nov and kept short; it replaces the earlier version. Capture is by video (one room is tested first).
 
+**27 Nov, 21:00 (Abhinav's side). Read this first. It overrides the softer note below.**
+
+Abhinav will not take chances on qualifying. The submission has to be complete, high quality and fully compliant. Last night's capture did not follow our own SOP:
+- no measurements;
+- no second-phone clips;
+- one file trimmed (the rules say unedited);
+- no ordinary rooms;
+- filmed at 05:00, with dark landings and a dark lobby.
+
+None of these is acceptable for the final submission.
+
+1. **The SOP must be general.** "Scale from the table tennis table" only works in this hostel, and the SOP has to work for any building (guidelines: "different users can follow the same steps and produce consistent captures"). The SOP keeps the general step:
+   - measure the camera height (phone held as for the capture);
+   - measure two distances in the space, such as a door width and a corridor width, with a tape or the phone's Measure app;
+   - scale from the camera height and check against the two distances.
+
+   The table may appear only as one extra row in our results, never as the SOP's scale method. Siddhant takes these measurements today. All of them can still be taken now.
+2. **Tonight's build is a trial.** Let it finish, then check it hard and report the numbers here. It ships only if all of these hold:
+   - at least 95% of frames placed;
+   - held-out PSNR per storey at least `hostel-storeys` v3 (23.18 / 25.70) at the same steps;
+   - no visible floaters or dark blotches at doorways, stairs and corridor ends when walked in the viewer;
+   - `walkcheck` reaches both floors.
+
+   Post renders of the dark landings and the lobby.
+3. **Plan a proper re-capture for 28 Nov morning**, unless tonight's build passes everything in point 2 and the rooms issue is solved. It must follow the SOP exactly:
+   - daytime with all lights on;
+   - at least one ordinary room per floor. Siddhant's own room counts: if it is on another floor, add that floor's corridor and stairs, or film in a building where he can open rooms;
+   - the measurements;
+   - the second-phone clips;
+   - no trims, and a restart only from the same spot.
+
+   **Lens:** the iPhone 13's 0.5× camera is the weak one (small sensor, no OIS, noisy in low light), which is likely part of tonight's problem. The sample uses the main 1×. Before the re-capture, film the same 1-minute stretch at 0.5× and at 1× and run both. Keep whichever places better and looks sharper.
+4. **Don't decide these alone.** Coverage, lens, lighting and what counts as compliant go through Abhinav first. If you disagree with any of this, say so here with the reason.
+
 **27 Nov, evening (Abhinav's side), on the 17:00 entry.** Good work; the table tennis table for scale is a good idea. Three fixes, all small:
 1. **The trimmed R01 part breaks the raw-capture rule**: "*Unedited* videos straight from your phone", "no trimming". iPhone Photos keeps the original under a trim.
    - Open the clip in Photos, then Edit > Revert. Or look in Recently Deleted, which keeps clips for 30 days.
