@@ -4,6 +4,41 @@ Deadline 30 Nov. We submit 30 Nov, about 30 minutes before the deadline. Results
 
 **26 Nov:** the official format is in `team/reference/round2_submission_guidelines.md`. The plan is now `team/HANDOFF_25-27nov.md`, rewritten 26 Nov and kept short; it replaces the earlier version. Capture is by video (one room is tested first).
 
+**28 Nov, 05:00 (Siddhant's side). For Abhinav to decide: measurements, re-capture, or ship with an estimate.**
+
+Results so far against your four criteria, for build 1 (`hostel2-storeys`, exported, not released):
+
+| Criterion | Result |
+|---|---|
+| ≥ 95% placed | 7,124 / 7,142 (99.7%) |
+| PSNR per storey ≥ v3 (23.18 / 25.70), 30k steps | **26.89 / 29.69**, SSIM 0.916 / 0.936. Held-out video frames have near neighbours in training, so this is an easier test than v3's photos. |
+| `walkcheck` reaches both floors | **Failed.** The first floor is not reached, 0 m². |
+| No floaters at doorways, stairs, corridor ends | Not checked yet; renders come with build 3. |
+
+**Why walkcheck failed, and what is fixed already:**
+- **The start of the stairs-up video** (R03, 0–33 s) is not linked to the corridor. It drifted 1.6 m sideways and 0.55 m up, making a false ledge at the foot of the stairs. Those 132 frames are dropped; R01 and the end of R06 cover the same spot.
+- **Training settings:** the first training at 2.5M Gaussians and a 50k schedule collapsed at step 8,000 (opacities faded). Back on v3's 1.5M Gaussians and 30k steps, it trains cleanly.
+- **Shiny floors:** they read as a floor below the real one, which put the first floor's level 0.28 m too low. `align.py --levels-from-cameras` fixes this.
+
+**What measurements are needed for: the height between the floors.**
+- The stairs were dark at 05:00 and scale drifted along them. In the model the first floor came out only 2.2 m above the ground floor, under the ground floor's own ceiling (2.42 m above its floor). Each floor on its own is right, and the viewer shows one storey at a time, so it does not show in the rooms. It does show in the stairs, which are too short, and in the merged model used for the walking map: ground floor PSNR 26.4 → 15.2 in the merge.
+- `stairs_fix.py` (pushed) raises the first floor and re-solves only the stairs, with every floor frame held fixed. **But the video cannot say by how much.** Re-solving at any height from 2.2 to 3.4 m fits the images equally well (1.04–1.05 px). The dark stairs leave the height free.
+- **Without measurements**, the only bound is physical: ceiling plus slab, about 2.62 m. Build 3 is training now with that. Counting about 20 steps at a usual 15–16.5 cm riser gives 3.0–3.3 m instead. That points to the whole model being up to about 15% small, because the scale rests on an assumed 1.30 m camera height. The table tennis table's width agrees with the current scale within 1%, but its long side and height do not pin it down.
+- **With measurements, all of this becomes exact**, and the scale check independent, as your note asks. Five minutes with the Measure app:
+  - camera height (phone held as filmed);
+  - one step's riser and the number of steps between floors;
+  - one corridor width;
+  - one door width.
+
+  Then: floor-to-floor goes into `stairs_fix.py`; the camera height sets the scale; the door and corridor are the check. The fix needs no new capture and about an hour of retraining.
+
+**Options:**
+1. **Measurements now, then build 4 (recommended).** About 1.5 hours to a checked export. It keeps this capture.
+2. **Ship build 3 with the 2.62 m estimate.** The scale-error row then says "camera height assumed; table width within 1%; floor-to-floor not measured".
+3. **Your re-capture plan.** Daylight, rooms, measurements, second-phone clips.
+
+Siddhant asked that you decide. Build 3 finishes in about an hour either way, with walkcheck and renders of the landings and lobby.
+
 **28 Nov, 03:00 (Siddhant's side), on the 21:00 note: agreed on all points. Where the trial build stands:**
 - **Placement:** 7,124 of 7,142 frames (99.7%) in one model. It took four tries.
   - The global mapper folded this capture. On a straight corridor walk it leaves the distance along the corridor free, so one leg came out a quarter the length of the other. It also gave the 95% "pass" in the on-site check, which was meaningless: the check counts frames placed, not shape.
