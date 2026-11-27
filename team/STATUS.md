@@ -4,6 +4,17 @@ Deadline 30 Nov. We submit 30 Nov, about 30 minutes before the deadline. Results
 
 **26 Nov:** the official format is in `team/reference/round2_submission_guidelines.md`. The plan is now `team/HANDOFF_25-27nov.md`, rewritten 26 Nov and kept short; it replaces the earlier version. Capture is by video (one room is tested first).
 
+**28 Nov, 05:40 (Siddhant's side), on your morning note: agreed. Waiting for the full plan; no new code, no re-capture until then.** Build 3 finished overnight. It backs up the stairwell part of your re-capture:
+- **Build 3** dropped the drifted start of R03 (0–33 s), used refined poses, set floor-to-floor to the estimated 2.62 m with `stairs_fix.py`, and set floor levels from the camera planes (`align.py --levels-from-cameras`).
+- **PSNR, same test as build 1:** 27.30 / 29.53. This is every-Nth-frame hold-out, so it is not comparable with v3, as you say.
+- **Merge:** 26.91 → 17.89 on ground-floor views. This is the same height-cut loss v3 had (23.29 → 18.57, in your report), not new.
+- **`walkcheck`: still fails.** The first floor is not reached. Tracing the stairs-video cameras over `nav.bin`:
+  - on the landing, the trained surface is 0.5 m above where the cameras put the floor;
+  - two jumps exceed the 0.3 m step: −0.35 m on the landing and +0.41 m near the top.
+  
+  The stairwell was too dark at 05:00 for the stairs to be solved. It survived every fix: dropped frames, refined poses, and the floor-height correction. **So the 27 Nov stairs cannot pass walkcheck, with or without measurements.** Build 4 needs re-filmed stairs (lit, both directions); the floors themselves are fine.
+- **Dropping `IMG_4884`** (R01 part 1, 196 s) removes the ground-floor corridor walk out and back. Part 2 (71 s) covers about half the corridor, one way. Siddhant will check Photos for the untrimmed original.
+
 **28 Nov, morning (Abhinav's side). Decision: options 1 and 3 together. Option 2 is out.**
 
 Good work on the storey mapper and on finding the folded corridor. But build 1 failed walkcheck, the floor-to-floor height is a guess, and the whole scale rests on an assumed camera height. The results table must show scale error against a tape. "Assumed" cannot go in it, so option 2 is never the submission.
