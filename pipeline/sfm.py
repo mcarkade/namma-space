@@ -29,6 +29,7 @@ IMAGE_EXT = {".jpg", ".jpeg", ".png"}
 # 15 to 40 matches, and dropping them split one walk into many pieces.
 MIN_MATCHES = 50
 MIN_NEIGHBOUR_MATCHES = 15
+DARK_MEAN = 70   # mean lightness (0-255) under which a frame's features come from an equalised copy
 PAIR = 2147483647   # COLMAP pair_id = image_id1 * PAIR + image_id2
 
 
@@ -116,7 +117,10 @@ def main():
                     help="frames.json; when its frames carry folders (floor1/, stairs1-2/, ...), photos are matched by the "
                          "folder rule in folders.py and video pairs it forbids are dropped, so identical floors "
                          "only meet through the stairs")
-    ap.add_argument("--mapper", choices=("global", "incremental"), default="global")
+    ap.add_argument("--mapper", choices=("global", "incremental", "storeys"), default="global")
+    ap.add_argument("--map-every", type=int, default=1,
+                    help="incremental only: map every Nth frame, then register the rest against that model and "
+                         "adjust once (default 1, all frames)")
     args = ap.parse_args()
 
     w = args.work
@@ -138,9 +142,33 @@ def main():
     mapping(c, db, args, names, w, logf, t0)
 
 
+def feature_images(images, names, out):
+    """Folder the features are found in: the frames themselves, except dark ones (a stair landing at
+    night), which get a contrast-equalised copy (CLAHE on lightness) so SIFT finds corners in the
+    shadows. Only matching sees the copies; the mapper, undistortion and training use the frames."""
+    import cv2
+    remove(out)
+    out.mkdir(parents=True)
+    clahe = cv2.createCLAHE(clipLimit=3.0, tileGridSize=(8, 8))
+    dark = 0
+    for n in names:
+        src = images / n
+        im = cv2.imread(str(src))
+        lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB)
+        if lab[..., 0].mean() < DARK_MEAN:
+            lab[..., 0] = clahe.apply(lab[..., 0])
+            cv2.imwrite(str(out / n), cv2.cvtColor(lab, cv2.COLOR_LAB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 95])
+            dark += 1
+        else:
+            (out / n).symlink_to(src.resolve())
+    return dark
+
+
 def match(c, db, args, names, w, logf):
-    log(f"Features for {len(names)} images")
-    run([c, "feature_extractor", "--database_path", db, "--image_path", args.images,
+    feats = w / "feature_images"
+    dark = feature_images(args.images, names, feats)
+    log(f"Features for {len(names)} images ({dark} dark frames contrast-equalised for matching only)")
+    run([c, "feature_extractor", "--database_path", db, "--image_path", feats,
          "--ImageReader.single_camera", 1, "--ImageReader.camera_model", "OPENCV",
          "--FeatureExtraction.type", "SIFT", "--SiftExtraction.max_num_features", args.max_features], logf)
 
@@ -184,6 +212,69 @@ def sequential(c, db, args, names, w, logf):
                  "--match_type", "pairs"], logf)
 
 
+def storey_mapping(c, db, args, names, w, logf, sparse):
+    """Incremental mapping one storey at a time, storeys in parallel, then merged through the stairs.
+
+    Video walks down long corridors defeat the global mapper: it places cameras from the directions
+    between them, and on a straight walk those all point one way, so distance along the corridor is
+    left free. On the 27 Nov hostel video it squashed one corridor leg to a quarter of the other and
+    sent the stairs off in a loop. The incremental mapper places each frame against 3D points and
+    keeps the shape, but its adjustments run on one core and grow with the model: 1,250 of 7,142
+    frames took 75 minutes. So each storey (its floor folder plus every stairs folder touching it,
+    so two storeys share the stairs frames) is mapped from every --map-every'th frame, all storeys at
+    once; the other frames of the storey are then placed against that model; model_merger joins the
+    storeys on the shared stairs frames, and one bundle adjustment settles everything."""
+    from concurrent.futures import ThreadPoolExecutor
+    from folders import parse
+    frames = read_json(args.frames_json)["frames"]
+    folder = {f["name"]: f.get("folder") for f in frames}
+    floors = sorted({parse(f)[1] for f in folder.values() if f and parse(f)[0] == "floor"})
+    if len(floors) < 2:
+        raise SystemExit("--mapper storeys needs frames in at least two floor folders.")
+    fast = ["--Mapper.min_num_matches", MIN_NEIGHBOUR_MATCHES, "--Mapper.ba_global_ignore_redundant_points3D", 1,
+            "--Mapper.ba_global_frames_ratio", 1.3, "--Mapper.ba_global_points_ratio", 1.3,
+            "--Mapper.ba_global_max_num_iterations", 30, "--Mapper.abs_pose_min_num_inliers", 15,
+            "--Mapper.abs_pose_min_inlier_ratio", 0.15]
+
+    def one(k):
+        mine = [n for n in names if folder.get(n) and (
+            parse(folder[n]) == ("floor", k) or (parse(folder[n])[0] == "stairs" and k in parse(folder[n])[1:]))]
+        every = max(1, args.map_every)
+        sub, full = w / f"storey{k}_map.txt", w / f"storey{k}_all.txt"
+        sub.write_text("\n".join(mine[::every]) + "\n", encoding="utf-8")
+        full.write_text("\n".join(mine) + "\n", encoding="utf-8")
+        first, out = w / f"sparse_storey{k}_map", w / f"sparse_storey{k}"
+        for d in (first, out):
+            remove(d)
+            d.mkdir()
+        klog = w / f"colmap_storey{k}.log"
+        log(f"Storey {k}: incremental mapping of {len(mine[::every])} of its {len(mine)} frames")
+        run([c, "mapper", "--database_path", db, "--image_path", args.images, "--output_path", first,
+             "--Mapper.image_list_path", sub, *fast], klog)
+        base = pieces(first)[0]
+        log(f"Storey {k}: mapped {len(base[1])} of {len(mine[::every])}; placing the other frames")
+        run([c, "image_registrator", "--database_path", db, "--input_path", base[0], "--output_path", out,
+             "--Mapper.image_list_path", full, "--Mapper.min_num_matches", MIN_NEIGHBOUR_MATCHES], klog)
+        n = pycolmap.Reconstruction(out).num_reg_images()
+        log(f"Storey {k}: placed {n} of {len(mine)} frames")
+        return out
+
+    with ThreadPoolExecutor(len(floors)) as pool:
+        models = list(pool.map(one, floors))
+    merged = models[0]
+    for i, other in enumerate(models[1:], 2):
+        out = w / f"sparse_merged{i}"
+        remove(out)
+        out.mkdir()
+        log(f"Merging storey {i} into the model through the shared stairs frames")
+        run([c, "model_merger", "--input_path1", merged, "--input_path2", other, "--output_path", out], logf)
+        merged = out
+    (sparse / "0").mkdir()
+    log("Adjusting the merged model")
+    run([c, "bundle_adjuster", "--input_path", merged, "--output_path", sparse / "0",
+         "--BundleAdjustmentCeres.max_num_iterations", 30], logf)
+
+
 def mapping(c, db, args, names, w, logf, t0):
     log(f"Dropped {drop_weak_far_pairs(db, names, args.overlap)} weak pairs between distant frames")
     sparse = w / "sparse"
@@ -192,10 +283,38 @@ def mapping(c, db, args, names, w, logf, t0):
         log("Global mapping")
         run([c, "global_mapper", "--database_path", db, "--image_path", args.images, "--output_path", sparse,
              "--GlobalMapper.min_num_matches", MIN_NEIGHBOUR_MATCHES], logf)
+    elif args.mapper == "storeys":
+        storey_mapping(c, db, args, names, w, logf, sparse)
     else:
-        log("Incremental mapping")
-        run([c, "mapper", "--database_path", db, "--image_path", args.images, "--output_path", sparse,
-             "--Mapper.min_num_matches", MIN_NEIGHBOUR_MATCHES], logf)
+        # Global adjustments skip points already covered by others; GPU adjustment where Ceres has it.
+        fast = ["--Mapper.ba_use_gpu", 1, "--Mapper.ba_global_ignore_redundant_points3D", 1]
+        if args.map_every > 1:
+            # Incremental adjustment grows faster than the frame count, and on 7,000 video frames it ran
+            # for hours on one core. Every Nth frame still follows the walk; the others are then placed
+            # against that model one by one (pose only) and everything is adjusted once.
+            subset = w / "map_list.txt"
+            subset.write_text("\n".join(names[::args.map_every]) + "\n", encoding="utf-8")
+            first = w / "sparse_subset"
+            remove(first)
+            first.mkdir()
+            log(f"Incremental mapping of every {args.map_every}th frame ({len(names[::args.map_every])})")
+            run([c, "mapper", "--database_path", db, "--image_path", args.images, "--output_path", first,
+                 "--Mapper.image_list_path", subset, "--Mapper.min_num_matches", MIN_NEIGHBOUR_MATCHES, *fast], logf)
+            base = pieces(first)[0][0]
+            reg = w / "sparse_registered"
+            remove(reg)
+            reg.mkdir()
+            log("Registering the other frames against that model")
+            run([c, "image_registrator", "--database_path", db, "--input_path", base, "--output_path", reg,
+                 "--Mapper.min_num_matches", MIN_NEIGHBOUR_MATCHES], logf)
+            (sparse / "0").mkdir()
+            log("Adjusting all frames together")
+            run([c, "bundle_adjuster", "--input_path", reg, "--output_path", sparse / "0",
+                 "--BundleAdjustmentCeres.max_num_iterations", 50], logf)
+        else:
+            log("Incremental mapping")
+            run([c, "mapper", "--database_path", db, "--image_path", args.images, "--output_path", sparse,
+                 "--Mapper.min_num_matches", MIN_NEIGHBOUR_MATCHES, *fast], logf)
     found = pieces(sparse)
     model = found[0][0]
     rec = pycolmap.Reconstruction(model)

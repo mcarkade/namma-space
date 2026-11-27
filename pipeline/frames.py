@@ -67,13 +67,35 @@ def blur_score(rgb):
     return worst
 
 
-def extract_clip(video, clip, out_dir, fps, width):
+def parse_dense(specs):
+    """--dense R04_FF_Corridor=200-225@10 -> {"R04_FF_Corridor": [(200.0, 225.0, 10.0)]}: stretches of a
+    video (seconds) sampled at a higher rate, for places the matcher loses: a turn close to a wall, a
+    dark landing. Frames stay in time order, so the sequential matcher still follows the walk."""
+    out = {}
+    for s in specs or []:
+        stem, rest = s.split("=", 1)
+        span, rate = rest.split("@")
+        a, b = (float(x) for x in span.split("-"))
+        out.setdefault(stem, []).append((a, b, float(rate)))
+    return out
+
+
+def extract_clip(video, clip, out_dir, fps, width, dense=()):
     info = probe(video)
     if info["height"] > info["width"]:
         log(f"WARNING: {video.name} is portrait. Landscape gives the reconstruction a wider view.")
     w = min(width, info["width"])
     h = int(round(info["height"] * w / info["width"] / 2)) * 2
-    rate = fps * CANDIDATES_PER_WINDOW
+    top = max([fps] + [r for _, _, r in dense])
+    rate = top * CANDIDATES_PER_WINDOW
+
+    def window_of(t):   # one kept frame per window; windows are shorter inside the dense stretches
+        for i, (a, b, r) in enumerate(dense):
+            if a <= t < b:
+                return (i + 1, int(t * r))
+        return (0, int(t * fps))
+    for a, b, r in dense:
+        log(f"{video.name}: {r:g} frames per second from {a:g} s to {b:g} s")
     filters = [f"fps={rate}"]
     if info["hdr"]:
         log(f"{video.name}: HDR video, tone-mapping to SDR")
@@ -97,16 +119,16 @@ def extract_clip(video, clip, out_dir, fps, width):
             kept.append({"name": name, "clip": clip, "time": round(best_time, 3), "sharpness": round(best_score, 1),
                          "blur": round(blur_score(best), 3)})
 
-    window = 0
+    window = window_of(0.0)
     best_time = 0.0
     while True:
         buf = proc.stdout.read(frame_bytes)
         if len(buf) < frame_bytes:
             break
         t = n / rate
-        if int(t * fps) != window:
+        if window_of(t) != window:
             flush()
-            window, best, best_score = int(t * fps), None, -1.0
+            window, best, best_score = window_of(t), None, -1.0
         rgb = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
         s = sharpness(rgb)
         if s > best_score:
@@ -198,7 +220,10 @@ def main():
     ap.add_argument("--out", type=Path, required=True, help="output folder for frames")
     ap.add_argument("--fps", type=float, default=6.0, help="frames kept per second of video (default 6)")
     ap.add_argument("--width", type=int, default=1920, help="frame width in pixels (default 1920)")
+    ap.add_argument("--dense", action="append", metavar="VIDEO=START-END@FPS",
+                    help="sample a stretch of one video (by file stem, times in seconds) at a higher rate; repeatable")
     args = ap.parse_args()
+    dense = parse_dense(args.dense)
 
     inputs = video_inputs(args.inputs)
     files = [Path(p) for p, _ in inputs]
@@ -231,7 +256,10 @@ def main():
     else:
         frames = []
         for clip, video in enumerate(files, 1):
-            frames += extract_clip(video, clip, args.out, args.fps, args.width)
+            frames += extract_clip(video, clip, args.out, args.fps, args.width, dense.get(video.stem, ()))
+        unknown = set(dense) - {f.stem for f in files}
+        if unknown:
+            raise SystemExit(f"--dense names no input video: {', '.join(sorted(unknown))}")
         # Videos named like R01_GF_Corridor.mp4 / R05_Stairs_GF-FF.mp4 take floor1 / stairs1-2 (folders.py).
         from folders import video_folder
         named = {f: video_folder(f.stem) for f in files}
@@ -250,7 +278,7 @@ def main():
         for clip, a, b in spans:
             log(f"Blurry: clip {clip} from {a // 60:.0f}:{a % 60:04.1f} to {b // 60:.0f}:{b % 60:04.1f}")
     write_json(args.out.parent / "frames.json", {
-        "videos": inputs, "photos": photos, "fps": args.fps, "width": args.width,
+        "videos": inputs, "photos": photos, "fps": args.fps, "width": args.width, "dense": args.dense or [],
         "frames": frames, "blurry_spans": spans})
     log(f"Kept {len(frames)} frames from {len(files)} file(s) in {args.out}")
 

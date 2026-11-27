@@ -122,6 +122,8 @@ def main():
     ap.add_argument("--check", action="store_true", help="quick on-site check only")
     ap.add_argument("--redo", choices=STAGES, help="rerun this stage and the ones after it")
     ap.add_argument("--fps", type=float, default=6.0, help="frames per second of video used for camera poses")
+    ap.add_argument("--dense", action="append", metavar="VIDEO=START-END@FPS",
+                    help="a stretch of one video sampled at a higher rate (see frames.py); repeatable")
     ap.add_argument("--steps", type=int, default=30000)
     ap.add_argument("--cap-max", type=int, default=1500000, help="Gaussian budget (1.5M for 24 GB, 400k for 6 GB)")
     ap.add_argument("--data-factor", type=int, default=1, help="training image downscale")
@@ -145,10 +147,11 @@ def main():
     o = read_json(old) if old.exists() and not args.redo else None
     # Runs made before clip sizes were recorded list plain paths; those are not compared.
     if o and o["videos"] and isinstance(o["videos"][0], list):
-        if [o["videos"], o["fps"], o["width"]] != [video_inputs(sources), args.fps, width]:
+        if [o["videos"], o["fps"], o["width"], o.get("dense", [])] != [video_inputs(sources), args.fps, width, args.dense or []]:
             log("The capture or settings differ from the last run here, so starting again from frames.")
             args.redo = "frames"
-    stage("frames", args, old, ["frames", *sources, "--out", images, "--fps", args.fps, "--width", width])
+    dense = [x for d in args.dense or [] for x in ("--dense", d)]
+    stage("frames", args, old, ["frames", *sources, "--out", images, "--fps", args.fps, "--width", width, *dense])
     sfm_cmd = ["sfm", "--images", images, "--work", w / "sfm", "--mapper", args.mapper]
     sfm_cmd += ["--frames-json", old]   # frames in floor/stairs folders follow the folder rule
     if args.check:
