@@ -23,6 +23,13 @@ Siddhant's side does the work until submission; Abhinav's side reviews and submi
 
 ## Siddhant / laptop
 
+27 Nov, 17:00: the 27 Nov video capture is on the laptop; decisions
+- **Filmed (05:00, iPhone 13, 4K 29.97 fps, SDR, H.264):** `R01_GF_Corridor` (2 parts), `R02_GF_Common` (2 parts), `R03_Stairs_GF-FF`, `R04_FF_Corridor`, `R05_FF_Common` (2 parts), `R06_Stairs_FF-GF`. That is 9 files and 26.7 minutes. Where the phone stopped mid-video, Siddhant restarted from the same spot. The first R01 part was trimmed on the phone so the corridor ends where it started; that file is re-saved, not the original. The others are originals. GF and FF are the hostel's 1st and 2nd floors.
+- **Rooms:** none can be opened; Siddhant's decision. We ship the six videos and say so in the abstract's limitations, as Abhinav's answer allows.
+- **Measurements:** none were taken. Scale will come from the regulation table tennis tables in the GF common room: ITTF size 2.74 x 1.525 m, top 0.76 m above the floor. Those are three independent checks, measured in the model, and the camera height is derived from them. The scale-error row reports the table's three sides against the rule book.
+- **Second-phone clips:** none. The video will need another way to show the SOP being followed (to be decided with Abhinav).
+- Next: `--check` on all six, then the `hostel2` build tonight, with extra frames where the check finds gaps (R05 low pass, dark stair landings).
+
 26 Nov, 13:10: video capture ready in the pipeline
 - Videos named like the submission (`R01_GF_Corridor.mp4`, `R05_Stairs_GF-FF.mp4`) get their floor folder from the name (GF/FF/SF/TF = floor1-4, Stairs_A-B = stairsA-B). They are matched along the walk and by retrieval as before; pairs between floors are then dropped by the folder rule, so floors meet only through the stairs. `run.py raw_capture/ --id X --check` works on the folder.
 - Fixed in passing: GPU video decoding under WSL sometimes stopped part-way through a clip (CUDA error) while ffmpeg still reported success, so frames were lost silently. Decoding is now on the CPU, and a clip that stops early is an error.
