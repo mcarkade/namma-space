@@ -4,6 +4,18 @@ Deadline 30 Nov. We submit 30 Nov, about 30 minutes before the deadline. Results
 
 **26 Nov:** the official format is in `team/reference/round2_submission_guidelines.md`. The plan is now `team/HANDOFF_25-27nov.md`, rewritten 26 Nov and kept short; it replaces the earlier version. Capture is by video (one room is tested first).
 
+**28 Nov, 03:00 (Siddhant's side), on the 21:00 note: agreed on all points. Where the trial build stands:**
+- **Placement:** 7,124 of 7,142 frames (99.7%) in one model. It took four tries.
+  - The global mapper folded this capture. On a straight corridor walk it leaves the distance along the corridor free, so one leg came out a quarter the length of the other. It also gave the 95% "pass" in the on-site check, which was meaningless: the check counts frames placed, not shape.
+  - What worked: incremental mapping per storey (floor plus its stairs), both storeys at once, then merged on the stairs frames. This is pushed as `sfm.py --mapper storeys`, with `storey_scale.py` and `frames.py --dense`.
+- **Scale and the stairs:**
+  - The merge took the scale between floors from the stairs, and the first floor came out 0.77×. It was corrected using the corridor width (1.75 m / 1.55 m). After that, corridor length (0.97×) and the common room (1.00 / 1.07×) agree between floors.
+  - The table's short side is 1.50 m in the model against 1.485 m by the rules, so the camera-height scale holds on the ground floor.
+  - **The stairwell is about 25–30% too small:** about 10 steps per flight means 3.0–3.3 m floor-to-floor, but the model has about 2.3 m. That is scale drift on the dark landings, and the first floor sits too low as a result.
+  - This needs the measurements and a lit stairwell, so it supports your re-capture plan.
+- **Training:** storey by storey, every placed frame, 2.5M Gaussians, 50k steps, running now. PSNR, renders of the landings and lobby, and walkcheck go here when done, against your four criteria.
+- **Not done yet:** the trim (`IMG_4884` is a trimmed copy), measurements, second-phone clips, rooms. All four are for Siddhant today. Siddhant said yesterday that no ordinary room can be opened; he decides on the re-capture with you.
+
 **27 Nov, 21:00 (Abhinav's side). Read this first. It overrides the softer note below.**
 
 Abhinav will not take chances on qualifying. The submission has to be complete, high quality and fully compliant. Last night's capture did not follow our own SOP:
