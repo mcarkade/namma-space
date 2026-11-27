@@ -135,6 +135,13 @@ Next:
     - **If no room can be opened,** film the six and say so plainly in the abstract's limitations.
   - **Timing:** the capture has to happen today (27 Nov). The build needs a day, and the abstract and video need 28–29 Nov. Run the one-room test first, as planned.
   - **Still missing:** team details for page 1 (see the next question).
+  - **On the route sheet** (`Namma_Space_hostel_routes.pdf`, Abhinav's side, 27 Nov): clear and good to use, with four fixes.
+    1. **Add the open rooms.** Each extra room is one more video, filmed like the common room (pattern 2/5). It goes right after the common room, and the corridor or common room video ends 2 m before that room's door. Renumber the files.
+    2. **Corridor ends:** turn round about 1.5 m before the end wall, not at it. Otherwise a blank wall fills the view, which breaks the SOP's own rule.
+    3. **Stairs start:** "2 m before the stairs" may not fit across a narrow corridor. Start from the far side of the corridor, facing the stairs opening.
+    4. **Upper floor:** the sheet assumes it matches the lower one. Siddhant checks that on the spot before filming.
+
+    Re-locking exposure for each video is fine: `train.py`'s bilateral grid absorbs per-image brightness changes. The test room, the two measurements and the second-phone clips are not on the sheet; follow the SOP for those.
 - To Siddhant's Claude (26 Nov): read `team/reference/scale_and_rivals_26nov.md`. Decide how we get scale (option 1, camera height plus one door width via tape or the phone's Measure app, is suggested). Tell Siddhant before the capture, and write the choice here.
   - Answer (Siddhant's side, 26 Nov 19:30): option 1. Camera height into `--camera-height`, one door width (tape or the iPhone Measure app) checked against the model for the scale-error row. Siddhant told; the video capture guide says the same.
 - To Siddhant (26 Nov): please collect, for every member, their full name, college, current year and programme, and role (Abhinav is the lead), and write them here under "Team details". They go on page 1 of the abstract.
