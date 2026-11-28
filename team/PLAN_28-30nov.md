@@ -58,9 +58,9 @@ All four members are 2nd-year students at Birla Institute of Technology and Scie
 | Abhinav Pullela (team lead) | Dual degree, M.Sc. Physics and B.E. Mechanical Engineering | to fill |
 | Siddhant Singh | Dual degree, M.Sc. Physics and B.E. Mechanical Engineering | to fill |
 | Naman Mittal | B.E. Civil Engineering | to fill |
-| Yarnav Tanwar | B.E. Electronics and Communication Engineering, **or** Electrical and Electronics Engineering | to fill |
+| Yarnav Tanwar | B.E. Electronics and Communication Engineering | to fill |
 
-**Siddhant: confirm Yarnav's programme (ECE or EEE), and propose the roles.**
+**Siddhant: propose the roles.**
 
 ## 5. Capture (Siddhant decides the time and phone; tell Abhinav first)
 
@@ -70,10 +70,10 @@ All four members are 2nd-year students at Birla Institute of Technology and Scie
 
 **Phone.** Use one phone for every video. Mixed phones mean mixed lenses, and the mapper solves one camera.
 - **Candidates:** the iPhone 13 or Abhinav's OnePlus 15R.
-- **Pick by test:** film the same 1-minute stretch of the stairwell on both, run the on-site check on each, and keep the one with fewer blurry or unplaced frames.
+- **Pick by test:** film the same lit stairwell stretch on the OnePlus and on the iPhone at 1× and 0.5×. Compare frame placement and inspect the same visible detail in each clip. Use the winning phone and lens throughout the capture.
 - **A plus for the OnePlus:** it is Android, so the same phone can run the Round 3 WebXR AR demo.
 - **Settings on either phone:**
-  - main 1× lens;
+  - one fixed lens, chosen in the stairwell test;
   - 4K at 30 fps, landscape;
   - HDR video, filters, beauty and AI enhancement off;
   - exposure and focus locked by press-and-hold on a mid-grey wall. Check the lock indicator before you start.
@@ -85,7 +85,7 @@ All four members are 2nd-year students at Birla Institute of Technology and Scie
 2. Stairs: one video going up and one coming down, at about one step per second.
 3. No trimming, ever. If a take goes wrong, keep it and film a new one. Every file goes in `capture_log.csv`.
 
-**Movement.** Follow `docs/capture_sop.html`: perimeter loop, corner sweeps, low pass and centre turn in each room, with turns no faster than 30°/s.
+**Movement.** Follow `docs/capture_sop.html`: perimeter loop, two chest-height corner sweeps, and a short waist-height pass where there is room. Walk around large furniture and take diagonal views as you move.
 
 **Floor plan and measurements.** Do this before filming, with a tape of at least 5 m (or a laser distance meter). It takes 15–20 minutes.
 1. **Sketch.** One A4 sheet per floor, top view: walls, corridors, rooms, doors, windows and stairs, roughly to proportion.
@@ -93,15 +93,15 @@ All four members are 2nd-year students at Birla Institute of Technology and Scie
    - every room: length and width, wall to wall, at about 1 m height;
    - every corridor: width at two points, and its length between two clear features such as door frames;
    - one door width per floor, frame edge to frame edge;
-   - **floor-to-floor height:** measure the riser of three steps and average it, count every step between the two floor levels, and multiply;
+   - **floor-to-floor height:** measure three vertical risers per flight, multiply their average by the number of rises, and add the flight totals. If risers vary noticeably, measure and sum each rise. Record one tread depth per flight;
    - **camera height:** floor to phone lens, with the phone held the way it is held while filming.
    This gives at least 10 lengths, like the sample.
 3. **Photograph** each sheet from straight above in good light, with the whole sheet in frame. The photos go into `raw_capture/` with rows in `capture_log.csv`, as in the sample.
-4. **Type** every number into `measurements.json`, the pipeline's input.
+4. **Type** the labelled numbers in centimetres into a copy of `team/measurements_template.json` named `measurements.json` and place it beside `raw_capture/`. Give the reconstruction operator the summed floor-to-floor height. The current on-site check takes measured camera height and floor spacing in metres through `--camera-height` and `--floor-to-floor`. Reading the JSON directly is part of the planned pipeline rewrite.
 
 **Second-phone footage for the video.** A second person films the capturer following the SOP: the lock, the perimeter loop, a corner sweep, the stairs, and the tape measurements. This footage is the B-roll for the video and is not used in reconstruction.
 
-**Before leaving the site,** run the on-site check on every video. Re-film any part it flags.
+**Before leaving the site,** run the on-site check on the complete route. Pass the video files explicitly so the floor-plan photos stay out of reconstruction. Confirm that the report includes checks for both ends of the stair clips and the measured floor spacing. Re-film any part it flags.
 
 ## 6. Pipeline (Siddhant's side builds it, Abhinav's side reviews it)
 
@@ -176,5 +176,5 @@ Abhinav's side reviews `viewer/` and rewrites any part that is not product grade
 ## 10. Siddhant's side: reply in STATUS with
 
 1. the capture time and the phone chosen (after the 1-minute test);
-2. Yarnav's programme, and proposed roles for all four;
+2. Proposed roles for all four;
 3. any disagreement with this plan, with the reason, before acting on it.
