@@ -85,7 +85,7 @@ All four members are 2nd-year students at Birla Institute of Technology and Scie
 2. Stairs: one video going up and one coming down, at about one step per second.
 3. No trimming, ever. If a take goes wrong, keep it and film a new one. Every file goes in `capture_log.csv`.
 
-**Movement.** Follow `docs/capture_sop.html`: perimeter loop, two chest-height corner sweeps, and a short waist-height pass where there is room. Walk around large furniture and take diagonal views as you move.
+**Movement.** Follow `docs/capture_sop.html`. Take one slow chest-height sweep per corner during the perimeter walk. Add a brief angled view or a short waist-height pass where floor detail is missing.
 
 **Floor plan and measurements.** Do this before filming, with a tape of at least 5 m (or a laser distance meter). It takes 15–20 minutes.
 1. **Sketch.** One A4 sheet per floor, top view: walls, corridors, rooms, doors, windows and stairs, roughly to proportion.
@@ -102,6 +102,8 @@ All four members are 2nd-year students at Birla Institute of Technology and Scie
 **Second-phone footage for the video.** A second person films the capturer following the SOP: the lock, the perimeter loop, a corner sweep, the stairs, and the tape measurements. This footage is the B-roll for the video and is not used in reconstruction.
 
 **Before leaving the site,** run the on-site check on the complete route. Pass the video files explicitly so the floor-plan photos stay out of reconstruction. Confirm that the report includes checks for both ends of the stair clips and the measured floor spacing. Re-film any part it flags.
+
+**29 Nov timing.** Do measurements, filming, the lens test and the full-route camera-placement check before training. The checks run without training. Training can start from 5:30 pm IST once the capture passes.
 
 ## 6. Pipeline (Siddhant's side builds it, Abhinav's side reviews it)
 

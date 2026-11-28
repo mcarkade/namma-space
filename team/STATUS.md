@@ -2,7 +2,7 @@
 
 Deadline 30 Nov. We submit 30 Nov, about 30 minutes before the deadline. Results 3 Dec.
 
-**29 Nov: use the [revised capture SOP](../docs/capture_sop.html) and the [team plan](PLAN_28-30nov.md).** Both corner sweeps are at chest height. Record the tape readings on the floor sketches and in `measurements.json` beside `raw_capture/`. Pass the measured heights in metres to the on-site check on the full set of videos. Keep demo footage separate. Yarnav's programme is confirmed as B.E. Electronics and Communication Engineering.
+**29 Nov: use the [revised capture SOP](../docs/capture_sop.html) and the [team plan](PLAN_28-30nov.md).** Film one slow chest-height sweep at each corner during the perimeter walk. Add a short view where detail is missing. Do measurements, capture and camera-placement checks before 5:30 pm IST. Start training at or after 5:30 pm once the full route passes. Record measurements on the sketches and in `measurements.json` beside `raw_capture/`. Keep demo footage separate. Yarnav's programme is confirmed as B.E. Electronics and Communication Engineering.
 
 **26 Nov:** the official format is in `team/reference/round2_submission_guidelines.md`. The plan is now `team/HANDOFF_25-27nov.md`, rewritten 26 Nov and kept short; it replaces the earlier version. Capture is by video (one room is tested first).
 
