@@ -129,7 +129,10 @@ def main():
     ap.add_argument("--data-factor", type=int, default=1, help="training image downscale")
     ap.add_argument("--patch-size", type=int, help="training crop size; 0 forces full images (default: crops only on <=8 GB GPUs)")
     ap.add_argument("--camera-height", type=float, default=1.30)
-    ap.add_argument("--mapper", choices=("global", "incremental"), default="global", help="COLMAP mapper")
+    ap.add_argument("--mapper", choices=("global", "incremental", "storeys"),
+                    help="COLMAP mapper: 'storeys' for videos named by floor (incremental per storey, joined on "
+                         "the stairs), 'incremental' otherwise. The global mapper folds straight corridor walks.")
+    ap.add_argument("--map-every", type=int, default=2, help="with --mapper storeys: map every Nth frame (default 2)")
     args = ap.parse_args()
     if not args.videos and not args.images:
         ap.error("give capture videos or --images")
@@ -152,7 +155,13 @@ def main():
             args.redo = "frames"
     dense = [x for d in args.dense or [] for x in ("--dense", d)]
     stage("frames", args, old, ["frames", *sources, "--out", images, "--fps", args.fps, "--width", width, *dense])
-    sfm_cmd = ["sfm", "--images", images, "--work", w / "sfm", "--mapper", args.mapper]
+    if not args.mapper:
+        from folders import video_folder
+        named = {video_folder(Path(p).stem) for p, _ in video_inputs(sources)} if not args.images else set()
+        floors = {f for f in named if f and f.startswith("floor")}
+        args.mapper = "storeys" if len(floors) >= 2 else "incremental"
+        log(f"Mapper: {args.mapper}")
+    sfm_cmd = ["sfm", "--images", images, "--work", w / "sfm", "--mapper", args.mapper, "--map-every", args.map_every]
     sfm_cmd += ["--frames-json", old]   # frames in floor/stairs folders follow the folder rule
     if args.check:
         sfm_cmd += ["--max-features", 4096]
