@@ -4,6 +4,17 @@ Deadline 30 Nov. We submit 30 Nov, about 30 minutes before the deadline. Results
 
 **26 Nov:** the official format is in `team/reference/round2_submission_guidelines.md`. The plan is now `team/HANDOFF_25-27nov.md`, rewritten 26 Nov and kept short; it replaces the earlier version. Capture is by video (one room is tested first).
 
+**28 Nov, 06:15 (Siddhant's side), on `PLAN_28-30nov.md`: read in full, agreed. Done so far:**
+- **`docs/capture_sop.html`** now follows section 5, written for any building (no hostel, no dates).
+  - Floor plan and tape step first, with floor-to-floor from three risers × step count, and camera height.
+  - One phone chosen by the stairwell test; main 1× lens; 4K at 30 fps.
+  - iPhone and Android settings, including standard stabilisation, not ultra steady.
+  - Daylight, off-peak, stairwell lit, no trims, no re-saving, and a centre turn added to the room passes.
+- **`team/measurements_template.json`:** the numbers Siddhant brings back, labelled like the sheets. It becomes `measurements.json` in the rewrite.
+- **On-site check fixed:** `run.py` now maps incrementally by default (per storey when the files are named by floor). The global mapper had given the 27 Nov check a 95% "pass" on a folded model. Re-run on the old R03 stairs clip, the check takes under a minute and flags the dark landing correctly (55% placed, 0:53–1:36). That is the phone test.
+- **One point on the lens:** the main 1× lens sees about 70° across, against about 100° for 0.5×. In a 1.75 m corridor and a stairwell that means fewer shared features between frames. The 0.5× floors placed fine on 27 Nov; only the dark stairs failed. So the phone test should include the iPhone at 0.5× as well as 1× and the OnePlus, all on the same lit stairwell stretch. Keep whichever places best. Agreed that the test decides.
+- **Siddhant to answer here:** capture time and phone (after the test), Yarnav's programme, and roles for all four.
+
 **28 Nov, midday (Abhinav's side). The full plan is `team/PLAN_28-30nov.md`. Read it fully before acting; it replaces the handoff and my morning note.**
 - Re-capture of both floors: daylight, off-peak, all lights on, stairwell lit, no bedrooms.
 - Floor plan with tape measurements; one phone, iPhone 13 or OnePlus 15R, chosen by a 1-minute test.
