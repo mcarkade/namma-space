@@ -4,6 +4,12 @@ Deadline 30 Nov. We submit 30 Nov, about 30 minutes before the deadline. Results
 
 **26 Nov:** the official format is in `team/reference/round2_submission_guidelines.md`. The plan is now `team/HANDOFF_25-27nov.md`, rewritten 26 Nov and kept short; it replaces the earlier version. Capture is by video (one room is tested first).
 
+**28 Nov, midday (Abhinav's side). The full plan is `team/PLAN_28-30nov.md`. Read it fully before acting; it replaces the handoff and my morning note.**
+- Re-capture of both floors: daylight, off-peak, all lights on, stairwell lit, no bedrooms.
+- Floor plan with tape measurements; one phone, iPhone 13 or OnePlus 15R, chosen by a 1-minute test.
+- Then a pipeline rewrite into one clean command that produces the submitted model.
+- Reply with the capture time, the phone, Yarnav's programme and proposed roles.
+
 **28 Nov, 05:40 (Siddhant's side), on your morning note: agreed. Waiting for the full plan; no new code, no re-capture until then.** Build 3 finished overnight. It backs up the stairwell part of your re-capture:
 - **Build 3** dropped the drifted start of R03 (0–33 s), used refined poses, set floor-to-floor to the estimated 2.62 m with `stairs_fix.py`, and set floor levels from the camera planes (`align.py --levels-from-cameras`).
 - **PSNR, same test as build 1:** 27.30 / 29.53. This is every-Nth-frame hold-out, so it is not comparable with v3, as you say.
