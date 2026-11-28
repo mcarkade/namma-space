@@ -7,7 +7,7 @@
   @page { size: A4; margin: 11mm 14mm 10mm 14mm; }
   :root { --ink:#1b2430; --muted:#5b6675; --rule:#c9ced6; --accent:#0f6e74; --soft:#eef3f4; }
   html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { margin:0; font-family:"Segoe UI", Arial, sans-serif; font-size:9.4pt; line-height:1.32; color:var(--ink); }
+  body { margin:0; font-family:"Segoe UI", Arial, sans-serif; font-size:9.3pt; line-height:1.31; color:var(--ink); }
   h1 { font-size:17pt; margin:0 0 1pt; font-weight:650; }
   h2 { font-size:11pt; margin:7pt 0 3pt; font-weight:650; color:var(--accent); border-bottom:0.8pt solid var(--rule); padding-bottom:1.5pt; }
   p { margin:0 0 4pt; }
@@ -16,75 +16,87 @@
   .sub { color:var(--muted); margin:0 0 5pt; }
   table { border-collapse:collapse; width:100%; margin:2pt 0 4pt; }
   td, th { border:0.6pt solid var(--rule); padding:2.2pt 6pt; vertical-align:top; text-align:left; }
-  td:first-child { width:20%; font-weight:600; background:var(--soft); }
+  td:first-child { width:19%; font-weight:600; background:var(--soft); }
   th { background:var(--soft); font-weight:600; }
-  code { font-family:Consolas, monospace; font-size:8.6pt; background:var(--soft); padding:0 2pt; }
+  code { font-family:Consolas, monospace; font-size:8.5pt; background:var(--soft); padding:0 2pt; }
   .key { background:var(--soft); border-left:3pt solid var(--accent); padding:4pt 8pt; margin:3pt 0 4pt; }
 </style>
 </head>
 <body>
-<h1>Capture procedure: video</h1>
-<p class="sub">Namma Space, team mcarkade. One iPhone films the building. A second phone films the capture being done; that footage is not used by the software. Two floors with six rooms take about ____ minutes of video and ____ minutes in total (measured on our capture). Every number below is fixed, so two people who follow it produce the same capture.</p>
+<h1>Capture procedure</h1>
+<p class="sub">How to film a building with one phone so the pipeline can rebuild it as a walkable 3D model. A second person films the capture being done, for documentation only. Every setting and distance below is fixed, so two people who follow this procedure produce the same capture.</p>
 
-<div class="key"><b>The rule behind all the others:</b> move slowly and smoothly, so each moment of video shows most of what the moment before showed. The software places every frame by matching it to its neighbours. A fast turn, a blur, or a view of a blank wall breaks that chain.</div>
+<div class="key"><b>The rule behind all the others:</b> move slowly and smoothly, in good light, so each moment of video shows most of what the moment before showed. The pipeline places every frame by matching it to its neighbours. A fast turn, a blurred frame, a dark area or a view filled by a blank wall breaks that chain.</div>
 
-<h2>1  Device and settings</h2>
+<h2>1  Before filming: floor plan and measurements (15–20 minutes)</h2>
+<p>You need a tape of at least 5 m, or a laser distance meter, plus one A4 sheet per floor and a pen.</p>
+<ol>
+  <li><b>Sketch</b> each floor from above: walls, corridors, rooms, doors, windows and stairs, roughly to proportion.</li>
+  <li><b>Measure in centimetres</b> and write each number on the sketch with a label (L1, L2, …):
+    <ul>
+      <li>every room: length and width, wall to wall, at about 1 m height;</li>
+      <li>every corridor: width at two points, and its length between two clear features such as door frames;</li>
+      <li>one door width per floor, frame edge to frame edge;</li>
+      <li><b>floor-to-floor height:</b> measure the height of three steps and average it, count every step between the two floors, and multiply;</li>
+      <li><b>camera height:</b> floor to lens, with the phone held exactly as it will be while filming (two hands, elbows against the body, chest height).</li>
+    </ul>
+    This gives at least ten lengths.</li>
+  <li><b>Photograph</b> each sheet from straight above, in good light, with the whole sheet in frame. The photos and the typed numbers go with the raw videos.</li>
+</ol>
+<p>The pipeline takes its scale from the camera height and the height between floors from the floor-to-floor measurement. Every other length is used only to check the model, so the reported error is independent of the scale.</p>
+
+<h2>2  Phone and settings</h2>
 <table>
-  <tr><td>Device</td><td>Any iPhone with an ultra-wide (0.5×) camera, iPhone 11 or later. Charged, Low Power Mode off, at least 20 GB free (4K 30 is about 350 MB a minute).</td></tr>
-  <tr><td>Settings › Camera</td><td>Record Video <b>4K at 30 fps</b>. <b>HDR Video off.</b> <b>Auto FPS / Auto Low Light FPS off</b> (otherwise the phone drops to 24 fps in dim light and blurs). Change nothing else, and change nothing during the capture.</td></tr>
-  <tr><td>Camera app</td><td>Video mode, <b>0.5×</b> lens, held <b>landscape</b> for every video. Action mode, Cinematic and filters off. <b>Never change lens or zoom</b>: the software treats all frames as one camera.</td></tr>
-  <tr><td>Exposure</td><td>At the start of every video, long-press on furniture or a mid-grey wall (not a window, lamp or white wall) until <b>AE/AF LOCK</b> shows, then start recording.</td></tr>
-  <tr><td>Measurements</td><td>With a tape or the iPhone Measure app: <b>camera height</b>, lens to floor with the phone held as for the whole capture (two hands, elbows against the body, chest height): ____ cm. <b>One door width</b>, frame to frame (room ____): ____ cm. The model's scale comes from the camera height; the door checks it.</td></tr>
+  <tr><td>Phone</td><td>One phone for every video: the pipeline solves a single camera. If there is a choice, film the same one-minute stretch of the darkest part (usually the stairs) on each phone, run the check (section 8) on both, and keep the one with fewer unplaced or blurred frames. Charged, at least 20 GB free (4K at 30 fps is about 350 MB a minute).</td></tr>
+  <tr><td>Lens</td><td>The <b>main 1× camera</b>, held <b>landscape</b>. Never change lens or zoom during the capture.</td></tr>
+  <tr><td>Video</td><td><b>4K at 30 fps.</b> HDR video, filters, beauty and AI enhancement <b>off</b>. iPhone: Settings › Camera › Record Video, and turn off Auto FPS / Auto Low Light FPS (otherwise it drops to 24 fps in dim light). Android: stabilisation on its standard setting, never "ultra steady", which crops and warps each frame.</td></tr>
+  <tr><td>Exposure</td><td>At the start of every video, press and hold on a mid-grey wall (not a window, lamp or white wall) until the exposure and focus lock indicator shows. Check it before you start recording.</td></tr>
 </table>
 
-<h2>2  Lighting and the space</h2>
+<h2>3  Light, people and the space</h2>
 <ul>
-  <li><b>All lights on</b> in every room, corridor and stairwell. Night is fine: dark windows do not overexpose. No area should be fully black or fully white on screen.</li>
-  <li><b>Doors between spaces open</b>, and nothing moved until the end. <b>Nobody in view</b>: if someone walks in, stop the walk and wait.</li>
-  <li><b>Mirrors:</b> cover large ones (a towel or paper over washroom mirrors), or film them only at an angle. Never point the camera straight at glass.</li>
+  <li><b>Daylight, with every light on</b> in every room, corridor and stairwell. Stairwells and lobbies are often the darkest areas: switch their lights on and check on the phone screen that the steps are clearly visible. No area may be black or burnt-out white on screen.</li>
+  <li><b>Off-peak hours.</b> If someone walks into view, stop where you are and wait until they have gone, then carry on.</li>
+  <li><b>Doors between filmed spaces open</b>, and nothing moved until the end. Private rooms are not filmed.</li>
+  <li><b>Mirrors and glass:</b> cover large mirrors, or film them only at an angle. Never point the camera straight at glass.</li>
 </ul>
 
-<h2>3  How to move</h2>
+<h2>4  How to move</h2>
 <ul>
-  <li>Walk at about <b>0.3 m/s</b> (one slow step a second). Turn no faster than <b>30° a second</b> (a quarter turn takes 3 seconds or more).</li>
+  <li>Walk at about <b>0.3 m/s</b> (one slow step a second). Turn no faster than <b>30° a second</b>: a quarter turn takes 3 seconds or more.</li>
   <li>Stay at least 0.8 m from what fills the view. A blank wall, door, window or the floor must never fill the screen.</li>
   <li><i>Level</i>: the horizon near the middle of the screen. <i>Tilted down</i>: about 30° down, so the floor fills the lower half.</li>
-  <li>One video per room, corridor or flight of stairs, without stopping the recording. A video that went wrong is filmed again in full; delete nothing until the files are copied.</li>
+  <li>One video per room, corridor or flight direction, without stopping the recording. <b>Never trim or edit a video.</b> If a take goes wrong, keep it and film a new one.</li>
 </ul>
 
-<h2>4  Rooms</h2>
+<h2>5  Rooms</h2>
 <table>
   <tr><th>Pass</th><th>Movement</th><th>Height and angle</th><th>Distance</th><th>Speed</th></tr>
-  <tr><td>a. Perimeter loop</td><td>Clockwise along the walls, facing the room centre</td><td>Chest (the measured height), level</td><td>About 0.8 m from the walls, as close as furniture allows</td><td>0.3 m/s</td></tr>
+  <tr><td>a. Perimeter loop</td><td>Clockwise along the walls, facing the room centre</td><td>Chest (the measured camera height), level</td><td>About 0.8 m from the walls</td><td>0.3 m/s</td></tr>
   <tr><td>b. Corners</td><td>At each corner, sweep about 90° from one wall to the next, then again tilted down</td><td>Chest, level, then tilted 30° down</td><td>About 1 m</td><td>About 4 s a sweep</td></tr>
   <tr><td>c. Low pass</td><td>Anticlockwise loop</td><td>Waist (about 0.8 m), tilted 30° down</td><td>About 1 m</td><td>0.3 m/s</td></tr>
+  <tr><td>d. Centre turn</td><td>Stand in the middle and turn a full circle</td><td>Chest, level</td><td>Room centre</td><td>12 s or more for the circle</td></tr>
 </table>
-<p>Every corner is seen from at least three positions (passes a, b and c), and every wall from two heights. Keep the low pass the shortest of the three: the software takes the scale from the usual camera height, so most frames must be at chest height. End each video by walking about 3 s through the doorway into the next space; the next video starts there.</p>
+<p>Every corner is seen from at least three positions, and every wall from two heights. Keep the low pass the shortest: most frames must be at the measured camera height. End each video by walking about 3 s through the doorway into the next space; the next video starts there.</p>
 
-<h2>5  Corridors and stairs</h2>
+<h2>6  Corridors and stairs</h2>
 <table>
-  <tr><td>Corridors</td><td>One video, starting where the stairs meet the corridor: walk to one end, turn slowly, walk the full length to the other end, turn slowly, and walk back to the next space you will film. At each open door, slow down and look into it; closed doors need no turn. Long corridors with identical doors: let the camera pass over anything that tells places apart (a notice board, a number plate).</td></tr>
-  <tr><td>Stairs</td><td><b>One video for each direction.</b> Up: start 2 m before the bottom step, one step a second, looking ahead with a slight downward tilt; at each landing turn slowly; stop 2 m past the top step. Down is a separate video, filmed later, the same way. The software gives the first half of a stairs video to the floor it starts on and the second half to the floor it ends on, so never film up and down in one take. The stairs are the only thing that joins two floors in the model.</td></tr>
+  <tr><td>Corridors</td><td>One video, starting where the stairs meet the corridor: walk to one end, turn slowly about 1.5 m before the end wall, walk the full length to the other end, turn, and walk back to the next space you will film. Slow down at each open door and look into it. Let the camera pass over anything that tells similar places apart (a notice board, a door number).</td></tr>
+  <tr><td>Stairs</td><td><b>One video for each direction.</b> Up: start 2 m before the bottom step, one step a second, looking ahead with a slight downward tilt; turn slowly at each landing; stop 2 m past the top step. Down is a separate video, filmed later, the same way. The stairs are the only thing that joins two floors in the model, so they must be lit and never rushed.</td></tr>
 </table>
 
-<h2>6  Order and file names</h2>
+<h2>7  Order and file names</h2>
 <ol>
-  <li>On each floor: the corridor, then every open space off it (common room, rooms, washroom), then the stairs to the next floor. Each video starts where the last one stopped. In our hostel the open spaces are one corridor and one common room per floor, so the capture is six videos.</li>
-  <li>Number the files in filming order. The software reads the floor from the name: <code>GF</code>, <code>FF</code> (then <code>SF</code>, <code>TF</code>), and <code>Stairs_&lt;from&gt;-&lt;to&gt;</code>.</li>
+  <li>On each floor: the corridor, then each room off it, then the stairs to the next floor. Each video starts where the last one stopped.</li>
+  <li>Number the files in filming order and name them by floor and space, keeping the phone's own file type (<code>.MOV</code> or <code>.mp4</code>): <code>R01_GF_Corridor.MOV</code>, <code>R02_GF_CommonRoom.MOV</code>, <code>R03_Stairs_GF-FF.MOV</code>, <code>R04_FF_Corridor.MOV</code>, … <code>R06_Stairs_FF-GF.MOV</code>. The pipeline reads the floor from <code>GF</code>, <code>FF</code>, <code>SF</code>, <code>TF</code> and the stairs from <code>Stairs_&lt;from&gt;-&lt;to&gt;</code>. Renaming does not change the video; never convert or re-save it.</li>
 </ol>
-<p><code>R01_GF_Corridor.mp4 R02_GF_Common.mp4 R03_Stairs_GF-FF.mp4 R04_FF_Corridor.mp4 R05_FF_Common.mp4 R06_Stairs_FF-GF.mp4</code></p>
 
-<h2>7  Second phone</h2>
-<p>Someone films the person capturing, from behind or beside, about 2 minutes in total: the settings screen and the AE/AF lock, part of a perimeter loop, one corner sweep, the low pass, and the stairs. These clips go in the walkthrough video, not in the raw capture.</p>
-
-<h2>8  After the capture</h2>
+<h2>8  Second phone, copying, and the on-site check</h2>
 <ol>
-  <li>Copy the <b>original</b> files by cable or AirDrop with "All Photos Data" on. Never use WhatsApp, Google Photos or a shared link: they compress.</li>
-  <li>Rename without re-encoding, keeping the <code>.MOV</code> originals: <code>ffmpeg -i IMG_4412.MOV -map 0 -c copy R01_GF_Corridor.mp4</code>. Check with <code>ffprobe</code> that the codec and frame count are unchanged.</li>
-  <li>Write one row per file in <code>capture_log.csv</code>: <code>file, room, floor, device, resolution_fps, exposure_focus_locked, lighting, capture_date, duration, original_phone_filename, notes</code>.</li>
-  <li>Run <code>python pipeline/run.py VIDEO_FOLDER --id site --check --fps ____</code>. <b>GOOD</b>: done. Otherwise it names the video and the stretch that did not fit or is blurred: film that video again.</li>
-  <li>No floor plan is used; the map in the viewer comes from the model.</li>
+  <li><b>Second phone:</b> someone films the person capturing, about 2 minutes in total: the settings and the exposure lock, part of a perimeter loop, one corner sweep, the stairs, and the tape measurements. This footage documents the procedure and is not used in reconstruction.</li>
+  <li><b>Copy the original files</b> by cable (iPhone: AirDrop with "All Photos Data" on, or Settings › Photos › Transfer to Mac or PC › Keep Originals). Never use messaging apps, cloud photo apps or shared links: they compress.</li>
+  <li><b>Log every file</b> in <code>capture_log.csv</code>, one row each: <code>file, room, floor, device, resolution_fps, exposure_focus_locked, lighting, capture_date, duration, original_phone_filename, notes</code>, plus one row per floor-plan photo.</li>
+  <li><b>Check before leaving:</b> <code>python pipeline/run.py VIDEO_FOLDER --id site --check</code>. It lists any stretch that could not be placed or is blurred. Film that video again before leaving the site.</li>
 </ol>
-<p class="sub">Our capture: ____ videos, ____ minutes, ____ frames used, ____% placed (filled in after the capture).</p>
 </body>
 </html>
