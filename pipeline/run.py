@@ -57,7 +57,51 @@ def spans(names, by_name):
     return out + [cur] if cur else out
 
 
-def check_report(work):
+def shape_report(work, folders, floor_to_floor):
+    """Placed is not the same as right: a dark stairwell can be placed at the wrong height. Each stairs
+    video must start and end at the camera height of the floors it joins, next to that floor's own
+    frames, and the floors must be as far apart as measured. Returns the number of problems."""
+    import numpy as np
+    import pycolmap
+    from folders import parse
+    rec = pycolmap.Reconstruction(work / "sfm" / "scene" / "sparse")
+    centre = {im.name: im.projection_center() for im in rec.images.values() if im.has_pose}
+    plane, floor_xz = {}, {}
+    for folder, names in folders.items():
+        kind = parse(folder)
+        pts = np.array([centre[n] for n in names if n in centre])
+        if kind[0] == "floor" and len(pts):
+            plane[kind[1]] = float(np.median(pts[:, 1]))
+            floor_xz[kind[1]] = pts[:, [0, 2]]
+    problems = 0
+    for folder, names in folders.items():
+        kind = parse(folder)
+        if kind[0] != "stairs" or kind[1] not in plane or kind[2] not in plane:
+            continue
+        placed = [n for n in sorted(names) if n in centre]
+        for end, floor, part in (("start", kind[1], placed[:8]), ("end", kind[2], placed[-8:])):
+            if not part:
+                continue
+            p = np.median(np.array([centre[n] for n in part]), axis=0)
+            dy = p[1] - plane[floor]
+            dxz = float(np.min(np.linalg.norm(floor_xz[floor] - p[[0, 2]], axis=1)))
+            bad = abs(dy) > 0.3 or dxz > 1.5
+            print(f"{'!' if bad else ' '} {folder} {end}: {dy:+.2f} m from floor{floor}'s camera height, "
+                  f"{dxz:.1f} m from its nearest frame" + (". Film this stairs video again, lit and slow." if bad else ""))
+            problems += bad
+    if floor_to_floor and len(plane) >= 2:
+        k = sorted(plane)
+        for a, b in zip(k, k[1:]):
+            got = plane[b] - plane[a]
+            bad = abs(got / floor_to_floor - 1) > 0.10
+            print(f"{'!' if bad else ' '} floor{a} to floor{b}: {got:.2f} m in the model against {floor_to_floor:.2f} m "
+                  f"measured ({100 * (got / floor_to_floor - 1):+.0f}%)"
+                  + (". The stairs are not tied down: film both stairs videos again, lit." if bad else ""))
+            problems += bad
+    return problems
+
+
+def check_report(work, floor_to_floor=None):
     frames = read_json(work / "frames.json")
     sfm = read_json(work / "sfm" / "sfm_report.json")
     by_name = {f["name"]: f for f in frames["frames"]}
@@ -107,6 +151,8 @@ def check_report(work):
     for clip, a, b in frames["blurry_spans"]:
         print(f"! {where(clip, a, b)}: blurry. Retake steadier.")
         problems += 1
+    if folders and (work / "sfm" / "scene" / "alignment.json").exists():
+        problems += shape_report(work, folders, floor_to_floor)
     ok = sfm["registered_fraction"] >= 0.95 and sfm["models"] == 1
     print("RESULT:", "GOOD - safe to leave." if ok and not problems else "RE-FILM the parts listed above.")
     print("===============================================\n")
@@ -132,8 +178,11 @@ def main():
     ap.add_argument("--mapper", choices=("global", "incremental", "storeys"),
                     help="COLMAP mapper: 'storeys' for videos named by floor (incremental per storey, joined on "
                          "the stairs), 'incremental' otherwise. The global mapper folds straight corridor walks.")
-    ap.add_argument("--map-every", type=int, default=2, help="with --mapper storeys: map every Nth frame (default 2)")
+    ap.add_argument("--map-every", type=int, help="with incremental mapping: map every Nth frame, then place the "
+                                                   "rest (default 2, and 4 for --check)")
+    ap.add_argument("--floor-to-floor", type=float, help="measured height between floors (m); --check compares the model with it")
     args = ap.parse_args()
+    args.map_every = args.map_every or (4 if args.check else 2)
     if not args.videos and not args.images:
         ap.error("give capture videos or --images")
     args.ran = False
@@ -173,7 +222,11 @@ def main():
         sfm_cmd += ["--train-every", max(1, round(args.fps / TRAIN_FPS))]
     stage("sfm", args, w / "sfm" / "sfm_report.json", sfm_cmd)
     if args.check:
-        check_report(w)
+        if args.mapper == "storeys":   # metres and floor levels, for the shape checks
+            stage("align", args, w / "sfm" / "scene" / "alignment.json",
+                  ["align", "--scene", w / "sfm" / "scene", "--camera-height", args.camera_height,
+                   "--frames-json", old, "--levels-from-cameras"])
+        check_report(w, args.floor_to_floor)
         return
 
     scene = w / "sfm" / "scene"
