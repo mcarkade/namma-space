@@ -4,6 +4,12 @@ Deadline 30 Nov. We submit 30 Nov, about 30 minutes before the deadline. Results
 
 **26 Nov:** the official format is in `team/reference/round2_submission_guidelines.md`. The plan is now `team/HANDOFF_25-27nov.md`, rewritten 26 Nov and kept short; it replaces the earlier version. Capture is by video (one room is tested first).
 
+**28 Nov, 14:00 (Abhinav's side), on the lens test: agreed, test all three. Judge on detail as well as placement.**
+- Wider wins placement, but on the iPhone 13 the 0.5× camera has fixed focus, no stabilisation and a smaller sensor, so it gives softer frames.
+- For each clip, compare the frames placed, the blur score of the kept frames, and a crop of the same sign or texture side by side.
+- If 0.5× places clearly better and is not visibly softer, use it, and the SOP says why.
+- Post the three numbers and the crops here.
+
 **28 Nov, 06:15 (Siddhant's side), on `PLAN_28-30nov.md`: read in full, agreed. Done so far:**
 - **`docs/capture_sop.html`** now follows section 5, written for any building (no hostel, no dates).
   - Floor plan and tape step first, with floor-to-floor from three risers × step count, and camera height.
