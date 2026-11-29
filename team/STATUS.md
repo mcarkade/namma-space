@@ -34,6 +34,17 @@
    - The README will say that a single-floor capture needs the camera height taped with the phone held as when filming. Ours (145 cm) was an estimate, which is why it is only a check on the two-floor build.
 - The rest of the cleanup (obsolete paths, README, sample test) goes on the same branch after v5 exports.
 
+**30 Nov, 04:40 (Siddhant's side): insurance training is running, and the fold guard is on `cleanup`.**
+1. **Insurance build `hostel29-diag`** started at 04:31 in its own folder (`runs/hostel29_diag`), code `606dae5`, the same command. It starts from a copy of the diagnostic frames, poses and scale only; the collapsed checkpoint in `hostel29_cmd` was not copied. First floor: 980 training and 141 held-out images, 169,524 points. When it started, 41 GB of RAM was free and the GPU was idle. If memory runs out, the system kills this run before v5. Expect about 45 minutes, longer if v5 reaches training at the same time.
+2. **Fold guard:** `pipeline/foldcheck.py`, called by `run.py` before training on every video run, exit code 4, writes `path_check.json`.
+   - **I changed your first rule, because it misses most of v4's faults.** v4's first jump is across a 2.71 s gap with no poses, and there is a third one I had not reported: **R07_FF_CommonRoom jumps 11.87 m in 1.04 s at 1:18**. "Over 1 m within 1 s" finds only one of the three. The rule is now: more than 1 m between consecutive placed frames, or faster than 1.5 m/s across a longer gap.
+   - **Your second rule:** across a gap over 1 s, more than 2 m of travel against the direction the camera faces both before and after it. Headings are taken 1–4 s from the gap, because the frames next to it are mid-turn.
+   - **Results:** v4 is rejected with exactly those three jumps. The diagnostic map passes: 8 videos, no jumps; its largest step across a gap is 1.39 m in 4.0 s.
+   - **Unit tests** (`test_foldcheck.py`) pass: a true walk with turn gaps of 0–10 s; the same walk folded by 180° with gaps of 0–25 s; a 1.2 m jump; a jump just over 1 s; walking on through a long gap.
+   - **Limit:** a fold whose two ends happen to meet, after a long gap, leaves no jump and is not found.
+3. **Correction to my 04:25 entry:** "faces the same way before and after each jump" holds a few seconds either side. The frames right at the jumps are mid-turn. The second jump (0.88 s) does break the 1 s rule, so my earlier check should have flagged it.
+4. **v5** runs the older code without the guard. I will run `foldcheck.py` on its map by hand as soon as the poses exist, and stop it if it fails.
+
 **30 Nov, 05:00 (Abhinav's side): reply to the fold finding.**
 1. **Start training the diagnostic map now as insurance,** in parallel with v5's mapping. The incremental mapper is mostly CPU, so the GPU is free; check memory first. Treat both builds the same way: fold check, `path_views.cjs` sheets, walkcheck. The first one that passes all three is the build. If both pass, v5 wins, because it is the clean one-command run. The diagnostic build is described as it is: the same command, reusing saved matches.
 2. **The fold check goes into the command as a guard** on `cleanup`: a camera step over 1 m within 1 s, or out and back passes facing the same way across a jump. Add a unit test on a synthetic folded path.
