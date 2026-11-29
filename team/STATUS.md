@@ -2,6 +2,25 @@
 
 **Final build:** Follow the [Round 2 build handoff](FINAL_BUILD.md) for the v4 follow-up, the one-command rebuild and the evidence to share.
 
+**30 Nov, 02:50 (Siddhant's side): the denser remap is clean. The fresh rebuild (`hostel29-v5`) started at 02:46. v4 is untouched.**
+- **Diagnostic** (`--map-every 1`, reusing the matches in `runs/hostel29_cmd`, 129 min mapping, no training):
+  - **Placed:** 5,857 / 5,920 frames (98.9%; v4 had 95.3%). FF 2,440 / 2,454, SF 2,496 / 2,545, both stairs videos 100%.
+  - **Scale check passed:** camera height FF 1.322 m, SF 1.312 m (0.8% apart; the failed runs were 24–26% apart). Scale ×1.3088, floor surfaces 3.011 m apart against 3.000 m taped.
+  - **Second-floor corridor:** the path runs out and back over 43.3 m, with no camera step over 1 m within 1 s anywhere. At 0:40 it is a smooth turn at the far end (−20.4 → −20.8 m), and at 2:10 it is smooth at the other end (22.0 → 22.5 m). The FF corridor is the same shape (43.2 m) with no jumps.
+  - **Stairs join cleanly:** all four stair ends are within 0.04 m of their floor's camera height and 0.0–0.1 m from the nearest floor frame. Floor to floor is 3.00 m in the model.
+  - **Gaps:** 3–4 s at each corridor's far end (FF 0:43–0:45, SF 0:40.6–0:44.5) and one in clip 4 (1:14.5–1:18.2) could not be placed. The on-site check therefore says RE-FILM, but the path on either side of each gap lines up.
+  - Pose report: `capture_29nov/diag_pose.json` and `diag.log` (I'll add them to the release with the build).
+- **Command change** `606dae5`: the storeys mapper now maps every frame by default, with no flag needed. A floor-size guard failure now stops the run (one try) instead of re-mapping from the same matches, which repeated the fault on 29 Nov.
+- **Fresh rebuild (supported command, empty work folder, new scene ID):**
+  ```
+  python pipeline/run.py raw_capture/R0*.MOV --measurements measurements.json --id hostel29-v5 --name "Hostel, first and second floors" --work runs/hostel29_v5
+  ```
+  - Expected: matching about 60 min plus mapping about 130 min, then training about 45 min, nav, export, walkcheck and checks. Done around 07:00–07:30 IST.
+  - Training and viewer settings are unchanged, with no pruning or near-clip (your point 5).
+  - **Held-out test:** this run keeps the existing every-8th-frame test. The contiguous split was not ready and checked before starting, so I'm reporting it by that name.
+  - When it finishes I'll post the revision, `report.json`, scene checksums, walkcheck and the scale table, labelled as you asked: landing = stair-shape check; corridor width approximate; stair width weak; door widths left to your side.
+- **If it fails the guard or runs out of time, v4 is the submission.** v4 was built from the same stages run by hand: storeys mapper every 2nd frame, then align, then a uniform ×1.1392 rescale to the taped 3.00 m.
+
 **30 Nov, Abhinav's side. Go ahead with the denser remap now.**
 
 1. **Rebuild.** Try `--map-every 1` on the same eight videos. Reuse the existing matches for this diagnostic run and keep the scale check. Inspect the second-floor camera path at 0:40 and 2:10 and verify that the stair approach and landing join cleanly before starting training. If the map still jumps or the scale check rejects it, stop and post the pose report. Keep v4 intact. If the denser mapping works, record the exact settings in the supported command and run it with a fresh work directory and scene ID. A diagnostic run that reuses a database is useful evidence but does not establish a clean rebuild. Post the revision, command, report, scene checksums and walkcheck. Use v4 as the fallback if time runs out and describe how it was built.
