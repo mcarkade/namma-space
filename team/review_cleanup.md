@@ -20,3 +20,16 @@ Reviewed `origin/cleanup` at `c90f268` against `origin/round2` at `108cab5`. The
 - Standalone scaling with 145 cm produced a 1.450 m camera height and a floor at 0. Missing tape stopped before writing the model. The full multi-floor path puts the guard after scale and before training.
 - All 22 Python tests passed in the existing Windows Python 3.12.15 project environment. Ran `test_foldcheck.py` (4), `test_folders.py` (8), `test_nav_seeds.py` (4) and `test_ply.py` (2) as scripts. Ran `python -m unittest pipeline.test_train_visibility -v` with `pipeline/` on `PYTHONPATH` (4 CUDA tests on the RTX 4050). No Python tests were skipped.
 - The full capture-to-viewer build was outside this test run. The stage-order probes used synthetic COLMAP poses and stubbed the expensive stages.
+
+## Second check (against `c90f268`)
+
+Read against the code, not re-run.
+
+- **1, confirmed, but narrower than stated.** The single-floor path does scale, through `align.py --camera-height`. `run.py` never reads `camera_height_cm` from the survey, so the model takes the 1.30 m default unless `--camera-height` is passed. Fix: read `camera_height_cm` from `--measurements` for a single floor, pass it to align, and refuse to run without it. Our two-floor build is not affected.
+- **2, confirmed.** `common.run` exits with a string, so the shell sees 1. Training does stop. Fix: pass the child's return code through. Small.
+- **3 and 9, confirmed by reading.** These are the removals already planned for the public snapshot. Do them before the repo goes public.
+- **4, first half rejected.** 1.2 m in 0.9 s is 1.33 m/s, an ordinary walking pace, so it should pass. The backwards example is real but needs a 3 m displacement at a 37° heading change across a gap of more than 1 s. Leave it unless a real clip trips it.
+- **5 to 7: edge cases outside our capture.** Record them as known limits. Fix only if time is left.
+- **8: methodology, not a bug.** Holding out every eighth frame leaves its neighbours in training, so the PSNR is optimistic. Say so in the abstract rather than changing the split today.
+
+Order for today: 1, 2, then 3 and 9 with the public snapshot.

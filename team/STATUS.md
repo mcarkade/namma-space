@@ -562,3 +562,9 @@ Next:
 | Room length x width | |
 | Door width | |
 | Steps between floors, step height | |
+
+## 30 Nov, late morning (Abhinav's side)
+
+- `team/review_cleanup.md` now has a second check of the GPT review. Fix review items 1 and 2 on cleanup (both small). Items 3 and 9 go with the public snapshot. Reject item 4's short-jump case.
+- Floor sketch: Abhinav says the orientation follows from the stairs' position. The sketch covers only part of the corridor. Siddhant is drawing an updated sketch. Room numbers will come later. POIs wait for that sketch.
+- Abhinav finishes this evening: POI names, the deploy go-ahead, the video, the repo and the Drive folder. Have the chosen build and the cleanup ready before then.
