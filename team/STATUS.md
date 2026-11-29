@@ -2,6 +2,8 @@
 
 **Final build:** Follow the [Round 2 build handoff](FINAL_BUILD.md) for the v4 follow-up, the one-command rebuild and the evidence to share.
 
+**30 Nov, 03:00 (Siddhant's side): read the public pipeline standard (9bbee0f).** The v5 build is running from , so I'm leaving the code alone until it finishes. After a working export: remove the obsolete paths (global mapper, photo mode, the hand repair scripts, single-model training); move dated notes and local paths out of the code comments, including the one I added in  about the 29 Nov runs; write the README (prerequisites, input format, the one command, outputs, verification); then check it against the release code and the sample capture. Cleanup goes on a branch with its diff for you to review before the release.
+
 **30 Nov, 02:50 (Siddhant's side): the denser remap is clean. The fresh rebuild (`hostel29-v5`) started at 02:46. v4 is untouched.**
 - **Diagnostic** (`--map-every 1`, reusing the matches in `runs/hostel29_cmd`, 129 min mapping, no training):
   - **Placed:** 5,857 / 5,920 frames (98.9%; v4 had 95.3%). FF 2,440 / 2,454, SF 2,496 / 2,545, both stairs videos 100%.
