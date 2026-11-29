@@ -115,6 +115,16 @@ body:has(.screen:not([hidden])) :is(#mini, #hint, #floor-flash, #wayfinding-tool
 }
 .wayfinding-actions button:disabled { opacity: 0.45; cursor: default; }
 .wayfinding-actions kbd { margin-right: 0; }
+
+/* ---------- other published places ---------- */
+.scene-list { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px; }
+.scene-list a {
+  padding: 6px 11px; color: var(--text); text-decoration: none; background: #1b2435;
+  border: 1px solid rgba(138, 180, 255, 0.28); border-radius: 9px;
+}
+.scene-list a:hover { background: #283a56; }
+.scene-list a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.scene-list a[aria-current="page"] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
 #wayfinding-tools {
   position: absolute; top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left));
   pointer-events: auto;

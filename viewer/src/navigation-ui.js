@@ -5,6 +5,16 @@ export function metres(distance) {
   return distance < 10 ? `${distance.toFixed(1)} m` : `${Math.round(distance)} m`;
 }
 
+/** The viewer URL for a scene opened with directions to one place; other query parameters are dropped. */
+export function placeLink(href, sceneId, poiId) {
+  const url = new URL(href);
+  url.search = '';
+  url.hash = '';
+  url.searchParams.set('scene', sceneId);
+  url.searchParams.set('poi', poiId);
+  return url.toString();
+}
+
 const newId = () => globalThis.crypto?.randomUUID?.() ?? `poi-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 export class NavigationUi {
@@ -29,6 +39,7 @@ export class NavigationUi {
     for (const [id, jump] of [['search-route', false], ['search-jump', true], ['poi-route', false], ['poi-jump', true]]) {
       $(id).addEventListener('click', () => this.go(this.mode === 'info' ? this.poi : this.results[this.selected]?.poi, jump));
     }
+    $('poi-link').addEventListener('click', () => this.copyLink(this.poi));
     this.query.addEventListener('input', () => this.renderSearch());
     this.query.addEventListener('keydown', (e) => {
       if (e.isComposing || !this.results.length) return;
@@ -122,7 +133,22 @@ export class NavigationUi {
     const floor = this.wayfinding.floorName(poi.floor);
     this.show('info', poi.name);
     $('place-meta').textContent = `${poi.category} · ${floor} · ${distance}`;
+    const shareable = this.store.isPublished(poi.id);
+    $('poi-link').disabled = !shareable;
+    $('poi-link').title = shareable ? '' : 'Only published places can be shared. Export and publish pois.json first.';
     $('poi-route').focus();
+  }
+
+  /** Copy a link that opens this scene with directions to the place. */
+  async copyLink(poi) {
+    if (!poi) return;
+    const url = placeLink(location.href, this.store.sceneId, poi.id);
+    try {
+      await navigator.clipboard.writeText(url);
+      this.status('Link copied. It opens this place with directions from the entrance.');
+    } catch {
+      this.status(`Copy this link: ${url}`);
+    }
   }
 
   renderSearch() {

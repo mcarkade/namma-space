@@ -73,6 +73,7 @@
           <div><span class="keys"><kbd>Esc</kbd></span><span>to pause</span></div>
         </div>
         <p class="touch-note">Touch: left thumb moves, right thumb looks.</p>
+        <nav id="scene-list" class="scene-list" aria-label="Places" hidden></nav>
       </div>
     </section>
 
@@ -89,6 +90,7 @@
           <label for="sens">Mouse sensitivity <output id="sens-out">1.0×</output></label>
           <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1" />
         </div>
+        <nav id="pause-scene-list" class="scene-list" aria-label="Places" hidden></nav>
       </div>
     </section>
 
@@ -130,6 +132,7 @@
         <div class="wayfinding-actions">
           <button id="poi-route" type="button">Directions</button>
           <button id="poi-jump" type="button">Go there</button>
+          <button id="poi-link" type="button">Copy link</button>
         </div>
       </section>
       <section id="place-edit" hidden>

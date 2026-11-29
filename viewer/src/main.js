@@ -7,7 +7,7 @@ import { Minimap } from './minimap.js';
 import { FrameStats } from './stats.js';
 import { PRESETS, ORDER, detectPreset, describeGpu, pixelRatio } from './quality.js';
 import { loadSettings, saveSettings } from './settings.js';
-import { ViewerError, resolveSceneId, loadManifest, loadNav, fetchBytes } from './scene.js';
+import { ViewerError, resolveSceneId, loadSceneList, loadManifest, loadNav, fetchBytes } from './scene.js';
 import { $, showScreen, setLoading, showError, toast, flashFloor, mb } from './ui.js';
 import { PoiStore } from './pois.js';
 import { NavigationUi } from './navigation-ui.js';
@@ -38,6 +38,7 @@ let lastLevel = null;
 let framesRendered = 0;
 let tour = null;
 let tourAt = 0; // index into tour.points, fractional
+let linkedPlace = null; // ?poi=<id>: directions to it start when the visitor enters
 
 boot().catch(fatal);
 window.addEventListener('unhandledrejection', (e) => state === 'loading' && fatal(e.reason));
@@ -61,6 +62,7 @@ async function boot() {
 
   const id = await resolveSceneId(params);
   manifest = await loadManifest(id);
+  loadSceneList().then((list) => showSceneList(list, id));
   const poisRequest = fetch(`${manifest.base}/pois.json`)
     .then((r) => r.ok ? r.json() : [])
     .then((data) => Array.isArray(data) ? data : [])
@@ -122,8 +124,31 @@ async function boot() {
   // Storey meshes: wait (up to 10 s) until each has its splats, so a swap on the stairs never shows an empty scene.
   for (let i = 0; i < 600 && meshes.some((m) => !m.numSplats); i++) await waitFrames(1);
   state = 'menu';
-  setLoading({ text: 'Ready to explore', fraction: 1, ready: true });
+  const wanted = params.get('poi');
+  linkedPlace = wanted ? wayfinding?.placed.find((p) => p.id === wanted) ?? null : null;
+  const ready = !wanted ? 'Ready to explore'
+    : linkedPlace ? `Ready. Directions to ${linkedPlace.name} start when you enter.`
+      : 'Ready to explore. The linked place is not in this scene.';
+  setLoading({ text: ready, fraction: 1, ready: true });
   if (DEBUG) exposeDebug();
+}
+
+/** Links to the other published scenes on the start and pause screens; hidden with only one. */
+function showSceneList(list, current) {
+  if (list.length < 2) return;
+  for (const nav of [$('scene-list'), $('pause-scene-list')]) {
+    const label = document.createElement('span');
+    label.className = 'muted';
+    label.textContent = 'Places';
+    nav.replaceChildren(label, ...list.map(({ id, name }) => {
+      const link = document.createElement('a');
+      link.href = `?scene=${encodeURIComponent(id)}`;
+      link.textContent = name;
+      if (id === current) link.setAttribute('aria-current', 'page');
+      return link;
+    }));
+    nav.hidden = false;
+  }
 }
 
 function createRenderer() {
@@ -340,6 +365,10 @@ async function enterPlay() {
   $('hud').hidden = false;
   $('touch').hidden = !IS_TOUCH;
   last = performance.now();
+  if (linkedPlace) {
+    wayfinding.directions(linkedPlace);
+    linkedPlace = null;
+  }
   if (IS_TOUCH) return;
   if (NO_LOCK) return void (input.dragLook = true);
   if (document.pointerLockElement === renderer.domElement) return;

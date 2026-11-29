@@ -13,6 +13,7 @@ function validPoi(value) {
 
 export class PoiStore {
   constructor(sceneId, shipped, storage = () => globalThis.localStorage) {
+    this.sceneId = sceneId;
     this.key = `namma-space:pois:${sceneId}`;
     this.shipped = new Map(shipped.filter(validPoi).map((p) => [p.id, p]));
     this.edits = new Map();
@@ -27,6 +28,11 @@ export class PoiStore {
     } catch {
       // Local editing is still available for this visit.
     }
+  }
+
+  /** A place others can open by link: it is in the published pois.json, not only in this browser. */
+  isPublished(id) {
+    return this.shipped.has(id) && this.edits.get(id) !== null;
   }
 
   list() {

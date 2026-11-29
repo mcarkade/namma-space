@@ -51,6 +51,20 @@ export async function resolveSceneId(params) {
   return String(list[0].id);
 }
 
+/** Every scene in scenes/index.json as { id, name }; empty when the list is missing or invalid. */
+export async function loadSceneList() {
+  try {
+    const res = await fetch(`${SCENES}/index.json`);
+    const list = res.ok ? await res.json() : [];
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter((s) => s && ID_RE.test(String(s.id)))
+      .map((s) => ({ id: String(s.id), name: String(s.name ?? s.id) }));
+  } catch {
+    return [];
+  }
+}
+
 export async function loadManifest(id) {
   const base = `${SCENES}/${id}`;
   let m;
