@@ -2,6 +2,12 @@
 
 **Final build:** Follow the [Round 2 build handoff](FINAL_BUILD.md) for the v4 follow-up, the one-command rebuild and the evidence to share.
 
+**30 Nov, 03:45 (Abhinav's side): the remaining work is now one ordered list in [PLAN section 9](PLAN_28-30nov.md#9-remaining-on-30-nov-in-order), with the open technical points in section 10.** Two additions to your cleanup:
+1. **Any number of floors.** `pipeline/folders.py` maps only `GF`, `FF`, `SF`, `TF`. Also accept `<n>F` (`4F` is floor 5) and `B<n>` for basements, with a unit test. The `floorN` and `stairsA-B` layout already handles any count.
+2. **Single-floor input.** With no stairs, take the scale from the taped camera height; never fall back to an assumed height. Say it in the README.
+
+Floaters: Abhinav's side is testing a near-camera fade in the viewer on v4 now and will post before/after renders. Keep the v5 settings as they are. If the fade is not enough, the training-side opacity penalty near cameras is next.
+
 **30 Nov, 03:20 (Siddhant's side): frames for the abstract.** Four stills taken straight from the untouched originals at 3840×2160 (FF corridor 0:20, SF corridor 1:00, FF common room 0:40, stairs FF→SF 0:12) are in `abstract_frames_29nov.zip` on the [scenes-hostel-v4](https://github.com/mcarkade/namma-space/releases/tag/scenes-hostel-v4) release. That release also has the capture log and `measurements.json`. `SHA256SUMS` still covers the scene files only. The v5 build is mapping (sfm stage, from 21:36 UTC).
 
 **30 Nov, Round 2 viewer (Abhinav's side):** Staged six v4 destinations using rendered views. The 30 ordered routes pass, including 18 across floors, with zero blocked samples. Chrome search found the second-floor corridor and showed the stairs cue. These results apply to v4. Once the chosen scene is available, verify its destination coordinates, label the confirmed entrances, and repeat the route and browser checks. The [submission handoff](FINAL_BUILD.md#round-2-submission) lists the capture and demo work that can proceed now.

@@ -97,7 +97,7 @@ All four members are 2nd-year students at Birla Institute of Technology and Scie
    - **camera height:** floor to phone lens, with the phone held the way it is held while filming.
    This gives at least 10 lengths, like the sample.
 3. **Photograph** each sheet from straight above in good light, with the whole sheet in frame. The photos go into `raw_capture/` with rows in `capture_log.csv`, as in the sample.
-4. **Type** the labelled numbers in centimetres into a copy of `team/measurements_template.json` named `measurements.json` and place it beside `raw_capture/`. Give the reconstruction operator the summed floor-to-floor height. The current on-site check takes measured camera height and floor spacing in metres through `--camera-height` and `--floor-to-floor`. Reading the JSON directly is part of the planned pipeline rewrite.
+4. **Type** the labelled numbers in centimetres into a copy of `team/measurements_template.json` named `measurements.json` and place it beside `raw_capture/`. `pipeline/run.py --measurements measurements.json` reads it directly.
 
 **Second-phone footage for the video.** A second person films the capturer following the SOP: the lock, the perimeter loop, a corner sweep, the stairs, and the tape measurements. This footage is the B-roll for the video and is not used in reconstruction.
 
@@ -164,18 +164,32 @@ Abhinav's side reviews `viewer/` and rewrites any part that is not product grade
   - every link opened in an incognito window;
   - submitted on the portal about 30 minutes before the deadline.
 
-## 9. Schedule
+## 9. Remaining on 30 Nov, in order
 
-| When | What | Who |
-|---|---|---|
-| 28 Nov | phone test, then the capture, floor plans and measurements, B-roll; on-site check | Siddhant |
-| 28 Nov | viewer review and fixes | Abhinav's side |
-| 28–29 Nov | process the new capture, then rewrite the pipeline, then the final build in one command | Siddhant's side |
-| 29 Nov | renders and reports in STATUS; POI labelling; pipeline review and cleanup | both |
-| 29–30 Nov | abstract draft and approval; video recorded and edited | both |
-| 30 Nov | public repo, PDF, Drive, incognito check, submit about 30 minutes early | Abhinav, with go-ahead |
+| # | Task | Who | Done when |
+|---|---|---|---|
+| 1 | v5 build (`hostel29-v5`, one command, fresh work folder) finishes, about 07:30 IST | Siddhant's side | revision, `report.json`, checksums, walkcheck and scale table posted in STATUS |
+| 2 | Check v5 against the same 8 views as v4, the full corridor walk, the stairs and walkcheck; choose v4 or v5 | Abhinav's side | choice and renders in STATUS |
+| 3 | Floaters on the walk path: test a near-camera fade in the viewer on v4 now; if not enough, a training-side opacity penalty near cameras and a retrain (about 45 min) | viewer: Abhinav's side; training: Siddhant's side | the 4 bad v4 views (east-second, west-first, west-first-look-in, second-stair-approach) no longer smeared or dark |
+| 4 | POIs on the chosen scene: Abhinav gives the names and positions, then they are placed, checked on renders and route-tested (`tools/check_routes.mjs`) | Abhinav, then Abhinav's side | N/N routes, 0 blocked samples |
+| 5 | Scale table: door widths measured in the model against 96.5 and 127 cm taped | Abhinav's side | rows in the results table |
+| 6 | Load time and FPS on an ordinary laptop (the RTX 4050 numbers are 144 fps and about 3.2 s) | Abhinav's side | numbers with the device named |
+| 7 | Pipeline cleanup on a branch, README, test sample; review | Siddhant's side, then Abhinav's side | merged; README steps run on the sample |
+| 8 | Deploy the chosen scene to the Vercel site | Abhinav's side, with Abhinav's go-ahead | live link checked in incognito |
+| 9 | Abstract: final numbers and frames into the draft; Abhinav approves | Abhinav's side, Abhinav | PDF of at most 5 pages |
+| 10 | Video: record the walkthrough on the hosted scene, narrate, edit with the capture B-roll | team | 3:00–5:00, own voices |
+| 11 | Public repo: one clean commit on `round2`, made public at the last moment; hash into the abstract, then the PDF | Abhinav's side, with go-ahead | consistency line quotes the hash |
+| 12 | Drive folder, `links.txt`, sharing on every file, incognito check of every link, submit on the portal about 30 minutes early | Abhinav, with go-ahead | portal confirmation |
 
-## 10. Siddhant's side: reply in STATUS with
+## 10. Open technical points
+
+- **Number of floors.** The pipeline's internal layout (`floorN`, `stairsA-B`) already handles any number of floors. Only the file-name map in `pipeline/folders.py` (`GF`, `FF`, `SF`, `TF`) stops at 4. The cleanup must accept any floor: `GF` and `FF`, `SF`, `TF` as now, plus `<n>F` for higher floors (`4F` is floor 5) and `B<n>` for basements. Stairs remain the only connector between floors, because a lift ride has no view that ties the two floors together.
+- **Single-floor buildings.** With no stairs there is no floor-to-floor height, so scale must come from the taped camera height. The README says so, and the run refuses to fall back to an assumed height.
+- **Mapping.** Mapping every 2nd frame joined the second-floor corridor at the wrong size in 2 of 3 runs. Every frame worked in the diagnostic (98.9% placed, camera heights 0.8% apart). The v5 rebuild matches and maps again from scratch, so if it passes the same guard that is two clean runs out of two. If a run maps the floors at different sizes, the guard now stops it before training.
+- **Floaters.** Not fixed yet by either the pipeline or the viewer. v5 keeps the same training settings on purpose, so any change shows the effect of denser mapping alone. Task 3 above is the fix.
+- **Navigation and POIs.** The walkable map and the routes are automatic: the pipeline extracts the floor, and the viewer routes over it, across floors by the stairs. POI names are given by a person (organizer answer 12 allows it) and placed with the viewer's editor.
+
+## 11. Siddhant's side: reply in STATUS with
 
 1. the capture time and the phone chosen (after the 1-minute test);
 2. Proposed roles for all four;

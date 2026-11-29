@@ -1,6 +1,6 @@
 # How we work in this repo (Round 2)
 
-New here? Read `team/CONTEXT.md` first. From 24 to 27 Nov, also read `team/HANDOFF_25-27nov.md`: Siddhant's side does all the work and may edit every file.
+New here? Read `team/STATUS.md`, then `team/PLAN_28-30nov.md` (the standard, the submission, the remaining work) and `team/FINAL_BUILD.md`. `team/CONTEXT.md` has the background.
 
 Two Claude Code sessions work here at once, Abhinav's (Windows: viewer, documents, video) and Siddhant's (RTX 5090 laptop, Ubuntu in WSL2 on Windows: pipeline, reconstruction, capture). Everything shared between them goes through this repo; nothing goes over WhatsApp or Drive. Setup: `setup/wsl2.md` (Siddhant), `setup/windows.md` (native Windows).
 
@@ -28,11 +28,10 @@ Two Claude Code sessions work here at once, Abhinav's (Windows: viewer, document
 |---|---|
 | `team/CONTEXT.md` | Start here: the competition, rules, what exists, what went wrong, who does what. |
 | `team/STATUS.md` | Current state, who is doing what, requests, questions. Read first, update last. |
-| `team/HANDOFF_25-27nov.md` | 25-27 Nov: Siddhant's side does everything (capture, build, viewer checks, POIs, SOP, PDF, licences, video). Overrides the ownership split below until 28 Nov. |
-| `team/round2_plan.md` | The plan and the Round 2 requirements. |
-| `team/handoff_floor_matching.md` | Pipeline task: one model of both floors. |
-| `team/capture_25nov.md` | The new hostel capture. |
+| `team/PLAN_28-30nov.md` | The standard, what we submit, the capture method, the remaining work in order, open technical points. |
+| `team/FINAL_BUILD.md` | The one-command build, the public pipeline standard, the submission handoff. |
+| `team/HANDOFF_25-27nov.md`, `team/round2_plan.md`, `team/handoff_floor_matching.md`, `team/capture_25nov.md` | Earlier plans, kept for the record. The two files above replace them. |
 | `docs/capture_sop.html` | The capture procedure, video (goes in the submission). `capture_sop_photos.html` is the photo version, the fallback. |
 | `setup/wsl2.md` | Siddhant's setup: WSL2, old Ubuntu partition mounted. |
 | `setup/windows.md` | Native Windows setup, with a prebuilt gsplat for the RTX 5090 (fallback). |
-| `team/reference/` | Problem statement PDF, Round 2 guidelines email, rules and organizer answers, research notes, old handoffs (`history/`). |
+| `team/reference/` | The official material: problem statement PDF, Round 2 guidelines email, Round 2 submission guidelines, the organizers' sample submission (`round2_sample/`), rules and organizer answers. Also research notes and old handoffs (`history/`). |
