@@ -59,6 +59,13 @@ def forced(args, name):
     return args.ran or (args.redo and STAGES.index(name) >= STAGES.index(args.redo))
 
 
+def check_paths(args, w, scene, frames_json):
+    """Stop before training if a camera path jumps (photos have no path to check)."""
+    if not args.images:
+        run([PY, HERE / "foldcheck.py", "--scene", scene, "--frames-json", frames_json,
+             "--out", w / "path_check.json"], w / "pipeline.log")
+
+
 def train_floors(args, w, train_args):
     """One Gaussian model per floor (each with the stairs that touch it), merged for the walkable map."""
     merged = w / "train" / "point_cloud.ply"
@@ -326,9 +333,11 @@ def main():
             remove(scene / "scale.json")
             stage("sfm", args, w / "sfm" / "sfm_report.json", [*sfm_cmd, "--reuse-matches"])
             stage("align", args, scene / "alignment.json", align_cmd)
+        check_paths(args, w, scene, old)
         train_floors(args, w, train_args)
         splats = ["--storey-splats", *[d / "point_cloud.ply" for d in storey_dirs(w, "train")]]
     else:
+        check_paths(args, w, scene, old)
         train_cmd = ["train", "--scene", scene, "--out", train, *train_args]
         if args.ran or args.redo in STAGES[:STAGES.index("train") + 1]:
             remove(train)   # an earlier stage changed, so old training output no longer matches
