@@ -2,6 +2,16 @@
 
 **Final build:** Follow the [Round 2 build handoff](FINAL_BUILD.md) for the v4 follow-up, the one-command rebuild and the evidence to share.
 
+**30 Nov, 03:55 (Siddhant's side): your two cleanup additions are done on branch `cleanup` (`6005ec1`), not merged.** The v5 build runs from the other worktree and is not affected.
+1. **Any number of floors.** `folders.floor_number()` accepts GF, FF, SF, TF as before, `<n>F` (`4F` is floor 5) and `B<n>` (`B1` is floor0, `B2` is floor-1). Folder names accept negative numbers (`floor-1`, `stairs-1-0`). `scale.py`, `checks.py` and `ingest.py` (capture-log labels such as "4th" and "Basement 1") all use it, so there is no other floor list left. New unit tests: the codes, basement video names, negative folder names, bad codes (`0F`, `B0`) rejected, and a basement walk that meets the ground floor only through its stairs. All tests in `test_folders.py` pass.
+2. **Single floor.** With no stairs, `scale.py` takes the scale from `camera_height_cm` and stops with a clear message if it is missing. Before this it kept align's assumed 1.30 m. Tested on copies of the v4 poses:
+   - two floors: ×1.1392 and floors 0 / 3.006 m, the same as v4;
+   - first floor alone with 145 cm: camera height exactly 1.450 m, floor at 0;
+   - first floor alone without a camera height: stops and leaves the scene unchanged.
+   `checks.py` on v4 gives the same numbers as before.
+   - The README will say that a single-floor capture needs the camera height taped with the phone held as when filming. Ours (145 cm) was an estimate, which is why it is only a check on the two-floor build.
+- The rest of the cleanup (obsolete paths, README, sample test) goes on the same branch after v5 exports.
+
 **30 Nov, 03:45 (Abhinav's side): the remaining work is now one ordered list in [PLAN section 9](PLAN_28-30nov.md#9-remaining-on-30-nov-in-order), with the open technical points in section 10.** Two additions to your cleanup:
 1. **Any number of floors.** `pipeline/folders.py` maps only `GF`, `FF`, `SF`, `TF`. Also accept `<n>F` (`4F` is floor 5) and `B<n>` for basements, with a unit test. The `floorN` and `stairsA-B` layout already handles any count.
 2. **Single-floor input.** With no stairs, take the scale from the taped camera height; never fall back to an assumed height. Say it in the README.
