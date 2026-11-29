@@ -2,6 +2,12 @@
 
 The 29 November capture covers the first and second floors, with a corridor and a common room on each floor. [Hostel v4](https://github.com/mcarkade/namma-space/releases/tag/scenes-hostel-v4) used all eight original videos. Full-resolution reconstruction placed 5,643 of 5,920 frames. Per-floor training finished, and the scripted walker reached both floors after a uniform scale adjustment using the taped 3.00 m floor spacing. Keep this release, inputs and checkpoints as a baseline.
 
+## Public pipeline
+
+The pipeline and its entry script must work with other captures that follow the documented input format. Supply capture paths, floor names and measured dimensions through arguments or the measurements file. The public README must give a new user the prerequisites, input format, one build command, expected outputs and verification steps. Check those instructions against the release code and the sample capture.
+
+Keep public code and documentation focused on current behavior. Remove obsolete build paths after the clean run works. Keep teammate handoffs, local machine paths, dated experiment notes and one-off scene repairs out of the public release.
+
 ## Siddhant's side
 
 1. Inspect the first-floor corridor source frames, camera poses and renders against one another. The median held-out PSNR was 17.2 dB, with a blank first render and smearing along the clip. Check registration, blur and exposure before deciding whether a targeted recapture is needed. Inspect both second-floor unreachable patches near the stair top. Check whether each patch is a real obstruction, a false surface or a gap in the map. Save views that show the fault and the fix.
