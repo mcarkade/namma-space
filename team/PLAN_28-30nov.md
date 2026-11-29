@@ -175,11 +175,22 @@ Abhinav's side reviews `viewer/` and rewrites any part that is not product grade
 | 5 | Scale table: door widths measured in the model against 96.5 and 127 cm taped | Abhinav's side | rows in the results table |
 | 6 | Load time and FPS on an ordinary laptop (the RTX 4050 numbers are 144 fps and about 3.2 s) | Abhinav's side | numbers with the device named |
 | 7 | Pipeline cleanup on a branch, README, test sample; review | Siddhant's side, then Abhinav's side | merged; README steps run on the sample |
-| 8 | Deploy the chosen scene to the Vercel site | Abhinav's side, with Abhinav's go-ahead | live link checked in incognito |
+| 8 | Deploy the chosen scene to the Vercel site from a clean build whose `scenes/` holds only that scene. The live site still serves the Dr Johnson house (Deep Blending) as its default scene; it must be gone, including old deployments that contain it | Abhinav's side, with Abhinav's go-ahead | live link checked in incognito; `scenes/drjohnson/` returns 404 |
 | 9 | Abstract: final numbers and frames into the draft; Abhinav approves | Abhinav's side, Abhinav | PDF of at most 5 pages |
-| 10 | Video: record the walkthrough on the hosted scene, narrate, edit with the capture B-roll | team | 3:00–5:00, own voices |
+| 10 | Video: Abhinav records the walkthrough on the hosted scene and the narration; Abhinav's side edits it with the capture B-roll to Abhinav's instructions | Abhinav, then Abhinav's side | 3:00–5:00, own voices |
 | 11 | Public repo: one clean commit on `round2`, made public at the last moment; hash into the abstract, then the PDF | Abhinav's side, with go-ahead | consistency line quotes the hash |
 | 12 | Drive folder, `links.txt`, sharing on every file, incognito check of every link, submit on the portal about 30 minutes early | Abhinav, with go-ahead | portal confirmation |
+
+**Needed from Abhinav, in order:**
+1. **After the scene is chosen:** POI names and where each one is. That means room numbers per floor in order from the stairs, with the side of the corridor; washrooms; water coolers; fire extinguishers and exits; notice boards.
+2. **Go-ahead to deploy** the chosen scene, which also removes the Dr Johnson scene from the live site.
+3. **The exact deadline time** on the portal.
+4. **Roles** for all four members on page 1, or approval of Siddhant's proposal.
+5. **An ordinary laptop** (integrated graphics), for the load time and FPS. Open the live site with `?debug=1` and read the overlay.
+6. **Abstract approval,** page by page.
+7. **Video:** the screen recording of the walkthrough on the live site, the narration in your own voice, and the B-roll clips. Then the edit instructions.
+8. **Go-ahead for the public repo:** a new repo with one clean commit. Name it, or approve the proposed name.
+9. **Drive:** create `TM-2B1D2B59B4C_mcarkade`, upload the original phone files (Siddhant has them), set sharing on the folder and every file, and submit the link on the portal.
 
 ## 10. Open technical points
 
