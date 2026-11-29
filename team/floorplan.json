@@ -1,8 +1,9 @@
 {
   "about": "The captured corridor, read from team/floorplan_1xx.png and team/floorplan_2xx.png (Siddhant's sketches). One side of a rectangular loop corridor, wall and sharp turn at both ends; the sketches cover everything captured. Lists run from end_a (top of the sketch) to end_b (bottom). Side A is the left of the sketch, side B the right. door: closed (locked) or open. Positions come from the chosen build; this file has none.",
-  "to_confirm": [
-    "1xx is the lower captured floor and 2xx the upper (manifest floors 0 and 1). Assumed, not stated.",
-    "Which model end is end_a. Side A is not symmetric: 5 rooms before the common room at end_a, 3 after it. The common room's open door is its end_b door, roughly opposite the stairs' end_b side. Check on renders."
+  "confirmed": [
+    "1xx is the lower captured floor and 2xx the upper (manifest floors 0 and 1).",
+    "The sketches are a true top view, not mirrored: standing at the top of the stairs facing the common room, end_b is to your left and end_a to your right.",
+    "VK is the hostel's room-number prefix; door signs read VK <number>."
   ],
   "legend": {"red": "closed door", "blue": "open door", "green": "water cooler inside the washroom, at the corridor-end corner"},
   "floors": [

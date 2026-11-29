@@ -171,7 +171,7 @@ POI candidates per floor:
 - Washrooms have a water cooler inside, at the corridor-end corner.
 - 20 POIs per floor, 40 in all. Placement rules are in `floorplan.json`.
 
-Still to confirm on renders of the chosen build: 1xx is the lower floor (assumed), and which model end is the sketch's top. Side A is asymmetric (5 rooms, common room, 3 rooms), so the common room fixes the orientation.
+Confirmed by Abhinav: 1xx is the lower floor. The sketch is a true top view: at the top of the stairs facing the common room, the sketch's bottom end is to the left and its top end to the right.
 
 ## 8. Abstract, video, repo, Drive
 
