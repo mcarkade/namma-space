@@ -10,6 +10,8 @@ too high and the model too small. The taped height between floors does not have 
      A uniform scale keeps the stairs in proportion; nothing is stretched.
   3. Each floor surface is the densest band of points 0.9-1.9 m under that floor's cameras. The model is
      shifted so the lowest floor is at y = 0, and the camera height is the plane-to-surface distance.
+  4. The camera heights of all floors must agree within 10%. If they do not, the floors were mapped at
+     different sizes; the scene is left unchanged and the script exits with code 3.
 
 The measurements file also names the floors (floor_names, keyed GF, FF, SF, TF as in the video names).
 Rewrites <scene>/sparse in place, updates alignment.json and writes scale.json.
@@ -18,6 +20,7 @@ Rewrites <scene>/sparse in place, updates alignment.json and writes scale.json.
         --measurements capture/measurements.json
 """
 import argparse
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -29,6 +32,8 @@ from folders import VIDEO_FLOORS, parse
 
 UNDER = (0.9, 1.9)   # m under the lens where the floor of a hand-held phone can be
 BIN = 0.02
+MAX_HEIGHT_SPREAD = 0.10   # camera heights of the floors may differ by this fraction
+FLOORS_DISAGREE = 3        # exit code: run.py maps again from the same matches
 
 
 def taped_spacing(meas):
@@ -89,11 +94,18 @@ def main():
     surface = {f: floor_surface(points, cams(f)) for f in floors}
     base = surface[floors[0]]
     rec.transform(pycolmap.Sim3d(1.0, pycolmap.Rotation3d(np.eye(3)), np.array([0.0, -base, 0.0])))
-    rec.write(args.scene / "sparse")
 
     plane = {f: float(np.median(cams(f)[:, 1])) for f in floors}
     level = {f: surface[f] - base for f in floors}
     cam_h = {f: plane[f] - level[f] for f in floors}
+    spread = max(cam_h.values()) / min(cam_h.values())
+    if spread > 1 + MAX_HEIGHT_SPREAD:
+        # The phone is held the same way on every floor. Camera heights that disagree mean the mapper
+        # joined floors reconstructed at different sizes (or bent one), so the model is not usable.
+        log("Camera height per floor: " + ", ".join(f"{names[f]} {h:.3f} m" for f, h in cam_h.items())
+            + f". They differ by {100 * (spread - 1):.0f}%: the floors were reconstructed at different sizes.")
+        sys.exit(FLOORS_DISAGREE)
+    rec.write(args.scene / "sparse")
     checks = [{"what": f"{names[a]} to {names[b]}, floor surfaces", "taped_m": round(spacing[(a, b)], 3),
                "model_m": round(level[b] - level[a], 3)} for a, b in pairs]
     if meas.get("camera_height_cm"):

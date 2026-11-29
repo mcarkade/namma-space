@@ -36,6 +36,7 @@ PY = sys.executable
 HERE = Path(__file__).resolve().parent
 STAGES = ["frames", "sfm", "align", "scale", "train", "nav", "export"]
 MINUTES = {}   # stage -> minutes, for report.json
+MAP_TRIES = 3   # camera-pose mapping attempts when the floors come out at different sizes
 TRAIN_FPS = 3.0   # frames per second of video kept for training; poses use more so neighbours overlap
 
 
@@ -309,8 +310,19 @@ def main():
     if args.mapper == "storeys":
         if not args.measurements:
             ap.error("a capture filmed floor by floor needs --measurements (taped floor-to-floor and floor names)")
-        stage("scale", args, scene / "scale.json",
-              ["scale", "--scene", scene, "--frames-json", old, "--measurements", args.measurements.resolve()])
+        scale_cmd = ["scale", "--scene", scene, "--frames-json", old, "--measurements", args.measurements.resolve()]
+        for attempt in range(1, MAP_TRIES + 1):
+            try:
+                stage("scale", args, scene / "scale.json", scale_cmd)
+                break
+            except SystemExit as e:
+                if attempt == MAP_TRIES or "exit code 3" not in str(e):
+                    raise
+            # Incremental mapping is not repeatable: the same matches can join the floors differently.
+            log(f"Mapping attempt {attempt} joined the floors at different sizes; mapping again from the same matches")
+            remove(scene / "scale.json")
+            stage("sfm", args, w / "sfm" / "sfm_report.json", [*sfm_cmd, "--reuse-matches"])
+            stage("align", args, scene / "alignment.json", align_cmd)
         train_floors(args, w, train_args)
         splats = ["--storey-splats", *[d / "point_cloud.ply" for d in storey_dirs(w, "train")]]
     else:
