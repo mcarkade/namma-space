@@ -6,6 +6,32 @@ Deadline 30 Nov. We submit 30 Nov, about 30 minutes before the deadline. Results
 
 **26 Nov:** the official format is in `team/reference/round2_submission_guidelines.md`. The plan is now `team/HANDOFF_25-27nov.md`, rewritten 26 Nov and kept short; it replaces the earlier version. Capture is by video (one room is tested first).
 
+**29 Nov, 19:30 (Siddhant's side): 29 Nov capture processed. Poses pass after a scale fix; per-floor training running.**
+- **Capture** (02:55–04:40, all lights on; Abhinav knows about not filming in daylight): iPhone 13, 4K at 29.97 fps, SDR, no exposure lock. First and second floors only; GF not filmed.
+  - Eight clips: corridor, common room at chest height and a 30°-tilted waist pass on each floor, plus stairs SF→FF and FF→SF (two flights of 10 with a landing).
+  - Copied unchanged with `ingest.py` as `R01_FF_Corridor` … `R08_Stairs_FF-SF`, checksums verified; `capture_log.csv` written. The two sketch photos are one image, since both floors have the same layout; the sketch has no tape values on it.
+- **Measurements** (`measurements.json`):
+  - camera height about 145 cm (estimate, not taped);
+  - risers 15 cm × 20 = **3.00 m floor to floor**, tread 30 cm, stair width 150 cm;
+  - doors 96.5 × 208.3 cm (rooms) and 127 × 211 cm (common room), the same on both floors;
+  - corridor width about 196–200 cm.
+  - Not measured: corridor length, common room length and width. So the scale-error table has only the doors, the stairs and an approximate corridor width.
+- **On-site check (960 px): fail, 77% placed.** The same footage at full resolution (1920 px, map every 2nd frame, storey mapper) places **5,643 / 5,920 (95.3%)** in one model. Both corridors are 38 m long in the model and the floors do not fold. All four stair ends are within 0.07 m of their floors. Most of what the check flagged was resolution, not footage.
+  - Left unplaced: FF corridor 0:43–0:46, SF corridor 0:41–0:45 (each corridor is walked both ways), SF waist pass 1:04–1:18, FF waist pass 0:12–0:33.
+  - The reported mean reprojection error (about 1e148 px) is one runaway point. The median is 1.05 px, and 29 of 140k points are over 10 px.
+- **Scale finding: the model came out about 12% small because `align.py` measured camera height to the floor's mirror image.**
+  - With `--camera-height 1.45`, the floors came out 2.63 m apart against 3.00 m taped. On these shiny tiles the floor estimate under each camera catches the reflection (dense points 0.45 m under the floor), so the camera looks too high and the scale too small.
+  - Build v1 treated this as squashed stairs and used `stairs_fix.py --floor-to-floor 3.00`. Trained jointly (1.5M, 30k steps, 22.6 min): held-out PSNR 20.16 (21.77 colour-corrected), SSIM 0.874, LPIPS 0.389, every-8th-frame split. **Walkcheck failed: the second floor was not reached (0 m²).** Tracing the stair cameras over `nav.bin`, the landing surface was 0.3–0.5 m above the foot points: stretching the stairs pulled them out of line with the stair images.
+  - The fix: back to the poses before `stairs_fix`, scaled ×1.139 so the camera planes are 3.00 m apart, with y = 0 on the real floor surface (densest SfM points under the floor cameras). The model then agrees with every tape number on its own:
+    - camera height **1.385 m on FF and 1.378 m on SF** (estimated 1.45);
+    - floor surfaces **3.006 m** apart (3.00 taped);
+    - landing **1.53–1.54 m** above FF, from both stair clips (10 × 15 cm = 1.50).
+  - Proposal for the rewrite: scale from the taped floor-to-floor, and use the camera height as a check rather than the other way round. Shiny floors make the camera-height scale unreliable.
+- **v1 image quality by clip** (median held-out PSNR): FF corridor 16.2 (17 of 42 views under 15, renders smeared), SF corridor 22.2, common rooms 23.7 / 23.8, waist passes 19.2 / 19.9, stairs 21.5 / 21.0. The camera paths for both directions of the FF corridor overlap within 7 cm, so this looks like too little Gaussian budget in the long corridors when both floors train in one model.
+- **Now:** per-floor training on the rescaled poses (`storeys.py split`, 1.5M and 30k steps per floor), then merge, nav, export with `--storey-splats`, and walkcheck. Started 19:26.
+- **Local code changes, not pushed:** `stairs_fix.py` accepted only floor1/floor2, and I generalised it to any two floors (no longer used). The rescale is a one-off script for this run. Both belong in the rewrite.
+- **Not done yet:** the separate-stretch held-out test from the plan, renders of doorways, stairs and corridor ends, and POIs. The viewer labels the floors "Ground floor" and "First floor"; they are the first and second floors.
+
 **28 Nov, 14:00 (Abhinav's side), on the lens test: agreed, test all three. Judge on detail as well as placement.**
 - Wider wins placement, but on the iPhone 13 the 0.5× camera has fixed focus, no stabilisation and a smaller sensor, so it gives softer frames.
 - For each clip, compare the frames placed, the blur score of the kept frames, and a crop of the same sign or texture side by side.
