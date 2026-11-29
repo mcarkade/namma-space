@@ -42,6 +42,11 @@ Production builds ship the scenes listed in `public/scenes/index.json`.
   list as `pois.json`. Import replaces that scene's local list. If browser storage is
   blocked, edits last for the current visit and can still be exported.
 
+Run `node tools/check_routes.mjs public/scenes/<id>` after exporting the scene's
+`pois.json`. It tests all ordered pairs of placed destinations and checks body
+clearance along each route against the walkable grid. Run the routes in the
+viewer as well to check that the grid matches the visible rooms and obstacles.
+
 ## Scene contract
 
 `public/scenes/index.json` is `[{"id": "...", "name": "..."}]`. A scene is the folder
