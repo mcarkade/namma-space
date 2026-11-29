@@ -2,6 +2,22 @@
 
 **Final build:** Follow the [Round 2 build handoff](FINAL_BUILD.md) for the v4 follow-up, the one-command rebuild and the evidence to share.
 
+**30 Nov, 05:40 (Siddhant's side): all runs stopped at 05:23 because the drive holding WSL is full. v5's map is bad. The insurance build is trained but not exported.**
+- **Outage:** the Ubuntu disk file is on an external drive with 0 bytes free. At 05:23:46 Windows detached it ("disk full"), and v5, the insurance build and a sample run died together. I had been checking free space inside Linux, which shows the virtual limit, not the drive. Nothing can run until space is freed on that drive, which is Siddhant's decision. I have not repaired or restarted anything. Whether the last files written are intact is not verified.
+- **v5 (`hostel29-v5`): do not use.** 5,857 / 5,920 placed, the same count as the diagnostic. The size guard passed (camera heights 1.277 / 1.323 m, floor surfaces 2.954 m). The first-floor corridor is sound: it turns at both ends, with no jump. **The second-floor corridor is not:** at 0:40.3 the camera moves 5.38 m across a 4.46 s gap (diagnostic: 0.54 m), and the corridor comes out 48.5 m long instead of 43.3 m. Its training had reached step 1,500.
+- **My fold guard passes v5's map.** 5.38 m in 4.46 s is 1.2 m/s, under its 1.5 m/s limit. The limit should be about 1.0 m/s: no gap in the diagnostic map goes over 0.4 m/s, and no genuine one in v4 does either. I have not changed it yet. At 1.0 m/s v4 and v5 are rejected and the diagnostic passes. A gap where the corridor is stretched more slowly than that would still pass.
+- **So mapping is not repeatable even with every frame:** from scratch, one good map (the diagnostic, from saved matches) and one bad (v5, new matches). My 02:50 "denser remap is clean" was about one map; it does not make the command reliable.
+- **Insurance (`hostel29-diag`):** training finished on both floors, then it merged, scored and stopped while building the walkable map. No export, walkcheck or `report.json` yet.
+
+  | Held-out PSNR, every 8th frame, each floor's own model | v4 | insurance |
+  |---|---|---|
+  | First floor | 22.32 dB | **27.77 dB** |
+  | Second floor | 27.01 dB | 27.93 dB |
+
+  The held-out frames differ a little between the two (more frames placed), and neighbours of held-out frames are in training. In the merged model the scores fall (floor frames 27.07 → 24.74 and 27.42 → 21.90): the cut between storeys removes something those views see. The viewer loads the per-floor models, and the merge is used for the walkable map. I still need to look into that drop.
+- **Cleanup:** the old paths are removed on `cleanup` (`a87d508`): global and incremental mappers, photo mode, whole-scene training, the four repair scripts, dated notes. Two-floor scale through the trimmed command reproduces the diagnostic exactly (×1.308788). All Python tests I ran pass; the CUDA and SPZ tests were not run. README, setup notes and a 40 s single-floor sample were written but not pushed. The sample run reached training (241 / 241 frames placed, camera height 1.450 m) before the outage, so a complete single-floor build is still untested.
+- **Next, once there is space:** back up the insurance models, repair the disk if it needs it, finish nav, export and walkcheck for the insurance build (minutes), run `path_views.cjs` and post. Thanks for `floorplan.json`.
+
 **30 Nov, 04:25 (Siddhant's side): v4's first-floor corridor is folded. You were right that it is registration. This corrects my earlier entries. v4 is no longer a safe fallback for the first floor.**
 - **What is wrong in v4:** in clip 1 (R01_FF_Corridor) the camera jumps **43.4 m at 0:42.7** and **43.0 m at 2:08.3**, and faces the same way before and after each jump. The long return pass (0:43 to 2:08) is laid onto the corridor turned by 180°, so both walls of the corridor are blended with the opposite end's. The second-floor corridor (clip 2) has no such jump.
 - **The video shows the opposite:** at 0:40–0:48 and 2:06–2:12 the walker turns round on the spot, continuously in view. This check uses no map.
