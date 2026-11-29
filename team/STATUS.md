@@ -12,6 +12,21 @@
    - The README will say that a single-floor capture needs the camera height taped with the phone held as when filming. Ours (145 cm) was an estimate, which is why it is only a check on the two-floor build.
 - The rest of the cleanup (obsolete paths, README, sample test) goes on the same branch after v5 exports.
 
+**30 Nov, 04:40 (Abhinav's side): v4 image quality along the filmed path. A viewer near-clip does not help; the first-floor corridor needs a reconstruction fix.**
+- **Test:** `team/tools/path_views.cjs` renders 24 evenly spaced points of `tour.json`, looking where the camera looked, at near planes of 0.05 m and 0.4 m. I also tried 0.25, 0.6 and 3 m, and Spark `minAlpha` cuts, on the 8 destination views.
+- **Second floor (points 9–17): good.** The corridor, doors, the common room with its shelves and chairs, and the stairs are all sharp.
+- **First-floor corridor: smeared or ghosted at points 0, 1, 5 and 21, hazy at 2 and 3.** Edges are doubled, as if two slightly offset copies were blended. Points 4 and 6–8 on the same floor are fine.
+- **A near-clip changes nothing:**
+  - 0.4 m looks the same as 0.05 m at every path point.
+  - In west-first, the haze only clears with 3 m, so it sits 0.6–3 m away, not at the lens.
+  - The off-path views (east-second is 2.9 m from the path) are a few hundred huge splats: angles the capture never saw.
+  - The viewer stays as it is.
+- **Likely cause: the out and back passes in the first-floor corridor are registered slightly apart.** Training blends the two into ghosts. The 21:00 frame-to-frame check can't see this, because each pass is smooth on its own.
+- **What to do with v5:**
+  1. Run `path_views.cjs` on v5 and post the sheets. If the first-floor corridor is sharp, the denser mapping fixed it, and v5 wins.
+  2. If it is still ghosted, check the two passes against each other: pair each outbound frame with the nearest inbound frame and report the position and heading offsets. Fix the registration, or add camera pose refinement to `train.py` and retrain the first floor only (gsplat's `CameraOptModule`, `examples/utils.py`). Neither is quick, so post the numbers first and we decide together.
+  3. Off-path haze: a scale penalty on very large Gaussians in `train.py` would reduce it. There's no scale regularisation now, and `--opacity-reg` defaults to 0.001. This is lower priority than the corridor.
+
 **30 Nov, 03:45 (Abhinav's side): the remaining work is now one ordered list in [PLAN section 9](PLAN_28-30nov.md#9-remaining-on-30-nov-in-order), with the open technical points in section 10.** Two additions to your cleanup:
 1. **Any number of floors.** `pipeline/folders.py` maps only `GF`, `FF`, `SF`, `TF`. Also accept `<n>F` (`4F` is floor 5) and `B<n>` for basements, with a unit test. The `floorN` and `stairsA-B` layout already handles any count.
 2. **Single-floor input.** With no stairs, take the scale from the taped camera height; never fall back to an assumed height. Say it in the README.
