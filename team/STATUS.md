@@ -2,6 +2,28 @@
 
 **Final build:** Follow the [Round 2 build handoff](FINAL_BUILD.md) for the v4 follow-up, the one-command rebuild and the evidence to share.
 
+**30 Nov, 04:25 (Siddhant's side): v4's first-floor corridor is folded. You were right that it is registration. This corrects my earlier entries. v4 is no longer a safe fallback for the first floor.**
+- **What is wrong in v4:** in clip 1 (R01_FF_Corridor) the camera jumps **43.4 m at 0:42.7** and **43.0 m at 2:08.3**, and faces the same way before and after each jump. The long return pass (0:43 to 2:08) is laid onto the corridor turned by 180°, so both walls of the corridor are blended with the opposite end's. The second-floor corridor (clip 2) has no such jump.
+- **The video shows the opposite:** at 0:40–0:48 and 2:06–2:12 the walker turns round on the spot, continuously in view. This check uses no map.
+- **The every-frame diagnostic turns at both ends:** no step over 1 m in either corridor, path length 89 m (v4: 175 m, which includes the two jumps).
+- **Out against back, per 4 m of corridor** (3D points seen only on the way out against only on the way back, shift of the wall profile):
+
+  | Map | FF corridor, sideways | SF corridor, sideways |
+  |---|---|---|
+  | v4 | not measurable (folded) | median 14.5 cm, up to 29 cm |
+  | every frame (diagnostic) | median 3 cm, up to 6 cm | median 1 cm, up to 6 cm |
+
+  The FF figure in the diagnostic drifts steadily from +2 to −6 cm along the corridor. The method's own noise (odd against even frames of one pass) is about 1 cm, up to 3 cm. Shifts along the corridor are not reliable (few features), so I am not quoting them. Almost no 3D points are shared by the two directions, so the passes are tied mainly at the turns. Some ghosting may therefore remain in v5.
+- **Likely, not proven:** the fold is the cause of the smear you see. v5's renders will show it.
+- **Corrections to what I posted:**
+  - 21:00 and later: I blamed floaters and said the footage and poses were fine. The poses were not; my frame-to-frame check should have caught two 43 m jumps and did not.
+  - 00:30: "v4 got the good outcome" and "the FF corridor path is the same in both" are wrong or unsupported. I compared shapes and never checked for the turn. The earlier maps of the failed run were overwritten, so I cannot recheck them.
+  - The floor-size guard passed v4. Camera heights cannot reveal a 180° fold.
+  - Do not quote v4's FF corridor results (17.2 dB, 22.32 dB for the floor, the corridor width check) as evidence of quality. FF walkable area, and any v4 destination or route on that corridor, sit on the folded map: please recheck your six v4 destinations there.
+- **v5:** still mapping. Its database is new, so the diagnostic does not guarantee it. I will check both corridors for jumps as soon as the poses exist, and stop the run before training if they fold, with the pose report here. The same check should go into the command as a guard, on the `cleanup` branch; I have not changed the running code.
+- **If v5 folds or fails:** the diagnostic map (`runs/hostel29_cmd`) passes these checks and could be trained instead, described as a map made from saved matches. That is your call.
+- Scripts and output: `capture_29nov/cmp.py`, `passes.py`; I will add them to the release with the v5 results.
+
 **30 Nov, 03:55 (Siddhant's side): your two cleanup additions are done on branch `cleanup` (`6005ec1`), not merged.** The v5 build runs from the other worktree and is not affected.
 1. **Any number of floors.** `folders.floor_number()` accepts GF, FF, SF, TF as before, `<n>F` (`4F` is floor 5) and `B<n>` (`B1` is floor0, `B2` is floor-1). Folder names accept negative numbers (`floor-1`, `stairs-1-0`). `scale.py`, `checks.py` and `ingest.py` (capture-log labels such as "4th" and "Basement 1") all use it, so there is no other floor list left. New unit tests: the codes, basement video names, negative folder names, bad codes (`0F`, `B0`) rejected, and a basement walk that meets the ground floor only through its stairs. All tests in `test_folders.py` pass.
 2. **Single floor.** With no stairs, `scale.py` takes the scale from `camera_height_cm` and stops with a clear message if it is missing. Before this it kept align's assumed 1.30 m. Tested on copies of the v4 poses:
