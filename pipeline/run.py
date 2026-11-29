@@ -36,7 +36,8 @@ PY = sys.executable
 HERE = Path(__file__).resolve().parent
 STAGES = ["frames", "sfm", "align", "scale", "train", "nav", "export"]
 MINUTES = {}   # stage -> minutes, for report.json
-MAP_TRIES = 3   # camera-pose mapping attempts when the floors come out at different sizes
+MAP_TRIES = 1   # mapping attempts when the floors come out at different sizes (re-mapping from the
+                # same matches repeated the fault on 29 Nov, so the default is to stop and report)
 TRAIN_FPS = 3.0   # frames per second of video kept for training; poses use more so neighbours overlap
 
 
@@ -246,12 +247,11 @@ def main():
                     help="COLMAP mapper: 'storeys' for videos named by floor (incremental per storey, joined on "
                          "the stairs), 'incremental' otherwise. The global mapper folds straight corridor walks.")
     ap.add_argument("--map-every", type=int, help="with incremental mapping: map every Nth frame, then place the "
-                                                   "rest (default 2, and 4 for --check)")
+                                                   "rest (default 1 for the storeys mapper, 2 otherwise, 4 for --check)")
     ap.add_argument("--floor-to-floor", type=float, help="measured height between floors (m); --check compares the model with it")
     ap.add_argument("--measurements", type=Path, help="taped survey (measurements.json): floor-to-floor heights and "
                                                       "floor names; needed for a capture filmed floor by floor")
     args = ap.parse_args()
-    args.map_every = args.map_every or (4 if args.check else 2)
     if not args.videos and not args.images:
         ap.error("give capture videos or --images")
     args.ran = False
@@ -279,6 +279,9 @@ def main():
         floors = {f for f in named if f and f.startswith("floor")}
         args.mapper = "storeys" if len(floors) >= 2 else "incremental"
         log(f"Mapper: {args.mapper}")
+    # Every frame for the storeys mapper: mapping every 2nd frame joined the second-floor corridor at the
+    # wrong size in 2 of 3 runs on the 29 Nov capture; every frame mapped it cleanly (30 Nov).
+    args.map_every = args.map_every or (4 if args.check else 1 if args.mapper == "storeys" else 2)
     sfm_cmd = ["sfm", "--images", images, "--work", w / "sfm", "--mapper", args.mapper, "--map-every", args.map_every]
     sfm_cmd += ["--frames-json", old]   # frames in floor/stairs folders follow the folder rule
     if args.check:
