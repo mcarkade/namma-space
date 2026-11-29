@@ -21,7 +21,7 @@ never assumes one.
 The measurements file also names the floors (floor_names, keyed by the floor codes in the video names).
 Rewrites <scene>/sparse in place, updates alignment.json and writes scale.json.
 
-    python pipeline/scale.py --scene work/runs/hostel/sfm/scene --frames-json work/runs/hostel/frames.json \
+    python pipeline/scale.py --scene work/runs/office/sfm/scene --frames-json work/runs/office/frames.json \
         --measurements capture/measurements.json
 """
 import argparse

@@ -109,11 +109,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scene", type=Path, required=True, help="undistorted scene folder with sparse/")
     ap.add_argument("--camera-height", type=float, default=1.30, help="camera height above the floor in metres")
-    ap.add_argument("--frames-json", type=Path, help="frames.json of photos sorted into floor/stairs folders (sets up from the floors)")
+    ap.add_argument("--frames-json", type=Path, help="frames.json with floor/stairs folders (sets up from the floors)")
     ap.add_argument("--levels-from-cameras", action="store_true",
                     help="with floor folders: each storey's level is its camera plane minus the first storey's "
                          "camera height, instead of the floor found under its cameras. For shiny floors, whose "
-                         "reflections read as floor below the real one (27 Nov hostel: 0.28 m too low)")
+                         "reflections read as floor below the real one")
     args = ap.parse_args()
 
     rec = pycolmap.Reconstruction(args.scene / "sparse")
@@ -127,7 +127,7 @@ def main():
     R = rotation_to_y(up)
     c, p = centers @ R.T, pts @ R.T
 
-    # 1b. Photos sorted into floor folders: the phone is held at the same height all along one floor,
+    # 1b. Floor folders: the phone is held at the same height all along one floor,
     #     so up is the normal shared by each floor's camera plane (one offset per floor). A floor-plane
     #     fit would mix storeys that a slight tilt has run together, so it is skipped then.
     by_floor, seen = {}, None

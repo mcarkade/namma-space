@@ -9,8 +9,8 @@ In each video, for each pair of consecutive placed frames (positions in metres):
 A fold whose two ends happen to meet (a long gap that closes mid-corridor) leaves no jump and is not found.
 Writes path_check.json and exits with code 4 if anything is found.
 
-    python pipeline/foldcheck.py --scene work/runs/hostel/sfm/scene --frames-json work/runs/hostel/frames.json \
-        --out work/runs/hostel/path_check.json
+    python pipeline/foldcheck.py --scene work/runs/office/sfm/scene --frames-json work/runs/office/frames.json \
+        --out work/runs/office/path_check.json
 """
 import argparse
 import sys
@@ -65,7 +65,7 @@ def check(scene, frames_json):
     for clip in sorted(clips):
         d = np.array(sorted(clips[clip]))
         v = meta["videos"][clip - 1]
-        video = Path(v[0] if isinstance(v, list) else v).name
+        video = Path(v[0]).name
         found += [{"video": video, "clip": clip, **p} for p in problems(d[:, 0], d[:, 1:4], d[:, 4:7])]
     return len(clips), found
 

@@ -1,5 +1,7 @@
 """python pipeline/test_folders.py"""
-from folders import STAIR_WINDOW, floor_number, floor_pair, keeper, pairs, parse, video_folder
+from itertools import combinations
+
+from folders import STAIR_WINDOW, floor_number, floor_pair, keeper, parse, video_folder
 
 N_STAIRS = 20   # longer than STAIR_WINDOW, so the two ends of a flight are further apart than it
 
@@ -16,9 +18,10 @@ def has(got, a, b):
     return tuple(sorted((a, b))) in got
 
 
-def test_flat_folder_gives_all_pairs():
-    names = [f"p_{i}" for i in range(7)]
-    assert len(pairs(names, {})) == 7 * 6 // 2
+def pairs(names, folder_of):
+    """Every pair the matching rule allows."""
+    keep = keeper(names, folder_of)
+    return [(a, b) for a, b in combinations(sorted(names), 2) if keep(a, b)]
 
 
 def test_floors_only_meet_through_stairs():
@@ -92,15 +95,6 @@ def test_basement_walk_matches_through_stairs_only():
     got = set(pairs(["b", "s0", "s1", "g", "u"], folder_of))
     assert ("b", "s0") in got and ("g", "s1") in got
     assert ("b", "g") not in got and ("g", "u") not in got
-
-
-def test_keeper_agrees_with_pairs_on_one_walk():
-    names, folder_of = walk()
-    keep = keeper(names, folder_of)
-    got = set(pairs(names, folder_of))
-    for i, a in enumerate(names):
-        for b in names[i + 1:]:
-            assert keep(a, b) == ((a, b) in got), (a, b)
 
 
 if __name__ == "__main__":

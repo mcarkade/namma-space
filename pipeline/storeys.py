@@ -1,19 +1,19 @@
 """Train a multi-storey building one storey at a time in its shared, aligned frame, then merge.
 
-Photos sorted into floorN/ and stairsA-B/ folders (see folders.py) are solved as one model by sfm.py
+Frames in floorN/ and stairsA-B/ folders (see folders.py) are solved as one model by sfm.py
 and put in metres by align.py. Training the whole building at once spends the Gaussian budget on
 both floors and lets look-alike floors pull at each other, so instead:
 
-    python pipeline/storeys.py split --run work/runs/hostel     # one scene per storey
-    python pipeline/train.py --scene work/runs/hostel/storey1/scene --out work/runs/hostel/storey1/train ...
-    python pipeline/train.py --scene work/runs/hostel/storey2/scene --out work/runs/hostel/storey2/train ...
-    python pipeline/storeys.py merge --run work/runs/hostel     # -> work/runs/hostel/train/point_cloud.ply
-    python pipeline/storeys.py eval --run work/runs/hostel      # merged model on each storey's held-out views
+    python pipeline/storeys.py split --run work/runs/office     # one scene per storey
+    python pipeline/train.py --scene work/runs/office/storey1/scene --out work/runs/office/storey1/train ...
+    python pipeline/train.py --scene work/runs/office/storey2/scene --out work/runs/office/storey2/train ...
+    python pipeline/storeys.py merge --run work/runs/office     # -> work/runs/office/train/point_cloud.ply
+    python pipeline/storeys.py eval --run work/runs/office      # merged model on each storey's held-out views
 
 Storey N trains on floorN/ plus every stairs folder that touches floor N. Its SfM points are the ones
-seen by at least two of its photos. The merge keeps each storey between two cuts: just under the
+seen by at least two of its frames. The merge keeps each storey between two cuts: just under the
 floor above (12 cm below it), and inside a stairwell at the half-landing, so each flight comes from
-the storey that photographed it. A stairwell is the area within 1.2 m of the stair cameras. No
+the storey that filmed it. A stairwell is the area within 1.2 m of the stair cameras. No
 transform is applied: every storey is already in the same frame. Then run.py does nav and export.
 """
 import argparse
@@ -37,7 +37,7 @@ def walk(run):
     frames = read_json(run / "frames.json")["frames"]
     folder_of = {f["name"]: f.get("folder") for f in frames}
     if not any(folder_of.values()):
-        raise SystemExit("This run's photos are not sorted into floorN/ and stairsA-B/ folders.")
+        raise SystemExit("This run's frames are not sorted into floorN/ and stairsA-B/ folders.")
     storeys, stairs = {}, {}
     for name, folder in sorted(folder_of.items()):
         kind = parse(folder)
@@ -75,7 +75,7 @@ def split(run):
         (out / "sparse").mkdir(exist_ok=True)
         rec.write(out / "sparse")
         (out / "alignment.json").write_bytes((scene / "alignment.json").read_bytes())
-        log(f"storey {k}: {linked} training photos ({len(names)} in its folders), {rec.num_points3D():,} SfM points")
+        log(f"storey {k}: {linked} training frames ({len(names)} in its folders), {rec.num_points3D():,} SfM points")
 
 
 def levels(run, storeys, stairs):
@@ -136,7 +136,7 @@ def merge(run):
 def evaluate_merged(run):
     """Score the merged model on each storey's held-out views, exactly as train.py scored the storey
     alone. A drop against the storey's own score means the cut removed something those views see.
-    Only the floorN/ views are a clean test: a held-out stairs photo of one storey is a training photo
+    Only the floorN/ views are a clean test: a held-out stairs frame of one storey is a training frame
     of the other, so the merged model has seen it."""
     import torch
     from types import SimpleNamespace

@@ -1,15 +1,10 @@
 """Stage 6: package a trained scene for the web viewer.
 
-Writes <viewer>/public/scenes/<id>/ with scene.spz, nav.bin, manifest.json and
-tour.json (the filmed path, for a hands-free walkthrough), and adds the scene to
-index.json. Splats far outside the walkable area (sky
-seen through windows, floaters) are clipped.
-
-With --storey-splats (one trained .ply per storey, in the shared frame, see storeys.py) the folder
-gets storey1.spz, storey2.spz, ... instead of scene.spz, and the manifest lists them as
-"storeySplats"; the viewer then shows the storey the walker is on. "splat" points at storey1.spz. The free Vercel plan accepts at
-most 100 MB per upload for the whole site, so if the scene is over 80 MB its
-colour detail (spherical-harmonic degree) is reduced until it fits.
+Writes <viewer>/public/scenes/<id>/ with storey1.spz, storey2.spz, ... (one trained .ply per storey, in
+the shared frame, see storeys.py; the viewer shows the storey the walker is on), nav.bin, manifest.json
+and tour.json (the filmed path, for a hands-free walkthrough), and adds the scene to index.json. Splats
+far outside the walkable area (sky seen through windows, floaters) are clipped. If a storey is over
+80 MB its colour detail (spherical-harmonic degree) is reduced until it fits.
 """
 import argparse
 import json
@@ -43,9 +38,8 @@ def tour(scene, step=0.1, turn=0.5):
     ims = sorted(pycolmap.Reconstruction(scene / "sparse").images.values(), key=lambda im: im.name)
     pos = np.array([im.projection_center() for im in ims])
     fwd = np.array([im.cam_from_world().rotation.matrix()[2] for im in ims])   # camera +Z in the world
-    # Positions only lightly smoothed (2 photos, about 1 m): heavier smoothing cuts the corners of
-    # doorways and turns, and the walker following it in the viewer jams on the walls (hostel, 24 Nov:
-    # with 6 it lost the path for good). The view direction is smoothed more, so turns stay calm.
+    # Positions only lightly smoothed: heavier smoothing cuts the corners of doorways and turns, and the
+    # walker following it in the viewer jams on the walls. The view direction is smoothed more, so turns stay calm.
     pos = ndimage.gaussian_filter1d(pos, 2, axis=0, mode="nearest")
     fwd = ndimage.gaussian_filter1d(fwd, 9, axis=0, mode="nearest")
     fwd /= np.linalg.norm(fwd, axis=1, keepdims=True)
@@ -59,8 +53,7 @@ def tour(scene, step=0.1, turn=0.5):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--splats", type=Path, help="trained point_cloud.ply")
-    ap.add_argument("--storey-splats", type=Path, nargs="+", help="one trained point_cloud.ply per storey, lowest first")
+    ap.add_argument("--storey-splats", type=Path, nargs="+", required=True, help="one trained point_cloud.ply per storey, lowest first")
     ap.add_argument("--scene", type=Path, required=True, help="aligned scene folder with alignment.json")
     ap.add_argument("--nav", type=Path, required=True, help="folder with nav.bin and nav.json")
     ap.add_argument("--id", required=True, help="short scene id used in the URL, for example home")
@@ -68,8 +61,6 @@ def main():
     ap.add_argument("--viewer", type=Path, default=REPO / "viewer")
     ap.add_argument("--margin", type=float, default=1.5, help="metres kept around the walkable area")
     args = ap.parse_args()
-    if bool(args.splats) == bool(args.storey_splats):
-        ap.error("give either --splats or --storey-splats")
 
     align = read_json(args.scene / "alignment.json")
     nav = read_json(args.nav / "nav.json")
@@ -82,12 +73,9 @@ def main():
     m = args.margin
     clip = [x0 - m, -m, z0 - m, x1 + m, top + 3.5 + m, z1 + m]
 
-    if args.storey_splats:
-        if len(args.storey_splats) != len(align["floors"]):
-            raise SystemExit(f"{len(args.storey_splats)} storey models for {len(align['floors'])} floors in alignment.json")
-        files = {f"storey{i}.spz": ply for i, ply in enumerate(args.storey_splats, 1)}
-    else:
-        files = {"scene.spz": args.splats}
+    if len(args.storey_splats) != len(align["floors"]):
+        raise SystemExit(f"{len(args.storey_splats)} storey models for {len(align['floors'])} floors in alignment.json")
+    files = {f"storey{i}.spz": ply for i, ply in enumerate(args.storey_splats, 1)}
     for name, ply in files.items():
         for sh in (3, 2, 1, 0):
             info = to_spz(ply, out / name, sh, clip)
@@ -97,7 +85,7 @@ def main():
                 break
         else:
             raise SystemExit(f"Even without colour detail {name} is over 80 MB. Train with a lower --cap-max.")
-    for stale in ["scene.spz", *(f.name for f in out.glob("storey*.spz"))]:
+    for stale in [f.name for f in out.glob("*.spz")]:
         if stale not in files:
             (out / stale).unlink(missing_ok=True)
 
@@ -114,8 +102,7 @@ def main():
         "nav": nav,
         "bounds": {"min": clip[:3], "max": clip[3:]},
     }
-    if args.storey_splats:
-        manifest["storeySplats"] = list(files)
+    manifest["storeySplats"] = list(files)
     write_json(out / "manifest.json", manifest)
     (out / "tour.json").write_text(json.dumps(tour(args.scene), separators=(",", ":")), encoding="utf-8")
 

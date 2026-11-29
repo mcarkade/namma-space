@@ -1,6 +1,4 @@
-"""Stage 1: pick sharp, evenly spaced frames from one or more capture videos, or prepare photos.
-
-Photos are copied in file-name order at one size and scored for blur (see extract_photos).
+"""Stage 1: pick sharp, evenly spaced frames from one or more capture videos.
 
 Each video is decoded once at a few times the target rate. In every window of
 1/target seconds the sharpest frame (variance of the Laplacian) is kept, so
@@ -18,7 +16,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from common import PHOTO_EXT, ffmpeg, ffprobe, log, video_inputs, write_json
+from common import ffmpeg, ffprobe, log, video_inputs, write_json
 
 HDR_TRANSFERS = {"arib-std-b67", "smpte2084"}
 CANDIDATES_PER_WINDOW = 4
@@ -142,62 +140,6 @@ def extract_clip(video, clip, out_dir, fps, width, dense=()):
     return kept
 
 
-def photo_camera(im):
-    """What must match across photos: camera, lens, focal length, 35 mm equivalent (changes with
-    digital zoom) and the displayed size (changes when the phone is held the other way round)."""
-    exif = im.getexif()
-    tags = dict(exif)
-    tags.update(exif.get_ifd(0x8769))
-    w, h = im.size
-    if exif.get(0x0112, 1) in (5, 6, 7, 8):   # EXIF orientation: displayed rotated by 90 degrees
-        w, h = h, w
-    return tuple(str(tags.get(k, "?")) for k in (272, 42036, 37386, 41989)) + (f"{w}x{h}",)
-
-
-def extract_photos(files, out_dir, width):
-    """Copy photos to frames, upright as displayed, in capture order (phone file names sort in order).
-    COLMAP treats them as one camera and the align stage finds up from the cameras' sideways axes, so
-    only the largest group taken with the same lens, zoom and way round is used; others are listed."""
-    from PIL import Image, ImageOps
-    try:
-        from pillow_heif import register_heif_opener
-        register_heif_opener()
-    except ImportError:
-        if any(f.suffix.lower() in {".heic", ".heif"} for f in files):
-            raise SystemExit("HEIC photos need pillow-heif (pip install pillow-heif), or set the iPhone to Most Compatible.")
-    groups = {}
-    for f in files:
-        with Image.open(f) as im:
-            groups.setdefault(photo_camera(im), []).append(f)
-    camera, use = max(groups.items(), key=lambda g: len(g[1]))
-    for other, left in groups.items():
-        if other != camera:
-            log(f"WARNING: left out {len(left)} photos taken differently ({', '.join(other)}): "
-                f"{', '.join(f.name for f in left[:10])}{' ...' if len(left) > 10 else ''}")
-    use = set(use)
-    kept = []
-    for f in (f for f in files if f in use):
-        with Image.open(f) as im:
-            rgb = ImageOps.exif_transpose(im).convert("RGB")
-            # Keep camera and focal length so COLMAP starts from the right focal length; drop the rest.
-            old, exif = im.getexif(), Image.Exif()
-            for tag in (271, 272):
-                if tag in old:
-                    exif[tag] = old[tag]
-            for tag, value in old.get_ifd(0x8769).items():
-                if tag in (37386, 41989, 42036):
-                    exif.get_ifd(0x8769)[tag] = value
-        w = min(width, rgb.width)
-        rgb = rgb.resize((w, round(rgb.height * w / rgb.width / 2) * 2), Image.Resampling.LANCZOS)
-        name = f"p_{len(kept):05d}.jpg"
-        rgb.save(out_dir / name, quality=95, exif=exif)
-        kept.append({"name": name, "clip": 1, "time": len(kept), "source": f.name,
-                     "blur": round(blur_score(np.asarray(rgb)), 3)})
-    lens = camera[1] if camera[1] != "?" else "lens not recorded"
-    log(f"Prepared {len(kept)} photos at {rgb.width}x{rgb.height} ({lens}, {camera[3]} mm equivalent)")
-    return kept
-
-
 def blurry_spans(frames, fps):
     """Return (clip, start, end) time spans of at least a second where even the sharpest frames are blurred."""
     spans, cur = [], None
@@ -216,7 +158,7 @@ def blurry_spans(frames, fps):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("inputs", nargs="+", type=Path, help="videos or photos, or a folder of them, in capture order")
+    ap.add_argument("inputs", nargs="+", type=Path, help="videos, or a folder of them, in capture order")
     ap.add_argument("--out", type=Path, required=True, help="output folder for frames")
     ap.add_argument("--fps", type=float, default=6.0, help="frames kept per second of video (default 6)")
     ap.add_argument("--width", type=int, default=1920, help="frame width in pixels (default 1920)")
@@ -228,57 +170,35 @@ def main():
     inputs = video_inputs(args.inputs)
     files = [Path(p) for p, _ in inputs]
     if not files:
-        raise SystemExit("No videos or photos found.")
-    photos = files[0].suffix.lower() in PHOTO_EXT
-    if any((f.suffix.lower() in PHOTO_EXT) != photos for f in files):
-        raise SystemExit("Give either videos or photos, not both: they come from different cameras.")
+        raise SystemExit("No videos found.")
     args.out.mkdir(parents=True, exist_ok=True)
-    for old in list(args.out.glob("c*_*.jpg")) + list(args.out.glob("p_*.jpg")):
+    for old in list(args.out.glob("c*_*.jpg")):
         old.unlink()
 
-    if photos:
-        frames = extract_photos(files, args.out, args.width)
-        # Photos sorted into one subfolder per part of the walk keep that folder (see folders.py).
-        roots = {Path(p).resolve() for p in args.inputs if Path(p).is_dir()}
-        folder_of = {f.name: f.parent.name for f in files if f.parent.resolve() not in roots}
-        if folder_of:
-            from folders import parse
-            for name in set(folder_of.values()):
-                parse(name)
-            for f in frames:
-                f["folder"] = folder_of.get(f["source"])
-            if any(f["folder"] is None for f in frames):
-                raise SystemExit("Photos are sorted into folders, but some lie outside them; move them into a folder.")
-        spans = [[1, f["time"], f["time"]] for f in frames if f["blur"] > BLUR_LIMIT]
-        for f in frames:
-            if f["blur"] > BLUR_LIMIT:
-                log(f"Blurry: {f['source']}")
-    else:
-        frames = []
-        for clip, video in enumerate(files, 1):
-            frames += extract_clip(video, clip, args.out, args.fps, args.width, dense.get(video.stem, ()))
-        unknown = set(dense) - {f.stem for f in files}
-        if unknown:
-            raise SystemExit(f"--dense names no input video: {', '.join(sorted(unknown))}")
-        # Videos named like R01_GF_Corridor.mp4 / R05_Stairs_GF-FF.mp4 take floor1 / stairs1-2 (folders.py).
-        from folders import video_folder
-        named = {f: video_folder(f.stem) for f in files}
-        if any(named.values()):
-            if not all(named.values()):
-                raise SystemExit("Name every video R<nn>_<GF|FF|SF|TF>_<Room> or R<nn>_Stairs_<from>-<to>, or none: "
-                                 + ", ".join(f.name for f, v in named.items() if not v))
-            stairs = [v for v in named.values() if v.startswith("stairs")]
-            if len(stairs) != len(set(stairs)):
-                raise SystemExit("Two videos of the same stairs in the same direction; keep one per direction.")
-            for f, v in named.items():
-                log(f"{f.name}: {v}")
-            for fr in frames:
-                fr["folder"] = named[files[fr["clip"] - 1]]
-        spans = blurry_spans(frames, args.fps)
-        for clip, a, b in spans:
-            log(f"Blurry: clip {clip} from {a // 60:.0f}:{a % 60:04.1f} to {b // 60:.0f}:{b % 60:04.1f}")
+    # Videos named like R01_GF_Corridor.mp4 / R05_Stairs_GF-FF.mp4 take floor1 / stairs1-2 (folders.py).
+    from folders import video_folder
+    named = {f: video_folder(f.stem) for f in files}
+    if not all(named.values()):
+        raise SystemExit("Name every video R<nn>_<floor>_<Room> or R<nn>_Stairs_<from>-<to>: "
+                         + ", ".join(f.name for f, v in named.items() if not v))
+    stairs = [v for v in named.values() if v.startswith("stairs")]
+    if len(stairs) != len(set(stairs)):
+        raise SystemExit("Two videos of the same stairs in the same direction; keep one per direction.")
+    for f, v in named.items():
+        log(f"{f.name}: {v}")
+    unknown = set(dense) - {f.stem for f in files}
+    if unknown:
+        raise SystemExit(f"--dense names no input video: {', '.join(sorted(unknown))}")
+    frames = []
+    for clip, video in enumerate(files, 1):
+        frames += extract_clip(video, clip, args.out, args.fps, args.width, dense.get(video.stem, ()))
+    for fr in frames:
+        fr["folder"] = named[files[fr["clip"] - 1]]
+    spans = blurry_spans(frames, args.fps)
+    for clip, a, b in spans:
+        log(f"Blurry: clip {clip} from {a // 60:.0f}:{a % 60:04.1f} to {b // 60:.0f}:{b % 60:04.1f}")
     write_json(args.out.parent / "frames.json", {
-        "videos": inputs, "photos": photos, "fps": args.fps, "width": args.width, "dense": args.dense or [],
+        "videos": inputs, "fps": args.fps, "width": args.width, "dense": args.dense or [],
         "frames": frames, "blurry_spans": spans})
     log(f"Kept {len(frames)} frames from {len(files)} file(s) in {args.out}")
 

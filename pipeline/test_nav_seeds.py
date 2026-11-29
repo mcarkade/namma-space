@@ -1,4 +1,4 @@
-"""Floor height under each photo, on a synthetic two-storey scene; pits on stairs.
+"""Floor height under each frame, on a synthetic two-storey scene; pits on stairs.
 
 Run: python -m unittest pipeline.test_nav_seeds -v
 """
@@ -36,7 +36,7 @@ def scene():
 
 
 class SeedHeightTest(unittest.TestCase):
-    def test_storeys_stairs_and_low_photos(self):
+    def test_storeys_stairs_and_low_frames(self):
         rng = np.random.default_rng(0)
         ground = [(2.0, 0.0, 0.5 + 0.25 * i) for i in range(12)]
         low = [(1.0, -0.7, 0.5 + 0.25 * i) for i in range(8)]          # phone held 0.7 m lower
@@ -54,7 +54,7 @@ class SeedHeightTest(unittest.TestCase):
         self.assertTrue(np.all(np.diff(h[n1:n2]) >= -0.01))                  # never steps down going up
 
     def test_bare_floor_takes_the_level_not_a_floater(self):
-        # A photo over a bare patch of floor (no floor Gaussians) with a floater 0.6 m up.
+        # A frame over a bare patch of floor (no floor Gaussians) with a floater 0.6 m up.
         flo = patch(10, 10.5, 2, 2.5, 0.6, 0.6)
         idx = nav.CellIndex(np.concatenate([scene_xyz(), flo[0]]).astype(np.float32),
                             np.concatenate([scene_alpha(), flo[1]]), ORIGIN, CELL, 260, 220)
@@ -63,8 +63,8 @@ class SeedHeightTest(unittest.TestCase):
 
 
 class PitTest(unittest.TestCase):
-    def test_hostel_stair_foot(self):
-        """The 1.1 x 1 m patch at the hostel stair foot from viewer/test/nav.test.js: one cell of
+    def test_stair_foot_patch(self):
+        """The 1.1 x 1 m patch at a stair foot from viewer/test/nav.test.js: one cell of
         the first step reads floor height (where the walker stuck). Only that cell is raised; a
         floor cell next to stray raised bits stays."""
         src = (Path(__file__).parent.parent / "viewer" / "test" / "nav.test.js").read_text(encoding="utf-8")
