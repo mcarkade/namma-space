@@ -4,7 +4,14 @@
     python pipeline/run.py --images FOLDER --id room --name "Test room"
     python pipeline/run.py VIDEO ... --check     # quick on-site check, camera poses only
 
-Stages: frames -> sfm -> align -> train -> nav -> export. Each stage writes its
+A capture filmed floor by floor (videos named R<nn>_<floor>_<Room>, R<nn>_Stairs_<from>-<to>) takes
+--measurements, the taped survey: the floor-to-floor height sets the scale and the file names the
+floors. Each floor is then trained on its own and the walkable map is built over all of them:
+
+    python pipeline/run.py raw_capture/R*.MOV --measurements measurements.json --id hostel --name "Hostel"
+
+Stages: frames -> sfm -> align -> scale -> train -> nav -> export, then the walkcheck and
+report.json in the run folder. Each stage writes its
 results under --work (default work/runs/<id>) and is skipped next time if its
 output exists, so an interrupted run carries on where it stopped. Different
 clips or --fps start again from frames. --redo STAGE reruns that stage and
@@ -15,15 +22,20 @@ the capture (clip and time, or photo names) that are blurry or could not be
 placed, so they can be captured again before leaving the site.
 """
 import argparse
+import json
+import platform
+import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
 
-from common import REPO, WORK, log, read_json, remove, run, video_inputs
+from common import REPO, WORK, log, read_json, remove, run, video_inputs, write_json
 
 PY = sys.executable
 HERE = Path(__file__).resolve().parent
-STAGES = ["frames", "sfm", "align", "train", "nav", "export"]
+STAGES = ["frames", "sfm", "align", "scale", "train", "nav", "export"]
+MINUTES = {}   # stage -> minutes, for report.json
 TRAIN_FPS = 3.0   # frames per second of video kept for training; poses use more so neighbours overlap
 
 
@@ -37,7 +49,61 @@ def stage(name, args, done, cmd):
     log(f"=== {name} ===")
     t = time.time()
     run([PY, HERE / f"{cmd[0]}.py", *cmd[1:]], args.work / "pipeline.log")
+    MINUTES[name] = MINUTES.get(name, 0) + (time.time() - t) / 60
     log(f"{name} took {(time.time() - t) / 60:.1f} min")
+
+
+def forced(args, name):
+    return args.ran or (args.redo and STAGES.index(name) >= STAGES.index(args.redo))
+
+
+def train_floors(args, w, train_args):
+    """One Gaussian model per floor (each with the stairs that touch it), merged for the walkable map."""
+    merged = w / "train" / "point_cloud.ply"
+    if merged.exists() and not forced(args, "train"):
+        log(f"train: already done ({merged})")
+        return
+    if forced(args, "train"):
+        for d in [w / "train", *w.glob("storey*")]:
+            remove(d)
+    args.ran = True
+    t = time.time()
+    log("=== train (one model per floor) ===")
+    run([PY, HERE / "storeys.py", "split", "--run", w], w / "pipeline.log")
+    for scene in storey_dirs(w, "scene"):
+        out = scene.parent / "train"
+        cmd = [PY, HERE / "train.py", "--scene", scene, "--out", out, *train_args]
+        if (out / "point_cloud.ply").exists():
+            continue
+        if (out / "checkpoint.pt").exists():
+            cmd += ["--resume", out / "checkpoint.pt"]
+        s = time.time()
+        run(cmd, w / "pipeline.log")
+        MINUTES[f"train {scene.parent.name}"] = (time.time() - s) / 60
+    run([PY, HERE / "storeys.py", "merge", "--run", w], w / "pipeline.log")
+    run([PY, HERE / "storeys.py", "eval", "--run", w], w / "pipeline.log")
+    MINUTES["train"] = (time.time() - t) / 60
+    log(f"train took {MINUTES['train']:.1f} min")
+
+
+def storey_dirs(w, sub):
+    return sorted((d / sub for d in w.glob("storey*") if (d / sub).exists()), key=lambda p: int(p.parent.name[6:]))
+
+
+def walkcheck(scene_dir, out):
+    """The viewer's own collision code walks the exported map from the spawn point."""
+    node = shutil.which("node")
+    if not node:
+        raise SystemExit("node is needed for the walkcheck")
+    subprocess.run([node, str(HERE / "walkcheck.mjs"), str(scene_dir), str(out)], check=True,
+                   stdout=subprocess.DEVNULL)
+    return read_json(out)
+
+
+def hardware():
+    gpu = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"],
+                         capture_output=True, text=True).stdout.strip() if shutil.which("nvidia-smi") else "none"
+    return {"gpu": gpu, "cpu": platform.processor() or platform.machine(), "python": platform.python_version()}
 
 
 def fmt(t):
@@ -181,6 +247,8 @@ def main():
     ap.add_argument("--map-every", type=int, help="with incremental mapping: map every Nth frame, then place the "
                                                    "rest (default 2, and 4 for --check)")
     ap.add_argument("--floor-to-floor", type=float, help="measured height between floors (m); --check compares the model with it")
+    ap.add_argument("--measurements", type=Path, help="taped survey (measurements.json): floor-to-floor heights and "
+                                                      "floor names; needed for a capture filmed floor by floor")
     args = ap.parse_args()
     args.map_every = args.map_every or (4 if args.check else 2)
     if not args.videos and not args.images:
@@ -231,27 +299,54 @@ def main():
 
     scene = w / "sfm" / "scene"
     align_cmd = ["align", "--scene", scene, "--camera-height", args.camera_height, "--frames-json", old]
+    if args.mapper == "storeys":
+        align_cmd += ["--levels-from-cameras"]
     stage("align", args, scene / "alignment.json", align_cmd)
-    train = w / "train"
-    train_cmd = ["train", "--scene", scene, "--out", train, "--steps", args.steps,
-                 "--cap-max", args.cap_max, "--data-factor", args.data_factor, "--lpips", "download"]
+    train_args = ["--steps", args.steps, "--cap-max", args.cap_max, "--data-factor", args.data_factor, "--lpips", "download"]
     if args.patch_size is not None:
-        train_cmd += ["--patch-size", args.patch_size]
-    if args.ran or args.redo in STAGES[:STAGES.index("train") + 1]:
-        remove(train)   # an earlier stage changed, so old training output no longer matches
-    elif (train / "checkpoint.pt").exists() and not (train / "point_cloud.ply").exists():
-        train_cmd += ["--resume", train / "checkpoint.pt"]
-    stage("train", args, train / "point_cloud.ply", train_cmd)
+        train_args += ["--patch-size", args.patch_size]
+    train = w / "train"
+    if args.mapper == "storeys":
+        if not args.measurements:
+            ap.error("a capture filmed floor by floor needs --measurements (taped floor-to-floor and floor names)")
+        stage("scale", args, scene / "scale.json",
+              ["scale", "--scene", scene, "--frames-json", old, "--measurements", args.measurements.resolve()])
+        train_floors(args, w, train_args)
+        splats = ["--storey-splats", *[d / "point_cloud.ply" for d in storey_dirs(w, "train")]]
+    else:
+        train_cmd = ["train", "--scene", scene, "--out", train, *train_args]
+        if args.ran or args.redo in STAGES[:STAGES.index("train") + 1]:
+            remove(train)   # an earlier stage changed, so old training output no longer matches
+        elif (train / "checkpoint.pt").exists() and not (train / "point_cloud.ply").exists():
+            train_cmd += ["--resume", train / "checkpoint.pt"]
+        stage("train", args, train / "point_cloud.ply", train_cmd)
+        splats = ["--splats", train / "point_cloud.ply"]
     stage("nav", args, w / "nav" / "nav.json",
           ["nav", "--splats", train / "point_cloud.ply", "--scene", scene, "--out", w / "nav"])
-    stage("export", args, REPO / "viewer" / "public" / "scenes" / args.id / "manifest.json",
-          ["export", "--splats", train / "point_cloud.ply", "--scene", scene, "--nav", w / "nav",
-           "--id", args.id, "--name", args.name or args.id])
-    metrics = train / "metrics.json"
-    if metrics.exists():
-        log(f"Held-out quality: {read_json(metrics)}")
-    log(f"Done in {(time.time() - t0) / 60:.0f} min. Open the viewer with ?scene={args.id}")
+    out = REPO / "viewer" / "public" / "scenes" / args.id
+    stage("export", args, out / "manifest.json",
+          ["export", *splats, "--scene", scene, "--nav", w / "nav", "--id", args.id, "--name", args.name or args.id])
 
+    walk = walkcheck(out, w / "walkcheck.json")
+    sfm = read_json(w / "sfm" / "sfm_report.json")
+    report = {
+        "command": " ".join(sys.argv),
+        "inputs": [{"file": Path(p).name, "bytes": n} for p, n in video_inputs(sources)],
+        "hardware": hardware(),
+        "minutes": {k: round(v, 1) for k, v in MINUTES.items()},
+        "frames_placed": {"placed": sfm["registered"], "of": sfm["images"]},
+        "scale": read_json(scene / "scale.json") if (scene / "scale.json").exists() else None,
+        "held_out": {d.parent.name: read_json(d / "metrics.json").get("neutral")
+                     for d in storey_dirs(w, "train")} or read_json(train / "metrics.json").get("neutral"),
+        "walkcheck": {f["name"]: {k: f[k] for k in ("walkable_m2", "body_fits_m2", "walker_reach_m2")}
+                      for f in walk["floors"]},
+        "walkcheck_stuck_on_floors_m2": walk.get("stuck_on_floors_m2"),
+    }
+    write_json(w / "report.json", report)
+    for f, r in report["walkcheck"].items():
+        log(f"walkcheck {f}: walker reaches {r['walker_reach_m2']} m2 of {r['walkable_m2']} m2 walkable")
+    log(f"Report: {w / 'report.json'}")
+    log(f"Done in {(time.time() - t0) / 60:.0f} min. Open the viewer with ?scene={args.id}")
 
 if __name__ == "__main__":
     main()

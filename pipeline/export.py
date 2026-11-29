@@ -24,7 +24,6 @@ from scipy import ndimage
 from common import REPO, log, read_json, write_json
 
 LIMIT = 80_000_000
-FLOOR_NAMES = ["Ground floor", "First floor", "Second floor", "Third floor", "Fourth floor"]
 
 
 def to_spz(ply, out, max_sh, clip):
@@ -103,8 +102,7 @@ def main():
             (out / stale).unlink(missing_ok=True)
 
     shutil.copyfile(args.nav / "nav.bin", out / "nav.bin")
-    floors = [{"name": FLOOR_NAMES[i] if i < len(FLOOR_NAMES) else f"Floor {i}", "y": f["y"]}
-              for i, f in enumerate(align["floors"])]
+    floors = [{"name": f.get("name") or f"Floor {i}", "y": f["y"]} for i, f in enumerate(align["floors"], 1)]
     manifest = {
         "name": args.name,
         "splat": next(iter(files)),
