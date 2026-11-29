@@ -2,7 +2,7 @@
 
 **Final build:** Follow the [Round 2 build handoff](FINAL_BUILD.md) for the v4 follow-up, the one-command rebuild and the evidence to share.
 
-**29 Nov, independent v4 check (Abhinav's side):** All six release checksums match. The Vite build and 31 viewer tests pass. Chrome on an RTX 4050 laptop loaded both splats. A forward-input replay walked from spawn to the second floor via the stairs. The router reached the upper landing from spawn and returned, with no blocked route samples. It did not reach either of the two marked upper-floor patches. The independent walkcheck reproduced 15.84 m² of unreachable floor area. The first-floor corridor is visibly smeared, and the second-floor corridor has streaks and a dark ceiling patch. Inspect those areas in the next build.
+**29 Nov, independent v4 check (Abhinav's side):** All six release checksums match. The Vite build and 31 viewer tests pass. Chrome on an RTX 4050 laptop loaded both splats. A forward-input replay walked from spawn to the second floor and back down the stairs without teleporting. The router reached the upper landing from spawn and returned, with no blocked route samples. It did not reach either of the two marked upper-floor patches. The independent walkcheck reproduced 15.84 m² of unreachable floor area. The first-floor corridor is visibly smeared, and the second-floor corridor has streaks and a dark ceiling patch. Inspect those areas in the next build.
 
 v4 has no `pois.json`. Once the final scene has named destinations, run `node tools/check_routes.mjs public/scenes/<id>` from `viewer/`. The test-house fixture passes all 42 ordered routes, including 12 across floors, with zero blocked samples. Report the final scene's own results.
 
