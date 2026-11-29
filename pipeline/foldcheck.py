@@ -50,17 +50,13 @@ def problems(t, pos, look):
     return out
 
 
-def main():
+def check(scene, frames_json):
+    """(number of videos, problems) of the poses in scene/sparse."""
     import pycolmap
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--scene", type=Path, required=True)
-    ap.add_argument("--frames-json", type=Path, required=True)
-    ap.add_argument("--out", type=Path, required=True)
-    args = ap.parse_args()
-    meta = read_json(args.frames_json)
+    meta = read_json(frames_json)
     by = {f["name"]: f for f in meta["frames"]}
     clips = {}
-    for im in pycolmap.Reconstruction(args.scene / "sparse").images.values():
+    for im in pycolmap.Reconstruction(scene / "sparse").images.values():
         if im.has_pose and im.name in by:
             pose = im.cam_from_world() if callable(im.cam_from_world) else im.cam_from_world
             clips.setdefault(by[im.name]["clip"], []).append(
@@ -70,14 +66,24 @@ def main():
         d = np.array(sorted(clips[clip]))
         v = meta["videos"][clip - 1]
         video = Path(v[0] if isinstance(v, list) else v).name
-        for p in problems(d[:, 0], d[:, 1:4], d[:, 4:7]):
-            found.append({"video": video, **p})
-            log(f"{video}: {p['kind']} of {p['metres']} m from {p['from_s']} s to {p['to_s']} s")
-    write_json(args.out, {"videos": len(clips), "problems": found})
+        found += [{"video": video, "clip": clip, **p} for p in problems(d[:, 0], d[:, 1:4], d[:, 4:7])]
+    return len(clips), found
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--scene", type=Path, required=True)
+    ap.add_argument("--frames-json", type=Path, required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    args = ap.parse_args()
+    videos, found = check(args.scene, args.frames_json)
+    for p in found:
+        log(f"{p['video']}: {p['kind']} of {p['metres']} m from {p['from_s']} s to {p['to_s']} s")
+    write_json(args.out, {"videos": videos, "problems": found})
     if found:
         log("The camera path jumps, so part of the walk is placed wrongly. Not training on this map.")
         sys.exit(FOLDED)
-    log(f"Camera paths of {len(clips)} videos have no jumps")
+    log(f"Camera paths of {videos} videos have no jumps")
 
 
 if __name__ == "__main__":

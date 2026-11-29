@@ -114,7 +114,8 @@ def run(cmd, logfile=None):
             tail = (tail + [line.rstrip()])[-30:]
         if p.wait() != 0:
             print("\n".join(tail))
-            sys.exit(f"Command failed with exit code {p.returncode}: {Path(cmd[0]).name} {cmd[1] if len(cmd) > 1 else ''}")
+            log(f"Command failed with exit code {p.returncode}: {Path(cmd[0]).name} {cmd[1] if len(cmd) > 1 else ''}")
+            sys.exit(p.returncode if p.returncode > 0 else 1)   # the caller sees the stage's own code
 
 
 def remove(path):

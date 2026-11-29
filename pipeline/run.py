@@ -36,8 +36,7 @@ PY = sys.executable
 HERE = Path(__file__).resolve().parent
 STAGES = ["frames", "sfm", "align", "scale", "train", "nav", "export"]
 MINUTES = {}   # stage -> minutes, for report.json
-MAP_TRIES = 1   # mapping attempts when the floors come out at different sizes (re-mapping from the
-                # same matches repeated the fault on 29 Nov, so the default is to stop and report)
+PROVISIONAL_HEIGHT = 1.30   # m; only the starting scale, replaced by the survey
 TRAIN_FPS = 3.0   # frames per second of video kept for training; poses use more so neighbours overlap
 
 
@@ -57,6 +56,24 @@ def stage(name, args, done, cmd):
 
 def forced(args, name):
     return args.ran or (args.redo and STAGES.index(name) >= STAGES.index(args.redo))
+
+
+def check_survey(ap, args):
+    """Refuse a capture the survey cannot scale, before hours of processing. No height is assumed."""
+    from folders import floor_number
+    meas = read_json(args.measurements) if args.measurements else {}
+    if args.floors and not args.measurements:
+        ap.error("videos named by floor need --measurements (the taped survey)")
+    names = {f"floor{floor_number(k)}" for k in meas.get("floor_names") or {}}
+    if missing := [f for f in args.floors if f not in names]:
+        ap.error(f"floor_names in {args.measurements} has no name for {', '.join(missing)}")
+    if len(args.floors) < 2:
+        taped = meas.get("camera_height_cm")
+        if args.floors and not taped:
+            ap.error(f"one floor has no floor-to-floor height: add the taped camera_height_cm to {args.measurements}")
+        args.camera_height = args.camera_height or (taped / 100 if taped else None)
+        if not args.camera_height:
+            ap.error("the scale needs the taped camera height: camera_height_cm in --measurements, or --camera-height")
 
 
 def check_paths(args, w, scene, frames_json):
@@ -228,6 +245,12 @@ def check_report(work, floor_to_floor=None):
         problems += 1
     if folders and (work / "sfm" / "scene" / "alignment.json").exists():
         problems += shape_report(work, folders, floor_to_floor)
+    if not frames.get("photos") and (work / "sfm" / "scene" / "alignment.json").exists():
+        from foldcheck import check
+        for p in check(work / "sfm" / "scene", work / "frames.json")[1]:
+            print(f"! clip {p['clip']} {fmt(p['from_s'])}-{fmt(p['to_s'])}: the camera path jumps {p['metres']} m, so part of "
+                  f"the walk is placed wrongly. Film that area again, with a slow turn and more overlap.")
+            problems += 1
     ok = sfm["registered_fraction"] >= 0.95 and sfm["models"] == 1
     print("RESULT:", "GOOD - safe to leave." if ok and not problems else "RE-FILM the parts listed above.")
     print("===============================================\n")
@@ -249,18 +272,30 @@ def main():
     ap.add_argument("--cap-max", type=int, default=1500000, help="Gaussian budget (1.5M for 24 GB, 400k for 6 GB)")
     ap.add_argument("--data-factor", type=int, default=1, help="training image downscale")
     ap.add_argument("--patch-size", type=int, help="training crop size; 0 forces full images (default: crops only on <=8 GB GPUs)")
-    ap.add_argument("--camera-height", type=float, default=1.30)
+    ap.add_argument("--camera-height", type=float, help="measured height of the lens above the floor (m); the scale of a "
+                    "capture without stairs (default: camera_height_cm in --measurements)")
     ap.add_argument("--mapper", choices=("global", "incremental", "storeys"),
                     help="COLMAP mapper: 'storeys' for videos named by floor (incremental per storey, joined on "
                          "the stairs), 'incremental' otherwise. The global mapper folds straight corridor walks.")
     ap.add_argument("--map-every", type=int, help="with incremental mapping: map every Nth frame, then place the "
                                                    "rest (default 1 for the storeys mapper, 2 otherwise, 4 for --check)")
     ap.add_argument("--floor-to-floor", type=float, help="measured height between floors (m); --check compares the model with it")
-    ap.add_argument("--measurements", type=Path, help="taped survey (measurements.json): floor-to-floor heights and "
-                                                      "floor names; needed for a capture filmed floor by floor")
+    ap.add_argument("--measurements", type=Path, help="taped survey (measurements.json): floor-to-floor heights, floor "
+                                                      "names and, for a single floor, the camera height")
     args = ap.parse_args()
     if not args.videos and not args.images:
         ap.error("give capture videos or --images")
+    if args.videos:
+        from folders import video_folder
+        named = {video_folder(Path(p).stem) for p, _ in video_inputs(args.videos)}
+        args.floors = sorted(f for f in named if f and f.startswith("floor"))
+        args.mapper = args.mapper or ("storeys" if len(args.floors) >= 2 else "incremental")
+        if not args.check:
+            check_survey(ap, args)
+    else:
+        args.floors, args.mapper = [], args.mapper or "incremental"
+    # Until the survey sets the scale, poses need only be roughly metric.
+    args.camera_height = args.camera_height or PROVISIONAL_HEIGHT
     args.ran = False
     args.work = args.work or WORK / "runs" / (args.id + ("_check" if args.check else ""))
     args.work.mkdir(parents=True, exist_ok=True)
@@ -280,12 +315,7 @@ def main():
             args.redo = "frames"
     dense = [x for d in args.dense or [] for x in ("--dense", d)]
     stage("frames", args, old, ["frames", *sources, "--out", images, "--fps", args.fps, "--width", width, *dense])
-    if not args.mapper:
-        from folders import video_folder
-        named = {video_folder(Path(p).stem) for p, _ in video_inputs(sources)} if not args.images else set()
-        floors = {f for f in named if f and f.startswith("floor")}
-        args.mapper = "storeys" if len(floors) >= 2 else "incremental"
-        log(f"Mapper: {args.mapper}")
+    log(f"Mapper: {args.mapper}")
     # Every frame for the storeys mapper: mapping every 2nd frame joined the second-floor corridor at the
     # wrong size in 2 of 3 runs on the 29 Nov capture; every frame mapped it cleanly (30 Nov).
     args.map_every = args.map_every or (4 if args.check else 1 if args.mapper == "storeys" else 2)
@@ -301,10 +331,10 @@ def main():
         sfm_cmd += ["--train-every", max(1, round(args.fps / TRAIN_FPS))]
     stage("sfm", args, w / "sfm" / "sfm_report.json", sfm_cmd)
     if args.check:
-        if args.mapper == "storeys":   # metres and floor levels, for the shape checks
+        if args.videos:   # metres and floor levels, for the shape and path checks
             stage("align", args, w / "sfm" / "scene" / "alignment.json",
-                  ["align", "--scene", w / "sfm" / "scene", "--camera-height", args.camera_height,
-                   "--frames-json", old, "--levels-from-cameras"])
+                  ["align", "--scene", w / "sfm" / "scene", "--camera-height", args.camera_height, "--frames-json", old,
+                   *(["--levels-from-cameras"] if args.mapper == "storeys" else [])])
         check_report(w, args.floor_to_floor)
         return
 
@@ -317,22 +347,10 @@ def main():
     if args.patch_size is not None:
         train_args += ["--patch-size", args.patch_size]
     train = w / "train"
+    if args.floors:   # videos named by floor
+        stage("scale", args, scene / "scale.json",
+              ["scale", "--scene", scene, "--frames-json", old, "--measurements", args.measurements.resolve()])
     if args.mapper == "storeys":
-        if not args.measurements:
-            ap.error("a capture filmed floor by floor needs --measurements (taped floor-to-floor and floor names)")
-        scale_cmd = ["scale", "--scene", scene, "--frames-json", old, "--measurements", args.measurements.resolve()]
-        for attempt in range(1, MAP_TRIES + 1):
-            try:
-                stage("scale", args, scene / "scale.json", scale_cmd)
-                break
-            except SystemExit as e:
-                if attempt == MAP_TRIES or "exit code 3" not in str(e):
-                    raise
-            # Incremental mapping is not repeatable: the same matches can join the floors differently.
-            log(f"Mapping attempt {attempt} joined the floors at different sizes; mapping again from the same matches")
-            remove(scene / "scale.json")
-            stage("sfm", args, w / "sfm" / "sfm_report.json", [*sfm_cmd, "--reuse-matches"])
-            stage("align", args, scene / "alignment.json", align_cmd)
         check_paths(args, w, scene, old)
         train_floors(args, w, train_args)
         splats = ["--storey-splats", *[d / "point_cloud.ply" for d in storey_dirs(w, "train")]]
@@ -352,7 +370,7 @@ def main():
           ["export", *splats, "--scene", scene, "--nav", w / "nav", "--id", args.id, "--name", args.name or args.id])
 
     walk = walkcheck(out, w / "walkcheck.json")
-    if args.measurements:   # scale error against the taped lengths that did not set the scale
+    if args.floors:   # scale error against the taped lengths that did not set the scale
         run([PY, HERE / "checks.py", "--run", w, "--measurements", args.measurements.resolve()], w / "pipeline.log")
     sfm = read_json(w / "sfm" / "sfm_report.json")
     report = {

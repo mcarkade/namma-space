@@ -93,6 +93,8 @@ def main():
     if len(floors) > 1 and not pairs:
         raise SystemExit(f"No taped floor-to-floor height between adjacent floors; add a stairs entry.")
     taped_cam = meas.get("camera_height_cm")
+    if taped_cam is not None and not (np.isfinite(taped_cam) and taped_cam > 0):
+        raise SystemExit(f"camera_height_cm in {args.measurements} must be a positive number")
     if pairs:
         k = sum(spacing[p] for p in pairs) / sum(plane[b] - plane[a] for a, b in pairs)
     elif taped_cam:
