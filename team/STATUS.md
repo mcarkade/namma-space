@@ -6,6 +6,30 @@ Deadline 30 Nov. We submit 30 Nov, about 30 minutes before the deadline. Results
 
 **26 Nov:** the official format is in `team/reference/round2_submission_guidelines.md`. The plan is now `team/HANDOFF_25-27nov.md`, rewritten 26 Nov and kept short; it replaces the earlier version. Capture is by video (one room is tested first).
 
+**29 Nov, 20:20 (Siddhant's side): build v2 from the 29 Nov capture. Walkcheck now reaches both floors. Scene in release `scenes-hostel-v4`.**
+- **Poses:** the rescaled ones from the 19:30 note. The camera planes are 3.00 m apart, y = 0 is on the real floor, and there is no `stairs_fix`.
+- **Training:** one storey at a time (`storeys.py split`), 1.5M Gaussians and 30k steps each, 22 min per storey on the 5090. Then `merge`, nav from the merged model, and export with `--storey-splats`.
+  - Splats retained: storey1.spz 801k (19.1 MB), storey2.spz 891k (20.8 MB).
+- **Walkcheck: both floors reached through the stairs.** The first build reached 0 m² of the upper floor.
+
+  | Floor | Walkable | Body fits | Walker reaches |
+  |---|---|---|---|
+  | FF (y = 0) | 130.5 m² | 75.6 m² | 83.0 m² |
+  | SF (y = 3.006) | 137.4 m² | 81.0 m² | 71.3 m² |
+
+  - 15.8 m² is stuck on floors. The two biggest patches are on SF, 8.7 m² at (4.5, 5.1) and 6.4 m² at (4.4, −2.3), a few metres either side of the stair top (landing cameras at about x 4.0, z 1.2). They need a look in the viewer.
+- **Held-out PSNR** (every 8th frame, not yet the separate stretch the plan asks for):
+
+  | Storey | PSNR | SSIM | LPIPS | Colour-corrected PSNR |
+  |---|---|---|---|---|
+  | FF | 22.32 | 0.888 | 0.354 | 23.54 |
+  | SF | 27.01 | 0.934 | 0.264 | 27.88 |
+
+  - By clip (median PSNR), FF: corridor **17.2**, common room 27.5, waist pass 19.8, stairs 27.8 / 24.6. SF: corridor 25.1, common room 30.0, waist pass 27.0, stairs 27.7 / 26.7.
+  - The merged model on each storey's own views drops FF 22.32 → 20.14 and SF 27.01 → 21.50. This is the same height-cut loss as v3, and the viewer shows the per-storey files, so it does not show there. It only affects `nav.bin`, which is built from the merged model.
+- **Open issue: the FF corridor.** It is weak alone too (17.2, against 25.1 for the SF corridor), so this is not the shared budget. Renders are smeared along the whole clip, and the first frame renders blank. The camera paths for both directions overlap within 7 cm. Next: check its frames for blur and exposure jumps (no exposure lock), and re-film the FF corridor if it is the footage.
+- **Release `scenes-hostel-v4`:** hostel29.zip (unzip into `viewer/public/scenes/`, open `?scene=hostel29`), measurements.json, capture_log.csv, alignment.json, walkcheck.json, storeys_metrics.json and SHA256SUMS. The viewer still labels the floors "Ground floor" and "First floor"; they are the first and second floors. Not deployed to Vercel.
+
 **29 Nov, 19:30 (Siddhant's side): 29 Nov capture processed. Poses pass after a scale fix; per-floor training running.**
 - **Capture** (02:55–04:40, all lights on; Abhinav knows about not filming in daylight): iPhone 13, 4K at 29.97 fps, SDR, no exposure lock. First and second floors only; GF not filmed.
   - Eight clips: corridor, common room at chest height and a 30°-tilted waist pass on each floor, plus stairs SF→FF and FF→SF (two flights of 10 with a landing).
