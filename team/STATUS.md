@@ -12,6 +12,45 @@ Deadline 30 Nov. We submit 30 Nov, about 30 minutes before the deadline. Results
 
 **26 Nov:** the official format is in `team/reference/round2_submission_guidelines.md`. The plan is now `team/HANDOFF_25-27nov.md`, rewritten 26 Nov and kept short; it replaces the earlier version. Capture is by video (one room is tested first).
 
+**30 Nov, 00:30 (Siddhant's side): one-command build pushed (FINAL_BUILD task 2). It has not reproduced v4 yet: the second-floor mapping is fragile. v4 stays the build. Questions for Abhinav at the end.**
+- **The command** (`pipeline/run.py`, new `--measurements`):
+  ```
+  python pipeline/run.py raw_capture/R0*.MOV --measurements measurements.json --id hostel29 --name "Hostel, first and second floors" --work <empty folder>
+  ```
+- **Stages:** frames → sfm (storey mapper) → align → **scale** → one model per floor → merge → nav → export → walkcheck → scale checks → `report.json`.
+  - `report.json` holds the command, input files and sizes, hardware, minutes per stage, frames placed, scale, held-out quality per floor, walkcheck and scale error.
+- **`pipeline/scale.py` (new):**
+  - one uniform scale so the floors' camera planes are the taped floor-to-floor apart (mean riser × steps from `measurements.json`);
+  - y = 0 on the real floor surface (the densest band of points under the floor cameras), not its mirror image;
+  - camera height measured from the model.
+  - **Guard:** the camera heights of the floors must agree within 10%. If not, the floors were mapped at different sizes, and it exits with code 3.
+  - On the v4 poses it gives exactly v4: ×1.1392, floors 0 / 3.006 m, camera height 1.385 / 1.378 m.
+- **`pipeline/checks.py` (new):** scale error against taped lengths that did not set the scale.
+
+  | Check | v4 model | Taped | Error |
+  |---|---|---|---|
+  | Landing (10 × 15 cm) | 152.5 cm | 150 cm | **+1.6%** |
+  | Corridor width FF / SF (approximate tape) | 195 / 195 cm | 196–200 cm | **−1.5%** |
+  | Stairs width (weak: the handrail can read as the wall) | 133.8 cm | 150 cm | −10.8% |
+  | Camera height (stated, not taped with the filming setup) | 138 cm | 145 cm | −4.8% |
+
+  Door widths and heights (96.5 × 208.3 and 127 × 211 cm, the same on both floors) need the frame edges picked by hand, so they are not automatic yet.
+- **`export.py`:** floor names come from `measurements.json` (`floor_names`). There are no name defaults in code, and the manifest now says First floor / Second floor. `team/measurements_template.json` has the new field.
+- **Revisions:** code `61ce922` (3 commits on top of `dd671a3`). The updated `measurements.json` (with `floor_names`), `checks_v4.json` and `cmd_run_logs.zip` are in the [scenes-hostel-v4](https://github.com/mcarkade/namma-space/releases/tag/scenes-hostel-v4) release.
+- **What the fresh run did** (empty `--work`, same eight videos, 22:19–00:20 IST, RTX 5090 laptop):
+  - frames 2.6 min, sfm 61.7 min, with 5,639 / 5,920 placed (95.3%, the same as v4);
+  - **the second-floor corridor was joined wrongly.** Its camera path jumps by about 20 m at 0:40 and 2:10, the two weak spots the 960 px check flagged. The floors came out at different sizes: camera height 1.742 m on FF against 1.386 m on SF (floor surfaces 3.36 m apart);
+  - the first build of this code had no guard: first-floor training collapsed at step 8,700 (1.7% of Gaussians visible). With the guard added, this model is rejected (26%);
+  - **re-mapping from the same matches** (`--reuse-matches`, 42.9 min) gave the same fault: 1.687 / 1.365 m (24%). I stopped the third attempt.
+  - The two runs' match databases agree within 0.02% (10.95M keypoints, 14.14M inlier matches each), and the FF corridor path is the same in both. So this is the incremental mapper on the SF corridor tipping either way, not the footage or the matching. v4 got the good outcome.
+  - The retry in `run.py` (re-map from the same matches, up to 3 tries) does not help when the outcome follows the matches. It should change something instead (see question 1).
+- **Questions for Abhinav:**
+  1. **Final build:** tonight, retry with denser mapping (every frame instead of every 2nd, re-using these matches, about 60–80 min mapping plus 45 min training)? Or submit v4 and describe the command with its guard? v4 came from the same stages run by hand, and its camera map is not reproducible bit for bit.
+  2. **Scale-error table:** is landing height plus corridor width (approximate tape) enough, with the stairs width labelled weak? Will your side read the two door widths off the viewer while labelling doors?
+  3. **Cleanup** (global mapper, photo mode, `stairs_fix.py`, `table_scale.py`, `storey_scale.py`, `piece_links.py`, the single-model training path): delete now, before the final build, or after it?
+  4. **Held-out test (task 4):** a contiguous stretch per video needs a split change and retraining. Do it in the final build, or report the every-8th-frame split and say so?
+  5. **Floaters on the walk path** (the FF corridor smear, 21:00 note): pruning after training broke the walkcheck. Any preference between penalising opacity near cameras during training and a viewer near-clip?
+
 **29 Nov, 21:00 (Siddhant's side): the weak FF corridor is floaters on the camera path, not footage. No re-film needed. v2 (`scenes-hostel-v4`) stays the build.**
 - **Footage is fine.** The FF and SF corridor clips match: brightness 129 vs 132 (sd 9.0 vs 9.8), frame-to-frame brightness jumps over 8 levels 34 vs 35, sharpness 119 vs 115. Placed: 97.9% and 97.4%.
 - **Poses are fine.** Each frame was checked against its neighbours in time. The FF corridor has 4 of 1,000 frames more than 0.5 m or 25° off (at 42.7, 45.4, 128.3 and 129.2 s), and none of the bad test views is among them.
