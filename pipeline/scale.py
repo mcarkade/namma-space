@@ -1,4 +1,4 @@
-"""Put a multi-storey scene in metres from the taped height between floors.
+"""Put a scene in metres from the taped height between floors, or from the taped camera height.
 
 align.py levels the model and gives it a first scale. On shiny floors its camera-height scale is
 unreliable: the floor found under a camera can be the mirror image of the floor, so the camera looks
@@ -13,7 +13,12 @@ too high and the model too small. The taped height between floors does not have 
   4. The camera heights of all floors must agree within 10%. If they do not, the floors were mapped at
      different sizes; the scene is left unchanged and the script exits with code 3.
 
-The measurements file also names the floors (floor_names, keyed GF, FF, SF, TF as in the video names).
+A single floor has no stairs, so there is no floor-to-floor height. Its scale comes from the taped camera
+height (camera_height_cm, floor to lens with the phone held as when filming): one uniform scale makes the
+camera plane that height above the floor surface. Without a taped camera height the script stops; it
+never assumes one.
+
+The measurements file also names the floors (floor_names, keyed by the floor codes in the video names).
 Rewrites <scene>/sparse in place, updates alignment.json and writes scale.json.
 
     python pipeline/scale.py --scene work/runs/hostel/sfm/scene --frames-json work/runs/hostel/frames.json \
@@ -28,7 +33,7 @@ import pycolmap
 from scipy.spatial import cKDTree
 
 from common import log, read_json, write_json
-from folders import VIDEO_FLOORS, parse
+from folders import floor_number, floor_pair, parse
 
 UNDER = (0.9, 1.9)   # m under the lens where the floor of a hand-held phone can be
 BIN = 0.02
@@ -40,7 +45,7 @@ def taped_spacing(meas):
     """{(lower floor number, upper floor number): metres} from the stairs entries (mean riser x steps)."""
     out = {}
     for s in meas.get("stairs", []):
-        a, b = (VIDEO_FLOORS[c.strip().upper()] for c in s["between"].split("-"))
+        a, b = floor_pair(s["between"])
         risers = [r for r in s.get("riser_cm") or [] if r]
         if not risers or not s.get("steps"):
             raise SystemExit(f"stairs {s['between']}: the measurements file needs riser_cm and steps")
@@ -68,16 +73,16 @@ def main():
     args = ap.parse_args()
 
     meas = read_json(args.measurements)
-    names = {VIDEO_FLOORS[k.upper()]: v for k, v in (meas.get("floor_names") or {}).items()}
+    names = {floor_number(k): v for k, v in (meas.get("floor_names") or {}).items()}
     spacing = taped_spacing(meas)
     align = read_json(args.scene / "alignment.json")
     rec = pycolmap.Reconstruction(args.scene / "sparse")
     folder = {f["name"]: f.get("folder") for f in read_json(args.frames_json)["frames"]}
     floor_of = {n: parse(f)[1] for n, f in folder.items() if f and parse(f)[0] == "floor"}
     floors = sorted(set(floor_of.values()))
-    missing = [code for code, n in VIDEO_FLOORS.items() if n in floors and n not in names]
+    missing = [f"floor{n}" for n in floors if n not in names]
     if missing:
-        raise SystemExit(f"floor_names in {args.measurements} has no name for {missing}")
+        raise SystemExit(f"floor_names in {args.measurements} has no name for {', '.join(missing)}")
 
     def cams(k):
         return np.array([im.projection_center() for im in rec.images.values()
@@ -87,7 +92,16 @@ def main():
     pairs = [(a, b) for a, b in zip(floors, floors[1:]) if (a, b) in spacing]
     if len(floors) > 1 and not pairs:
         raise SystemExit(f"No taped floor-to-floor height between adjacent floors; add a stairs entry.")
-    k = sum(spacing[p] for p in pairs) / sum(plane[b] - plane[a] for a, b in pairs) if pairs else 1.0
+    taped_cam = meas.get("camera_height_cm")
+    if pairs:
+        k = sum(spacing[p] for p in pairs) / sum(plane[b] - plane[a] for a, b in pairs)
+    elif taped_cam:
+        # One floor: scale so the camera plane is the taped camera height above the floor surface.
+        pts = np.array([p.xyz for p in rec.points3D.values()])
+        k = taped_cam / 100 / (plane[floors[0]] - floor_surface(pts, cams(floors[0])))
+    else:
+        raise SystemExit("One floor and no stairs: there is no floor-to-floor height, so the scale must come "
+                         f"from the taped camera height. Add camera_height_cm to {args.measurements}.")
     rec.transform(pycolmap.Sim3d(k, pycolmap.Rotation3d(np.eye(3)), np.zeros(3)))
 
     points = np.array([p.xyz for p in rec.points3D.values()])
@@ -95,6 +109,13 @@ def main():
     base = surface[floors[0]]
     rec.transform(pycolmap.Sim3d(1.0, pycolmap.Rotation3d(np.eye(3)), np.array([0.0, -base, 0.0])))
 
+    if not pairs:
+        # The floor band is found again at the new scale and can move by a bin; one more uniform scale about
+        # the floor (now y = 0) puts the camera plane exactly the taped height above it.
+        k2 = taped_cam / 100 / float(np.median(cams(floors[0])[:, 1]))
+        rec.transform(pycolmap.Sim3d(k2, pycolmap.Rotation3d(np.eye(3)), np.zeros(3)))
+        k, base = k * k2, base * k2
+        surface = {f: base for f in floors}   # level 0
     plane = {f: float(np.median(cams(f)[:, 1])) for f in floors}
     level = {f: surface[f] - base for f in floors}
     cam_h = {f: plane[f] - level[f] for f in floors}
@@ -108,8 +129,8 @@ def main():
     rec.write(args.scene / "sparse")
     checks = [{"what": f"{names[a]} to {names[b]}, floor surfaces", "taped_m": round(spacing[(a, b)], 3),
                "model_m": round(level[b] - level[a], 3)} for a, b in pairs]
-    if meas.get("camera_height_cm"):
-        checks.append({"what": "camera height (stated, not a scale input)", "taped_m": meas["camera_height_cm"] / 100,
+    if taped_cam and pairs:
+        checks.append({"what": "camera height (not a scale input)", "taped_m": taped_cam / 100,
                        "model_m": round(float(np.mean(list(cam_h.values()))), 3)})
     for c in checks:
         c["error_pct"] = round(100 * (c["model_m"] / c["taped_m"] - 1), 1)

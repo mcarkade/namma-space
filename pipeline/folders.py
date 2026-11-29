@@ -16,7 +16,9 @@ On the first hostel capture, matching the two stair walks every photo with every
 floor 2 landing to the floor 1 landing (over 100 verified matches) and folded the building.
 
 Videos take their folder from the file name used in the submission (R<nn>_<floor>_<Room>.mp4):
-R01_GF_Corridor.mp4 is floor1, R05_Stairs_GF-FF.mp4 is stairs1-2 (GF, FF, SF, TF are floors 1 to 4).
+R01_GF_Corridor.mp4 is floor1, R05_Stairs_GF-FF.mp4 is stairs1-2. Floor codes: GF, FF, SF, TF are floors
+1 to 4; <n>F is floor n + 1 (4F is floor 5, so 1F is FF); B<n> is a basement, floor 1 - n (B1 is floor0,
+B2 is floor-1). Stairs are the only link between floors: a lift ride has no view that ties two floors.
 Video frames are too many to match every pair on a floor, so they are matched along the walk and by
 image retrieval as before, and `keeper` then drops the pairs this rule does not allow.
 """
@@ -24,13 +26,38 @@ import re
 from collections import defaultdict
 from itertools import combinations
 
-FLOOR = re.compile(r"floor(\d+)$")
-STAIRS = re.compile(r"stairs(\d+)-(\d+)$")
+FLOOR = re.compile(r"floor(-?\d+)$")
+STAIRS = re.compile(r"stairs(-?\d+)-(-?\d+)$")
 STAIR_WINDOW = 8
-VIDEO_FLOORS = {"GF": 1, "FF": 2, "SF": 3, "TF": 4}
-_F = "(GF|FF|SF|TF)"
-VIDEO_FLOOR = re.compile(rf"R\d+_{_F}_.+", re.I)
-VIDEO_STAIRS = re.compile(rf"R\d+_Stairs_{_F}-{_F}(_.*)?", re.I)
+NAMED_FLOORS = {"GF": 1, "FF": 2, "SF": 3, "TF": 4}
+FLOOR_CODES = r"(GF|FF|SF|TF|\d+F|B\d+)"
+FLOOR_CODE = re.compile(FLOOR_CODES, re.I)
+VIDEO_FLOOR = re.compile(rf"R\d+_{FLOOR_CODES}_.+", re.I)
+VIDEO_STAIRS = re.compile(rf"R\d+_Stairs_{FLOOR_CODES}-{FLOOR_CODES}(_.*)?", re.I)
+
+
+def floor_number(code):
+    """Floor number of a floor code: GF 1, FF 2, SF 3, TF 4, <n>F n + 1, B<n> 1 - n."""
+    c = code.strip().upper()
+    if not FLOOR_CODE.fullmatch(c):
+        raise SystemExit(f"'{code}' is not a floor code (GF, FF, SF, TF, <n>F such as 4F, or B<n> such as B1).")
+    if c in NAMED_FLOORS:
+        return NAMED_FLOORS[c]
+    if c.startswith("B"):
+        if int(c[1:]) < 1:
+            raise SystemExit(f"'{code}': basements are numbered from B1.")
+        return 1 - int(c[1:])
+    if int(c[:-1]) < 1:
+        raise SystemExit(f"'{code}': use GF for the ground floor.")
+    return int(c[:-1]) + 1
+
+
+def floor_pair(between):
+    """(a, b) floor numbers of a stairs entry's 'between', such as 'FF-SF' or 'B1-GF'."""
+    codes = between.split("-")
+    if len(codes) != 2:
+        raise SystemExit(f"stairs between '{between}': give two floor codes, such as GF-FF.")
+    return floor_number(codes[0]), floor_number(codes[1])
 
 
 def parse(folder):
@@ -79,9 +106,9 @@ def video_folder(stem):
     """Folder for a video named like the submission's files, or None: R01_GF_Corridor -> floor1,
     R05_Stairs_GF-FF -> stairs1-2."""
     if m := VIDEO_STAIRS.fullmatch(stem):
-        return f"stairs{VIDEO_FLOORS[m[1].upper()]}-{VIDEO_FLOORS[m[2].upper()]}"
+        return f"stairs{floor_number(m[1])}-{floor_number(m[2])}"
     if m := VIDEO_FLOOR.fullmatch(stem):
-        return f"floor{VIDEO_FLOORS[m[1].upper()]}"
+        return f"floor{floor_number(m[1])}"
     return None
 
 
