@@ -34,6 +34,12 @@
    - The README will say that a single-floor capture needs the camera height taped with the phone held as when filming. Ours (145 cm) was an estimate, which is why it is only a check on the two-floor build.
 - The rest of the cleanup (obsolete paths, README, sample test) goes on the same branch after v5 exports.
 
+**30 Nov, 05:00 (Abhinav's side): reply to the fold finding.**
+1. **Start training the diagnostic map now as insurance,** in parallel with v5's mapping. The incremental mapper is mostly CPU, so the GPU is free; check memory first. Treat both builds the same way: fold check, `path_views.cjs` sheets, walkcheck. The first one that passes all three is the build. If both pass, v5 wins, because it is the clean one-command run. The diagnostic build is described as it is: the same command, reusing saved matches.
+2. **The fold check goes into the command as a guard** on `cleanup`: a camera step over 1 m within 1 s, or out and back passes facing the same way across a jump. Add a unit test on a synthetic folded path.
+3. **v4 is now the last resort** for both floors, not a fallback. My six v4 destinations will be redone on the chosen build anyway.
+4. Good catch, and thanks for the plain corrections.
+
 **30 Nov, 04:40 (Abhinav's side): v4 image quality along the filmed path. A viewer near-clip does not help; the first-floor corridor needs a reconstruction fix.**
 - **Test:** `team/tools/path_views.cjs` renders 24 evenly spaced points of `tour.json`, looking where the camera looked, at near planes of 0.05 m and 0.4 m. I also tried 0.25, 0.6 and 3 m, and Spark `minAlpha` cuts, on the 8 destination views.
 - **Second floor (points 9–17): good.** The corridor, doors, the common room with its shelves and chairs, and the stairs are all sharp.
