@@ -149,6 +149,26 @@ Abhinav's side reviews `viewer/` and rewrites any part that is not product grade
 - **Measured for the results table on an ordinary laptop:** load time and FPS.
 - **Deployment:** the new build is deployed to the existing Vercel site only with Abhinav's go-ahead.
 - **POIs:** labelled by hand in the viewer's editor, after the final build.
+- **Added on 30 Nov:**
+  - **Places list.** The start and pause screens list every scene in `scenes/index.json`. Each is its own building, section or separately captured floor. The list only shows when more than one scene is published.
+  - **Place links.** `?scene=<id>&poi=<id>` opens the scene with directions to that place once the visitor enters. *Copy link* in a place's details produces it, for published places only.
+  - **Tests:** unit tests in `viewer/test/links.test.js`, and checked in Chrome with two scenes.
+  - **Rule:** only scenes we captured ourselves are ever published. The test house is a generated fixture and never goes on the live site.
+
+**Floor layout from Abhinav's sketch** (`team/floorplan_sketch.png`; red is a closed door, blue an open door). One straight corridor:
+- **One side, in order:** 5 locked rooms, the common room (3 doors, one open), 3 locked rooms.
+- **Other side, in order:** a washroom (open), 3 locked rooms, the stairs, 3 locked rooms, a washroom (open).
+
+POI candidates per floor:
+- the two washrooms;
+- the stairs;
+- the common room;
+- each room door, by number.
+
+Still needed from Abhinav:
+- the room numbers;
+- whether both floors share this layout;
+- which end of the sketch is which end of the model. The sketch's end with the long blank corridor wall matches the corridor's far end.
 
 ## 8. Abstract, video, repo, Drive
 
