@@ -10,8 +10,8 @@ floors. Each floor is then trained on its own and the walkable map is built over
 
     python pipeline/run.py raw_capture/R*.MOV --measurements measurements.json --id hostel --name "Hostel"
 
-Stages: frames -> sfm -> align -> scale -> train -> nav -> export, then the walkcheck and
-report.json in the run folder. Each stage writes its
+Stages: frames -> sfm -> align -> scale -> train -> nav -> export, then the walkcheck, the scale
+checks against taped lengths (checks.py) and report.json in the run folder. Each stage writes its
 results under --work (default work/runs/<id>) and is skipped next time if its
 output exists, so an interrupted run carries on where it stopped. Different
 clips or --fps start again from frames. --redo STAGE reruns that stage and
@@ -328,6 +328,8 @@ def main():
           ["export", *splats, "--scene", scene, "--nav", w / "nav", "--id", args.id, "--name", args.name or args.id])
 
     walk = walkcheck(out, w / "walkcheck.json")
+    if args.measurements:   # scale error against the taped lengths that did not set the scale
+        run([PY, HERE / "checks.py", "--run", w, "--measurements", args.measurements.resolve()], w / "pipeline.log")
     sfm = read_json(w / "sfm" / "sfm_report.json")
     report = {
         "command": " ".join(sys.argv),
@@ -336,6 +338,7 @@ def main():
         "minutes": {k: round(v, 1) for k, v in MINUTES.items()},
         "frames_placed": {"placed": sfm["registered"], "of": sfm["images"]},
         "scale": read_json(scene / "scale.json") if (scene / "scale.json").exists() else None,
+        "scale_error": read_json(w / "checks.json")["checks"] if (w / "checks.json").exists() else None,
         "held_out": {d.parent.name: read_json(d / "metrics.json").get("neutral")
                      for d in storey_dirs(w, "train")} or read_json(train / "metrics.json").get("neutral"),
         "walkcheck": {f["name"]: {k: f[k] for k in ("walkable_m2", "body_fits_m2", "walker_reach_m2")}
