@@ -165,10 +165,13 @@ POI candidates per floor:
 - the common room;
 - each room door, by number.
 
-Still needed from Abhinav:
-- the room numbers;
-- whether both floors share this layout;
-- which end of the sketch is which end of the model. The sketch's end with the long blank corridor wall matches the corridor's far end.
+**Settled (Siddhant's labelled sketches, `team/floorplan_1xx.png` and `team/floorplan_2xx.png`; machine-readable in `team/floorplan.json`):**
+- Both floors share the layout. 1xx rooms with common room 07 and washrooms 6 and 10; 2xx rooms with common room 06 and washrooms 11 and 15. Room names are "VK <number>".
+- We captured one side of a rectangular loop corridor, with a wall and a sharp turn at both ends. The sketches cover everything captured.
+- Washrooms have a water cooler inside, at the corridor-end corner.
+- 20 POIs per floor, 40 in all. Placement rules are in `floorplan.json`.
+
+Still to confirm on renders of the chosen build: 1xx is the lower floor (assumed), and which model end is the sketch's top. Side A is asymmetric (5 rooms, common room, 3 rooms), so the common room fixes the orientation.
 
 ## 8. Abstract, video, repo, Drive
 

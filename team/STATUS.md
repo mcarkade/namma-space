@@ -577,3 +577,10 @@ Next:
 - `team/review_cleanup.md` now has a second check of the GPT review. Fix review items 1 and 2 on cleanup (both small). Items 3 and 9 go with the public snapshot. Reject item 4's short-jump case.
 - Floor sketch: Abhinav says the orientation follows from the stairs' position. The sketch covers only part of the corridor. Siddhant is drawing an updated sketch. Room numbers will come later. POIs wait for that sketch.
 - Abhinav finishes this evening: POI names, the deploy go-ahead, the video, the repo and the Drive folder. Have the chosen build and the cleanup ready before then.
+
+## 30 Nov, midday (Abhinav's side)
+
+- Floor plans are settled. `team/floorplan.json` lists all 40 POIs in corridor order for both floors, with ids, names, categories and placement rules. Sketches: `team/floorplan_1xx.png`, `team/floorplan_2xx.png`.
+- Assumed: 1xx is the lower captured floor. Confirm from the capture log if you know.
+- When the chosen build lands, whoever is free places the POIs from `floorplan.json` on it, checks them on renders, and runs `check_routes.mjs`.
+- Saw e2079e8 (single-floor survey scale, exit codes). Thanks for correcting the record.

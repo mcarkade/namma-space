@@ -1,0 +1,73 @@
+{
+  "about": "The captured corridor, read from team/floorplan_1xx.png and team/floorplan_2xx.png (Siddhant's sketches). One side of a rectangular loop corridor, wall and sharp turn at both ends; the sketches cover everything captured. Lists run from end_a (top of the sketch) to end_b (bottom). Side A is the left of the sketch, side B the right. door: closed (locked) or open. Positions come from the chosen build; this file has none.",
+  "to_confirm": [
+    "1xx is the lower captured floor and 2xx the upper (manifest floors 0 and 1). Assumed, not stated.",
+    "Which model end is end_a. Side A is not symmetric: 5 rooms before the common room at end_a, 3 after it. The common room's open door is its end_b door, roughly opposite the stairs' end_b side. Check on renders."
+  ],
+  "legend": {"red": "closed door", "blue": "open door", "green": "water cooler inside the washroom, at the corridor-end corner"},
+  "floors": [
+    {
+      "rooms": "1xx",
+      "floor_index_assumed": 0,
+      "side_a": [
+        {"id": "vk165", "name": "VK 165", "category": "room", "door": "closed"},
+        {"id": "vk166", "name": "VK 166", "category": "room", "door": "closed"},
+        {"id": "vk167", "name": "VK 167", "category": "room", "door": "closed"},
+        {"id": "vk169", "name": "VK 169", "category": "room", "door": "closed"},
+        {"id": "vk171", "name": "VK 171", "category": "room", "door": "closed"},
+        {"id": "common-room-07", "name": "Common room 07", "category": "room", "doors": ["closed", "closed", "open"], "note": "three doors; the end_b one is open; spans opposite VK 172 to VK 173"},
+        {"id": "vk175", "name": "VK 175", "category": "room", "door": "closed"},
+        {"id": "vk177", "name": "VK 177", "category": "room", "door": "closed"},
+        {"id": "vk178", "name": "VK 178", "category": "room", "door": "closed"}
+      ],
+      "side_b": [
+        {"id": "washroom-6", "name": "Washroom 6", "category": "facility", "door": "open", "water_cooler": "end_a corner"},
+        {"id": "vk168", "name": "VK 168", "category": "room", "door": "closed"},
+        {"id": "vk170", "name": "VK 170", "category": "room", "door": "closed"},
+        {"id": "vk172", "name": "VK 172", "category": "room", "door": "closed"},
+        {"id": "stairs-1", "name": "Stairs", "category": "facility", "note": "between VK 172 and VK 173"},
+        {"id": "vk173", "name": "VK 173", "category": "room", "door": "closed"},
+        {"id": "vk174", "name": "VK 174", "category": "room", "door": "closed"},
+        {"id": "vk176", "name": "VK 176", "category": "room", "door": "closed"},
+        {"id": "washroom-10", "name": "Washroom 10", "category": "facility", "door": "open", "water_cooler": "end_b corner"}
+      ]
+    },
+    {
+      "rooms": "2xx",
+      "floor_index_assumed": 1,
+      "side_a": [
+        {"id": "vk265", "name": "VK 265", "category": "room", "door": "closed"},
+        {"id": "vk266", "name": "VK 266", "category": "room", "door": "closed"},
+        {"id": "vk267", "name": "VK 267", "category": "room", "door": "closed"},
+        {"id": "vk269", "name": "VK 269", "category": "room", "door": "closed"},
+        {"id": "vk271", "name": "VK 271", "category": "room", "door": "closed"},
+        {"id": "common-room-06", "name": "Common room 06", "category": "room", "doors": ["closed", "closed", "open"], "note": "three doors; the end_b one is open; spans opposite VK 272 to VK 273"},
+        {"id": "vk275", "name": "VK 275", "category": "room", "door": "closed"},
+        {"id": "vk277", "name": "VK 277", "category": "room", "door": "closed"},
+        {"id": "vk278", "name": "VK 278", "category": "room", "door": "closed"}
+      ],
+      "side_b": [
+        {"id": "washroom-11", "name": "Washroom 11", "category": "facility", "door": "open", "water_cooler": "end_a corner"},
+        {"id": "vk268", "name": "VK 268", "category": "room", "door": "closed"},
+        {"id": "vk270", "name": "VK 270", "category": "room", "door": "closed"},
+        {"id": "vk272", "name": "VK 272", "category": "room", "door": "closed"},
+        {"id": "stairs-2", "name": "Stairs", "category": "facility", "note": "between VK 272 and VK 273"},
+        {"id": "vk273", "name": "VK 273", "category": "room", "door": "closed"},
+        {"id": "vk274", "name": "VK 274", "category": "room", "door": "closed"},
+        {"id": "vk276", "name": "VK 276", "category": "room", "door": "closed"},
+        {"id": "washroom-15", "name": "Washroom 15", "category": "facility", "door": "open", "water_cooler": "end_b corner"}
+      ]
+    }
+  ],
+  "poi_rules": {
+    "aliases": {
+      "room": ["<number>", "room <number>"],
+      "washroom": ["toilet", "bathroom", "restroom"],
+      "common room": ["common room", "lounge", "<number>"],
+      "stairs": ["staircase", "steps", "upstairs/downstairs"]
+    },
+    "water_coolers": "one item POI per washroom: \"Water cooler (Washroom N)\", aliases [\"water\", \"drinking water\"], placed at the washroom door since it is inside",
+    "placement": "Each POI sits on the corridor side of its door, about 0.4 m out from the wall, at floor height. Locked rooms are destinations at the door, never inside.",
+    "count": "20 per floor: 14 rooms, the common room, 2 washrooms, 2 water coolers, the stairs. 40 in all."
+  }
+}
