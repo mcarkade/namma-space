@@ -119,5 +119,6 @@ tools/make_test_scene.mjs   fixture generator (also self-checks that the stairs 
 tools/e2e.mjs               Playwright run against the fixture (needs the dev server)
 ```
 
-Run `node tools/e2e.mjs http://127.0.0.1:5173/ --headless` with Chrome and Playwright
-installed. Omit `--headless` for a visible browser.
+With Chrome installed and the dev server running, use
+`node tools/e2e.mjs http://127.0.0.1:5173/ --headless`. Omit `--headless` for a
+visible browser. Playwright is installed with the viewer's development dependencies.

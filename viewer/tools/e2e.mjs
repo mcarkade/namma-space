@@ -1,20 +1,10 @@
 // End-to-end check in real Chrome (Playwright). Needs the dev or preview server running.
 //   node tools/e2e.mjs [baseUrl] [--headless] [--shots=<dir>]
 // Uses the test-house fixture (node tools/make_test_scene.mjs).
-import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { json } from 'node:stream/consumers';
-const require = createRequire(import.meta.url);
-const docsRequire = createRequire(new URL('../../../work/docs-build/', import.meta.url));
-let playwright;
-try {
-  playwright = require('playwright');
-} catch (e) {
-  if (e.code !== 'MODULE_NOT_FOUND') throw e;
-  playwright = docsRequire('playwright');
-}
-const { chromium } = playwright;
+import { chromium } from 'playwright';
 
 const base = (process.argv.find((a) => a.startsWith('http')) ?? 'http://127.0.0.1:5391/').replace(/\/?$/, '/');
 const shotsDir = process.argv.find((a) => a.startsWith('--shots='))?.slice(8);

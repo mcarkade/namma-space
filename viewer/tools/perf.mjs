@@ -1,9 +1,7 @@
 // Frame-time probe in real Chrome. Needs a server running.
 //   node tools/perf.mjs <scene> <preset|auto> <gpu: high|low> [lod: 1|0] [seconds=12]
 // Loads ?scene=<scene>, starts, applies the preset, walks a looping route and prints frame stats.
-import { createRequire } from 'node:module';
-const require = createRequire('C:/Abhinav/Study/BITS/Dump/Club projects/DART/IITB tf 26/Namma Space/work/docs-build/');
-const { chromium } = require('playwright');
+import { chromium } from 'playwright';
 
 const [scene = 'test-house', preset = 'auto', gpu = 'high', lod = '1', secs = '12'] = process.argv.slice(2);
 const base = process.env.VIEWER_URL ?? 'http://127.0.0.1:5391/';
