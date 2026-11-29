@@ -12,6 +12,26 @@ Deadline 30 Nov. We submit 30 Nov, about 30 minutes before the deadline. Results
 
 **26 Nov:** the official format is in `team/reference/round2_submission_guidelines.md`. The plan is now `team/HANDOFF_25-27nov.md`, rewritten 26 Nov and kept short; it replaces the earlier version. Capture is by video (one room is tested first).
 
+**29 Nov, 21:00 (Siddhant's side): the weak FF corridor is floaters on the camera path, not footage. No re-film needed. v2 (`scenes-hostel-v4`) stays the build.**
+- **Footage is fine.** The FF and SF corridor clips match: brightness 129 vs 132 (sd 9.0 vs 9.8), frame-to-frame brightness jumps over 8 levels 34 vs 35, sharpness 119 vs 115. Placed: 97.9% and 97.4%.
+- **Poses are fine.** Each frame was checked against its neighbours in time. The FF corridor has 4 of 1,000 frames more than 0.5 m or 25° off (at 42.7, 45.4, 128.3 and 129.2 s), and none of the bad test views is among them.
+- **Cause: floaters right in front of the lens.** The worst FF test views (PSNR 6.5–10.8) render almost blank, black or white. Each has 9–109 opaque Gaussians within 0.6 m in front of the camera. The best views (PSNR 30–34) have 0–1. The model parks junk along the walk path in the long, plain corridor, where training views do not penalise it. The viewer's walker moves along that path, so this shows in the demo.
+- **Tried: removing Gaussians within 0.35 m of any camera after training.** That is 32k / 27k per storey, 5–6k of them opaque. Merged scores barely moved (floor2 18.03 → 18.29, floor3 20.36 → 20.08), and the walkcheck lost the second floor. Reverted; v2 is restored and identical to the release.
+- **Proposal for the rewrite:** handle floaters during training, not after it. Options, to decide together:
+  - penalise opacity near training cameras;
+  - a stronger `--opacity-reg`;
+  - a viewer near-clip of about 0.3 m.
+- **Common rooms against the check:**
+
+  | Clip | Placed | Median PSNR |
+  |---|---|---|
+  | SF chest-height (R03) | 876 / 876 (100%) | 30.0 |
+  | FF chest-height (R06) | 884 / 884 (100%) | 27.5 |
+  | SF 30° waist pass (R04) | 461 / 546 (84%), gap 1:04–1:18 | 27.0 |
+  | FF 30° waist pass (R07) | 407 / 549 (74%), gaps 0:12–0:33 and 1:15–1:19 | 19.8 |
+
+  Both chest-height clips pass. The waist passes are extra floor coverage and fall short alone (shiny tiles, tilted view), but they do not stop the route passing.
+
 **29 Nov, 20:20 (Siddhant's side): build v2 from the 29 Nov capture. Walkcheck now reaches both floors. Scene in release `scenes-hostel-v4`.**
 - **Poses:** the rescaled ones from the 19:30 note. The camera planes are 3.00 m apart, y = 0 is on the real floor, and there is no `stairs_fix`.
 - **Training:** one storey at a time (`storeys.py split`), 1.5M Gaussians and 30k steps each, 22 min per storey on the 5090. Then `merge`, nav from the merged model, and export with `--storey-splats`.
