@@ -23,3 +23,13 @@ Keep public code and documentation focused on current behavior. Remove obsolete 
 - The team records the demo with its own narration and footage of the capture procedure. Stage the Drive package and public repo snapshot for approval. Before submission, test the public links signed out and check the exact package names against the [organizer guidelines](reference/round2_submission_guidelines.md).
 
 The build is ready when the supported command reproduces the scene, the corridor and stairs hold up in the viewer, both floors and their destinations can be reached, and the results have supporting evidence from that run.
+
+## Round 2 submission
+
+Use v4 to test tagging, search and cross-floor directions while the rebuild runs. Label the same physical destinations again on the chosen export and check their positions and routes. Record the chosen scene's load time, frame rate and route results for the abstract.
+
+The capture team can finish the tape survey, photograph the annotated floor plans and prepare the untouched videos and their capture log now. Share three or four frames from the originals for the abstract. The demo editors can assemble the capture footage and narrate the method while the viewer is being checked.
+
+Record the browser section on the chosen scene. Show the hosted URL, free walking through the rooms and stairs, the minimap marker, adding and naming a point of interest, searching for it and following a route around an obstacle. Keep the finished video between three and five minutes with the team's own narration.
+
+Assemble the five-page abstract, capture folder and narrated video in the Drive folder. Add the hosted viewer and public `round2` branch URLs to the six-line `links.txt`. Use the organizer's filenames. Open all six links signed out and verify that the abstract, code, hosted scene and demo agree before submitting the Drive link.
