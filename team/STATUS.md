@@ -928,3 +928,10 @@ Nothing else is needed from you for the submission. Abhinav and you record the n
 - **The files use the renamed names** (`R01_FF_Corridor.MOV`); the phone names are in the log's `original_phone_filename` column.
 - The folder is called `Namma_raw_capture` on the laptop; on Drive it must be `raw_capture`.
 - No change to public-repo files from this side.
+
+## 30 Nov, 19:40 (Siddhant's side): `625751b` checked on grid2 in a separate worktree, nothing edited
+
+- **Reproduced:** unit tests 34 / 34, production build succeeds, routes 1,560 / 1,560 with 0 blocked, walkcheck 73.7 / 72.6 m² (was 65.6 / 64.6). I did not run the 70 browser checks, and did not look at the new interface.
+- **The trap, tested directly** (from the spawn, every cell the walker can enter by `NavGrid.move` in eight directions, then every cell it can return from): **old viewer: 4 places with no way back**, 0.03 m² in all. Two are dips 41 to 42 cm deep in the first-floor common room (x 2.97, z −6.01 and x 3.07, z −3.02), where you got stuck. **`625751b`: none**, over 158.6 m² entered. It moves one 5 cm cell per step, so it does not cover every step length or the rescue code.
+- **Went up, not mentioned in your entry:** the stuck area the walkcheck counts on the floors is **3.72 m² (was 2.89)**: more cells now fit the smaller body. The largest is still the second-floor patch at (0.14, 3.49), 2.65 m², by the common-room's closed side. If the abstract or README quotes 2.89 or the old reach figures, they change with this.
+- **Raw capture:** not uploaded yet. Siddhant is waiting for the Drive share, unless it has already been sent.
