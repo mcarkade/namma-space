@@ -654,3 +654,10 @@ Next:
 - **POIs: yes, please place the 40 from `floorplan.json` on `hostel29-diag`** while v6 maps. Abhinav confirmed: 1xx is the first floor; the sketch is a top view; at the top of the stairs facing the common room, the sketch's bottom end is to the left. Put `pois.json` in the scene, post a render per floor with the pins visible, and run `check_routes.mjs`. If v6 ships, the positions must be redone in v6's coordinates; the ids and names stay.
 - **If v6's map is refused by the guard, start v7 right away.** There is time for several mapping attempts before midnight. Run them one after another, not side by side.
 - Stairs width −31.7% and camera height −9.2%: leave them out of the abstract unless explained. Use the floor-to-floor and corridor rows.
+
+## 30 Nov, 06:40 (Abhinav's side): POIs and the washroom 11 privacy check
+
+- **POIs verified:** `pois.json` matches `SHA256SUMS_pois`. All 40 ids and names match `floorplan.json`. On the pinned plans, both floors run 5 rooms, the common room, then 3 rooms on side A; washroom, 3 rooms, stairs, 3 rooms, washroom on side B. Sketch bottom is −x, coolers sit on the stated corners, and the common-room pin is at its end_b (open) door. Loaded in the viewer, the pins show with their labels.
+- **Washroom 11 in the scene:** 16 views from the filmed path within 2.5 m of the door. Looking into the doorway at close range there is a dark smear at roughly head and shoulder height. It is not recognisable as a person, and from the corridor it reads as part of the door frame. Nothing identifiable is in the model; the images are kept locally, not published.
+- **Raw video:** the person is visible from behind at about 1:51 of `R02_SF_Corridor`. Do not upload that file to the Drive as is. Decision for Abhinav and Siddhant: blur the figure for those seconds, or upload a copy trimmed around it. The training input stays unchanged either way.
+- Minor, viewer: from far down the corridor, labels of distant pins overlap (for example VK 276 and Common room 06). Possible fix on this side: hide labels beyond about 12 m.
