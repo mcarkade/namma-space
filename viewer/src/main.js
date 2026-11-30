@@ -15,6 +15,8 @@ import { Wayfinding } from './wayfinding.js';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
+const EDIT = params.get('edit') === '1'; // place editing is for authors; visitors never see it
+document.body.classList.toggle('can-edit', EDIT);
 const NO_LOCK = params.get('lock') === '0'; // test hook: look by dragging, never capture the mouse
 const TOUR = params.get('tour') === '1'; // hands-free walk along the filmed path (for recording the demo)
 const TOUR_SPEED = 0.8; // m/s
@@ -485,7 +487,7 @@ function setupUi() {
     if (canOpenNavigation && e.key === '/') {
       e.preventDefault();
       navigationUi.openSearch();
-    } else if (canOpenNavigation && e.code === 'KeyT') {
+    } else if (canOpenNavigation && EDIT && e.code === 'KeyT') {
       e.preventDefault();
       navigationUi.openEditor();
     } else if (state === 'playing' && e.code === 'KeyE' && document.pointerLockElement && wayfinding?.aimed) {

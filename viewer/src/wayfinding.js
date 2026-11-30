@@ -7,7 +7,8 @@ import { $, toast } from './ui.js';
 
 const PIN_DISTANCE = 25;
 const LABEL_HEIGHT = 30;   // px; labels closer than this vertically and overlapping horizontally collide
-const PIN_HEIGHT = 1.25;
+const PIN_HEIGHT = 1.7;    // m above the floor, where a door sign would be
+const WALL_REACH = 1.2;    // m; a label moves to a wall this close to the place, else stays at the place
 const UPDATE_MS = 500;
 const EDGE = 0.055;
 
@@ -123,6 +124,29 @@ export class Wayfinding {
     return null;
   }
 
+  /** Where a place's label goes: on the nearest wall within reach, like a door sign. The place itself
+   * stays where a walker can stand, so routes still end there. */
+  wallAnchor([x, y, z]) {
+    const { nav } = this;
+    const step = Math.min(nav.cell, 0.05);
+    let best = null;
+    for (let k = 0; k < 16; k++) {
+      const dx = Math.cos(k * Math.PI / 8), dz = Math.sin(k * Math.PI / 8);
+      let surface = y;
+      for (let d = step; d <= WALL_REACH && (!best || d < best.d); d += step) {
+        const s = nav.probeCell(nav.col(x + dx * d), nav.row(z + dz * d), surface);
+        if (s === null || Math.abs(s - y) > 0.25) {
+          best = { d, dx, dz };
+          break;
+        }
+        surface = s;
+      }
+    }
+    if (!best) return [x, y, z];
+    const d = Math.max(0, best.d - 0.08);
+    return [x + best.dx * d, y, z + best.dz * d];
+  }
+
   refreshPois() {
     this.placed = this.store.list().filter((p) => p.position && this.floors[p.floor]);
     this.minimap.setPois(this.placed);
@@ -133,10 +157,12 @@ export class Wayfinding {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'poi-pin';
+      button.dataset.category = poi.category;
       button.textContent = poi.name;
+      button.title = poi.name;
       button.hidden = true;
       button.addEventListener('click', () => this.onPin(poi));
-      return { button, poi };
+      return { button, poi, anchor: this.wallAnchor(poi.position) };
     });
     this.pinLayer.replaceChildren(...this.pins.map(({ button }) => button));
     if (this.destination && !this.placed.includes(this.destination)) this.clear();
@@ -170,12 +196,12 @@ export class Wayfinding {
     // Nearest first, so a label that would cover a nearer one is dropped (far doors crowd the vanishing point).
     const shown = [];
     const order = this.pins.map((pin) => {
-      const [x, , z] = pin.poi.position;
+      const [x, , z] = pin.anchor;
       return { pin, d2: (x - pos.x) ** 2 + (z - pos.z) ** 2 };
     }).sort((a, b) => a.d2 - b.d2);
     for (const { pin, d2: dist2 } of order) {
       const { poi, button } = pin;
-      const [x, y, z] = poi.position;
+      const [x, y, z] = pin.anchor;
       if (poi.floor !== floor || dist2 > PIN_DISTANCE ** 2) {
         button.hidden = true;
         continue;

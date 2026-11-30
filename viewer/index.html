@@ -17,8 +17,8 @@
       <div id="poi-pins" hidden></div>
       <div id="poi-aim" hidden aria-hidden="true"><span></span><output></output></div>
       <div id="wayfinding-tools" class="wayfinding-actions" hidden>
-        <button id="open-search" type="button">Search <kbd>/</kbd></button>
-        <button id="open-editor" type="button">Edit POIs <kbd>T</kbd></button>
+        <button id="open-search" type="button">Search places <kbd>/</kbd></button>
+        <button id="open-editor" class="edit-only" type="button">Edit places <kbd>T</kbd></button>
       </div>
       <section id="route-panel" hidden aria-label="Walking directions">
         <strong id="route-name"></strong>
@@ -32,11 +32,10 @@
       </div>
       <div id="floor-flash" aria-live="polite"></div>
       <div id="hint">
-        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</span>
-        <span>Mouse look</span>
+        <span><kbd>WASD</kbd> move</span>
         <span><kbd>Shift</kbd> faster</span>
         <span><kbd>M</kbd> map</span>
-        <span id="wayfinding-hint"><kbd>/</kbd> search <kbd>E</kbd> pin <kbd>T</kbd> edit</span>
+        <span id="wayfinding-hint"><kbd>/</kbd> search</span>
         <span><kbd>Esc</kbd> menu</span>
       </div>
       <div id="toast" role="status" aria-live="polite"></div>
@@ -69,7 +68,7 @@
           <div><span class="keys"><kbd>Mouse</kbd></span><span>to look around</span></div>
           <div><span class="keys"><kbd>Shift</kbd></span><span>to walk faster</span></div>
           <div><span class="keys"><kbd>M</kbd></span><span>for the map</span></div>
-          <div id="wayfinding-start-hint"><span class="keys"><kbd>/</kbd><kbd>E</kbd><kbd>T</kbd></span><span>search, inspect a pin, edit POIs</span></div>
+          <div id="wayfinding-start-hint"><span class="keys"><kbd>/</kbd><kbd>E</kbd></span><span>search places, details of the place in view</span></div>
           <div><span class="keys"><kbd>Esc</kbd></span><span>to pause</span></div>
         </div>
         <p class="touch-note">Touch: left thumb moves, right thumb looks.</p>
@@ -84,7 +83,7 @@
         <button id="resume" class="primary" type="button">Resume</button>
         <div id="pause-wayfinding" class="wayfinding-actions" hidden>
           <button id="pause-search" type="button">Search places</button>
-          <button id="pause-editor" type="button">Edit POIs</button>
+          <button id="pause-editor" class="edit-only" type="button">Edit places</button>
         </div>
         <div class="field">
           <label for="sens">Mouse sensitivity <output id="sens-out">1.0×</output></label>

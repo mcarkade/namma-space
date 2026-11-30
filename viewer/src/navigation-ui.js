@@ -1,4 +1,4 @@
-import { searchPois } from './pois.js';
+﻿import { searchPois } from './pois.js';
 import { $ } from './ui.js';
 
 export function metres(distance) {
@@ -132,7 +132,7 @@ export class NavigationUi {
     const distance = metres(Math.hypot(x - player.x, y - player.y, z - player.z));
     const floor = this.wayfinding.floorName(poi.floor);
     this.show('info', poi.name);
-    $('place-meta').textContent = `${poi.category} · ${floor} · ${distance}`;
+    $('place-meta').textContent = `${poi.category} Â· ${floor} Â· ${distance}`;
     const shareable = this.store.isPublished(poi.id);
     $('poi-link').disabled = !shareable;
     $('poi-link').title = shareable ? '' : 'Only published places can be shared. Export and publish pois.json first.';
@@ -161,7 +161,7 @@ export class NavigationUi {
       const name = document.createElement('strong');
       name.textContent = poi.name;
       const meta = document.createElement('small');
-      meta.textContent = `${poi.category} · ${floor} · ${metres(distance)}`;
+      meta.textContent = `${poi.category} Â· ${floor} Â· ${metres(distance)}`;
       option.append(name, meta);
       option.addEventListener('click', () => {
         this.selectResult(i);
@@ -199,8 +199,8 @@ export class NavigationUi {
   openEditor() {
     this.aim = this.wayfinding.crosshairFloor();
     $('poi-aim-move').disabled = !this.aim;
-    $('poi-aim-move').title = this.aim ? '' : 'Look down at a nearby floor before opening Edit POIs';
-    this.show('edit', 'Edit POIs');
+    $('poi-aim-move').title = this.aim ? '' : 'Look down at a nearby floor before opening Edit places';
+    this.show('edit', 'Edit places');
     this.refreshEditor();
     $('poi-new').focus();
   }
@@ -240,7 +240,7 @@ export class NavigationUi {
   updateLocation() {
     const { position, floor } = this.draft;
     $('poi-location').textContent = position
-      ? `${this.wayfinding.floorName(floor)} · ${position[0].toFixed(2)}, ${position[2].toFixed(2)} m`
+      ? `${this.wayfinding.floorName(floor)} Â· ${position[0].toFixed(2)}, ${position[2].toFixed(2)} m`
       : 'Unplaced';
   }
 
