@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { NavGrid, NOT_WALKABLE as NW, nearestFloorIndex, levelHeights } from '../src/nav.js';
+import { NavGrid, NOT_WALKABLE as NW, nearestFloorIndex, levelHeights, BODY_RADIUS, STEP_UP, STEP_DOWN } from '../src/nav.js';
 
 const CELL = 0.05;
 
@@ -76,8 +76,8 @@ test('walls: a blocked move leaves the player at least a body radius from the wa
   assert.ok(m.blockedX);
   assert.ok(!m.blockedZ);
   assert.ok(m.x > 4.0, 'moved some of the way');
-  assert.ok(m.x <= 5 - 0.2 + 1e-6, `stopped at x=${m.x}, inside the body radius`);
-  assert.ok(m.x > 5 - 0.2 - 0.1, `stopped too early at x=${m.x}`);
+  assert.ok(m.x <= 5 - BODY_RADIUS + 1e-6, `stopped at x=${m.x}, inside the body radius`);
+  assert.ok(m.x > 5 - BODY_RADIUS - 0.1, `stopped too early at x=${m.x}`);
 });
 
 test('sliding: the component along a wall survives, the component into it is dropped', () => {
@@ -86,7 +86,7 @@ test('sliding: the component along a wall survives, the component into it is dro
   const m = g.move(4.7, 0, 5, 0.5, 0.5);
   assert.ok(m.blockedX);
   assert.ok(Math.abs(m.z - 5.5) < 1e-6, `z advanced to ${m.z}`);
-  assert.ok(m.x <= 4.8 + 1e-6);
+  assert.ok(m.x <= 5 - BODY_RADIUS + 1e-6);
   // and the symmetric case: a wall along x (rows >= 100 blocked), slide in x
   const g2 = makeGrid(200, 200, 1, (l, c, r) => (r < 100 ? 0 : null));
   const m2 = g2.move(5, 0, 4.7, 0.5, 0.5);
@@ -94,7 +94,7 @@ test('sliding: the component along a wall survives, the component into it is dro
   assert.ok(Math.abs(m2.x - 5.5) < 1e-6);
 });
 
-test('step limits: 0.30 m rise ok, 0.31 m blocked; 0.50 m drop ok, 0.51 m blocked', () => {
+test('step limits: 0.30 m rise ok, 0.31 m blocked; the same for drops, so no dip can trap the walker', () => {
   const stepGrid = (h) => makeGrid(100, 20, 1, (l, c) => (c < 50 ? 0 : h));
   // keep the body-radius disc on a single surface by putting the step far from the start
   const walk = (g, from, to) => g.move(from, 0, 0.5, to - from, 0);
@@ -105,10 +105,11 @@ test('step limits: 0.30 m rise ok, 0.31 m blocked; 0.50 m drop ok, 0.51 m blocke
   assert.ok(m.blockedX && m.y === 0, `0.31 rise should block: ${JSON.stringify(m)}`);
 
   const dropGrid = (h) => makeGrid(100, 20, 1, (l, c) => (c < 50 ? 0 : h));
-  m = dropGrid(-0.5).move(1.0, 0, 0.5, 3.0, 0);
-  assert.ok(!m.blockedX && Math.abs(m.y + 0.5) < 1e-9, `0.50 drop: ${JSON.stringify(m)}`);
-  m = dropGrid(-0.51).move(1.0, 0, 0.5, 3.0, 0);
-  assert.ok(m.blockedX && m.y === 0, `0.51 drop should block: ${JSON.stringify(m)}`);
+  m = dropGrid(-0.3).move(1.0, 0, 0.5, 3.0, 0);
+  assert.ok(!m.blockedX && Math.abs(m.y + 0.3) < 1e-9, `0.30 drop: ${JSON.stringify(m)}`);
+  m = dropGrid(-0.31).move(1.0, 0, 0.5, 3.0, 0);
+  assert.ok(m.blockedX && m.y === 0, `0.31 drop should block: ${JSON.stringify(m)}`);
+  assert.equal(STEP_DOWN, STEP_UP);
 });
 
 test('out of grid: positions outside the grid are not standable and moves off the edge block', () => {
@@ -124,10 +125,10 @@ test('out of grid: positions outside the grid are not standable and moves off th
   // walking off the west edge stops one body radius inside it
   const m = g.move(1, 0, 5, -5, 0);
   assert.ok(m.blockedX);
-  assert.ok(m.x >= 0.2 - 1e-6 && m.x < 0.3, `stopped at x=${m.x}`);
+  assert.ok(m.x >= BODY_RADIUS - 1e-6 && m.x < BODY_RADIUS + 0.1, `stopped at x=${m.x}`);
 });
 
-test('body radius: a 0.3 m gap blocks, a 0.5 m gap lets the player through', () => {
+test('body radius: a 0.2 m gap blocks, a 0.4 m gap lets the player through', () => {
   const door = (gapMetres) =>
     makeGrid(200, 200, 1, (l, c, r) => {
       const z = (r + 0.5) * CELL;
@@ -135,9 +136,9 @@ test('body radius: a 0.3 m gap blocks, a 0.5 m gap lets the player through', () 
       return 0;
     });
   // wall is a 0.3 m thick strip at z = 5 with a gap centred on x = 5
-  let m = door(0.3).move(5, 0, 4.0, 0, 2);
+  let m = door(0.2).move(5, 0, 4.0, 0, 2);
   assert.ok(m.blockedZ && m.z < 4.9, `narrow gap should block, z=${m.z}`);
-  m = door(0.5).move(5, 0, 4.0, 0, 2);
+  m = door(0.4).move(5, 0, 4.0, 0, 2);
   assert.ok(!m.blockedZ && Math.abs(m.z - 6) < 1e-6, `wide gap should pass, z=${m.z}`);
 });
 
@@ -152,17 +153,17 @@ test('a large dt step cannot tunnel through a thin wall', () => {
 test('body clearance follows the exact position, including both sides of a doorway', () => {
   const g = makeGrid(200, 200, 1, (l, c, r) =>
     r >= 98 && r <= 101 && (c < 95 || c >= 105) ? null : 0);
-  // The 50 cm doorway leaves 5 cm of lateral tolerance for a 40 cm body.
+  // The 50 cm doorway leaves 10 cm of lateral tolerance for a 30 cm body.
   for (const x of [4.96, 5.04]) {
     const m = g.move(x, 0, 4, 0, 2);
     assert.ok(Math.abs(m.z - 6) < 1e-6, `doorway at x=${x}: ${JSON.stringify(m)}`);
   }
   // Sampling cell centres must not let the body overlap a wall near a cell edge.
   const wall = makeGrid(200, 200, 1, (l, c) => c < 100 ? 0 : null);
-  assert.equal(wall.stand(4.81, 5, 0), null);
-  assert.equal(wall.stand(4.79, 5, 0), 0);
+  assert.equal(wall.stand(4.86, 5, 0), null);
+  assert.equal(wall.stand(4.84, 5, 0), 0);
   const corner = makeGrid(200, 200, 1, (l, c, r) => c === 100 && r === 100 ? null : 0);
-  assert.equal(corner.stand(4.87, 4.87, 0), null, 'body must not overlap a cell corner');
+  assert.equal(corner.stand(4.9, 4.9, 0), null, 'body must not overlap a cell corner');
 });
 
 test('slides along a diagonal grid wall without sticking on its cell corners', () => {
@@ -181,7 +182,7 @@ test('slides along a diagonal grid wall without sticking on its cell corners', (
 test('an inside corner stops motion and reversing leaves it immediately', () => {
   const g = makeGrid(200, 200, 1, (l, c, r) => c < 100 && r < 100 ? 0 : null);
   const p = g.move(4, 0, 4, 2, 2);
-  assert.ok(p.x <= 4.8 + 1e-6 && p.z <= 4.8 + 1e-6);
+  assert.ok(p.x <= 5 - BODY_RADIUS + 1e-6 && p.z <= 5 - BODY_RADIUS + 1e-6);
   const back = g.move(p.x, p.y, p.z, -0.2, -0.2);
   assert.ok(Math.abs(back.x - p.x + 0.2) < 1e-6);
   assert.ok(Math.abs(back.z - p.z + 0.2) < 1e-6);
@@ -195,7 +196,7 @@ test('place: snaps to the nearest surface ignoring step limits, nudges away from
   assert.equal(g.place((60 + 0.5) * CELL, 2, 2.5).y, 3.05);
   // right at the grid edge the disc fails, so it nudges inward
   const p = g.place(0.02, 2, 0);
-  assert.ok(p && p.x > 0.2);
+  assert.ok(p && p.x > BODY_RADIUS);
   assert.equal(g.place(-5, 2, 0), null);
 });
 

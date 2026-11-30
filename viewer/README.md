@@ -2,7 +2,7 @@
 
 First-person web viewer for a Gaussian-splat reconstruction of a multi-floor building.
 three.js + [Spark](https://sparkjs.dev) (`@sparkjsdev/spark`), plain ES modules, built with Vite.
-Zero install for the visitor: a static site, WebGL2, WASD + mouse.
+Zero install for the visitor: a static site, WebGL2, WASD + mouse (arrow keys walk and turn).
 
 ## Run
 
@@ -47,6 +47,9 @@ Deployment is a separate approved step. Once approved, run `vercel deploy --prod
 - Click a pin in the walkthrough, minimap or full map. With the mouse captured, aim the
   crosshair at a pin and press **E**. The card shows its floor and distance and offers
   navigation or teleport. Press **M** for the full map and use its tabs to inspect each floor. The corner map turns with you, so the way ahead is always up; the full map lays the building along the screen's long side.
+- The dotted white line is the filmed path: walkable, and where the model is clearest. It gives
+  way to the cyan route line while directions are on. On the full map, scroll to zoom and drag
+  to move; a map jump to a spot cut off from the rest of the floor lands on the nearest reachable one.
 - The cyan line marks the walking route. The panel shows remaining distance, estimated
   walking time at 1.3 m/s and the next floor change. Routes update when you leave the line.
   **Clear** or **Esc** removes the route. Reaching the destination within 1 m clears it
@@ -76,11 +79,15 @@ viewer as well to check that the grid matches the visible rooms and obstacles.
   trained on that storey in the shared frame: the viewer then loads these instead of `splat` and
   shows the walker's storey. The floor changes only when the feet are within 30% of the floor
   spacing of another floor's level, so a half-landing does not flicker between storeys.
+  Optional `notices [{text, floor, position [x, footY, z]}]`: signs drawn in the scene, such as
+  stairs that lead out of the captured floors. They are not places: not searchable, not routed to.
 - the splat file (keep each file under 100 MB).
 - `nav.bin`: Int16 little-endian, no header, index `layer*(D*W) + row*W + col`, value = walkable
   floor height in millimetres (world Y), `-32768` = not walkable. Column runs along +X, row along +Z,
   cell centre `x = x0 + (col+0.5)*cell`, `z = z0 + (row+0.5)*cell`.
-- optional `tour.json`: `{step, points: [[x, eyeY, z, yaw, pitch], ...]}`, points `step` metres apart.
+- optional `tour.json`: `{step, points: [[x, eyeY, z, yaw, pitch], ...]}`, points `step` metres apart:
+  the filmed path. The viewer draws it as a dotted line on the floor (menu: **Walking path**) and
+  puts a walker that is boxed in on every side back on its nearest point.
 - optional `pois.json`: an array of places. IDs are stable and unique within a scene.
   Categories are `room`, `zone`, `item` and `facility`. Position is `[x, footY, z]` in
   metres and `floor` is the zero-based index in the manifest's `floors` array. An

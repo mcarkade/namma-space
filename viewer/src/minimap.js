@@ -227,11 +227,20 @@ export class Minimap {
     const axis = this.longAxis();
     const angle = cv.width >= cv.height ? -axis : Math.PI / 2 - axis;
     const [u0, v0, u1, v1] = this.rotatedExtent(li, angle);
-    const scale = Math.min(cv.width / (u1 - u0), cv.height / (v1 - v0));
+    const fit = Math.min(cv.width / (u1 - u0), cv.height / (v1 - v0));
     // The extent's centre in rotated coordinates, turned back into world (x, z).
     const cu = (u0 + u1) / 2, cv0 = (v0 + v1) / 2;
-    const wx = Math.cos(angle) * cu + Math.sin(angle) * cv0;
-    const wz = -Math.sin(angle) * cu + Math.cos(angle) * cv0;
+    let wx = Math.cos(angle) * cu + Math.sin(angle) * cv0;
+    let wz = -Math.sin(angle) * cu + Math.cos(angle) * cv0;
+    // Zoomed in (wheel or drag on the map), the view keeps its own centre.
+    const zoom = this.zoom ?? 1;
+    if (zoom > 1 && this.center) {
+      const { nav } = this;
+      wx = Math.max(nav.x0, Math.min(nav.x0 + nav.width * nav.cell, this.center[0]));
+      wz = Math.max(nav.z0, Math.min(nav.z0 + nav.depth * nav.cell, this.center[1]));
+    }
+    this.center = [wx, wz];
+    const scale = fit * zoom;
     const v = makeView(li, angle, scale, wx, wz, cv.width / 2, cv.height / 2);
     this.bigView = v;
     const ctx = this.big;
@@ -339,6 +348,38 @@ export class Minimap {
     ctx.lineWidth = 2.2 * k;
     ctx.strokeStyle = '#fff';
     ctx.stroke();
+  }
+
+  /** Fit the whole floor again (each time the map opens). */
+  resetZoom() {
+    this.zoom = 1;
+    this.center = null;
+  }
+
+  /** Zoom the big map by `factor` about a pointer position, keeping the point under it still. */
+  zoomAt(clientX, clientY, factor) {
+    const v = this.bigView;
+    if (!v) return;
+    const next = Math.max(1, Math.min(8, (this.zoom ?? 1) * factor));
+    const [x, z] = toWorld(v, ...this._canvasPoint(clientX, clientY));
+    const k = (this.zoom ?? 1) / next;
+    this.center = [x - (x - this.center[0]) * k, z - (z - this.center[1]) * k];
+    this.zoom = next;
+  }
+
+  /** Pan the zoomed big map by a pointer movement in CSS pixels. */
+  panBy(dx, dy) {
+    const v = this.bigView;
+    if (!v || !(this.zoom > 1)) return;
+    const r = this.els.big.getBoundingClientRect();
+    const k = this.els.big.width / r.width;
+    const [x0, z0] = toWorld(v, 0, 0), [x1, z1] = toWorld(v, dx * k, dy * k);
+    this.center = [this.center[0] - (x1 - x0), this.center[1] - (z1 - z0)];
+  }
+
+  _canvasPoint(clientX, clientY) {
+    const r = this.els.big.getBoundingClientRect();
+    return [(clientX - r.left) * (this.els.big.width / r.width), (clientY - r.top) * (this.els.big.height / r.height)];
   }
 
   /** Map a pointer event on the big canvas to a walkable world position on the shown level. */

@@ -6,6 +6,7 @@ const DECEL = 24;
 const EYE_OMEGA = 9; // 1/s: critically damped eye-height spring
 const PITCH_LIMIT = (85 * Math.PI) / 180;
 const MAX_DT = 0.1;
+const TURN_RATE = 1.9; // rad/s for the arrow keys
 
 export class Player {
   constructor({ nav, eyeHeight, spawn }) {
@@ -48,6 +49,7 @@ export class Player {
   update(dt, input) {
     dt = Math.min(dt, MAX_DT);
     if (!(dt > 0)) return;
+    this.yaw -= (input.turn ?? 0) * TURN_RATE * dt;
 
     const speed = input.fast ? FAST_SPEED : WALK_SPEED;
     const sinY = Math.sin(this.yaw);

@@ -8,6 +8,7 @@ import { $, toast } from './ui.js';
 const PIN_DISTANCE = 25;
 const LABEL_HEIGHT = 30;   // px; labels closer than this vertically and overlapping horizontally collide
 const PIN_HEIGHT = 1.7;    // m above the floor, where a door sign would be
+const NOTICE_HEIGHT = 1.2; // m; scene notices sit lower, over a stair opening rather than on a door
 const WALL_REACH = 1.2;    // m; a label moves to a wall this close to the place, else stays at the place
 const UPDATE_MS = 500;
 const EDGE = 0.055;
@@ -29,12 +30,50 @@ function splitRoute(points, floors) {
   return levels;
 }
 
-function ribbon(segments, material) {
+/**
+ * The filmed path as short floor dashes, one level per floor. Where the path was walked more than
+ * once, a dash near one already kept is dropped, so each stretch reads as a single line.
+ */
+function walkwayDashes(points, nav, eyeHeight, floors) {
+  const SPACING = 0.25, NEAR = 0.45;
+  const resampled = [];
+  let last = null;
+  for (const [x, eyeY, z] of points) {
+    if (last && Math.hypot(x - last[0], z - last[2]) < SPACING) continue;
+    const y = nav.probeCell(nav.col(x), nav.row(z), eyeY - eyeHeight, 0.35, 0.35);
+    if (y === null) { last = null; resampled.push(null); continue; }
+    last = [x, y, z];
+    resampled.push(last);
+  }
+  const kept = new Map(), levels = floors.map(() => []);
+  const key = (x, z, f) => `${Math.floor(x / NEAR)},${Math.floor(z / NEAR)},${f}`;
+  for (let i = 1; i < resampled.length; i += 2) {
+    const a = resampled[i - 1], b = resampled[i];
+    if (!a || !b || Math.hypot(b[0] - a[0], b[2] - a[2]) > 0.6) continue;
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, mz = (a[2] + b[2]) / 2;
+    const f = nearestFloorIndex(floors, my);
+    const cx = Math.floor(mx / NEAR), cz = Math.floor(mz / NEAR);
+    let near = false;
+    for (let dx = -1; dx <= 1 && !near; dx++) for (let dz = -1; dz <= 1 && !near; dz++) {
+      for (const [px, pz] of kept.get(`${cx + dx},${cz + dz},${f}`) ?? []) {
+        if (Math.hypot(px - mx, pz - mz) < NEAR) { near = true; break; }
+      }
+    }
+    if (near) continue;
+    const k = key(mx, mz, f);
+    if (!kept.has(k)) kept.set(k, []);
+    kept.get(k).push([mx, mz]);
+    levels[f].push([a, b]);
+  }
+  return levels;
+}
+
+function ribbon(segments, material, edge = EDGE) {
   const vertices = [];
   for (const [[x, y, z], [tx, ty, tz]] of segments) {
     const len = Math.hypot(tx - x, tz - z);
     if (!len) continue;
-    const dx = EDGE * (tz - z) / len, dz = EDGE * (x - tx) / len;
+    const dx = edge * (tz - z) / len, dz = edge * (x - tx) / len;
     const a = [x + dx, y + 0.045, z + dz], b = [x - dx, y + 0.045, z - dz];
     const c = [tx + dx, ty + 0.045, tz + dz], d = [tx - dx, ty + 0.045, tz - dz];
     vertices.push(...a, ...b, ...c, ...b, ...d, ...c);
@@ -72,8 +111,8 @@ function routeProgress(points, pos) {
 }
 
 export class Wayfinding {
-  constructor({ player, minimap, camera, scene, store, redrawMap, onPin }) {
-    Object.assign(this, { player, minimap, camera, store, redrawMap, onPin });
+  constructor({ player, minimap, camera, scene, store, redrawMap, onPin, walkway = [], notices = [] }) {
+    Object.assign(this, { player, minimap, camera, store, redrawMap, onPin, notices });
     this.nav = player.nav;
     this.floors = minimap.levels;
     this.pinLayer = $('poi-pins');
@@ -85,6 +124,18 @@ export class Wayfinding {
       color: 0x60e5ff, side: THREE.DoubleSide, depthTest: false, depthWrite: false, transparent: true, opacity: 0.91,
     });
     scene.add(this.routeGroup);
+    // Dashed white line along the filmed path: where the floor is walkable and the model clearest.
+    this.walkGroup = new THREE.Group();
+    this.showWalkway = true;
+    const walkMaterial = new THREE.MeshBasicMaterial({
+      color: 0xffffff, side: THREE.DoubleSide, depthTest: false, depthWrite: false, transparent: true, opacity: 0.42,
+    });
+    for (const segments of walkwayDashes(walkway, this.nav, player.eyeHeight, this.floors)) {
+      const mesh = ribbon(segments, walkMaterial, 0.025);
+      mesh.renderOrder = 99;
+      this.walkGroup.add(mesh);
+    }
+    scene.add(this.walkGroup);
     this.pending = new Map();
     this.requestId = 0;
     this.checkAt = 0;
@@ -164,6 +215,15 @@ export class Wayfinding {
       button.addEventListener('click', () => this.onPin(poi));
       return { button, poi, anchor: this.wallAnchor(poi.position) };
     });
+    // Scene notices (manifest "notices"), such as stairs that lead out of the model: shown, never a place.
+    for (const { text, position, floor } of this.notices) {
+      if (!text || !Array.isArray(position) || !this.floors[floor]) continue;
+      const button = document.createElement('span');
+      button.className = 'poi-pin notice';
+      button.textContent = text;
+      button.hidden = true;
+      this.pins.push({ button, poi: { name: text, floor, position }, anchor: position, notice: true });
+    }
     this.pinLayer.replaceChildren(...this.pins.map(({ button }) => button));
     if (this.destination && !this.placed.includes(this.destination)) this.clear();
     this.redrawMap();
@@ -177,9 +237,12 @@ export class Wayfinding {
   updateView(floor, locked) {
     const { camera, player } = this;
     this.routeGroup.visible = !this.pinLayer.hidden;
+    // The walkway gives way to a route, so only one line is on the floor at a time.
+    this.walkGroup.visible = !this.pinLayer.hidden && this.showWalkway && !this.destination;
     // On the stairs, show the route on both floors so the next flight stays visible.
     const onStairs = this.minimap.levelAt(player.pos.y) === null;
     for (let i = 0; i < this.routeGroup.children.length; i++) this.routeGroup.children[i].visible = onStairs || i === floor;
+    for (let i = 0; i < this.walkGroup.children.length; i++) this.walkGroup.children[i].visible = onStairs || i === floor;
     if (this.pinLayer.hidden) {
       this.aim.hidden = true;
       return;
@@ -206,7 +269,7 @@ export class Wayfinding {
         button.hidden = true;
         continue;
       }
-      const p = this.projected.set(x, y + PIN_HEIGHT, z).project(camera);
+      const p = this.projected.set(x, y + (pin.notice ? NOTICE_HEIGHT : PIN_HEIGHT), z).project(camera);
       button.hidden = p.z < -1 || p.z > 1 || Math.abs(p.x) > 0.96 || Math.abs(p.y) > 0.94;
       if (button.hidden) continue;
       const px = (p.x + 1) * innerWidth * 0.5, py = (1 - p.y) * innerHeight * 0.5;
@@ -218,7 +281,7 @@ export class Wayfinding {
       shown.push({ px, py, w });
       button.style.translate = `${Math.round(px)}px ${Math.round(py)}px`;
       const d2 = (px - innerWidth * 0.5) ** 2 + (py - innerHeight * 0.5) ** 2;
-      if (d2 < bestDot) {
+      if (d2 < bestDot && !pin.notice) {
         bestDot = d2;
         this.aimed = poi;
       }

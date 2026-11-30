@@ -97,6 +97,8 @@ export async function loadManifest(id) {
     floors,
     navMeta: m.nav ?? null,
     bounds,
+    // Optional signs in the scene, e.g. stairs that lead out of the captured floors.
+    notices: Array.isArray(m.notices) ? m.notices : [],
   };
 }
 

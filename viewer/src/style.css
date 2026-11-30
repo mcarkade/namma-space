@@ -150,7 +150,9 @@ body.no-mini #mini { display: none; }
 }
 #hint kbd, .wayfinding-actions kbd { min-width: 0; padding: 0; margin: 0 5px 0 0; background: none; border: 0; color: var(--text); font-weight: 600; }
 .wayfinding-actions kbd { margin: 0 0 0 8px; padding: 0 6px; color: var(--muted); background: rgba(255, 255, 255, 0.1); border-radius: 5px; }
-#hint.off { opacity: 0; }
+#hint.off, body.no-hint #hint { opacity: 0; }
+body.no-hint #hint { pointer-events: none; }
+.walk-note { margin: 14px 0 0; font-size: 13px; }
 body:not(.can-edit) .edit-only { display: none !important; }
 #toast {
   position: absolute; bottom: 74px; left: 50%; transform: translateX(-50%); max-width: min(90vw, 520px);
@@ -212,6 +214,7 @@ body.no-labels #poi-pins { visibility: hidden; }
 .poi-pin[data-category="item"] { --dot: #6fdc9f; }
 .poi-pin[data-category="zone"] { --dot: #f2c46d; }
 .poi-pin:hover { background: rgba(36, 42, 52, 0.75); }
+.poi-pin.notice { --dot: #f0a24a; color: #ffd8a6; border-color: rgba(240, 162, 74, 0.45); pointer-events: none; }
 #poi-aim { position: absolute; top: 50%; left: 50%; }
 #poi-aim span { display: block; width: 6px; height: 6px; transform: translate(-50%, -50%); border: 1px solid #f6f8fc; border-radius: 50%; background: rgba(15, 24, 41, 0.6); }
 #poi-aim output:not(:empty) { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); padding: 3px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; }

@@ -36,9 +36,11 @@
       <div id="floor-flash" aria-live="polite"></div>
       <div id="hint">
         <span><kbd>WASD</kbd> move</span>
+        <span><kbd>Mouse</kbd> look</span>
         <span><kbd>Shift</kbd> faster</span>
         <span><kbd>M</kbd> map</span>
         <span id="wayfinding-hint"><kbd>/</kbd> search</span>
+        <span id="wayfinding-hint-e"><kbd>E</kbd> place info</span>
         <span><kbd>Esc</kbd> menu</span>
       </div>
       <div id="toast" role="status" aria-live="polite"></div>
@@ -67,13 +69,14 @@
         <p id="bar-text" class="muted">Starting…</p>
         <button id="start" class="primary" type="button" disabled>Loading…</button>
         <div class="controls">
-          <div><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>or arrow keys to move</span></div>
+          <div><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>to move, or arrow keys to walk and turn</span></div>
           <div><span class="keys"><kbd>Mouse</kbd></span><span>to look around</span></div>
           <div><span class="keys"><kbd>Shift</kbd></span><span>to walk faster</span></div>
           <div><span class="keys"><kbd>M</kbd></span><span>for the map</span></div>
           <div id="wayfinding-start-hint"><span class="keys"><kbd>/</kbd><kbd>E</kbd></span><span>search places, details of the place in view</span></div>
           <div><span class="keys"><kbd>Esc</kbd></span><span>to pause</span></div>
         </div>
+        <p class="walk-note muted">The dotted white line on the floor is the filmed path: always walkable, and where the model is clearest.</p>
         <p class="touch-note">Touch: left thumb moves, right thumb looks.</p>
         <nav id="scene-list" class="scene-list" aria-label="Places" hidden></nav>
       </div>
@@ -100,6 +103,8 @@
           </div>
           <label class="setting toggle" for="opt-labels">Place names <input id="opt-labels" type="checkbox" role="switch" checked /></label>
           <label class="setting toggle" for="opt-mini">Corner map <input id="opt-mini" type="checkbox" role="switch" checked /></label>
+          <label class="setting toggle" for="opt-walkway">Walking path <input id="opt-walkway" type="checkbox" role="switch" checked /></label>
+          <label class="setting toggle" for="opt-hint">Controls bar <input id="opt-hint" type="checkbox" role="switch" checked /></label>
           <div class="setting field">
             <label for="sens">Mouse sensitivity <output id="sens-out">1.0×</output></label>
             <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1" />
@@ -124,7 +129,7 @@
             <li style="--dot: #6fdc9f">Items</li>
             <li style="--dot: #f2c46d">Shared spaces</li>
           </ul>
-          <p class="muted">Select a pin for details, or any floor space to go there</p>
+          <p class="muted">Scroll to zoom, drag to move. Select a pin for details, or any floor space to go there</p>
         </footer>
       </div>
     </section>

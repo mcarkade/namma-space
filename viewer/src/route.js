@@ -1,4 +1,4 @@
-import { NOT_WALKABLE, nearestFloorIndex } from './nav.js';
+import { NOT_WALKABLE, BODY_STEP, nearestFloorIndex } from './nav.js';
 
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 const DC = new Int8Array(DIRS.map((d) => d[0]));
@@ -117,6 +117,8 @@ export class Router {
     this.stride = nav.width * nav.depth;
     this.up = (nav.stepUp + 1e-4) * 1000;
     this.down = (nav.stepDown + 1e-4) * 1000;
+    // Same rule as NavGrid.contact: cells this close to the feet are not walls for the body.
+    this.bodyStep = Math.max(this.up, this.down, (BODY_STEP + 1e-4) * 1000);
     this.flat = flatDistance(nav, this.stride);
     this.sweepClear = Math.ceil(nav.radius / nav.cell);
     this.safe = Math.ceil(nav.radius / nav.cell) + 1;
@@ -155,7 +157,7 @@ export class Router {
     const { nav, stride } = this;
     const { data, width, depth } = nav;
     const height = data[id];
-    const lim = Math.max(this.up, this.down);
+    const lim = this.bodyStep;
     const range = this.wallRange;
     // Cardinal scans measure setback from corridor walls. Sweeps independently
     // check exact body clearance, including at corners.
@@ -183,7 +185,7 @@ export class Router {
   sweep(ax, az, bx, bz, h) {
     const { nav } = this;
     const { radius: rad, cell, data, width, depth } = nav;
-    const lim = Math.max(this.up, this.down);
+    const lim = this.bodyStep;
     const radius2 = Math.max(0, rad - EPS) ** 2;
     const c0 = nav.col(Math.min(ax, bx) - rad), c1 = nav.col(Math.max(ax, bx) + rad);
     const r0 = nav.row(Math.min(az, bz) - rad), r1 = nav.row(Math.max(az, bz) + rad);

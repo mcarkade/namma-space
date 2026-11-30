@@ -56,3 +56,13 @@ test('stop clears momentum and teleport never accepts a point outside navigation
   assert.equal(p.teleport(-10, 0, -10), false);
   assert.deepEqual(p.pos, before);
 });
+
+test('arrow-key turn rotates the view in place; sidestep keys move sideways', () => {
+  const p = player();
+  for (let i = 0; i < 60; i++) p.update(1 / 60, { ...idle, turn: 1 });
+  assert.ok(p.yaw < -1.5 && p.yaw > -2.3, `turned to ${p.yaw}`);
+  assert.deepEqual([p.pos.x, p.pos.z], [4, 5], 'turning alone does not move');
+  const q = player();
+  for (let i = 0; i < 60; i++) q.update(1 / 60, { ...idle, right: 1 });
+  assert.ok(q.pos.x - 4 > 1, `sidestep moved ${q.pos.x - 4} m`);
+});

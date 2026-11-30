@@ -33,10 +33,11 @@ export class Input {
     const k = this.keys;
     const down = (c) => (k.has(c) ? 1 : 0);
     const fwd = down('KeyW') + down('ArrowUp') - down('KeyS') - down('ArrowDown');
-    const right = down('KeyD') + down('ArrowRight') - down('KeyA') - down('ArrowLeft');
+    const right = down('KeyD') - down('KeyA');
     return {
       fwd: clamp(fwd + this.stick.y, -1, 1),
       right: clamp(right + this.stick.x, -1, 1),
+      turn: down('ArrowRight') - down('ArrowLeft'), // arrow keys turn, for walking without the mouse
       fast: k.has('ShiftLeft') || k.has('ShiftRight'),
     };
   }

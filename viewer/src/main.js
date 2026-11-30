@@ -41,6 +41,8 @@ let lastLevel = null;
 let framesRendered = 0;
 let tour = null;
 let tourAt = 0; // index into tour.points, fractional
+let walkway = []; // tour.json points [x, eyeY, z, yaw, pitch] along the filmed path
+let stuckFor = 0; // seconds of movement input without movement
 let linkedPlace = null; // ?poi=<id>: directions to it start when the visitor enters
 
 boot().catch(fatal);
@@ -84,7 +86,10 @@ async function boot() {
       });
     }))]);
   nav = loadedNav;
-  if (TOUR) tour = await fetch(`${manifest.base}/tour.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  // The filmed path: the walkway line on the floor, where a boxed-in walker is put back, and the hands-free tour.
+  const walked = await fetch(`${manifest.base}/tour.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  walkway = Array.isArray(walked?.points) ? walked.points : [];
+  if (TOUR && walkway.length > 1) tour = walked;
 
   setLoading({ text: 'Preparing scene…', fraction: null });
   buildScene(bytes);
@@ -97,6 +102,7 @@ async function boot() {
   if (!tour) {
     wayfinding = new Wayfinding({
       player, minimap, camera, scene, store: new PoiStore(id, await poisRequest),
+      walkway, notices: manifest.notices,
       redrawMap: () => state === 'map' && minimap.drawBig(player, mapLevel),
       onPin: (poi) => state === 'playing' && navigationUi.openInfo(poi),
     });
@@ -114,7 +120,7 @@ async function boot() {
       dismiss: () => state === 'playing' && enterPlay(),
     });
   } else {
-    $('wayfinding-hint').hidden = $('wayfinding-start-hint').hidden = true;
+    $('wayfinding-hint').hidden = $('wayfinding-hint-e').hidden = $('wayfinding-start-hint').hidden = true;
   }
   buildMapTabs();
   setupUi();
@@ -266,7 +272,9 @@ function frame(now) {
     tourStep(dt);
     updateHud();
   } else if (state === 'playing' && !navigationUi?.open) {
-    player.update(dt, input.axes());
+    const before = player.pos, axes = input.axes();
+    player.update(dt, axes);
+    freeIfBoxedIn(dt, axes, before);
     updateHud();
     wayfinding?.updateRoute(now);
   }
@@ -303,6 +311,34 @@ function tourStep(dt) {
   player.eyeY = p.y + player.eyeHeight;
   player.yaw = yaw;
   player.pitch = pitch;
+}
+
+/**
+ * A walker who keeps trying to move but cannot go anywhere (a map jump onto a small patch of floor,
+ * a gap between furniture) is put back on the nearest point of the filmed path on the same floor.
+ * Pressing into one wall does not count: some direction must still be open for that.
+ */
+function freeIfBoxedIn(dt, axes, before) {
+  const trying = Math.abs(axes.fwd) + Math.abs(axes.right) > 0.1;
+  const moved = Math.hypot(player.pos.x - before.x, player.pos.z - before.z);
+  stuckFor = trying && moved < 0.003 ? stuckFor + dt : 0;
+  if (stuckFor < 0.7) return;
+  stuckFor = 0;
+  const { x, y, z } = player.pos;
+  for (let k = 0; k < 16; k++) {
+    const m = nav.move(x, y, z, Math.cos(k * Math.PI / 8) * 0.15, Math.sin(k * Math.PI / 8) * 0.15);
+    if (Math.hypot(m.x - x, m.z - z) > 0.08) return;
+  }
+  const floor = minimap.playerLevel(y);
+  let best = null, bestD = Infinity;
+  for (const [px, eyeY, pz] of walkway) {
+    const footY = eyeY - player.eyeHeight;
+    if (minimap.playerLevel(footY) !== floor) continue;
+    const d = Math.hypot(px - x, pz - z);
+    if (d > 0.3 && d < bestD) { bestD = d; best = [px, footY, pz]; }
+  }
+  const to = best ?? manifest.spawn.position;
+  if (player.teleport(...to)) toast('Moved you back to open floor');
 }
 
 function waitFrames(n) {
@@ -408,6 +444,7 @@ function openMap() {
   mapLevel = minimap.playerLevel(player.pos.y);
   showScreen('map');
   renderMapTabs();
+  minimap.resetZoom();
   minimap.drawBig(player, mapLevel);
 }
 
@@ -478,17 +515,27 @@ function setupUi() {
   // Place names on the walls and the maps, and the corner map itself.
   const labels = $('opt-labels');
   const mini = $('opt-mini');
+  const walk = $('opt-walkway');
+  const hint = $('opt-hint');
   const showOptions = () => {
     document.body.classList.toggle('no-labels', !labels.checked);
     document.body.classList.toggle('no-mini', !mini.checked);
+    document.body.classList.toggle('no-hint', !hint.checked);
     minimap.labels = labels.checked;
     minimap.lastKey = '';
+    if (wayfinding) wayfinding.showWalkway = walk.checked;
   };
   labels.checked = settings.labels ?? true;
   mini.checked = settings.mini ?? true;
+  walk.checked = settings.walkway ?? true;
+  hint.checked = settings.hint ?? true;
   showOptions();
   labels.addEventListener('change', () => (showOptions(), saveSettings({ labels: labels.checked })));
   mini.addEventListener('change', () => (showOptions(), saveSettings({ mini: mini.checked })));
+  walk.addEventListener('change', () => (showOptions(), saveSettings({ walkway: walk.checked })));
+  hint.addEventListener('change', () => (showOptions(), saveSettings({ hint: hint.checked })));
+  // Without a filmed path (or without wayfinding) there is no line to show or explain.
+  if (!wayfinding || !walkway.length) $('opt-walkway').closest('label').hidden = $('loading').querySelector('.walk-note').hidden = true;
   window.addEventListener('blur', pause);
   document.addEventListener('visibilitychange', () => document.hidden && pause());
   document.addEventListener('pointerlockchange', () => {
@@ -534,13 +581,46 @@ function setupUi() {
   });
 
   const big = $('map-canvas');
+  // Zoom like a photo: the wheel (or a trackpad pinch) zooms about the pointer, a drag moves the
+  // zoomed map. A drag never counts as a click, so it cannot jump the walker by accident.
+  let drag = null;
+  big.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    minimap.zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)));
+    minimap.drawBig(player, mapLevel);
+  }, { passive: false });
+  big.addEventListener('pointerdown', (e) => {
+    if (e.button === 0) drag = { x: e.clientX, y: e.clientY, moved: false };
+  });
+  big.addEventListener('pointermove', (e) => {
+    if (!drag || !(e.buttons & 1)) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
+    if (!drag.moved) big.setPointerCapture?.(e.pointerId);
+    drag.moved = true;
+    minimap.panBy(e.clientX - drag.x, e.clientY - drag.y);
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    minimap.drawBig(player, mapLevel);
+  });
   big.addEventListener('mousemove', (e) => big.classList.toggle('pick', Boolean(minimap.pickPoi(e) || minimap.pick(e))));
-  big.addEventListener('click', (e) => {
+  big.addEventListener('click', async (e) => {
+    if (drag?.moved) return void (drag = null);
+    drag = null;
     const poi = minimap.pickPoi(e);
     if (poi) return navigationUi.openInfo(poi);
     const hit = minimap.pick(e);
     if (!hit) return;
-    if (!player.teleport(hit.x, hit.y, hit.z)) return toast("You can't stand there");
+    // Land only where the walker can walk on from: a spot cut off from the rest of the floor
+    // becomes the nearest reachable one, as a route to it would end there.
+    let at = [hit.x, hit.y, hit.z];
+    if (wayfinding) {
+      try {
+        const route = await wayfinding.find(wayfinding.atFeet().position, at);
+        if (!route.exact && route.points.length) at = route.points.at(-1);
+      } catch { /* no route data: jump to the spot as picked */ }
+    }
+    if (state !== 'map') return;
+    if (!player.teleport(...at)) return toast("You can't stand there");
     closeMap(true);
   });
   if (navigationUi) {
@@ -563,8 +643,6 @@ function setupUi() {
     $('touch-menu').addEventListener('click', () => pause());
     $('touch-map').addEventListener('click', () => openMap());
     $('hint').hidden = true;
-  } else {
-    setTimeout(() => $('hint').classList.add('off'), 9000);
   }
 }
 

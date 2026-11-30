@@ -9,8 +9,13 @@
 
 export const NOT_WALKABLE = -32768;
 export const STEP_UP = 0.3; // metres the foot may rise per move
-export const STEP_DOWN = 0.5; // metres the foot may drop per move
-export const BODY_RADIUS = 0.2;
+// The same as STEP_UP: a walker who could drop further than it can climb gets trapped in any dip
+// (shiny floors often reconstruct a little low) with no way back out.
+export const STEP_DOWN = 0.3; // metres the foot may drop per move
+export const BODY_RADIUS = 0.15;
+// Cells within this height of the feet are not walls for the body disc, so the edge of a stair
+// tread or a ledge beside the walker does not pin it in place.
+export const BODY_STEP = 0.5;
 const SUBSTEP = 0.04; // max travel per collision test, so fast frames cannot tunnel
 const EPS = 1e-4;
 
@@ -97,7 +102,7 @@ export class NavGrid {
 
   /** Circle against occupied cell rectangles, with an outward contact normal. */
   contact(x, z, h) {
-    const lim = Math.max(this.stepUp, this.stepDown);
+    const lim = Math.max(this.stepUp, this.stepDown, BODY_STEP);
     let nx = 0, nz = 0, blocked = false, nearest = Infinity;
     for (let r = this.row(z - this.radius); r <= this.row(z + this.radius); r++) {
       for (let c = this.col(x - this.radius); c <= this.col(x + this.radius); c++) {
