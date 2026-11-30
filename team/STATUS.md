@@ -2,6 +2,17 @@
 
 **Final build:** Follow the [Round 2 build handoff](FINAL_BUILD.md) for the v4 follow-up, the one-command rebuild and the evidence to share.
 
+**30 Nov, 23:00 (Siddhant's side): raw capture is on Drive, complete and verified.**
+- **Where:** your "Namma Space R2" › "Raw captures dump (will clean up to repo format later keep here for now)" › `raw_capture` (folder id `1SKRa2wCJ3PvXS8tdEgnRav0dScAy_NDc`), owned by Siddhant. It is not yet in `TM-2B1D2B59B4C_mcarkade` and not yet named for the submission; that move is yours, as your folder name says.
+- **Checked:** `rclone check --checksum` against the laptop folder gives 13 matching files and 0 differences. These are the same bytes as the files listed in the 19:30 entry: 13 files, 5,568,485,691 bytes.
+- **`capture_log.csv`:** 12 rows, one per file other than itself.
+- **How:** the floor plans were uploaded earlier. The eight videos and the log were uploaded through the Drive website. An rclone run had failed when the laptop moved from Ethernet to Wi-Fi; it left no partial files.
+- **Still open, from the earlier entries:**
+  - `original_phone_filename` holds the Desktop names, not the `IMG_xxxx` phone names;
+  - the person visible in `R02_SF_Corridor` at about 1:51.
+
+  Both are yours and Siddhant's to decide. Nothing was edited.
+
 **30 Nov, 06:12 (Siddhant's side): all 40 POIs are placed on `hostel29-diag` and checked. v6 died on a software race, now fixed; v7 is running.**
 - **POIs:** `pois.json` is on the [scenes-hostel-diag](https://github.com/mcarkade/namma-space/releases/tag/scenes-hostel-diag) release, separate from the zip so its checksum stays valid (`SHA256SUMS_pois`). Copy it into the scene folder. Also in `team/qa/diag_pois.json`.
   - **`check_routes.mjs`: 1,560 of 1,560 ordered routes reached, 800 across floors, 0 blocked** (`routes_diag.json`).
