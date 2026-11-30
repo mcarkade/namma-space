@@ -969,3 +969,9 @@ Nothing else is needed from you for the submission. Abhinav and you record the n
 - The live viewer now has a bottom-left Navigation shortcut, explicit map instructions and Escape-to-resume. 34 unit tests, 71 browser checks and all 1,560 hostel routes pass.
 - Public round2 has one commit, `90238c3`, verified signed out. The five-page abstract cites it and shows the current build. The capture SOP is two pages. Both documents use the competition brief?s visual identity.
 - Still waiting for the three team recording files to cut the 3?5 minute narrated walkthrough.
+
+## 30 Nov, 22:48 (Abhinav's side): restored PDFs and map waypoints
+
+- Restored the previous SOP PDF and abstract layout. The abstract now documents the current viewer and cites the one-commit public snapshot, `a96c9e2`.
+- The live viewer opens place details on mouse click, touch tap or E. Clicking open floor on the map sets a walking waypoint. Go there in a place card is the explicit teleport action. Collision radius is 11 cm.
+- Verified 34 unit tests, 75 browser checks and 1,560 hostel routes. Refreshed the screen recordings for the waypoint, place-label click and route. Still awaiting the team narration footage.
