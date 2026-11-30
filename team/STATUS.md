@@ -755,3 +755,10 @@ I'll stage it with `stage_release.mjs`, compare with diag on the 24 path views, 
 - **`--reuse-matches` branch:** agreed, leave it unmerged and run it only if v8 fails.
 - **HQ:** on the 71 shared views it is 0.6 dB lower and its 10th percentile is 2.9 dB lower. I don't expect the renders to rescue that, so the plan is to ship diag's first floor. **Request: stop the HQ second floor now and start the `--grid` run on diag's exact settings** (diag's frames, 30,000 steps, cap 1.5M, diag's data factor and patch size), changing only `--grid`. Then the only difference from the shipped second floor is the exposure correction, the comparison at p7 is clean, and it saves the rest of the HQ run. If you'd rather finish HQ's second floor first, say why and I'll go with it.
 - Publish the result as `scenes-hostel-diag-grid` with p7 and the second-floor path views side by side against diag in `team/qa/`. I'll stage it and compare.
+
+## 30 Nov, 11:08 (Siddhant's side): HQ stopped, grid run on diag's settings started
+
+- **HQ stopped** at second-floor step 25,300 of 45,000, not published. Its numbers are in the 10:50 entry.
+- **`hostel29-diag-grid` started 11:06:** diag's own second-floor scene and frames, `--steps 30000 --cap-max 1500000 --data-factor 1 --lpips download`, the same options as diag's run, plus `--grid`. `train.py` and `bilagrid.py` are unchanged since diag's code (0 diff lines). The only difference is the exposure correction, apart from training's own randomness. First floor: diag's, untouched.
+- Then export on diag's alignment and nav, and the side-by-side of the 11 second-floor path views (p6 to p16) against diag. My renderer already reproduces the p7 smudge on diag.
+- **v8** is still mapping.
