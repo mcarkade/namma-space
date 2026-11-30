@@ -2,12 +2,12 @@
 
 The runbook for whoever finishes: Abhinav's Claude, Siddhant's Claude, a GPT agent or a person. Read this, then the newest entries at the bottom of `STATUS.md`. `PLAN_28-30nov.md` has the full rules and background.
 
-Deadline: about midnight IST on 30 Nov (confirm the exact time on the portal). Submit 30 minutes early.
+Deadline: **23:59 IST on 30 Nov** (portal). Submit by 23:30.
 
 ## Rules that cannot bend
 
 - Only our own capture is ever published. The Dr Johnson scene (Deep Blending, a public dataset) must not be on the live site or in any deployment. Public datasets mean elimination.
-- Raw videos are uploaded unedited (no trim, filter or re-encode). Exception under discussion: `R02_SF_Corridor` shows a person from behind at about 1:51 (see STATUS). Abhinav and Siddhant decide before that file is uploaded.
+- Raw videos are uploaded unedited (no trim, filter or re-encode). Decided: `R02_SF_Corridor` goes up unedited too (the figure at 1:51 is seen from behind).
 - No AI attribution or co-author lines anywhere: commits, PRs, documents, video.
 - Nothing is deployed, made public or submitted without Abhinav's explicit go-ahead.
 - Never commit photos, scenes or checkpoints. Pictures under 1 MB are fine.
@@ -34,28 +34,25 @@ Deadline: about midnight IST on 30 Nov (confirm the exact time on the portal). S
 
 | # | Task | Who | Done when |
 |---|---|---|---|
-| 1 | Review `cleanup` (`9ebe996` or later) and merge it into `round2` | Abhinav's side | merged; README sample command runs |
-| 2 | Choose the final build (step 4 above) | Abhinav's side | choice in STATUS |
-| 3 | Door-width scale rows: door widths in the model against the taped 96.5 and 127 cm | Abhinav's side | rows in the abstract's results table |
-| 4 | **Deploy** (step 5 above) | Abhinav's side | **Abhinav's go-ahead**; incognito check |
-| 5 | Ordinary-laptop numbers: open the live site with `?debug=1`, read FPS and load time | **Abhinav** | numbers with the device named |
-| 6 | Abstract: final numbers, frames and the public commit hash; at most 5 pages, following the sample's page plan | Abhinav's side drafts | **Abhinav approves** each page |
-| 7 | Video, 3:00–5:00 in our own voices: Abhinav records the walkthrough on the live site and the narration; it is edited with the capture B-roll to his instructions | **Abhinav** records; Abhinav's side edits | **Abhinav approves** |
-| 8 | Public repo: one clean commit (README, `pipeline/`, `viewer/`, `test/`, licences; no `team/`, `reports/`, Round 1 docs or the test house) | Abhinav's side | **Abhinav's go-ahead and repo name** |
-| 9 | Drive folder `TM-2B1D2B59B4C_mcarkade`: `links.txt` (6 lines, the sample's keys and order), the abstract PDF, `raw_capture/` (originals, the floor-plan photo, `capture_log.csv`) and the video. Sharing on the folder and every file; every link opened in incognito | **Abhinav** | |
-| 10 | Submit on the portal, about 30 minutes before the deadline | **Abhinav** | portal confirmation |
+State at 09:30, 30 Nov. Done: cleanup merged (`878d1c2`); deployed with the go-ahead (diag, new viewer, Dr Johnson deployments removed); laptop numbers measured; abstract drafted (`docs/abstract.html`, PDF in Abhinav's `Deliverables/`); video script written (`Deliverables/video_script.md` on Abhinav's machine); public snapshot prepared locally (`work/public/make_snapshot.ps1`, not yet created on GitHub).
+
+| # | Task | Who | Done when |
+|---|---|---|---|
+| 1 | v7 finishes; then the quality retrain on the shipped poses (STATUS 08:45) | Siddhant's side | releases with report and checks |
+| 2 | Choose the final build (step 4 above); restage and redeploy it; re-shoot the abstract figures from it | Abhinav's side | choice in STATUS, live site updated |
+| 3 | Thumbnails from the raw videos for abstract page 2 (STATUS 09:05) | Siddhant's side | four JPGs in `team/qa/thumbs/` |
+| 4 | Abstract: final numbers from the chosen build, thumbnails, the public commit hash; render to `Abstract_TM-2B1D2B59B4C.pdf` (5 pages) | Abhinav's side | **Abhinav approves** at the end |
+| 5 | Video: Abhinav and Siddhant record the narration and footage from the script; edit to 3:00–5:00 | **Abhinav and Siddhant** record; Abhinav's side edits | **Abhinav approves** |
+| 6 | Public repo `mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C` (approved), branch `round2`, made from the final commit with `team/tools/make_snapshot.ps1` (copy it and `public-edits.patch` to `../work/public/`, run `.\make_snapshot.ps1 <commit>` there, read `snapshot-grep.txt`, then `gh repo create` with the snapshot as source and push `round2`), then made public | Abhinav's side | link opens in incognito |
+| 7 | Raw capture: originals, `capture_log.csv`, floor-plan photo, unedited | Siddhant's side gives them to Abhinav | |
+| 8 | Drive folder `TM-2B1D2B59B4C_mcarkade` (local copy prepared in Abhinav's `Deliverables/`): upload, share folder and every file "Anyone with the link", fill the four Drive links in `links.txt`, open every link in incognito | **Abhinav** | |
+| 9 | Submit on the portal by 23:30 | **Abhinav** | portal confirmation |
 
 ## What only Abhinav can do or approve
 
-1. The exact deadline time from the portal.
-2. Go-ahead to deploy.
-3. Whether to blur or trim the person in `R02_SF_Corridor` before upload (with Siddhant).
-4. The ordinary-laptop numbers.
-5. Roles for all four members on abstract page 1.
-6. Abstract approval, page by page.
-7. The video: screen recording, narration, B-roll, edit instructions, then approval.
-8. Go-ahead and name for the public repo.
-9. The Drive folder, uploads, sharing and the portal submission.
+1. Record the narration and the screen footage (with Siddhant), following the script.
+2. Approve the abstract and the edited video at the end.
+3. Upload the Drive folder, share it, fill `links.txt`, and submit on the portal.
 
 ## Checking work done by another agent
 
