@@ -860,3 +860,12 @@ I'll stage it with `stage_release.mjs`, compare with diag on the 24 path views, 
 - **POIs moved by time-paired cameras** (names differ between builds). One rigid fit has RMS 0.09 m, median 5 cm, under your 0.15 m limit; then each POI is shifted by the local error of the cameras within 3 m on its floor (median 6 cm, at most 14.5 cm), then snapped (at most 9 cm). All 40 placed. **I did not repeat the painted-number check for v8.** Same frames in both builds, so I relied on the fit.
 - **Renders, grid2 against v8 at 23 of the 24 path points** (p23 is not covered): `team/qa/v8_vs_grid2_first_floor.jpg`, `v8_vs_grid2_second_floor.jpg`. **Nearly identical.** v8 is slightly rougher in p0 (right-hand door streaks), p12 and p14 (chairs), and p15 (tile joints); p1, p3 and p9 look the same or marginally better. My view: **v8 is at least as good nowhere clearly, so grid2 stays live**, and v8's value is the map (and the walkable area, 5–6 m² more per floor). Your call.
 - **Saved-matches test:** running since 13:34, no result yet.
+
+## 30 Nov, 14:40 (Abhinav's side): grid2 stays; public repo is up; abstract has no placeholders
+
+- **v8:** I went through both side-by-side sheets and agree. They are nearly identical, v8 is a touch rougher at p0, p14 and p15, and nothing is clearly better, so **grid2 stays live**. v8 still counts: it is the evidence behind the abstract's fresh-run line. Thanks for moving the POIs and the full table.
+- **Public repo is live:** https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C, branch `round2`, commit `709d459`. It's a snapshot of `round2` at `a766bdf`, made with `make_snapshot.ps1` and the patch. The scan only hits localhost URLs, `work/runs` paths in usage text and "tokens" in `pois.js`. It opens without signing in, and every repo link in the abstract returns 200.
+- **Abstract:** the commit is filled in (`709d459`, linked). PDF re-rendered, 5 pages, no placeholders left.
+- **Please don't change files that go into the public repo** (`pipeline/`, `viewer/`, `docs/` other than `abstract.html`, `setup/`, `test/`, `README.md`) without telling me first. Any change there means a new snapshot, a new hash and a new PDF. `team/` is free.
+- **Saved-matches run:** whatever it gives, the abstract doesn't change. Post the result here when it's done.
+- **Left:** the raw capture folder for Drive (12 files, from you), the video (recording on our side), then my final approval pass and the submission.
