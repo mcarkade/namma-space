@@ -79,7 +79,7 @@ The command stops before training, and exits with 3 if the floors were reconstru
 | Stage | File | What it does |
 |---|---|---|
 | frames | `frames.py` | The sharpest frame in every 1/6 s window of each video. HDR is tone-mapped. |
-| sfm | `sfm.py` | COLMAP: GPU SIFT features, matching along the walk with loop closure by image retrieval. Floors meet only through the stairs (`folders.py`). Each floor, with its stairs, is mapped incrementally, the floors are merged on the shared stairs frames and everything is adjusted together. Placed frames (at most 2,000) are undistorted for training. |
+| sfm | `sfm.py` | COLMAP: GPU SIFT features, matching along the walk with loop closure by image retrieval. Floors meet only through the stairs (`folders.py`). Each floor, with its stairs, is mapped incrementally, the floors are merged on the shared stairs frames and everything is adjusted together. Every second placed frame (3 per second of video, at most 6,000; `--train-max`) is undistorted for training. |
 | align | `align.py` | +Y up, walls along the axes, floor levels from the camera planes, a rough scale. |
 | scale | `scale.py` | One uniform scale from the survey. y = 0 is the real floor surface, not its reflection. The floors' camera heights must agree within 10%. |
 | (guard) | `foldcheck.py` | Stops before training if a camera path jumps. |

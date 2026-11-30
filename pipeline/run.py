@@ -248,6 +248,9 @@ def main():
                     help="a stretch of one video sampled at a higher rate (see frames.py); repeatable")
     ap.add_argument("--steps", type=int, default=30000)
     ap.add_argument("--cap-max", type=int, default=1500000, help="Gaussian budget (1.5M for 24 GB, 400k for 6 GB)")
+    ap.add_argument("--train-max", type=int, default=6000,
+                    help="most frames kept for training across all floors (default 6000; about 6 MB of RAM each "
+                         "for the floor being trained). Lower it only on a small machine: fewer frames soften the model")
     ap.add_argument("--data-factor", type=int, default=1, help="training image downscale")
     ap.add_argument("--patch-size", type=int, help="training crop size; 0 forces full images (default: crops only on <=8 GB GPUs)")
     ap.add_argument("--map-every", type=int, help="map every Nth frame, then place the rest (default 1, and 4 for --check)")
@@ -280,7 +283,8 @@ def main():
     stage("frames", args, old, ["frames", *args.videos, "--out", images, "--fps", args.fps, "--width", width, *dense])
     args.map_every = args.map_every or (4 if args.check else 1)
     sfm_cmd = ["sfm", "--images", images, "--work", w / "sfm", "--map-every", args.map_every, "--frames-json", old]
-    sfm_cmd += ["--max-features", 4096] if args.check else ["--train-every", max(1, round(args.fps / TRAIN_FPS))]
+    sfm_cmd += (["--max-features", 4096] if args.check else
+                ["--train-every", max(1, round(args.fps / TRAIN_FPS)), "--train-max", args.train_max])
     stage("sfm", args, w / "sfm" / "sfm_report.json", sfm_cmd)
     scene = w / "sfm" / "scene"
     # Until the survey sets the scale, poses need only be roughly metric.
