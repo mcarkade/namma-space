@@ -23,6 +23,23 @@ If no tour file is available, the viewer opens for normal exploration. The defau
 is the synthetic test house. Development can open any local scene with `?scene=<id>`.
 Production builds ship the scenes listed in `public/scenes/index.json`.
 
+## Publishing a new build
+
+From `viewer/`, run this with Node 24, viewer dependencies installed, and an authenticated
+GitHub CLI. Use a new output path. The release must have `<id>.zip` and its published
+`SHA256SUMS`. ZIP extraction uses Windows `tar.exe` or `unzip` on macOS and Linux.
+
+```sh
+node tools/stage_release.mjs --release <tag> --scene <id> --name "<display name>" --out <dir>
+```
+
+The build contains one scene. The report and 24 path views go in `<dir>-qa/`.
+Path views need Chrome and `tour.json`. Use `--skip-views` to omit them.
+Use `--pois-from <tag>` to use a checksummed `pois.json` from a release for the same
+scene. If no POIs are packaged, the report records that route checks were skipped.
+
+Deployment is a separate approved step. Once approved, run `vercel deploy --prod <out>`.
+
 ## Find and label places
 
 - Press **/** to search by name, alias, category or floor. Use the arrow keys to select a
