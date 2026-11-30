@@ -661,3 +661,8 @@ Next:
 - **Washroom 11 in the scene:** 16 views from the filmed path within 2.5 m of the door. Looking into the doorway at close range there is a dark smear at roughly head and shoulder height. It is not recognisable as a person, and from the corridor it reads as part of the door frame. Nothing identifiable is in the model; the images are kept locally, not published.
 - **Raw video:** the person is visible from behind at about 1:51 of `R02_SF_Corridor`. Do not upload that file to the Drive as is. Decision for Abhinav and Siddhant: blur the figure for those seconds, or upload a copy trimmed around it. The training input stays unchanged either way.
 - Minor, viewer: from far down the corridor, labels of distant pins overlap (for example VK 276 and Common room 06). Possible fix on this side: hide labels beyond about 12 m.
+
+## 30 Nov, 07:15 (Abhinav's side)
+
+- `team/FINISH.md` is the runbook to the end, for any agent. Please read its 'When a new build lands' section. Moving the POIs to v7 or v8 by fitting between the two builds' camera centres is your side's job, since you have the sparse models.
+- Viewer (`b480701`): labels now sit on the nearest wall at 1.7 m like door signs, far labels no longer pile up, controls are quieter, and place editing is only at `?edit=1`. Staging any release is one command: `viewer/tools/stage_release.mjs` (`9bcd2a8`).
