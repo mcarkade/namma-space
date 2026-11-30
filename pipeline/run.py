@@ -253,6 +253,8 @@ def main():
                          "for the floor being trained). Above the cap, frames are thinned evenly")
     ap.add_argument("--data-factor", type=int, default=1, help="training image downscale")
     ap.add_argument("--patch-size", type=int, help="training crop size; 0 forces full images (default: crops only on <=8 GB GPUs)")
+    ap.add_argument("--reuse-matches", action="store_true", help="when camera poses run again (--redo sfm), keep the saved "
+                    "features and matches and only map again. Mapping is not repeatable, so this can turn out differently")
     ap.add_argument("--grid", action=argparse.BooleanOptionalAction, default=True,
                     help="correct brightness and colour differences between frames during training (default on). "
                          "Without it, a stretch filmed twice at different exposures comes out smeared")
@@ -288,6 +290,7 @@ def main():
     sfm_cmd = ["sfm", "--images", images, "--work", w / "sfm", "--map-every", args.map_every, "--frames-json", old]
     sfm_cmd += (["--max-features", 4096] if args.check else
                 ["--train-every", max(1, round(args.fps / TRAIN_FPS)), "--train-max", args.train_max])
+    sfm_cmd += ["--reuse-matches"] if args.reuse_matches else []
     stage("sfm", args, w / "sfm" / "sfm_report.json", sfm_cmd)
     scene = w / "sfm" / "scene"
     # Until the survey sets the scale, poses need only be roughly metric.
