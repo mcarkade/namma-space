@@ -131,6 +131,23 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
     check((await V(lp, () => __viewer.state)) === 'playing' && (await V(lp, () => Boolean(document.pointerLockElement))), 'Resume re-acquires pointer lock');
     await lp.keyboard.press('KeyX');
     check(await lp.isHidden('#route-panel'), 'X clears directions while the mouse is locked');
+
+    await V(lp, () => {
+      __viewer.renderer.domElement.requestPointerLock = async () => {
+        throw new DOMException('Mouse capture denied', 'NotAllowedError');
+      };
+      document.exitPointerLock();
+    });
+    await lp.waitForFunction(() => __viewer.state === 'paused');
+    await lp.click('#resume');
+    check(await V(lp, () => __viewer.state === 'playing' && __viewer.input.dragLook &&
+      document.activeElement === __viewer.renderer.domElement), 'denied mouse recapture keeps the scene and keyboard focused');
+    const before = await pos(lp);
+    await lp.keyboard.down('KeyW');
+    await sleep(450);
+    await lp.keyboard.up('KeyW');
+    const after = await pos(lp);
+    check(Math.hypot(after.x - before.x, after.z - before.z) > 0.1, 'WASD moves the player when mouse recapture is denied');
   }
   check(le.length === 0, 'no console errors in the pointer-lock phase', le.slice(0, 2).join(' | '));
   await context.close();

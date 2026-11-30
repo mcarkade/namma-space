@@ -396,7 +396,7 @@ async function requestLock() {
   }
 }
 
-async function enterPlay(allowDragFallback = false) {
+async function enterPlay() {
   input.reset();
   player.stop();
   state = 'playing';
@@ -409,22 +409,15 @@ async function enterPlay(allowDragFallback = false) {
     linkedPlace = null;
   }
   if (IS_TOUCH) return;
-  if (NO_LOCK) return void (input.dragLook = true);
-  if (document.pointerLockElement === renderer.domElement) return;
+  const view = renderer.domElement;
+  view.focus({ preventScroll: true });
+  if (document.pointerLockElement === view) return;
+  // Mouse capture can fail after Escape or in an embedded viewer. Keep walking enabled.
+  input.dragLook = true;
+  if (NO_LOCK) return;
   const ok = await requestLock();
-  if (ok) {
-    lockEverWorked = true;
-    input.dragLook = false;
-    return;
-  }
-  if (state !== 'playing' || document.pointerLockElement || navigationUi?.open) return;
-  if (!lockEverWorked || allowDragFallback) {
-    // Escape is not a user activation, so Chrome may require a click after unlocking.
-    input.dragLook = true;
-    toast(lockEverWorked ? 'Click the scene to capture the mouse again.' : 'Drag with the left button to look around.', 5000);
-  } else {
-    pause();
-    toast('Give it a second, then press Resume again.');
+  if (!ok && state === 'playing' && !document.pointerLockElement && !navigationUi?.open) {
+    toast('Use WASD to move. Drag with the left button to look around.', 5000);
   }
 }
 
@@ -490,12 +483,12 @@ function renderMapTabs() {
 function setupUi() {
   $('start').addEventListener('click', () => state === 'menu' && enterPlay());
   $('resume').addEventListener('click', () => state === 'paused' && enterPlay());
-  renderer.domElement.addEventListener('click', async () => {
+  renderer.domElement.addEventListener('click', () => {
     if (state !== 'playing' || navigationUi?.open) return;
     if (document.pointerLockElement === renderer.domElement && wayfinding?.aimed) {
       navigationUi.openInfo(wayfinding.aimed);
     } else if (!NO_LOCK && lockEverWorked && input.dragLook) {
-      if (await requestLock()) input.dragLook = false;
+      requestLock();
     }
   });
 
@@ -558,6 +551,8 @@ function setupUi() {
       } else {
         // The browser can deliver the unlock event after a fast relock.
         navigationUnlockPending = false;
+        lockEverWorked = true;
+        input.dragLook = false;
       }
       return;
     }
@@ -574,7 +569,7 @@ function setupUi() {
     if (e.code === 'Escape') {
       if (state === 'paused') {
         e.preventDefault();
-        enterPlay(true);
+        enterPlay();
       } else if (state === 'map' || (state === 'playing' && (input.dragLook || IS_TOUCH))) {
         e.preventDefault();
         if (state === 'map') closeMap(false);
