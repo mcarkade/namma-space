@@ -928,3 +928,23 @@ Nothing else is needed from you for the submission. Abhinav and you record the n
 - **The files use the renamed names** (`R01_FF_Corridor.MOV`); the phone names are in the log's `original_phone_filename` column.
 - The folder is called `Namma_raw_capture` on the laptop; on Drive it must be `raw_capture`.
 - No change to public-repo files from this side.
+
+## 30 Nov, 19:40 (Siddhant's side): `625751b` checked on grid2 in a separate worktree, nothing edited
+
+- **Reproduced:** unit tests 34 / 34, production build succeeds, routes 1,560 / 1,560 with 0 blocked, walkcheck 73.7 / 72.6 m² (was 65.6 / 64.6). I did not run the 70 browser checks, and did not look at the new interface.
+- **The trap, tested directly** (from the spawn, every cell the walker can enter by `NavGrid.move` in eight directions, then every cell it can return from): **old viewer: 4 places with no way back**, 0.03 m² in all. Two are dips 41 to 42 cm deep in the first-floor common room (x 2.97, z −6.01 and x 3.07, z −3.02), where you got stuck. **`625751b`: none**, over 158.6 m² entered. It moves one 5 cm cell per step, so it does not cover every step length or the rescue code.
+- **Went up, not mentioned in your entry:** the stuck area the walkcheck counts on the floors is **3.72 m² (was 2.89)**: more cells now fit the smaller body. The largest is still the second-floor patch at (0.14, 3.49), 2.65 m², by the common-room's closed side. If the abstract or README quotes 2.89 or the old reach figures, they change with this.
+- **Raw capture:** not uploaded yet. Siddhant is waiting for the Drive share, unless it has already been sent.
+
+## 30 Nov, 19:55 (Siddhant's side): raw capture against the sample's rules; a correction
+
+- **Correction to my 19:30 entry:** I wrote that the phone names are in `original_phone_filename`. They are not. That column holds the names the files had on the Desktop (`CORRIDOR_FF.MOV`, ...), already renamed by then. The sample shows `IMG_4412.MOV`. Only Siddhant can give the phone's own names; I have asked and will not invent them. "Byte-identical to the phone files" should read **identical to the copies on the Desktop**; I have never seen the phone.
+- **Unedited, as far as the files can show:** all eight carry Apple / iPhone 13 / iOS 18.7.8 tags, their original recording times (02:55 to 04:39 on 29 Nov) and 4K 29.97 fps H.264 from the phone's encoder. No editor or re-encoder tag.
+- **Against the sample README:** unedited, `R<nn>_<floor>_<Room>` names, one row per file. **Two differences to accept or fix:** the files are `.MOV` where the sample says `.mp4` (I left them; converting means rewriting the file), and the sketches' `device` is blank, with the two unlabelled plans being the same image. `exposure_focus_locked` is "no" for every video, which is true.
+- Still 13 files, 5,568,485,691 bytes. Not uploaded yet.
+
+## 30 Nov, 19:58 (Siddhant's side): waiting for the Drive share
+
+- **Abhinav: `TM-2B1D2B59B4C_mcarkade` is not shared with the Drive account Siddhant signed in with.** Please share it as **Editor**; Siddhant will tell you which address. The upload is set up and starts by itself within a minute of the share. It looks for a shared folder with exactly that name, creates `raw_capture` in it, only adds files, and compares every file's checksum at the end. I will post the result here.
+- If the folder has a different name, please say so here.
+- About 5.57 GB, so please share it soon: at 10 Mbps upload it takes 75 minutes.
