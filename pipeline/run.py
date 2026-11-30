@@ -253,6 +253,9 @@ def main():
                          "for the floor being trained). Lower it only on a small machine: fewer frames soften the model")
     ap.add_argument("--data-factor", type=int, default=1, help="training image downscale")
     ap.add_argument("--patch-size", type=int, help="training crop size; 0 forces full images (default: crops only on <=8 GB GPUs)")
+    ap.add_argument("--grid", action=argparse.BooleanOptionalAction, default=True,
+                    help="correct brightness and colour differences between frames during training (default on). "
+                         "Without it, a stretch filmed twice at different exposures comes out smeared")
     ap.add_argument("--map-every", type=int, help="map every Nth frame, then place the rest (default 1, and 4 for --check)")
     ap.add_argument("--floor-to-floor", type=float, help="measured height between floors (m); --check compares the model with it")
     ap.add_argument("--measurements", type=Path, help="taped survey (measurements.json): floor-to-floor heights, floor "
@@ -296,6 +299,8 @@ def main():
     train_args = ["--steps", args.steps, "--cap-max", args.cap_max, "--data-factor", args.data_factor, "--lpips", "download"]
     if args.patch_size is not None:
         train_args += ["--patch-size", args.patch_size]
+    if args.grid:
+        train_args.append("--grid")
     train = w / "train"
     stage("scale", args, scene / "scale.json",
           ["scale", "--scene", scene, "--frames-json", old, "--measurements", args.measurements.resolve()])

@@ -83,7 +83,7 @@ The command stops before training, and exits with 3 if the floors were reconstru
 | align | `align.py` | +Y up, walls along the axes, floor levels from the camera planes, a rough scale. |
 | scale | `scale.py` | One uniform scale from the survey. y = 0 is the real floor surface, not its reflection. The floors' camera heights must agree within 10%. |
 | (guard) | `foldcheck.py` | Stops before training if a camera path jumps. |
-| train | `train.py`, `storeys.py` | gsplat 3D Gaussian splatting, one model per floor: MCMC densification, anti-aliased rasterisation, SH degree 3. Every 8th frame is held out and scored. |
+| train | `train.py`, `storeys.py` | gsplat 3D Gaussian splatting, one model per floor: MCMC densification, anti-aliased rasterisation, SH degree 3. A per-frame colour correction (bilateral grid, used only in training; `--no-grid` turns it off) absorbs exposure changes between frames, so a stretch filmed twice comes out clean, not smeared. Every 8th frame is held out and scored. |
 | nav | `nav.py` | The walkable map: per-storey 5 cm height grids grown from the walked path over floor splats, stopping at walls and furniture. |
 | export | `export.py` | One `.spz` per floor, clipped to a box around the walkable map, plus the map and the manifest. |
 | checks | `walkcheck.mjs`, `checks.py` | The viewer's own collision code walks the map; taped lengths are compared with the model. |
