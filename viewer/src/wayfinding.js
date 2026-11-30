@@ -6,6 +6,7 @@ import { metres } from './navigation-ui.js';
 import { $, toast } from './ui.js';
 
 const PIN_DISTANCE = 25;
+const LABEL_HEIGHT = 30;   // px; labels closer than this vertically and overlapping horizontally collide
 const PIN_HEIGHT = 1.25;
 const UPDATE_MS = 500;
 const EDGE = 0.055;
@@ -166,10 +167,16 @@ export class Wayfinding {
     camera.updateMatrixWorld();
     let bestDot = 28 ** 2;
     this.aimed = null;
-    for (const { poi, button } of this.pins) {
+    // Nearest first, so a label that would cover a nearer one is dropped (far doors crowd the vanishing point).
+    const shown = [];
+    const order = this.pins.map((pin) => {
+      const [x, , z] = pin.poi.position;
+      return { pin, d2: (x - pos.x) ** 2 + (z - pos.z) ** 2 };
+    }).sort((a, b) => a.d2 - b.d2);
+    for (const { pin, d2: dist2 } of order) {
+      const { poi, button } = pin;
       const [x, y, z] = poi.position;
-      const dx = x - pos.x, dz = z - pos.z;
-      if (poi.floor !== floor || dx * dx + dz * dz > PIN_DISTANCE ** 2) {
+      if (poi.floor !== floor || dist2 > PIN_DISTANCE ** 2) {
         button.hidden = true;
         continue;
       }
@@ -177,6 +184,12 @@ export class Wayfinding {
       button.hidden = p.z < -1 || p.z > 1 || Math.abs(p.x) > 0.96 || Math.abs(p.y) > 0.94;
       if (button.hidden) continue;
       const px = (p.x + 1) * innerWidth * 0.5, py = (1 - p.y) * innerHeight * 0.5;
+      const w = (pin.width ||= button.offsetWidth || 8 * poi.name.length + 24);
+      if (shown.some((s) => Math.abs(s.px - px) < (s.w + w) / 2 && Math.abs(s.py - py) < LABEL_HEIGHT)) {
+        button.hidden = true;
+        continue;
+      }
+      shown.push({ px, py, w });
       button.style.translate = `${Math.round(px)}px ${Math.round(py)}px`;
       const d2 = (px - innerWidth * 0.5) ** 2 + (py - innerHeight * 0.5) ** 2;
       if (d2 < bestDot) {
