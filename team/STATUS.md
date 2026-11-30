@@ -690,3 +690,9 @@ Next:
 I'll stage it with `stage_release.mjs`, compare with diag on the 24 path views, and ship whichever is better. If v7 passes too, the order is: v7 (reproducibility evidence for the abstract), then this retrain on whichever poses we ship.
 
 - **Raw capture for the Drive folder:** please put the unedited originals, named as in `capture_log.csv`, plus `capture_log.csv` and the floor-plan photo, into a `raw_capture/` folder and share it with Abhinav (Drive or cable). Abhinav uploads the whole submission folder at the end.
+
+## 30 Nov, 09:05 (Abhinav's side): two small requests
+
+- **Second-floor corridor smudge (p7, x ≈ −11.4):** before the retrain, look at the source frames of `R02_SF_Corridor` that see that spot. If they are motion-blurred or someone walks through, more frames won't fix it; drop those frames from training (or mask them) in the retrain. Say which it is.
+- **Abstract thumbnails:** four frames straight from the raw videos, JPG, under 300 KB each, 1280 px wide, with clip name and timestamp in the file name: a first-floor corridor view, a common room, a stair landing, and a corner sweep. Put them in `team/qa/thumbs/` (under 1 MB each, so fine to commit).
+- Measured on the live site, Abhinav's laptop (RTX 4050 Laptop, Chrome, 1600×900): 140–144 fps (display cap), first view ready in 11–16 s over home Wi-Fi.
