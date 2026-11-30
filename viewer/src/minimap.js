@@ -1,12 +1,37 @@
 // Corner minimap and full-screen map. Each level is rasterised ONCE into an
 // offscreen canvas (in nav-grid cell units); every later frame is just a drawImage
 // plus the route, POIs and player marker.
+//
+// The corner map turns with the walker, so ahead is always up. The full map is
+// turned once per scene so the building's long axis runs along the screen's
+// long side, which fills the screen instead of leaving a thin strip.
 import { levelHeights, nearestFloorIndex } from './nav.js';
 
 const RANGE = 1.2; // metres either side of the level height that still count as "this level"
 const SMALL_VIEW = 7; // metres from the player to the minimap edge
+const SMALL_AHEAD = 0.62; // the walker sits this far down the corner map, so more of the way ahead shows
+const BIG_PAD = 0.6; // metres of margin around a level on the full map
 const FLOOR_RGB = [228, 233, 241];
 const RAMP_RGB = [138, 180, 255];
+
+/** World (x, z) to canvas pixels: rotate by `angle`, scale, put (wx, wz) at (sx, sy). */
+function makeView(li, angle, scale, wx, wz, sx, sy) {
+  const a = scale * Math.cos(angle), b = scale * Math.sin(angle);
+  return { li, angle, scale, a, b, c: -b, d: a, e: sx - (a * wx - b * wz), f: sy - (b * wx + a * wz) };
+}
+
+export function toScreen(v, x, z) {
+  return [v.a * x + v.c * z + v.e, v.b * x + v.d * z + v.f];
+}
+
+export function toWorld(v, px, py) {
+  const det = v.a * v.d - v.b * v.c;
+  const dx = px - v.e, dy = py - v.f;
+  return [(v.d * dx - v.c * dy) / det, (v.a * dy - v.b * dx) / det];
+}
+
+/** Screen angle of the walker's forward direction before any map rotation. */
+const headingAngle = (yaw) => Math.atan2(-Math.cos(yaw), -Math.sin(yaw)); // forward = (-sin, -cos) on (x, z)
 
 export class Minimap {
   /**
@@ -20,7 +45,8 @@ export class Minimap {
     this.cache = new Map();
     this.small = els.small.getContext('2d');
     this.big = els.big.getContext('2d');
-    this.bigView = null; // {level, scale, tx, ty} for click mapping
+    this.bigView = null; // makeView() result, for click mapping
+    this.axis = undefined; // angle of the building's long axis, found on first use
     this.lastKey = '';
     this.pois = [];
     this.routes = [];
@@ -59,15 +85,12 @@ export class Minimap {
     canvas.height = nav.depth * s;
     const ctx = canvas.getContext('2d');
     const img = ctx.createImageData(canvas.width, canvas.height);
-    let minC = Infinity, minR = Infinity, maxC = -1, maxR = -1;
+    const cells = [];
     for (let r = 0; r < nav.depth; r++) {
       for (let c = 0; c < nav.width; c++) {
         const h = heights[r * nav.width + c];
         if (Number.isNaN(h)) continue;
-        if (c < minC) minC = c;
-        if (c > maxC) maxC = c;
-        if (r < minR) minR = r;
-        if (r > maxR) maxR = r;
+        cells.push(nav.cellX(c), nav.cellZ(r));
         const t = def.all ? 0 : Math.min(1, Math.abs(h - def.y) / RANGE);
         const rgb = t < 0.04 ? FLOOR_RGB : FLOOR_RGB.map((v, k) => v + (RAMP_RGB[k] - v) * Math.min(1, 0.45 + t));
         for (let yy = 0; yy < s; yy++) {
@@ -82,19 +105,55 @@ export class Minimap {
       }
     }
     ctx.putImageData(img, 0, 0);
-    const empty = maxC < 0;
-    const pad = 8;
-    const bbox = empty
-      ? { x0: nav.x0, z0: nav.z0, x1: nav.x0 + nav.width * nav.cell, z1: nav.z0 + nav.depth * nav.cell }
-      : {
-          x0: nav.x0 + (minC - pad) * nav.cell,
-          z0: nav.z0 + (minR - pad) * nav.cell,
-          x1: nav.x0 + (maxC + 1 + pad) * nav.cell,
-          z1: nav.z0 + (maxR + 1 + pad) * nav.cell,
-        };
-    lv = { canvas, heights, bbox };
+    if (!cells.length) {
+      // Nothing walkable on this level: show the whole grid.
+      cells.push(nav.x0, nav.z0, nav.x0 + nav.width * nav.cell, nav.z0 + nav.depth * nav.cell);
+    }
+    lv = { canvas, heights, cells: Float32Array.from(cells), extents: new Map() };
     this.cache.set(i, lv);
     return lv;
+  }
+
+  /** Angle of the building's long axis on (x, z), from the walkable cells of every level. */
+  longAxis() {
+    if (this.axis !== undefined) return this.axis;
+    let n = 0, mx = 0, mz = 0, sxx = 0, szz = 0, sxz = 0;
+    for (let i = 0; i < this.levels.length; i++) {
+      const { cells } = this.level(i);
+      for (let k = 0; k < cells.length; k += 2) {
+        // Welford-style running moments keep large coordinates accurate.
+        n++;
+        const dx = cells[k] - mx, dz = cells[k + 1] - mz;
+        mx += dx / n;
+        mz += dz / n;
+        sxx += dx * (cells[k] - mx);
+        szz += dz * (cells[k + 1] - mz);
+        sxz += dx * (cells[k + 1] - mz);
+      }
+    }
+    this.axis = n > 1 ? 0.5 * Math.atan2(2 * sxz, sxx - szz) : 0;
+    return this.axis;
+  }
+
+  /** Extent of a level's walkable cells after rotating by `angle`: [u0, v0, u1, v1] in metres. */
+  rotatedExtent(li, angle) {
+    const lv = this.level(li);
+    const key = angle.toFixed(6);
+    let ext = lv.extents.get(key);
+    if (ext) return ext;
+    const cos = Math.cos(angle), sin = Math.sin(angle), { cells } = lv;
+    let u0 = Infinity, v0 = Infinity, u1 = -Infinity, v1 = -Infinity;
+    for (let k = 0; k < cells.length; k += 2) {
+      const u = cos * cells[k] - sin * cells[k + 1];
+      const v = sin * cells[k] + cos * cells[k + 1];
+      if (u < u0) u0 = u;
+      if (u > u1) u1 = u;
+      if (v < v0) v0 = v;
+      if (v > v1) v1 = v;
+    }
+    ext = [u0 - BIG_PAD, v0 - BIG_PAD, u1 + BIG_PAD, v1 + BIG_PAD];
+    lv.extents.set(key, ext);
+    return ext;
   }
 
   currentLevel(footY) {
@@ -136,14 +195,17 @@ export class Minimap {
     const ppm = size / (2 * SMALL_VIEW);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, size, size);
-    const tx = size / 2 - player.pos.x * ppm, ty = size / 2 - player.pos.z * ppm;
-    this.smallView = { li, scale: ppm, tx, ty };
-    ctx.setTransform(ppm, 0, 0, ppm, tx, ty);
+    // Heading up: turn the map so the walker's forward direction points up the canvas.
+    const angle = -Math.PI / 2 - headingAngle(player.yaw);
+    const sx = size / 2, sy = size * SMALL_AHEAD;
+    const v = makeView(li, angle, ppm, player.pos.x, player.pos.z, sx, sy);
+    this.smallView = v;
+    ctx.setTransform(v.a, v.b, v.c, v.d, v.e, v.f);
     this._drawLevel(ctx, li);
     this._drawRoute(ctx, li, (2.8 * dpr) / ppm);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    this._drawPois(ctx, this.smallView, dpr, true);
-    this._marker(ctx, size / 2, size / 2, player.yaw, dpr);
+    this._drawPois(ctx, v, dpr, true);
+    this._marker(ctx, sx, sy, -Math.PI / 2, dpr);
     return li;
   }
 
@@ -157,23 +219,29 @@ export class Minimap {
       cv.width = Math.round(w * dpr);
       cv.height = Math.round(h * dpr);
     }
-    const { bbox } = this.level(li);
-    const bw = bbox.x1 - bbox.x0;
-    const bh = bbox.z1 - bbox.z0;
-    const scale = Math.min(cv.width / bw, cv.height / bh);
-    const tx = (cv.width - bw * scale) / 2 - bbox.x0 * scale;
-    const ty = (cv.height - bh * scale) / 2 - bbox.z0 * scale;
-    this.bigView = { li, scale, tx, ty, dpr };
+    // Long axis along the canvas's long side. Both floors share the angle, so
+    // switching tabs never spins the map.
+    const axis = this.longAxis();
+    const angle = cv.width >= cv.height ? -axis : Math.PI / 2 - axis;
+    const [u0, v0, u1, v1] = this.rotatedExtent(li, angle);
+    const scale = Math.min(cv.width / (u1 - u0), cv.height / (v1 - v0));
+    // The extent's centre in rotated coordinates, turned back into world (x, z).
+    const cu = (u0 + u1) / 2, cv0 = (v0 + v1) / 2;
+    const wx = Math.cos(angle) * cu + Math.sin(angle) * cv0;
+    const wz = -Math.sin(angle) * cu + Math.cos(angle) * cv0;
+    const v = makeView(li, angle, scale, wx, wz, cv.width / 2, cv.height / 2);
+    this.bigView = v;
     const ctx = this.big;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.setTransform(scale, 0, 0, scale, tx, ty);
+    ctx.setTransform(v.a, v.b, v.c, v.d, v.e, v.f);
     this._drawLevel(ctx, li);
     this._drawRoute(ctx, li, (4 * dpr) / scale);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    this._drawPois(ctx, this.bigView, dpr, false);
+    this._drawPois(ctx, v, dpr, false);
     if (this.playerLevel(player.pos.y) === li) {
-      this._marker(ctx, player.pos.x * scale + tx, player.pos.z * scale + ty, player.yaw, dpr * 1.4);
+      const [px, py] = toScreen(v, player.pos.x, player.pos.z);
+      this._marker(ctx, px, py, headingAngle(player.yaw) + angle, dpr * 1.4);
     }
   }
 
@@ -197,14 +265,14 @@ export class Minimap {
     ctx.stroke(route);
   }
 
-  _drawPois(ctx, { li, scale, tx, ty }, dpr, small) {
+  _drawPois(ctx, view, dpr, small) {
     const labelled = [];
     const radius = (small ? 3.5 : 6) * dpr;
     ctx.font = `600 ${(small ? 9 : 13) * dpr}px system-ui`;
     ctx.textBaseline = 'middle';
-    for (const poi of this.pois[li] ?? []) {
+    for (const poi of this.pois[view.li] ?? []) {
       const [x, , z] = poi.position;
-      const px = x * scale + tx, py = z * scale + ty;
+      const [px, py] = toScreen(view, x, z);
       if (px < 0 || px > ctx.canvas.width || py < 0 || py > ctx.canvas.height) continue;
       ctx.beginPath();
       ctx.arc(px, py, radius, 0, Math.PI * 2);
@@ -238,7 +306,8 @@ export class Minimap {
     let best = null, distance = 13 * canvas.width / rect.width;
     for (const poi of this.pois[view.li] ?? []) {
       const [x, , z] = poi.position;
-      const d = Math.hypot(x * view.scale + view.tx - px, z * view.scale + view.ty - py);
+      const [sx, sy] = toScreen(view, x, z);
+      const d = Math.hypot(sx - px, sy - py);
       if (d >= distance) continue;
       best = poi;
       distance = d;
@@ -246,8 +315,8 @@ export class Minimap {
     return best;
   }
 
-  _marker(ctx, px, py, yaw, k) {
-    const a = Math.atan2(-Math.cos(yaw), -Math.sin(yaw)); // forward = (-sin, -cos) on (x, z)
+  /** Walker dot with a view cone pointing at screen angle `a`. */
+  _marker(ctx, px, py, a, k) {
     const R = 26 * k;
     const g = ctx.createRadialGradient(px, py, 0, px, py, R);
     g.addColorStop(0, 'rgba(255,122,89,0.65)');
@@ -274,8 +343,7 @@ export class Minimap {
     const r = this.els.big.getBoundingClientRect();
     const px = (e.clientX - r.left) * (this.els.big.width / r.width);
     const py = (e.clientY - r.top) * (this.els.big.height / r.height);
-    const x = (px - v.tx) / v.scale;
-    const z = (py - v.ty) / v.scale;
+    const [x, z] = toWorld(v, px, py);
     const { nav } = this;
     const c = nav.col(x);
     const row = nav.row(z);

@@ -1,4 +1,4 @@
-# Namma Space viewer
+﻿# Namma Space viewer
 
 First-person web viewer for a Gaussian-splat reconstruction of a multi-floor building.
 three.js + [Spark](https://sparkjs.dev) (`@sparkjsdev/spark`), plain ES modules, built with Vite.
@@ -46,12 +46,12 @@ Deployment is a separate approved step. Once approved, run `vercel deploy --prod
   result and **Enter** for directions, or choose **Go there** to jump next to it.
 - Click a pin in the walkthrough, minimap or full map. With the mouse captured, aim the
   crosshair at a pin and press **E**. The card shows its floor and distance and offers
-  navigation or teleport. Press **M** for the full map and use its tabs to inspect each floor.
+  navigation or teleport. Press **M** for the full map and use its tabs to inspect each floor. The corner map turns with you, so the way ahead is always up; the full map lays the building along the screen's long side.
 - The cyan line marks the walking route. The panel shows remaining distance, estimated
   walking time at 1.3 m/s and the next floor change. Routes update when you leave the line.
   **Clear** or **Esc** removes the route. Reaching the destination within 1 m clears it
   automatically. If a POI is unreachable, the route ends at the closest reachable grid cell.
-- Press **T** to edit places. **Add POI here** starts at your feet. To place it at the
+- Place editing is for authors. Open the viewer with `?edit=1`, then press **T** to edit places. **Add POI here** starts at your feet. To place it at the
   crosshair, aim at a nearby floor before opening the editor. Select an existing place
   to rename, move or delete it. **Paste names** adds unplaced entries one per line.
   Select and place each entry when you reach its location.

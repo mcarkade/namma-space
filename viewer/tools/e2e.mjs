@@ -1,4 +1,4 @@
-// End-to-end check in real Chrome (Playwright). Needs the dev or preview server running.
+﻿// End-to-end check in real Chrome (Playwright). Needs the dev or preview server running.
 //   node tools/e2e.mjs [baseUrl] [--headless] [--shots=<dir>]
 // Uses the test-house fixture (node tools/make_test_scene.mjs).
 import { mkdirSync } from 'node:fs';
@@ -78,6 +78,7 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
   await sleep(800);
   const locked = await V(lp, () => Boolean(document.pointerLockElement));
   check(locked, 'Start acquires pointer lock');
+  check(await lp.isHidden('#open-editor'), 'visitors do not see the place editor');
   if (locked) {
     await lp.keyboard.press('/');
     await lp.waitForSelector('#place-query:focus');
@@ -87,7 +88,13 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
     await lp.click('#place-close');
     await lp.waitForFunction(() => Boolean(document.pointerLockElement));
     check(await lp.isHidden('#place-dialog'), 'closing search restores pointer lock');
-    await V(lp, () => __viewer.setLook(0, Math.atan2(-0.15, 1.05)));
+    // Aim at the entrance label, which sits on the nearest wall at door-sign height.
+    await V(lp, () => {
+      const { player, camera, wayfinding } = __viewer;
+      const [x, y, z] = wayfinding.pins.find((p) => p.poi.id === 'entrance').anchor;
+      const dx = x - player.pos.x, dy = y + 1.7 - camera.position.y, dz = z - player.pos.z;
+      __viewer.setLook(Math.atan2(-dx, -dz), Math.atan2(dy, Math.hypot(dx, dz)));
+    });
     await lp.waitForFunction(() => __viewer.wayfinding.aimed?.id === 'entrance');
     await lp.keyboard.press('KeyE');
     check(await lp.textContent('#place-title') === 'Entrance' && await lp.isVisible('#place-info'),
@@ -112,7 +119,7 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
 }
 
 /* ------------------------------------------------------------ phase 2: main scenario (lock=0: physical mouse noise cannot turn the camera) */
-const { page, errors } = await open(`${base}?scene=test-house&debug=1&lock=0`);
+const { page, errors } = await open(`${base}?scene=test-house&debug=1&lock=0&edit=1`); // edit=1: the place editor is checked below
 await page.waitForSelector('#start:not([disabled])', { timeout: 60000 });
 check(await page.isVisible('#loading'), 'start overlay visible');
 check((await page.textContent('#scene-name')) === 'Test house', 'scene name shown', await page.textContent('#scene-name'));
@@ -152,10 +159,10 @@ await shot(page, '02-spawn');
   await page.waitForSelector('#map:not([hidden])');
   const pin = await V(page, () => {
     const canvas = document.getElementById('map-canvas');
-    const { scale, tx, ty } = __viewer.minimap.bigView;
+    const v = __viewer.minimap.bigView;
     const rect = canvas.getBoundingClientRect();
-    return { x: rect.left + (2.5 * scale + tx) * rect.width / canvas.width,
-      y: rect.top + (0.95 * scale + ty) * rect.height / canvas.height };
+    return { x: rect.left + (v.a * 2.5 + v.c * 0.95 + v.e) * rect.width / canvas.width,
+      y: rect.top + (v.b * 2.5 + v.d * 0.95 + v.f) * rect.height / canvas.height };
   });
   await page.mouse.click(pin.x, pin.y);
   check(await page.textContent('#place-title') === 'Entrance' && await page.isVisible('#place-info'),
@@ -349,7 +356,7 @@ const pt = await V(page, () => {
   const v = m.bigView;
   const r = document.getElementById('map-canvas').getBoundingClientRect();
   const k = r.width / document.getElementById('map-canvas').width;
-  return { x: r.left + (3 * v.scale + v.tx) * k, y: r.top + (2 * v.scale + v.ty) * k };
+  return { x: r.left + (v.a * 3 + v.c * 2 + v.e) * k, y: r.top + (v.b * 3 + v.d * 2 + v.f) * k };
 });
 await page.mouse.click(pt.x, pt.y);
 await sleep(600);
@@ -368,7 +375,7 @@ const pt2 = await V(page, () => {
   const v = __viewer.minimap.bigView;
   const r = document.getElementById('map-canvas').getBoundingClientRect();
   const k = r.width / document.getElementById('map-canvas').width;
-  return { x: r.left + (3 * v.scale + v.tx) * k, y: r.top + (2 * v.scale + v.ty) * k };
+  return { x: r.left + (v.a * 3 + v.c * 2 + v.e) * k, y: r.top + (v.b * 3 + v.d * 2 + v.f) * k };
 });
 await page.mouse.click(pt2.x, pt2.y);
 await sleep(500);
