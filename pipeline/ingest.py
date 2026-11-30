@@ -25,8 +25,21 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from common import ffprobe, log
+from folders import FLOOR_CODES
 
 FLOORS = {"GF": "Ground", "FF": "First", "SF": "Second", "TF": "Third"}
+
+
+def floor_label(code):
+    """GF Ground, FF First, ..., 4F 4th, 11F 11th, 22F 22nd, B1 Basement 1."""
+    c = code.upper()
+    if c in FLOORS:
+        return FLOORS[c]
+    if c.startswith("B"):
+        return f"Basement {int(c[1:])}"
+    n = int(c[:-1])
+    end = "th" if n % 100 in (11, 12, 13) else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{end}"
 COLUMNS = ["file", "room", "floor", "device", "resolution_fps", "exposure_focus_locked", "lighting",
            "capture_date", "duration", "original_phone_filename", "notes"]
 
@@ -46,13 +59,14 @@ def words(camel):
 
 
 def room_and_floor(stem):
-    if m := re.fullmatch(r"R\d+_Stairs_(GF|FF|SF|TF)-(GF|FF|SF|TF)(?:_.*)?", stem, re.I):
-        return "Staircase", f"{FLOORS[m[1].upper()]} to {FLOORS[m[2].upper()]}"
-    if m := re.fullmatch(r"R\d+_(GF|FF|SF|TF)_(.+)", stem, re.I):
-        return words(m[2]), FLOORS[m[1].upper()]
-    if m := re.fullmatch(r"FloorPlan_(GF|FF|SF|TF)", stem, re.I):
-        return "Floor plan", FLOORS[m[1].upper()]
-    raise SystemExit(f"'{stem}' is not named R<nn>_<GF|FF|SF|TF>_<Room>, R<nn>_Stairs_<from>-<to> or FloorPlan_<floor>.")
+    if m := re.fullmatch(rf"R\d+_Stairs_{FLOOR_CODES}-{FLOOR_CODES}(?:_.*)?", stem, re.I):
+        return "Staircase", f"{floor_label(m[1])} to {floor_label(m[2])}"
+    if m := re.fullmatch(rf"R\d+_{FLOOR_CODES}_(.+)", stem, re.I):
+        return words(m[2]), floor_label(m[1])
+    if m := re.fullmatch(rf"FloorPlan_{FLOOR_CODES}", stem, re.I):
+        return "Floor plan", floor_label(m[1])
+    raise SystemExit(f"'{stem}' is not named R<nn>_<floor>_<Room>, R<nn>_Stairs_<from>-<to> or FloorPlan_<floor> "
+                     "(floor codes GF, FF, SF, TF, <n>F such as 4F, or B<n> such as B1).")
 
 
 def probe(path, tz):

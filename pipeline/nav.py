@@ -38,7 +38,7 @@ MAX_LAYERS = 4
 BODY = 0.25          # half-width of the space a walking person occupies (m)
 FLOOR_OPACITY = 0.3  # summed opacity near a height that counts as floor
 MAX_HOLE = 2.0       # enclosed gaps up to this area with nothing standing in them are floor (m2)
-SEED_BELOW, SEED_ABOVE = 0.4, 0.8  # the floor under a photo is searched this far below and above camera height
+SEED_BELOW, SEED_ABOVE = 0.4, 0.8  # the floor under a frame is searched this far below and above camera height
                                    # minus --camera-height (m): a phone is often held lower, rarely higher
 LEVEL_SNAP = 0.1     # walkable heights this close to a storey's floor are set to it, so flat floors walk flat (m)
 SEED_ON_LEVEL = 0.1  # a foot point this close to a storey floor is on it, even where its floor evidence is thin (m)
@@ -190,7 +190,7 @@ def seed_heights(idx, feet, floor_ys, origin, cell):
         h = next((v for v in (idx.floor_under(r0, c0, y - LEVEL_SNAP, y + LEVEL_SNAP, k) for y in levels)
                   if v is not None), None)
         if h is None and levels and abs(levels[0] - f[1]) < SEED_ON_LEVEL:
-            h = levels[0]   # a photo taken on a storey floor: thin floor evidence, not a surface higher up
+            h = levels[0]   # a frame taken on a storey floor: thin floor evidence, not a surface higher up
         if h is None:
             h = idx.floor_under(r0, c0, low, high, k)
         if h is None:
@@ -251,11 +251,11 @@ def main():
 
     # Seeds: the foot path, interpolated so stairs are continuous and widened to the
     # space a person occupies, since the person physically walked there.
-    # The phone is not held at exactly the same height in every photo, so the foot height
+    # The phone is not held at exactly the same height in every frame, so the foot height
     # under each camera is taken from the floor measured there, not camera height minus a constant.
     floor_ys = np.array([f["y"] for f in align.get("floors", [])] or [0.0])
     measured = seed_heights(idx, feet, floor_ys, lo, cell)
-    log(f"Floor under the photos: median {np.median(np.abs(measured - feet[:, 1])) * 100:.0f} cm "
+    log(f"Floor under the frames: median {np.median(np.abs(measured - feet[:, 1])) * 100:.0f} cm "
         f"from camera height minus {cam_h} m")
     feet = feet.copy()
     feet[:, 1] = measured

@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-# Default location of tools and models on the team laptops: a "work" folder next to the repository.
+# Default location of tools and models : a "work" folder next to the repository.
 WORK = Path(os.environ.get("NAMMA_WORK", REPO.parent / "work"))
 # Keep downloaded model weights (LPIPS) with the other tools instead of the user profile.
 os.environ.setdefault("TORCH_HOME", str(WORK / "cache" / "torch"))
@@ -42,7 +42,6 @@ def ffprobe():
 
 
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".mkv", ".avi"}
-PHOTO_EXT = {".jpg", ".jpeg", ".heic", ".heif", ".png"}
 
 
 def natural_key(path):
@@ -51,7 +50,7 @@ def natural_key(path):
 
 
 def video_inputs(paths):
-    """Capture files (videos or photos) in order, folders expanded, each with its size, so a
+    """Capture videos in order, folders expanded, each with its size, so a
     later run can tell whether the input changed."""
     files = []
     for v in paths:
@@ -60,11 +59,9 @@ def video_inputs(paths):
 
 
 def capture_files(folder):
-    """Capture files in a folder, in capture order. Photos may sit in one subfolder per part of the
-    walk (floor1/, stairs1-2/, ...; see folders.py): they are merged and sorted by file name, which
-    phones number in capture order."""
+    """Capture files in a folder, in capture order."""
     def media(d):
-        return [p for p in d.iterdir() if p.is_file() and p.suffix.lower() in VIDEO_EXT | PHOTO_EXT]
+        return [p for p in d.iterdir() if p.is_file() and p.suffix.lower() in VIDEO_EXT]
     files = media(folder)
     for sub in sorted(p for p in folder.iterdir() if p.is_dir()):
         files += media(sub)
@@ -100,21 +97,34 @@ def log(msg):
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
+RUNNING = set()   # commands started by run() that have not finished
+
+
+def stop_running():
+    """Stop commands still running in other threads."""
+    for p in list(RUNNING):
+        p.terminate()
+
+
 def run(cmd, logfile=None):
     """Run a command, mirror its output to a log file, and stop the pipeline if it fails."""
     cmd = [str(c) for c in cmd]
     log(" ".join(Path(cmd[0]).name if i == 0 else c for i, c in enumerate(cmd)))
     with open(logfile, "a", encoding="utf-8") if logfile else open(os.devnull, "w") as f:
         p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+        RUNNING.add(p)
         tail = []
         for line in p.stdout:
             f.write(line)
             if line.startswith("[") and line[1:3].isdigit():   # progress lines from our own stages
                 print("    " + line.rstrip(), flush=True)
             tail = (tail + [line.rstrip()])[-30:]
-        if p.wait() != 0:
+        code = p.wait()
+        RUNNING.discard(p)
+        if code != 0:
             print("\n".join(tail))
-            sys.exit(f"Command failed with exit code {p.returncode}: {Path(cmd[0]).name} {cmd[1] if len(cmd) > 1 else ''}")
+            log(f"Command failed with exit code {p.returncode}: {Path(cmd[0]).name} {cmd[1] if len(cmd) > 1 else ''}")
+            sys.exit(p.returncode if p.returncode > 0 else 1)   # the caller sees the stage's own code
 
 
 def remove(path):

@@ -11,7 +11,7 @@ can be found without picking points by hand, and writes checks.json next to repo
     the most common slice width counts, since doorways and openings read wider.
   * stairs width: the same, across the camera path of the stairs videos on the flights.
 
-    python pipeline/checks.py --run work/runs/hostel --measurements capture/measurements.json
+    python pipeline/checks.py --run work/runs/office --measurements capture/measurements.json
 """
 import argparse
 from pathlib import Path
@@ -21,7 +21,7 @@ import pycolmap
 from scipy.spatial import cKDTree
 
 from common import log, read_json, write_json
-from folders import VIDEO_FLOORS, parse
+from folders import floor_pair, parse, video_folder
 
 
 def walls_apart(points, cams, floor_y, step=0.5, band=(0.5, 2.0), reach=2.5):
@@ -72,7 +72,7 @@ def main():
     level = {int(f["folder"][5:]): f["y"] for f in align["floors"]}
     name = {int(f["folder"][5:]): f.get("name", f["folder"]) for f in align["floors"]}
     frames = read_json(args.run / "frames.json")
-    video = [Path(v[0] if isinstance(v, list) else v).stem for v in frames["videos"]]
+    video = [Path(v[0]).stem for v in frames["videos"]]
     rec = pycolmap.Reconstruction(scene / "sparse")
     points = np.array([p.xyz for p in rec.points3D.values()])
     by = {f["name"]: f for f in frames["frames"]}
@@ -89,7 +89,7 @@ def main():
         log(f"{what}: {model_m * 100:.1f} cm in the model, {taped_cm} cm taped ({err:+.1f}%)")
 
     for s in meas.get("stairs", []):
-        a, b = sorted(VIDEO_FLOORS[c.strip().upper()] for c in s["between"].split("-"))
+        a, b = sorted(floor_pair(s["between"]))
         riser = float(np.mean([r for r in s["riser_cm"] if r]))
         folders = [f for f in {x.get("folder") for x in by.values()} if f and parse(f)[0] == "stairs"
                    and sorted(parse(f)[1:]) == [a, b]]
@@ -122,8 +122,7 @@ def main():
         if "corridor width" not in L.get("what", ""):
             continue
         for k, nm in name.items():
-            cl = [i for i, v in enumerate(video) if v.split("_")[1:2] == [next(c for c, n in VIDEO_FLOORS.items() if n == k)]
-                  and "corridor" in v.lower()]
+            cl = [i for i, v in enumerate(video) if video_folder(v) == f"floor{k}" and "corridor" in v.lower()]
             c = np.array([pose[n] for n in pose if by[n]["clip"] - 1 in cl])
             if len(c) < 20:
                 continue

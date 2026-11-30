@@ -76,4 +76,4 @@ echo "== Viewer =="
 
 echo
 echo "Setup complete. Run the pipeline with:"
-echo "  $PY $REPO/pipeline/run.py VIDEO.mp4 --id home --name \"Our home\""
+echo "  $PY $REPO/pipeline/run.py raw_capture/R*.MOV --measurements measurements.json --id office --name \"Office\""

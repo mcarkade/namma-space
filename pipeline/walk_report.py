@@ -1,11 +1,11 @@
-"""Check the camera path of an aligned run whose photos are sorted into floor/stairs folders.
+"""Check the camera path of an aligned run whose frames are sorted into floor/stairs folders.
 
-    python pipeline/walk_report.py --run work/runs/hostel --out reports/2026-11-hostel
+    python pipeline/walk_report.py --run work/runs/office --out reports/office
 
-Writes walk_topdown.png and walk_side.png (cameras coloured by folder, numbered every 20 photos)
-and walk.json: per folder the photos placed and the camera height (median, spread), and per
+Writes walk_topdown.png and walk_side.png (cameras coloured by folder, numbered every 20 frames)
+and walk.json: per folder the frames placed and the camera height (median, spread), and per
 storey the floor level and the camera-height spread. Heights are in the aligned frame (metres,
-+Y up, the first photo's floor at 0).
++Y up, the first frame's floor at 0).
 """
 import argparse
 from pathlib import Path
@@ -68,7 +68,7 @@ def main():
     folders = {}
     for lab in dict.fromkeys(folder_of.values()):
         ys = c[[i for i, l in enumerate(labels) if l == lab], 1]
-        folders[lab] = {"photos": sum(1 for v in folder_of.values() if v == lab), "placed": int(len(ys)),
+        folders[lab] = {"frames": sum(1 for v in folder_of.values() if v == lab), "placed": int(len(ys)),
                         "camera_y_median_m": round(float(np.median(ys)), 3) if len(ys) else None,
                         "camera_y_std_m": round(float(np.std(ys)), 3) if len(ys) else None,
                         "camera_y_p10_p90_m": [round(float(v), 3) for v in np.percentile(ys, [10, 90])] if len(ys) else None}
@@ -80,7 +80,7 @@ def main():
         report["floor_to_floor_m"] = round(folders[floors[1]]["camera_y_median_m"] - folders[floors[0]]["camera_y_median_m"], 3)
     write_json(args.out / "walk.json", report)
     for lab, f in folders.items():
-        log(f"{lab}: placed {f['placed']}/{f['photos']}, camera height median {f['camera_y_median_m']} m, 10-90% {f['camera_y_p10_p90_m']}")
+        log(f"{lab}: placed {f['placed']}/{f['frames']}, camera height median {f['camera_y_median_m']} m, 10-90% {f['camera_y_p10_p90_m']}")
     if "floor_to_floor_m" in report:
         log(f"Floor to floor (camera medians): {report['floor_to_floor_m']} m")
 
