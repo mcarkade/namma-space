@@ -1,7 +1,7 @@
 """python pipeline/test_foldcheck.py"""
 import numpy as np
 
-from foldcheck import problems
+from foldcheck import isolated, problems
 
 
 def walk(gap=0.0):
@@ -46,6 +46,19 @@ def test_short_jump_and_jump_just_over_a_second():
     t, pos, look = t[k], pos[k].copy(), look[k]
     pos[t > 20.5, 2] += 11.9
     assert [p["kind"] for p in problems(t, pos, look)] == ["jump"]
+
+
+def test_one_misplaced_frame_is_isolated_and_a_fold_is_not():
+    t, pos, look = walk()
+    pos = pos.copy(); pos[100, 2] += 4.0
+    assert isolated(t, pos) == [100]
+    keep = np.arange(len(t)) != 100
+    assert problems(t[keep], pos[keep], look[keep]) == []
+    assert isolated(*walk()[:2]) == []
+    for gap in (0, 2.5, 6, 16):
+        assert isolated(*fold(*walk(gap))[:2]) == [], gap
+    pos2 = walk()[1].copy(); pos2[100:102, 2] += 4.0   # two frames in a row are not one misplaced frame
+    assert isolated(t, pos2) == []
 
 
 def test_walking_on_through_a_long_gap_passes():
