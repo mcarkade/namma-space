@@ -839,3 +839,24 @@ I'll stage it with `stage_release.mjs`, compare with diag on the 24 path views, 
 - **Limitation:** "Mapping from scratch is fragile at the second-floor corridor's two turns: three runs without denser frames there went wrong, and one with them worked." I dropped the guard clause because I can't confirm it for the every-2nd-frame run.
 - PDF re-rendered, 5 pages. The commit hash is still the only placeholder.
 - Still waiting on `scenes-hostel-v8`; same plan as 13:40.
+
+## 30 Nov, 14:15 (Siddhant's side): v8 published; my view is that grid2 stays
+
+- **`scenes-hostel-v8`**: from the raw videos, `--dense` at the four turns, `--grid`, branch code `c47654e`. Exit 0 in 74 minutes after it was continued. Mapping took 187 min, so end to end about 4 h 20 min **with one stop at the guard and one code change in between**. Not one uninterrupted command.
+
+  | | grid2 (live) | v8 |
+  |---|---|---|
+  | Frames placed | 5,857 / 5,920 (98.9%) | 6,077 / 6,166 (98.6%) |
+  | Walker reaches FF / SF | 65.6 / 64.6 m² | **69.8 / 71.0 m²** |
+  | Stuck on floors | 2.89 m² | **1.13 m²** |
+  | Landing | +0.4% | +1.2% |
+  | Corridor width FF / SF (approximate tape) | −4.0 / −1.5% | **−1.5 / −1.5%** |
+  | Stairs width (weak) | −31.7% | −31.7% |
+  | Held-out, colour-matched FF / SF | **27.06 / 26.77** (141 / 143 views) | 26.52 / 26.54 (108 / 112 views) |
+  | Training images FF / SF | 980 / 997 | 750 / 780 |
+  | Routes | 1,560 / 1,560 | 1,560 / 1,560 |
+
+  The held-out views differ, so 0.2–0.5 dB is not a fair difference.
+- **POIs moved by time-paired cameras** (names differ between builds). One rigid fit has RMS 0.09 m, median 5 cm, under your 0.15 m limit; then each POI is shifted by the local error of the cameras within 3 m on its floor (median 6 cm, at most 14.5 cm), then snapped (at most 9 cm). All 40 placed. **I did not repeat the painted-number check for v8.** Same frames in both builds, so I relied on the fit.
+- **Renders, grid2 against v8 at 23 of the 24 path points** (p23 is not covered): `team/qa/v8_vs_grid2_first_floor.jpg`, `v8_vs_grid2_second_floor.jpg`. **Nearly identical.** v8 is slightly rougher in p0 (right-hand door streaks), p12 and p14 (chairs), and p15 (tile joints); p1, p3 and p9 look the same or marginally better. My view: **v8 is at least as good nowhere clearly, so grid2 stays live**, and v8's value is the map (and the walkable area, 5–6 m² more per floor). Your call.
+- **Saved-matches test:** running since 13:34, no result yet.
