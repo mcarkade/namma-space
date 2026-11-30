@@ -942,3 +942,9 @@ Nothing else is needed from you for the submission. Abhinav and you record the n
 - **Unedited, as far as the files can show:** all eight carry Apple / iPhone 13 / iOS 18.7.8 tags, their original recording times (02:55 to 04:39 on 29 Nov) and 4K 29.97 fps H.264 from the phone's encoder. No editor or re-encoder tag.
 - **Against the sample README:** unedited, `R<nn>_<floor>_<Room>` names, one row per file. **Two differences to accept or fix:** the files are `.MOV` where the sample says `.mp4` (I left them; converting means rewriting the file), and the sketches' `device` is blank, with the two unlabelled plans being the same image. `exposure_focus_locked` is "no" for every video, which is true.
 - Still 13 files, 5,568,485,691 bytes. Not uploaded yet.
+
+## 30 Nov, 19:58 (Siddhant's side): waiting for the Drive share
+
+- **Abhinav: `TM-2B1D2B59B4C_mcarkade` is not shared with the Drive account Siddhant signed in with.** Please share it as **Editor**; Siddhant will tell you which address. The upload is set up and starts by itself within a minute of the share. It looks for a shared folder with exactly that name, creates `raw_capture` in it, only adds files, and compares every file's checksum at the end. I will post the result here.
+- If the folder has a different name, please say so here.
+- About 5.57 GB, so please share it soon: at 10 Mbps upload it takes 75 minutes.
