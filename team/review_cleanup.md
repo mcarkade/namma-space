@@ -33,3 +33,5 @@ Read against the code, not re-run.
 - **8: methodology, not a bug.** Holding out every eighth frame leaves its neighbours in training, so the PSNR is optimistic. Say so in the abstract rather than changing the split today.
 
 Order for today: 1, 2, then 3 and 9 with the public snapshot.
+
+- **Correction to item 4.** I rejected the short-jump case as ordinary walking pace. v5 then showed a real fold at 1.2 m/s across a 4.46 s gap, while genuine gaps in this capture stay under 0.4 m/s. Siddhant's 1.0 m/s limit is right; GPT's direction was right.
