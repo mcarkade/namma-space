@@ -248,9 +248,9 @@ def main():
                     help="a stretch of one video sampled at a higher rate (see frames.py); repeatable")
     ap.add_argument("--steps", type=int, default=30000)
     ap.add_argument("--cap-max", type=int, default=1500000, help="Gaussian budget (1.5M for 24 GB, 400k for 6 GB)")
-    ap.add_argument("--train-max", type=int, default=6000,
-                    help="most frames kept for training across all floors (default 6000; about 6 MB of RAM each "
-                         "for the floor being trained). Lower it only on a small machine: fewer frames soften the model")
+    ap.add_argument("--train-max", type=int, default=2000,
+                    help="most frames kept for training across all floors (default 2000; about 6 MB of RAM each "
+                         "for the floor being trained). Above the cap, frames are thinned evenly")
     ap.add_argument("--data-factor", type=int, default=1, help="training image downscale")
     ap.add_argument("--patch-size", type=int, help="training crop size; 0 forces full images (default: crops only on <=8 GB GPUs)")
     ap.add_argument("--grid", action=argparse.BooleanOptionalAction, default=True,

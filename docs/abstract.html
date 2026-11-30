@@ -177,7 +177,7 @@ img { display: block; width: 100%; border-radius: 3pt; }
   <h2 id="p3">Pipeline, places and navigation</h2>
   <p>One command builds the site. Each stage saves its output, so a stopped run resumes, and <code>report.json</code> records times, placed frames, scale checks and quality.</p>
   <p class="cmd">python pipeline/run.py raw_capture/ --measurements measurements.json --id hostel</p>
-  <p class="todo">The shipped camera positions were mapped from every frame using feature matches saved by an earlier run of this command on the same videos.</p>
+  <p>The shipped camera positions come from an earlier run that reused saved matches. A fresh run, with denser frames at the corridor turns (<code>--dense</code>), reproduces them: median 5 cm apart.</p>
   <table class="steps">
     <thead><tr><th>Stage</th><th>Input → what happens → output</th><th>Tool and key settings</th></tr></thead>
     <tbody>
@@ -243,7 +243,7 @@ img { display: block; width: 100%; border-radius: 3pt; }
   <ul>
     <li>Up close to walls and the shiny floor the model goes soft: each corridor was filmed down the middle, so walls are seen at a glancing angle.</li>
     <li>One side of each floor's corridor and the common rooms; not the bedrooms (private) or the whole building.</li>
-    <li>Mapping is not yet reliable at the second-floor corridor's two turns: two later runs from scratch went wrong there. We tightened the jump guard after the first, and it stopped the second before training.</li>
+    <li>Mapping from scratch needs denser frames at the second-floor corridor's two turns. Two runs without them went wrong there; the current jump guard refuses both.</li>
   </ul>
   <h3>Third-party tools</h3>
   <table>

@@ -107,7 +107,7 @@ def main():
     ap.add_argument("--loop-every", type=int, default=15, help="keyframe spacing for loop closure without the index (default 15)")
     ap.add_argument("--max-features", type=int, default=8192)
     ap.add_argument("--train-every", type=int, default=1, help="undistort every Nth placed frame for training (default 1)")
-    ap.add_argument("--train-max", type=int, default=6000, help="most frames undistorted for training (default 6000)")
+    ap.add_argument("--train-max", type=int, default=2000, help="most frames undistorted for training (default 2000)")
     ap.add_argument("--frames-json", type=Path, required=True, help="frames.json; its frames carry floor/stairs folders")
     ap.add_argument("--map-every", type=int, default=1,
                     help="map every Nth frame of a storey, then place the rest against that model (default 1, all frames)")
