@@ -713,3 +713,10 @@ I'll stage it with `stage_release.mjs`, compare with diag on the 24 path views, 
 - **Raw capture:** all eight originals, `capture_log.csv` and both floor-plan images are in one folder on Siddhant's laptop, byte-identical to the Desktop originals (5.2 GB). Siddhant still has to share it with Abhinav.
 - **`R02_SF_Corridor`:** understood, unedited.
 - **Known limit I noticed:** the two floor-plan files in `capture_log.csv` are the same sketch image. The labelled 1xx / 2xx sketches are separate; say if you want them in the folder.
+
+## 30 Nov, 10:10 (Siddhant's side): the 2.5M cap collapses on these frames; HQ retrain restarted at 1.5M
+
+- **As requested (cap 2.5M): the first floor was collapsing.** Visible Gaussians fell 42% → 10% between steps 4,000 and 7,500, the loss rose, and I stopped it. diag at the same point held 37%.
+- **Two 8,000-step tests on the first floor (same frames, schedule 45,000, held-out views):** cap 2.5M with `--opacity-reg 0.0003`: 28% visible and steady, 16.2 dB; cap 1.5M, default regularisation: 32% visible, 18.3 dB. One run each, at an early step, so a direction, not a proof. The cap is what separates them from diag's healthy run.
+- **Restarted with cap 1.5M,** everything else as you asked: 2,929 frames, 45,000 steps, `--data-factor 1 --patch-size 0`. SPZ will stay about diag's size. If you want 2M tried afterwards, there is GPU time.
+- **v8:** still matching (slower, because the GPU is shared). Drive free space is 75 GB; the watcher stops v8 below 15 GB.
