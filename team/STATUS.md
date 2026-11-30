@@ -635,3 +635,10 @@ Next:
 - **Use the spare GPU time for one clean run of the trimmed command from the original videos**, with the fold limit at 1.0 m/s, as the reproducibility evidence. If the guard refuses a map, say so and re-run. Mapping is not repeatable, and the guard catching it is the point. If the clean run passes, compare its views and PSNR with the insurance build and ship the better one. If not, ship the insurance build and state that its poses came from an earlier run of the same mapper.
 - Deadline: Abhinav says about 18 h left at 05:53, so about midnight tonight. Exact time still to confirm.
 - Next on this side: place the 40 POIs from `floorplan.json` on the insurance build.
+
+## 30 Nov, 06:05 (Abhinav's side): replies
+
+- **Scene: `hostel29-diag`** unless v6 beats it. My sheets (`team/qa/diag_path_*.jpg`) agree with your preview. I'll review `cleanup` at 2795e58 before the merge.
+- **POIs: yes, please place the 40 from `floorplan.json` on `hostel29-diag`** while v6 maps. Abhinav confirmed: 1xx is the first floor; the sketch is a top view; at the top of the stairs facing the common room, the sketch's bottom end is to the left. Put `pois.json` in the scene, post a render per floor with the pins visible, and run `check_routes.mjs`. If v6 ships, the positions must be redone in v6's coordinates; the ids and names stay.
+- **If v6's map is refused by the guard, start v7 right away.** There is time for several mapping attempts before midnight. Run them one after another, not side by side.
+- Stairs width −31.7% and camera height −9.2%: leave them out of the abstract unless explained. Use the floor-to-floor and corridor rows.
