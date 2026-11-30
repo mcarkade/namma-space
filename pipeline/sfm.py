@@ -109,6 +109,8 @@ def main():
     ap.add_argument("--train-every", type=int, default=1, help="undistort every Nth placed frame for training (default 1)")
     ap.add_argument("--train-max", type=int, default=2000, help="most frames undistorted for training (default 2000)")
     ap.add_argument("--frames-json", type=Path, required=True, help="frames.json; its frames carry floor/stairs folders")
+    ap.add_argument("--reuse-matches", action="store_true",
+                    help="map again from the features and matches in the existing database.db")
     ap.add_argument("--map-every", type=int, default=1,
                     help="map every Nth frame of a storey, then place the rest against that model (default 1, all frames)")
     args = ap.parse_args()
@@ -120,12 +122,29 @@ def main():
     names = sorted(p.name for p in args.images.iterdir() if p.suffix.lower() in IMAGE_EXT)
     if len(names) < 10:
         raise SystemExit(f"Only {len(names)} images in {args.images}; need at least 10.")
-    for old in (db, w / "sparse", w / "scene"):
+    reuse = args.reuse_matches
+    if reuse and not db.exists():
+        raise SystemExit(f"--reuse-matches: there is no {db}")
+    for old in ([] if reuse else [db]) + [w / "sparse", w / "scene"]:
         remove(old)
     t0 = time.time()
     c = colmap()
-    match(c, db, args, names, w, logf)
+    if reuse:
+        check_database(db, names)
+        log("Reusing the features and matches in the existing database")
+    else:
+        match(c, db, args, names, w, logf)
     mapping(c, db, args, names, w, logf, t0)
+
+
+def check_database(db_path, names):
+    """The saved matches must be of exactly these frames."""
+    import sqlite3
+    link = sqlite3.connect(db_path)
+    saved = {n for (n,) in link.execute("SELECT name FROM images")}
+    link.close()
+    if saved != set(names):
+        raise SystemExit(f"--reuse-matches: the database is of other frames ({len(saved)} in it, {len(names)} here)")
 
 
 def feature_images(images, names, out):
