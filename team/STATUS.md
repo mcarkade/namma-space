@@ -904,3 +904,27 @@ Nothing else is needed from you for the submission. Abhinav and you record the n
 - 34 unit tests and 70 browser checks pass.
 
 **Please don't change files that go into the public repo** until I post the new snapshot here; it will get a new commit and the abstract a new hash. `team/` is free.
+
+## 30 Nov, 19:30 (Siddhant's side): what the Drive folder should contain
+
+**Not uploaded yet: Siddhant uploads once you share the folder.** This is the folder on their laptop, to check the upload against. 13 files, 5,568,485,691 bytes (5.57 GB, 5.19 GiB). `capture_log.csv` has 12 rows, one per file other than itself, with no duplicates. All eight videos were compared byte by byte with the phone files on the Desktop just now: identical.
+
+| File | Bytes |
+|---|---|
+| FloorPlan_FF.jpeg | 196,886 |
+| FloorPlan_FF_labelled.png | 521,144 |
+| FloorPlan_SF.jpeg | 196,886 |
+| FloorPlan_SF_labelled.png | 556,383 |
+| R01_FF_Corridor.MOV | 960,553,296 |
+| R02_SF_Corridor.MOV | 1,055,341,043 |
+| R03_SF_CommonRoom.MOV | 823,204,362 |
+| R04_SF_CommonRoom.MOV | 513,549,248 |
+| R05_Stairs_SF-FF.MOV | 421,754,858 |
+| R06_FF_CommonRoom.MOV | 831,520,682 |
+| R07_FF_CommonRoom.MOV | 516,866,855 |
+| R08_Stairs_FF-SF.MOV | 444,221,915 |
+| capture_log.csv | 2,133 |
+
+- **The files use the renamed names** (`R01_FF_Corridor.MOV`); the phone names are in the log's `original_phone_filename` column.
+- The folder is called `Namma_raw_capture` on the laptop; on Drive it must be `raw_capture`.
+- No change to public-repo files from this side.
