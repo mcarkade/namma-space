@@ -184,8 +184,10 @@ body:has(.screen:not([hidden])) :is(#mini, #hint, #floor-flash, #wayfinding-tool
 .scene-list a { padding: 6px 13px; color: var(--text); text-decoration: none; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--edge); border-radius: 999px; }
 .scene-list a:hover { background: var(--glass-hover); }
 .scene-list a[aria-current="page"] { color: var(--ink); background: var(--text); border-color: var(--text); }
-#wayfinding-tools { position: absolute; top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); pointer-events: auto; }
-#hud:has(#debug:not([hidden])) #wayfinding-tools { top: 145px; }
+#wayfinding-tools { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: max(16px, env(safe-area-inset-left)); pointer-events: auto; }
+@media (min-width: 721px) and (max-width: 1000px) {
+  body:not(.no-hint) #wayfinding-tools { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 42px); }
+}
 #route-panel {
   position: absolute; top: 246px; right: max(16px, env(safe-area-inset-right)); width: min(240px, calc(100% - 32px));
   padding: 13px 14px; border-radius: var(--r-md); font-size: 13px; pointer-events: auto; overflow-wrap: anywhere;

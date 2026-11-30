@@ -110,6 +110,16 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
     await sleep(400);
     check((await V(lp, () => __viewer.state)) === 'paused' && (await lp.isVisible('#pause')), 'losing pointer lock shows the pause overlay');
     check(await lp.isHidden('#route-panel'), 'pointer-lock Escape clears the walking route');
+    await lp.keyboard.press('Escape');
+    await lp.waitForFunction(() => __viewer.state === 'playing' && (document.pointerLockElement || __viewer.input.dragLook));
+    check(await lp.isHidden('#pause'), 'Escape resumes from the pause menu');
+    // An Escape key may resume in drag-look mode until a click grants mouse capture.
+    if (await V(lp, () => Boolean(document.pointerLockElement))) {
+      await V(lp, () => document.exitPointerLock());
+    } else {
+      await lp.keyboard.press('Escape');
+    }
+    await lp.waitForFunction(() => __viewer.state === 'paused');
     await lp.click('#resume');
     await sleep(900);
     check((await V(lp, () => __viewer.state)) === 'playing' && (await V(lp, () => Boolean(document.pointerLockElement))), 'Resume re-acquires pointer lock');

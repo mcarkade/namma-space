@@ -20,7 +20,7 @@
       <div id="poi-pins" hidden></div>
       <div id="poi-aim" hidden aria-hidden="true"><span></span><output></output></div>
       <div id="wayfinding-tools" class="wayfinding-actions" hidden>
-        <button id="open-search" type="button">Search places <kbd>/</kbd></button>
+        <button id="open-search" type="button" aria-haspopup="dialog">Navigation <kbd>/</kbd></button>
         <button id="open-editor" class="edit-only" type="button">Edit places <kbd>T</kbd></button>
       </div>
       <section id="route-panel" hidden aria-label="Walking directions">
@@ -74,7 +74,7 @@
           <div><span class="keys"><kbd>Shift</kbd></span><span>to walk faster</span></div>
           <div><span class="keys"><kbd>M</kbd></span><span>for the map</span></div>
           <div id="wayfinding-start-hint"><span class="keys"><kbd>/</kbd><kbd>E</kbd></span><span>search places, details of the place in view</span></div>
-          <div><span class="keys"><kbd>Esc</kbd></span><span>to pause</span></div>
+          <div><span class="keys"><kbd>Esc</kbd></span><span>to pause or resume</span></div>
         </div>
         <p class="walk-note muted">The dotted white line on the floor is the filmed path: always walkable, and where the model is clearest.</p>
         <p class="touch-note">Touch: left thumb moves, right thumb looks.</p>
@@ -88,7 +88,7 @@
         <h2>Menu</h2>
         <button id="resume" class="primary" type="button">Resume</button>
         <div id="pause-wayfinding" class="wayfinding-actions" hidden>
-          <button id="pause-search" type="button">Search places</button>
+          <button id="pause-search" type="button" aria-haspopup="dialog">Navigation <kbd>/</kbd></button>
           <button id="pause-editor" class="edit-only" type="button">Edit places</button>
         </div>
         <div class="settings">
@@ -121,7 +121,7 @@
           <div id="map-tabs" class="segmented" role="tablist" aria-label="Floor" hidden></div>
           <button id="map-close" type="button" aria-label="Close map">Close <kbd>M</kbd></button>
         </header>
-        <canvas id="map-canvas"></canvas>
+        <canvas id="map-canvas" aria-describedby="map-help"></canvas>
         <footer class="map-footer">
           <ul class="legend" aria-label="Pin colours">
             <li style="--dot: #e6e8ec">Rooms</li>
@@ -129,7 +129,7 @@
             <li style="--dot: #6fdc9f">Items</li>
             <li style="--dot: #f2c46d">Shared spaces</li>
           </ul>
-          <p class="muted">Scroll to zoom, drag to move. Select a pin for details, or any floor space to go there</p>
+          <p id="map-help">Click anywhere on the walkable floor to teleport there. Click a pin for details. Scroll to zoom and drag to pan.</p>
         </footer>
       </div>
     </section>

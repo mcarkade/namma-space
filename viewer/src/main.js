@@ -396,7 +396,7 @@ async function requestLock() {
   }
 }
 
-async function enterPlay() {
+async function enterPlay(allowDragFallback = false) {
   input.reset();
   player.stop();
   state = 'playing';
@@ -412,12 +412,16 @@ async function enterPlay() {
   if (NO_LOCK) return void (input.dragLook = true);
   if (document.pointerLockElement === renderer.domElement) return;
   const ok = await requestLock();
-  if (ok) return void (lockEverWorked = true);
+  if (ok) {
+    lockEverWorked = true;
+    input.dragLook = false;
+    return;
+  }
   if (state !== 'playing' || document.pointerLockElement || navigationUi?.open) return;
-  if (!lockEverWorked) {
-    // Mouse capture is not available here (embedded frame, automation): look by dragging instead.
+  if (!lockEverWorked || allowDragFallback) {
+    // Escape is not a user activation, so Chrome may require a click after unlocking.
     input.dragLook = true;
-    toast('Mouse capture is unavailable here. Drag with the left button to look around.', 5000);
+    toast(lockEverWorked ? 'Click the scene to capture the mouse again.' : 'Drag with the left button to look around.', 5000);
   } else {
     pause();
     toast('Give it a second, then press Resume again.');
@@ -486,6 +490,11 @@ function renderMapTabs() {
 function setupUi() {
   $('start').addEventListener('click', () => state === 'menu' && enterPlay());
   $('resume').addEventListener('click', () => state === 'paused' && enterPlay());
+  renderer.domElement.addEventListener('click', async () => {
+    if (!NO_LOCK && lockEverWorked && input.dragLook && state === 'playing' && !navigationUi?.open) {
+      if (await requestLock()) input.dragLook = false;
+    }
+  });
 
   const sens = $('sens');
   sens.value = String(sensitivity);
@@ -560,6 +569,18 @@ function setupUi() {
   });
   document.addEventListener('keydown', (e) => {
     if (e.repeat || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || navigationUi?.open) return;
+    if (e.code === 'Escape') {
+      if (state === 'paused') {
+        e.preventDefault();
+        enterPlay(true);
+      } else if (state === 'map' || (state === 'playing' && (input.dragLook || IS_TOUCH))) {
+        e.preventDefault();
+        wayfinding?.clear();
+        if (state === 'map') closeMap(false);
+        else pause();
+      }
+      return;
+    }
     if (e.target instanceof HTMLElement && e.target.matches('input, textarea, select, [contenteditable]')) return;
     const canOpenNavigation = navigationUi && (state === 'playing' || state === 'paused' || state === 'map');
     if (canOpenNavigation && e.key === '/') {
@@ -573,10 +594,6 @@ function setupUi() {
     } else if (e.code === 'KeyM') {
       if (state === 'playing') openMap();
       else if (state === 'map') closeMap(true);
-    } else if (e.code === 'Escape') {
-      wayfinding?.clear();
-      if (state === 'map') closeMap(false);
-      else if (state === 'playing' && (input.dragLook || IS_TOUCH)) pause();
     }
   });
 
