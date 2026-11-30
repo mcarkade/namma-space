@@ -168,7 +168,8 @@ export class Minimap {
     this.lastKey = '';
   }
 
-  setRoute(levelSegments) {
+  setRoute(levelSegments, endpoint) {
+    this.routeEnd = endpoint;
     this.routes = levelSegments.map((segments) => {
       const path = new Path2D();
       let last;
@@ -208,6 +209,7 @@ export class Minimap {
     this._drawRoute(ctx, li, (2.8 * dpr) / ppm);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     this._drawPois(ctx, v, dpr, true);
+    this._drawRouteEnd(ctx, v, dpr, true);
     this._marker(ctx, sx, sy, -Math.PI / 2, dpr);
     return li;
   }
@@ -251,6 +253,7 @@ export class Minimap {
     this._drawRoute(ctx, li, (4 * dpr) / scale);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     this._drawPois(ctx, v, dpr, false);
+    this._drawRouteEnd(ctx, v, dpr, false);
     if (this.playerLevel(player.pos.y) === li) {
       const [px, py] = toScreen(v, player.pos.x, player.pos.z);
       this._marker(ctx, px, py, headingAngle(player.yaw) + angle, dpr * 1.4);
@@ -275,6 +278,18 @@ export class Minimap {
     ctx.strokeStyle = '#20bade';
     ctx.lineWidth = width;
     ctx.stroke(route);
+  }
+
+  _drawRouteEnd(ctx, view, dpr, small) {
+    if (!this.routeEnd || this.currentLevel(this.routeEnd[1]) !== view.li) return;
+    const [px, py] = toScreen(view, this.routeEnd[0], this.routeEnd[2]);
+    ctx.beginPath();
+    ctx.arc(px, py, (small ? 4 : 6) * dpr, 0, Math.PI * 2);
+    ctx.fillStyle = '#20bade';
+    ctx.fill();
+    ctx.strokeStyle = '#f6f8fc';
+    ctx.lineWidth = 1.5 * dpr;
+    ctx.stroke();
   }
 
   _drawPois(ctx, view, dpr, small) {

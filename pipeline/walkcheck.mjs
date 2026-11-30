@@ -1,5 +1,5 @@
 // Can a walker get everywhere on the map? Checks an exported scene with the viewer's own
-// collision code (viewer/src/nav.js: 0.2 m body, step limits, sliding), not only cell by cell.
+// collision code (viewer/src/nav.js: body radius, step limits, sliding), not only cell by cell.
 // Usage: node walkcheck.mjs <scene folder with manifest.json and nav.bin> [out.json]
 //
 // Two flood fills from the spawn point over cell centres:

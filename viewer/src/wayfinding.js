@@ -225,7 +225,7 @@ export class Wayfinding {
       this.pins.push({ button, poi: { name: text, floor, position }, anchor: position, notice: true });
     }
     this.pinLayer.replaceChildren(...this.pins.map(({ button }) => button));
-    if (this.destination && !this.placed.includes(this.destination)) this.clear();
+    if (this.destination?.id && !this.placed.includes(this.destination)) this.clear();
     this.redrawMap();
   }
 
@@ -403,7 +403,7 @@ export class Wayfinding {
         this.routeGroup.add(mesh);
       }
     }
-    this.minimap.setRoute(levels);
+    this.minimap.setRoute(levels, route?.points.length > 1 ? route.points.at(-1) : null);
     this.redrawMap();
   }
 
@@ -447,7 +447,7 @@ export class Wayfinding {
     const next = remaining.map((p) => this.minimap.levelAt(p[1])).find((f) => f !== null && f !== floor);
     const cue = next !== undefined
       ? `Take the stairs ${this.floors[next].y > this.floors[floor].y ? 'up' : 'down'} to ${this.floorName(next)}`
-      : '';
+      : route.points.length > 1 ? 'Follow the blue line' : '';
     const secondary = [cue, !route.exact && route.points.length > 1 ? 'Ends at the closest reachable spot' : ''].filter(Boolean).join(' · ');
     if ($('route-detail').textContent !== detail) $('route-detail').textContent = detail;
     if ($('route-cue').textContent !== secondary) $('route-cue').textContent = secondary;

@@ -42,18 +42,19 @@ Deployment is a separate approved step. Once approved, run `vercel deploy --prod
 
 ## Find and label places
 
-- Press **/** to search by name, alias, category or floor. Use the arrow keys to select a
+- Select **Navigation** or press **/** to search by name, alias, category or floor. Use the arrow keys to select a
   result and **Enter** for directions, or choose **Go there** to jump next to it.
-- Click a pin in the walkthrough, minimap or full map. With the mouse captured, aim the
-  crosshair at a pin and press **E**. The card shows its floor and distance and offers
-  navigation or teleport. Press **M** for the full map and use its tabs to inspect each floor. The corner map turns with you, so the way ahead is always up; the full map lays the building along the screen's long side.
-- The dotted white line is the filmed path: walkable, and where the model is clearest. It gives
-  way to the cyan route line while directions are on. On the full map, scroll to zoom and drag
-  to move; a map jump to a spot cut off from the rest of the floor lands on the nearest reachable one.
+- Click or tap any place label or map pin to open its details. With the mouse captured,
+  aim at the label and click or press **E**. The card shows its floor and distance. Choose
+  **Directions** to walk there or **Go there** to teleport.
+- Press **M** for the full map and use the tabs to change floors. Scroll to zoom and drag to pan.
+  Click or tap open floor to set a walking waypoint. The map marks the route endpoint in blue.
+  Close the map to follow the blue line, which replaces the dotted filmed path during a route.
 - The cyan line marks the walking route. The panel shows remaining distance, estimated
   walking time at 1.3 m/s and the next floor change. Routes update when you leave the line.
-  **Clear** or **Esc** removes the route. Reaching the destination within 1 m clears it
-  automatically. If a POI is unreachable, the route ends at the closest reachable grid cell.
+  **Clear** or **X** removes the route. **Esc** pauses or resumes and keeps active directions.
+  Reaching the destination within 1 m clears the route automatically. If the destination is
+  unreachable, the route ends at the closest reachable grid cell.
 - Place editing is for authors. Open the viewer with `?edit=1`, then press **T** to edit places. **Add POI here** starts at your feet. To place it at the
   crosshair, aim at a nearby floor before opening the editor. Select an existing place
   to rename, move or delete it. **Paste names** adds unplaced entries one per line.
@@ -115,8 +116,8 @@ and M for the map. The pause card has Resume and mouse sensitivity. Phones use a
 thumb joystick and right thumb look. Quality adapts automatically.
 
 At the target position every layer is looked up and the walkable height **nearest the current foot
-height** is taken, provided it is at most 0.30 m higher or 0.50 m lower. If none qualifies the move is
-blocked. A 0.20 m body circle is checked against cell rectangles at the exact foot position. Small
+height** is taken, provided it is at most 0.30 m higher or lower. If none qualifies the move is
+blocked. The 0.11 m body radius is checked against cell rectangles at the exact foot position. Small
 substeps prevent tunnelling, wall contacts remove the blocked motion, and the remaining motion
 slides along the wall. Velocity easing starts and stops promptly without resetting on wall contact.
 
@@ -135,7 +136,7 @@ src/wayfinding.js  floor ribbons, projected pins and route progress
 src/navigation-ui.js  search, POI cards and editing dialog
 src/player.js    look, smoothed velocity, nav movement, critically damped eye height
 src/input.js     keyboard, pointer-lock look, touch joystick + drag look
-src/minimap.js   per-level offscreen canvas, corner map, large map, click-to-teleport
+src/minimap.js   per-level offscreen canvas, corner map, large map, walking waypoints
 src/scene.js     manifest, nav.bin, byte-progress download, clean errors
 src/quality.js   GPU-based automatic quality with frame-time adaptation
 src/main.js      renderer, Spark, state machine (loading / menu / playing / paused / map)

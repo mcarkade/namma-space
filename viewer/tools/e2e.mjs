@@ -34,6 +34,12 @@ async function open(url, { viewport = { width: 1280, height: 720 }, ...ctxOpts }
   return { context, page, errors };
 }
 const V = (page, fn, arg) => page.evaluate(fn, arg);
+const aimAtEntrance = (page) => V(page, () => {
+  const { player, camera, wayfinding } = __viewer;
+  const [x, y, z] = wayfinding.pins.find((p) => p.poi.id === 'entrance').anchor;
+  const dx = x - player.pos.x, dy = y + 1.7 - camera.position.y, dz = z - player.pos.z;
+  __viewer.setLook(Math.atan2(-dx, -dz), Math.atan2(dy, Math.hypot(dx, dz)));
+});
 let recovered = 0;
 /** Chrome drops pointer lock when the window loses OS focus (the viewer then pauses, correctly). Recover and count it. */
 async function ensurePlaying(page) {
@@ -89,16 +95,16 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
     await lp.waitForFunction(() => Boolean(document.pointerLockElement));
     check(await lp.isHidden('#place-dialog'), 'closing search restores pointer lock');
     // Aim at the entrance label, which sits on the nearest wall at door-sign height.
-    await V(lp, () => {
-      const { player, camera, wayfinding } = __viewer;
-      const [x, y, z] = wayfinding.pins.find((p) => p.poi.id === 'entrance').anchor;
-      const dx = x - player.pos.x, dy = y + 1.7 - camera.position.y, dz = z - player.pos.z;
-      __viewer.setLook(Math.atan2(-dx, -dz), Math.atan2(dy, Math.hypot(dx, dz)));
-    });
+    await aimAtEntrance(lp);
     await lp.waitForFunction(() => __viewer.wayfinding.aimed?.id === 'entrance');
     await lp.keyboard.press('KeyE');
     check(await lp.textContent('#place-title') === 'Entrance' && await lp.isVisible('#place-info'),
       'E opens the aimed pin while pointer locked');
+    await lp.click('#place-close');
+    await lp.waitForFunction(() => Boolean(document.pointerLockElement));
+    await lp.mouse.click(640, 360);
+    await lp.waitForSelector('#place-info:not([hidden])');
+    check(await lp.textContent('#place-title') === 'Entrance', 'clicking the aimed pin opens the same details as E');
     await lp.click('#place-close');
     await lp.waitForFunction(() => Boolean(document.pointerLockElement));
     await lp.keyboard.press('/');
@@ -109,7 +115,7 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
     await V(lp, () => document.exitPointerLock());
     await sleep(400);
     check((await V(lp, () => __viewer.state)) === 'paused' && (await lp.isVisible('#pause')), 'losing pointer lock shows the pause overlay');
-    check(await lp.isHidden('#route-panel'), 'pointer-lock Escape clears the walking route');
+    check(await lp.isHidden('#route-panel') && await V(lp, () => Boolean(__viewer.wayfinding.route)), 'pause hides the route panel and preserves directions');
     await lp.keyboard.press('Escape');
     await lp.waitForFunction(() => __viewer.state === 'playing' && (document.pointerLockElement || __viewer.input.dragLook));
     check(await lp.isHidden('#pause'), 'Escape resumes from the pause menu');
@@ -123,6 +129,8 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
     await lp.click('#resume');
     await sleep(900);
     check((await V(lp, () => __viewer.state)) === 'playing' && (await V(lp, () => Boolean(document.pointerLockElement))), 'Resume re-acquires pointer lock');
+    await lp.keyboard.press('KeyX');
+    check(await lp.isHidden('#route-panel'), 'X clears directions while the mouse is locked');
   }
   check(le.length === 0, 'no console errors in the pointer-lock phase', le.slice(0, 2).join(' | '));
   await context.close();
@@ -272,7 +280,8 @@ await sleep(200);
   await page.keyboard.up('KeyW');
   await page.keyboard.up('ShiftLeft');
   const p = await pos(page);
-  check(p.z >= 0.45 && p.z <= 0.56, 'walking into the north wall stops at a body radius', `z=${p.z.toFixed(3)} (wall at 0.30)`);
+  const clearance = await V(page, () => 0.3 + __viewer.nav.radius);
+  check(p.z >= clearance - 1e-6 && p.z <= clearance + 0.1, 'walking into the north wall stops at a body radius', `z=${p.z.toFixed(3)} (wall at 0.30)`);
   await shot(page, '03-at-wall');
 }
 await ensurePlaying(page);
@@ -302,7 +311,7 @@ await ensurePlaying(page);
   await page.keyboard.up('KeyW');
   const p = await pos(page);
   console.log('pillar trace (x,z):', trace.join('  '));
-  check(p.z < 1.8, 'pillar blocks the player', `z=${p.z.toFixed(2)} (pillar starts z=1.8, body 0.2)`);
+  check(p.z < 1.8, 'pillar blocks the player', `z=${p.z.toFixed(2)} (pillar starts z=1.8)`);
 }
 
 // --- route to the first floor with a sampled eye height, stairs included
@@ -349,7 +358,7 @@ await shot(page, '06-first-floor');
   check(h1 !== h2, 'minimap redraws as the player moves');
 }
 
-// --- big map + teleport
+// --- big map + waypoint
 await page.keyboard.press('KeyM');
 await sleep(300);
 check((await V(page, () => __viewer.state)) === 'map', 'M opens the big map');
@@ -368,15 +377,21 @@ const pt = await V(page, () => {
   const k = r.width / document.getElementById('map-canvas').width;
   return { x: r.left + (v.a * 3 + v.c * 2 + v.e) * k, y: r.top + (v.b * 3 + v.d * 2 + v.f) * k };
 });
+const beforeWaypoint = await pos(page);
 await page.mouse.click(pt.x, pt.y);
-await sleep(600);
+await page.waitForFunction(() => __viewer.wayfinding.destination?.name === 'Map waypoint' && __viewer.wayfinding.route);
 {
   const q = await pos(page);
-  check((await V(page, () => __viewer.state)) === 'playing', 'clicking the map closes it and resumes');
-  check(Math.abs(q.x - 3) < 0.4 && Math.abs(q.z - 2) < 0.4 && Math.abs(q.y) < 0.01, 'teleported to the clicked ground-floor cell', `(${q.x.toFixed(2)}, ${q.y.toFixed(2)}, ${q.z.toFixed(2)})`);
-  check((await page.textContent('#mini-label')) === 'Ground floor', 'label follows the teleport');
+  const end = await V(page, () => __viewer.minimap.routeEnd);
+  check((await V(page, () => __viewer.state)) === 'map', 'setting a waypoint leaves the map open');
+  check(Math.hypot(q.x - beforeWaypoint.x, q.y - beforeWaypoint.y, q.z - beforeWaypoint.z) < 0.02, 'waypoint does not teleport the player');
+  check(end && Math.abs(end[0] - 3) < 0.4 && Math.abs(end[2] - 2) < 0.4 && Math.abs(end[1]) < 0.01, 'map marks the route endpoint on the clicked floor');
 }
-// teleport to the first floor via the other tab
+await page.click('#map-close');
+check(await page.isVisible('#route-panel'), 'closing the map leaves directions active');
+await page.click('#route-clear');
+await V(page, () => __viewer.player.teleport(2.5, 0, 2));
+// set an upstairs waypoint by selecting the other floor tab
 await page.keyboard.press('KeyM');
 await sleep(200);
 await page.click('#map-tabs button:nth-child(2)');
@@ -388,10 +403,10 @@ const pt2 = await V(page, () => {
   return { x: r.left + (v.a * 3 + v.c * 2 + v.e) * k, y: r.top + (v.b * 3 + v.d * 2 + v.f) * k };
 });
 await page.mouse.click(pt2.x, pt2.y);
-await sleep(500);
+await page.waitForFunction(() => __viewer.wayfinding.destination?.name === 'Map waypoint' && __viewer.wayfinding.route);
 {
-  const q = await pos(page);
-  check(Math.abs(q.y - 3.05) < 0.01, 'teleport to the first-floor tab lands on level 2', `y=${q.y.toFixed(3)} at (${q.x.toFixed(2)}, ${q.z.toFixed(2)})`);
+  const end = await V(page, () => __viewer.minimap.routeEnd);
+  check(end && Math.abs(end[1] - 3.05) < 0.01 && Math.abs((await pos(page)).y) < 0.01, 'the other tab sets an upstairs route without moving the player');
 }
 
 // --- pause overlay
@@ -521,6 +536,10 @@ await page.context().close();
   await sleep(500);
   check(await t.isVisible('#touch'), 'touch controls visible');
   check((await V(t, () => __viewer.quality)) === 'low', 'touch device defaults to Low quality');
+  await aimAtEntrance(t);
+  await t.getByRole('button', { name: 'Entrance', exact: true }).tap();
+  check(await t.isVisible('#place-info') && (await t.textContent('#place-title')) === 'Entrance', 'tapping a place label opens the same details as E');
+  await t.tap('#place-close');
   // synthetic pointer drag on the left zone = joystick forward; right zone = look
   const moved = await V(t, async () => {
     const z = document.getElementById('touch-left');

@@ -128,7 +128,7 @@ test('out of grid: positions outside the grid are not standable and moves off th
   assert.ok(m.x >= BODY_RADIUS - 1e-6 && m.x < BODY_RADIUS + 0.1, `stopped at x=${m.x}`);
 });
 
-test('body radius: a 0.2 m gap blocks, a 0.4 m gap lets the player through', () => {
+test('body radius: a 0.15 m gap blocks, a 0.25 m gap lets the player through', () => {
   const door = (gapMetres) =>
     makeGrid(200, 200, 1, (l, c, r) => {
       const z = (r + 0.5) * CELL;
@@ -136,9 +136,9 @@ test('body radius: a 0.2 m gap blocks, a 0.4 m gap lets the player through', () 
       return 0;
     });
   // wall is a 0.3 m thick strip at z = 5 with a gap centred on x = 5
-  let m = door(0.2).move(5, 0, 4.0, 0, 2);
+  let m = door(0.15).move(5, 0, 4.0, 0, 2);
   assert.ok(m.blockedZ && m.z < 4.9, `narrow gap should block, z=${m.z}`);
-  m = door(0.4).move(5, 0, 4.0, 0, 2);
+  m = door(0.25).move(5, 0, 4.0, 0, 2);
   assert.ok(!m.blockedZ && Math.abs(m.z - 6) < 1e-6, `wide gap should pass, z=${m.z}`);
 });
 
@@ -153,17 +153,17 @@ test('a large dt step cannot tunnel through a thin wall', () => {
 test('body clearance follows the exact position, including both sides of a doorway', () => {
   const g = makeGrid(200, 200, 1, (l, c, r) =>
     r >= 98 && r <= 101 && (c < 95 || c >= 105) ? null : 0);
-  // The 50 cm doorway leaves 10 cm of lateral tolerance for a 30 cm body.
+  // Walk through the 50 cm doorway on either side of its centre.
   for (const x of [4.96, 5.04]) {
     const m = g.move(x, 0, 4, 0, 2);
     assert.ok(Math.abs(m.z - 6) < 1e-6, `doorway at x=${x}: ${JSON.stringify(m)}`);
   }
   // Sampling cell centres must not let the body overlap a wall near a cell edge.
   const wall = makeGrid(200, 200, 1, (l, c) => c < 100 ? 0 : null);
-  assert.equal(wall.stand(4.86, 5, 0), null);
-  assert.equal(wall.stand(4.84, 5, 0), 0);
+  assert.equal(wall.stand(5 - BODY_RADIUS + 0.01, 5, 0), null);
+  assert.equal(wall.stand(5 - BODY_RADIUS - 0.01, 5, 0), 0);
   const corner = makeGrid(200, 200, 1, (l, c, r) => c === 100 && r === 100 ? null : 0);
-  assert.equal(corner.stand(4.9, 4.9, 0), null, 'body must not overlap a cell corner');
+  assert.equal(corner.stand(4.94, 4.94, 0), null, 'body must not overlap a cell corner');
 });
 
 test('slides along a diagonal grid wall without sticking on its cell corners', () => {

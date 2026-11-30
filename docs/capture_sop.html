@@ -1,66 +1,28 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Namma Space Capture SOP</title>
 <style>
-@page {
-  size: A4;
-  margin: 15mm 17mm 12mm;
-    @top-center {
-      content: "NAMMA SPACE   /   TECHFEST 2026-27, IIT BOMBAY";
-      width: 100%;
-      height: 7mm;
-      background: #101e2d;
-      border-bottom: 1px solid #ff914d;
-      color: #82dcf0;
-      font: 700 8pt/1 Consolas, monospace;
-      letter-spacing: .55pt;
-    }
-    @bottom-left {
-      content: "NAMMA SPACE  /  CAPTURE SOP";
-      height: 6mm;
-      color: #36516a;
-      font: 700 7.5pt/1 Consolas, monospace;
-      letter-spacing: .45pt;
-    }
-    @bottom-right {
-      content: counter(page) " / " counter(pages);
-      height: 6mm;
-      color: #36516a;
-      font: 700 7.5pt/1 Consolas, monospace;
-    }
-}
+@page { size: A4; margin: 15mm 17mm; }
 * { box-sizing: border-box; }
-:root { --ink: #142535; --muted: #40576a; --blue: #145374; --rule: #d1dce6; --wash: #eef4f9; }
-body { margin: 0; color: var(--ink); font: 10.5pt/1.45 "Segoe UI", Arial, sans-serif; }
-main { max-width: 780px; margin: 24px auto; padding: 0 18px; }
-section + section { margin-top: 32px; }
-h1 { margin: 0 0 5pt; font-size: 27pt; line-height: 1.1; letter-spacing: -.5pt; }
-h2 { margin: 15pt 0 5pt; font-size: 13.5pt; color: var(--blue); }
+body { margin: 0; color: #182a33; font: 11pt/1.4 "Segoe UI", Arial, sans-serif; }
+main { max-width: 750px; margin: 24px auto; padding: 0 18px; }
+section + section { margin-top: 24px; }
+h1 { margin: 0 0 9pt; font-size: 22pt; line-height: 1.15; }
+h2 { margin: 12pt 0 4pt; font-size: 13pt; color: #075f55; }
 p { margin: 0 0 6pt; }
-ul { margin: 0 0 7pt; padding-left: 17pt; }
-li { margin: 0 0 4pt; }
-.summary { color: var(--muted); font-size: 11pt; }
-.callout { background: #fff3e8; border-left: 3px solid #e37b35; padding: 7pt 9pt; margin: 9pt 0; }
-table { width: 100%; border-collapse: collapse; margin: 6pt 0 8pt; }
-td, th { text-align: left; vertical-align: top; padding: 6pt 8pt; border-bottom: 1px solid var(--rule); }
-th { background: var(--wash); color: var(--blue); }
-td:first-child { width: 23%; font-weight: 600; }
-code { font: .9em Consolas, monospace; overflow-wrap: anywhere; }
-.command { display: block; padding: 8pt 9pt; color: #103b55; background: var(--wash); }
-a { color: var(--blue); }
-figure { margin: 6pt 0 9pt; }
-svg { display: block; width: 100%; height: auto; max-height: 92px; }
-figcaption { margin-top: 3pt; font-size: 9pt; color: var(--muted); }
-@media screen {
-  main::before {
-    content: "NAMMA SPACE  /  TECHFEST 2026-27, IIT BOMBAY";
-    display: block; margin-bottom: 14pt; padding: 8pt 10pt; background: #101e2d; color: #82dcf0;
-    border-bottom: 1px solid #ff914d; font: 700 8pt Consolas, monospace; letter-spacing: .4pt;
-  }
-}
+ol { margin: 0 0 7pt; padding-left: 17pt; }
+li { margin: 0 0 5pt; }
+table { width: 100%; border-collapse: collapse; margin: 5pt 0 8pt; }
+td, th { text-align: left; vertical-align: top; padding: 5pt 7pt; border-bottom: 1px solid #ccd7d8; }
+th { background: #ecf4f2; }
+td:first-child { width: 28%; }
+code { font-family: Consolas, monospace; font-size: .91em; }
+figure { margin: 7pt 0 8pt; }
+svg { display: block; width: 100%; height: 90px; }
+figcaption { font-size: 9.5pt; color: #425960; }
 @media print {
   main { margin: 0; padding: 0; max-width: none; }
   section + section { break-before: page; margin: 0; }
@@ -71,67 +33,57 @@ figcaption { margin-top: 3pt; font-size: 9pt; color: var(--muted); }
 </head>
 <body>
 <main>
-<section aria-labelledby="capture">
-<h1 id="capture">Indoor capture SOP</h1>
-<p class="summary">Film overlapping, continuous walks with one phone. Tape the dimensions that set and check the model scale.</p>
-
-<h2>Set up</h2>
-<ul>
-  <li>Use one phone and one fixed lens. Film in landscape at 30 fps, ideally 4K. Use standard stabilisation and turn off filters, HDR and automatic frame-rate switching if available.</li>
-  <li>Choose a quiet time. Turn on the lights, open connecting doors and check that stair treads and landings are visible. If available, lock focus and exposure before each take.</li>
-</ul>
-
-<h2>Film in route order</h2>
-<table>
-<thead><tr><th scope="col">Area</th><th scope="col">How to film it</th></tr></thead>
-<tbody>
-<tr><td>Rooms</td><td>Start and finish at the doorway. Walk the perimeter at about one step per second with the phone level at chest height. Aim diagonally into the room. Leave about 1 m from walls or furniture where space allows.</td></tr>
-<tr><td>Corners and floor</td><td>Keep both walls visible. Turn slowly while stepping sideways and angle down to include the wall-floor junction. Add a short, waist-height pass if furniture hides the floor.</td></tr>
-<tr><td>Doorways and halls</td><td>Show each connecting doorway and the same nearby features in both clips. Walk corridors both ways. Keep a doorway or sign in view as you turn.</td></tr>
-<tr><td>Stairs</td><td>Record separate up and down passes. Start and finish about 2 m onto the adjoining floors. Move slowly on steps and show the next flight as you turn at each landing.</td></tr>
-</tbody>
-</table>
-<p>Angle away from strong mirror or glass reflections. Keep visible features in common across turns and between clips.</p>
-<p class="callout"><strong>If the route is blocked, end the take.</strong> Wait until it is clear and record a fresh clip from the start. Use continuous takes.</p>
+<section>
+<h1>Namma Space capture SOP</h1>
+<h2>Set up the phone and the space</h2>
+<p>Use one phone and one fixed lens for the full capture. Record in landscape at 30 fps. Use 4K if available, or the highest resolution the phone offers at 30 fps. Turn off HDR video, filters and automatic frame rate if available. Use standard stabilisation. If the phone allows, lock focus and exposure on a midtone surface at a typical distance before each clip.</p>
+<p>Film in daylight at a quiet time. Turn on the room, corridor and stairwell lights. Check that steps and landings are visible on the phone screen. Open connecting doors and leave furniture in place. Wait for people to pass. Angle away from reflections in large mirrors and glass. If you are choosing between lenses, film the same lit stair section with each and compare placement and visible detail.</p>
+<h2>Film each room, doorway and stairwell</h2>
+<ol>
+<li><strong>Room.</strong> Walk around the perimeter with the phone level at chest height, aiming diagonally into the room. Take roughly one slow step per second. Leave about a metre between the lens and the wall or furniture in view where space allows. Keep some of the same features visible while you turn.</li>
+<li><strong>Corner.</strong> As you reach the corner on the perimeter walk, keep the phone at chest height. Stand back enough to see both walls and turn slowly across them while taking a small step sideways. Angle the phone slightly down as you turn so the wall-floor junction is visible. If it is hidden, take one short angled view from a nearby position.</li>
+<li><strong>Floor detail.</strong> If the perimeter walk missed the floor or furniture bases, make a short waist-height pass over that area. If furniture or fixtures fill the centre, walk along the clear sides and film diagonally across the room.</li>
+<li><strong>Doorway and corridor.</strong> Start and end each room video at its doorway. Show the same doorway and nearby features in the corridor video so the two walks overlap. Walk each corridor both ways. Turn before the end wall and keep a doorway or sign in view.</li>
+<li><strong>Stairs.</strong> Start about 2 m before the first step and finish about 2 m beyond the last step. Walk about one step per second. Turn slowly at landings and show the next flight as you approach it.</li>
+</ol>
+<p>If someone enters the frame close to the lens, blocks the route, or you have to stop filming, end the take. Re-film the walk from its start as a fresh file. Pausing and resuming within one video breaks the camera path.</p>
+<h2>Keep the files in route order</h2>
+<p>Keep the videos untrimmed and in their original format. Number the copies in capture order and keep the phone's file extension. Use <code>R&lt;nn&gt;_&lt;floor&gt;_&lt;Room&gt;</code> for rooms and corridors and <code>R&lt;nn&gt;_Stairs_&lt;from&gt;-&lt;to&gt;</code> for stairs. Use <code>GF</code>, <code>FF</code>, <code>SF</code>, <code>TF</code>, then <code>4F</code>, <code>5F</code> and so on. For basements use <code>B1</code>, <code>B2</code> and so on. Film stairs in both directions, with one file per direction starting and ending on the floors it joins. Floors connect only through stairs videos.</p>
 </section>
-
-<section aria-labelledby="handoff">
-<h1 id="handoff">Measure, check and hand over</h1>
-<p>Draw and photograph one plan per floor. Mark doors, rooms, corridors, stairs and each tape reading.</p>
+<section>
+<h2>Measure and hand over the capture</h2>
+<p>Draw one top-view sketch per floor, roughly to scale. Label the rooms, corridors, doorways, stairs and landings.</p>
 <figure>
-
 <svg viewBox="0 0 660 104" role="img" aria-label="Floor sketch showing a room, a corridor and stairs, with corridor measurements L1 and L3">
-<rect x="16" y="7" width="285" height="48" fill="#edf3f8" stroke="#345671" stroke-width="2"/>
-<rect x="16" y="55" width="470" height="42" fill="#f7f9fb" stroke="#345671" stroke-width="2"/>
-<rect x="486" y="49" width="158" height="48" fill="#edf3f8" stroke="#345671" stroke-width="2"/>
+<rect x="16" y="7" width="285" height="48" fill="#edf4f2" stroke="#40605d" stroke-width="2"/>
+<rect x="16" y="55" width="470" height="42" fill="#f7faf9" stroke="#40605d" stroke-width="2"/>
+<rect x="486" y="49" width="158" height="48" fill="#edf4f2" stroke="#40605d" stroke-width="2"/>
 <path d="M116 55h44 M312 55h44" stroke="#fff" stroke-width="4"/>
-<path d="M116 69H312M402 55v42" fill="none" stroke="#236b8c" stroke-width="2"/>
-<path d="M116 55v13M312 55v13" fill="none" stroke="#236b8c" stroke-dasharray="3 3"/>
-<g fill="#236b8c"><circle cx="116" cy="69" r="3"/><circle cx="312" cy="69" r="3"/><circle cx="402" cy="55" r="3"/><circle cx="402" cy="97" r="3"/></g>
-<g font-family="Segoe UI, Arial, sans-serif" fill="#172b3e" font-size="13">
+<path d="M116 69H312M402 55v42" fill="none" stroke="#087164" stroke-width="2"/>
+<path d="M116 55v13M312 55v13" fill="none" stroke="#087164" stroke-dasharray="3 3"/>
+<g fill="#087164"><circle cx="116" cy="69" r="3"/><circle cx="312" cy="69" r="3"/><circle cx="402" cy="55" r="3"/><circle cx="402" cy="97" r="3"/></g>
+<g font-family="Segoe UI, Arial, sans-serif" fill="#203b40" font-size="13">
 <text x="31" y="30">Room</text><text x="118" y="49">Door A</text><text x="314" y="49">Door B</text>
 <text x="132" y="87">L3: frame A to frame B</text><text x="412" y="81">L1</text><text x="503" y="78">Stairs</text>
 </g>
 </svg>
-<figcaption>Give each reading an ID and identify the two points you measured.</figcaption>
+<figcaption>Mark each measurement's endpoints and ID on the sketch. Enter the reading in centimetres in <code>measurements.json</code>.</figcaption>
 </figure>
 <table>
-<thead><tr><th scope="col">Reading</th><th scope="col">What to record in centimetres</th></tr></thead>
+<thead><tr><th>Reading</th><th>How to take it</th></tr></thead>
 <tbody>
-<tr><td>Camera height</td><td>Floor to lens while holding the phone as filmed. This sets scale for a single floor.</td></tr>
-<tr><td>Stair rise</td><td>For each floor pair, measure several risers from tread top to tread top. Count every rise, including the last. Multiply mean riser height by the count to get the floor-to-floor height used for scale.</td></tr>
-<tr><td>Corridor width</td><td>Take a level, perpendicular wall-to-wall reading where a corridor exists. Give each reading its own ID and use "corridor width" in its label.</td></tr>
+<tr><td>Camera height</td><td>Hold the phone as you do when filming. Measure vertically from the floor to the lens.</td></tr>
+<tr><td>Each stair connection</td><td>Measure several risers vertically from the top of one tread to the top of the next. Count every rise between the two floors, including the last. Multiply the mean riser height by the step count to get the floor-to-floor height.</td></tr>
+<tr><td>Lengths on each floor</td><td>Measure a corridor width where there is a corridor. Keep the tape level and perpendicular to the corridor, from wall to wall. Take any other lengths useful as checks. Give each length a unique ID.</td></tr>
 </tbody>
 </table>
-
-<h2>Keep the original files</h2>
-<p>Keep untrimmed phone files and their extensions in <code>raw_capture/</code>. Name the copies in route order, for example <code>R01_GF_Lobby</code> and <code>R02_Stairs_GF-FF</code>. Use floor codes <code>GF, FF, SF, TF, 4F</code> and up, or <code>B1, B2</code> and down for basements.</p>
-<p>Keep plan photos with the videos. Record each filename, original phone filename and subject in <code>capture_log.csv</code>. Save the completed <a href="../team/measurements_template.json">measurement template</a> as <code>measurements.json</code> next to <code>raw_capture/</code>.</p>
-
-<h2>Run the on-site check</h2>
-<p>Run the complete set from the repo root with the Python environment active. Enter the taped height in metres for <code>METRES</code>. For one floor, omit <code>--floor-to-floor METRES</code>.</p>
-<p><code class="command">python pipeline/run.py raw_capture/ --id SITE --check --floor-to-floor METRES</code></p>
-<p>Review the <code>RESULT</code> line and any <code>!</code> entries. Re-film flagged sections and check again. If floor heights differ, compare each reported spacing with its own taped rise.</p>
+<h3>Save the records and check the capture</h3>
+<p>Photograph each sketch from above. Put the photos and videos in <code>raw_capture/</code>. In <code>capture_log.csv</code>, record one row per video or sketch image, with its new and original file names and what it shows.</p>
+<p>Copy <a href="../team/measurements_template.json">the measurement template</a> to <code>measurements.json</code> beside <code>raw_capture/</code>. Use centimetres. Fill <code>floor_names</code> with the name for each floor code. For each <code>stairs</code> entry, record <code>between</code>, <code>riser_cm</code> and <code>steps</code>. Record <code>camera_height_cm</code> and give each <code>lengths</code> entry an <code>id</code>, <code>floor</code>, <code>what</code> and <code>cm</code>.</p>
+<p>For multiple floors, the taped floor-to-floor heights set the scale and camera height is a check. A single floor requires <code>camera_height_cm</code> to set the scale. The pipeline compares taped lengths whose <code>what</code> contains <code>corridor width</code> with the model.</p>
+<p>Before leaving, run the on-site check on all videos together. From the repository root, with its Python environment active, run the command below. Use <code>--floor-to-floor</code> for multiple floors and omit it for a single floor. The check takes one height in metres and compares each adjacent floor pair against it.</p>
+<p><code>python pipeline/run.py raw_capture/ --id SITE --check --floor-to-floor METRES</code></p>
+<p>Read the count of frames placed in the main model and the <code>RESULT</code> line. Review <code>!</code> entries for pieces that do not connect, clips that could not be placed, blurry spans, camera path jumps, stair video endpoints and floor spacing. If floor heights differ, check each reported spacing against its own tape reading. When the result says <code>RE-FILM the parts listed above.</code>, re-film the flagged areas as directed.</p>
 </section>
 </main>
 </body>

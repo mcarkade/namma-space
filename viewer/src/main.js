@@ -491,7 +491,10 @@ function setupUi() {
   $('start').addEventListener('click', () => state === 'menu' && enterPlay());
   $('resume').addEventListener('click', () => state === 'paused' && enterPlay());
   renderer.domElement.addEventListener('click', async () => {
-    if (!NO_LOCK && lockEverWorked && input.dragLook && state === 'playing' && !navigationUi?.open) {
+    if (state !== 'playing' || navigationUi?.open) return;
+    if (document.pointerLockElement === renderer.domElement && wayfinding?.aimed) {
+      navigationUi.openInfo(wayfinding.aimed);
+    } else if (!NO_LOCK && lockEverWorked && input.dragLook) {
       if (await requestLock()) input.dragLook = false;
     }
   });
@@ -563,7 +566,6 @@ function setupUi() {
       return;
     }
     if (state === 'playing' && !input.dragLook && !navigationUi?.open) {
-      wayfinding?.clear();
       pause();
     }
   });
@@ -575,7 +577,6 @@ function setupUi() {
         enterPlay(true);
       } else if (state === 'map' || (state === 'playing' && (input.dragLook || IS_TOUCH))) {
         e.preventDefault();
-        wayfinding?.clear();
         if (state === 'map') closeMap(false);
         else pause();
       }
@@ -586,6 +587,8 @@ function setupUi() {
     if (canOpenNavigation && e.key === '/') {
       e.preventDefault();
       navigationUi.openSearch();
+    } else if (state === 'playing' && e.code === 'KeyX' && wayfinding?.clear()) {
+      e.preventDefault();
     } else if (canOpenNavigation && EDIT && e.code === 'KeyT') {
       e.preventDefault();
       navigationUi.openEditor();
@@ -599,7 +602,7 @@ function setupUi() {
 
   const big = $('map-canvas');
   // Zoom like a photo: the wheel (or a trackpad pinch) zooms about the pointer, a drag moves the
-  // zoomed map. A drag never counts as a click, so it cannot jump the walker by accident.
+  // zoomed map. A drag never counts as a click, so it cannot set a waypoint by accident.
   let drag = null;
   big.addEventListener('wheel', (e) => {
     e.preventDefault();
@@ -620,25 +623,15 @@ function setupUi() {
     minimap.drawBig(player, mapLevel);
   });
   big.addEventListener('mousemove', (e) => big.classList.toggle('pick', Boolean(minimap.pickPoi(e) || minimap.pick(e))));
-  big.addEventListener('click', async (e) => {
+  big.addEventListener('click', (e) => {
     if (drag?.moved) return void (drag = null);
     drag = null;
+    if (!wayfinding || state !== 'map') return;
     const poi = minimap.pickPoi(e);
     if (poi) return navigationUi.openInfo(poi);
     const hit = minimap.pick(e);
     if (!hit) return;
-    // Land only where the walker can walk on from: a spot cut off from the rest of the floor
-    // becomes the nearest reachable one, as a route to it would end there.
-    let at = [hit.x, hit.y, hit.z];
-    if (wayfinding) {
-      try {
-        const route = await wayfinding.find(wayfinding.atFeet().position, at);
-        if (!route.exact && route.points.length) at = route.points.at(-1);
-      } catch { /* no route data: jump to the spot as picked */ }
-    }
-    if (state !== 'map') return;
-    if (!player.teleport(...at)) return toast("You can't stand there");
-    closeMap(true);
+    wayfinding.directions({ name: 'Map waypoint', floor: mapLevel, position: [hit.x, hit.y, hit.z] });
   });
   if (navigationUi) {
     const small = $('mini-canvas');

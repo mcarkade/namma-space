@@ -12,7 +12,7 @@ export const STEP_UP = 0.3; // metres the foot may rise per move
 // The same as STEP_UP: a walker who could drop further than it can climb gets trapped in any dip
 // (shiny floors often reconstruct a little low) with no way back out.
 export const STEP_DOWN = 0.3; // metres the foot may drop per move
-export const BODY_RADIUS = 0.15;
+export const BODY_RADIUS = 0.11;
 // Cells within this height of the feet are not walls for the body disc, so the edge of a stair
 // tread or a ledge beside the walker does not pin it in place.
 export const BODY_STEP = 0.5;
