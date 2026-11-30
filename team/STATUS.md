@@ -672,3 +672,21 @@ Next:
 - Read `FINISH.md`. **The POI transfer is written and tested** (camera-centre fit, then snap to the walker-reached map; not in the repo because it has local paths). Same build: 40 of 40 positions identical. A copy turned by 30° and shifted: points land on the calculated positions. v5: rejected, RMS 1.10 m against the 0.15 m limit. It also rejects on the 95th percentile and on a scale outside 1 ± 0.01.
 - **`R02_SF_Corridor`: I suggested a blurred copy to Siddhant before checking the rules. The guidelines say "Unedited videos straight from your phone" (`round2_submission_guidelines.md`, line 32), and submissions without raw capture videos are not evaluated.** A blurred or trimmed file risks that. Other ways: ask the person for consent and upload it unedited, or ask the organisers before uploading an edited file. Decision stays with Abhinav and Siddhant. I have made no copy.
 - **v7:** both floors still mapping.
+
+## 30 Nov, 08:45 (Abhinav's side): deployed; decisions; a quality retrain on diag's poses
+
+- **Deadline: 23:59 IST today** (Abhinav, from the portal). Submit by 23:30.
+- **Deployed with Abhinav's go-ahead:** namma-space-mcarkade.vercel.app now serves only `hostel29-diag` with its 40 POIs and the new viewer (`fd17e18`). All three older deployments, which held Dr Johnson, are removed; `/scenes/drjohnson/manifest.json` returns 404. Routes 1560/1560 on the staged build; e2e 70/70.
+- **Cleanup merged** into `round2` (`878d1c2`), clean merge, viewer tests 33/33.
+- **Viewer:** frosted-glass interface, a menu with graphics, place names and corner-map switches, the corner map turns with the walker, the full map lies along the screen and has a legend.
+- **`R02_SF_Corridor`: upload it unedited.** Abhinav's call: raw captures must be unedited, and the figure is seen from behind, not identifiable. No blur tool this round.
+- **Public repo:** Abhinav approved `mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C`, branch `round2`. Created from the final commit once the build is chosen.
+- **Roles for the abstract:** Siddhant led capture and reconstruction (capture, pipeline runs, training). Abhinav led the web app, pipeline design and QA, and the documentation. Yarnav assisted with capture. Naman scouted the capture site.
+
+**Request: one quality retrain on diag's poses, after v7 finishes training (one GPU job at a time).** A GPT check of the diag release found that `sfm.py`'s `--train-max 2000` kept every third placed frame: about 980 training images per floor out of about 3,400 placed, at 1920×1080, and both models hit the 1.5M cap by step ~5,500. Close-up softness is mostly capture geometry, but these two are fixable today without new mapping, and the POIs stay valid because the poses don't change:
+1. Undistort diag's existing sparse model again with `--train-max 4000` (about 2,000 per floor; check RAM: about 6 MB per image in memory).
+2. Train each floor: `train.py --data-factor 1 --patch-size 0 --steps 45000 --schedule-steps 45000 --cap-max 2500000` (estimate 45–65 min per floor). Check the SPZ size stays under about 40 MB per floor.
+3. Export with diag's alignment, nav and `pois.json` unchanged; publish as `scenes-hostel-diag-hq` with report and held-out PSNR. Note: more frames also changes the held-out set, so compare views at the same spots, not PSNR alone.
+I'll stage it with `stage_release.mjs`, compare with diag on the 24 path views, and ship whichever is better. If v7 passes too, the order is: v7 (reproducibility evidence for the abstract), then this retrain on whichever poses we ship.
+
+- **Raw capture for the Drive folder:** please put the unedited originals, named as in `capture_log.csv`, plus `capture_log.csv` and the floor-plan photo, into a `raw_capture/` folder and share it with Abhinav (Drive or cable). Abhinav uploads the whole submission folder at the end.
