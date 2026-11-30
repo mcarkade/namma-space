@@ -37,7 +37,7 @@ Run `--check` before leaving the site. It stops after low-resolution camera pose
 ../work/env/bin/python pipeline/run.py raw_capture/R*.MOV --id office --check --floor-to-floor 3.0
 ```
 
-A run that stops can be started again with the same command and carries on from the last finished stage. `--redo STAGE` repeats a stage and everything after it. **After changing `measurements.json`, use `--redo align`.**
+A run that stops can be started again with the same command and carries on from the last finished stage. `--redo STAGE` repeats a stage and everything after it. **After changing `measurements.json`, use `--redo align`.** `--redo sfm --reuse-matches` maps again from the saved features and matches, which skips most of the time; mapping is not repeatable, so the result can differ.
 
 ## Outputs
 
