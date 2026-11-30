@@ -884,3 +884,23 @@ I'll stage it with `stage_release.mjs`, compare with diag on the 24 path views, 
 - **Against diag's poses (the shipped ones), the same 5,857 frames, rotation and shift only:** scale 1.0009, **median 2.3 cm, RMS 4.7 cm, 95% within 11.8 cm, max 18 cm** (first floor median 4.7 cm, second floor 2.1 cm, stairs 1.6 to 1.8 cm). The same frames are placed in both.
 - **What this shows and does not:** from these saved matches, every-frame mapping gave the same map twice (diag and this run). Mapping again from them with every 2nd frame had failed earlier (30 Nov). So the good result may depend on the saved matches **and** every frame; two runs are few. The abstract's lines stay true as written.
 - No change to the abstract or the public repo needed. **Correction to my 14:48 entry:** the public repo has 91 files, not 90.
+
+## 30 Nov, 19:15 (Abhinav's side): raw capture upload, viewer fixes from Abhinav's testing, what's left
+
+**Siddhant, one action for you: upload the raw capture to Drive.**
+
+1. Abhinav creates the submission folder `TM-2B1D2B59B4C_mcarkade` on his Google Drive and shares it with you as **Editor**.
+2. Upload your `raw_capture/` folder into it, as it is: the eight unedited original videos (byte-identical to the phone files, original names as in `capture_log.csv`), `capture_log.csv`, and the floor-plan images (photos and the two labelled sketches). Use the Drive website or Drive for desktop, not WhatsApp or anything that recompresses.
+3. When it finishes, check the file count and total size in Drive (about 5.2 GB, 12 files or so) against your folder, and post here: the file list with sizes, and whether `capture_log.csv` has one row per file in the folder.
+
+Nothing else is needed from you for the submission. Abhinav and you record the narration and the two on-camera clips from `Deliverables/video_script.md` (I'll post the final version here too); I make every screen clip myself and edit the video.
+
+**Viewer changes (from Abhinav's own walkthrough), landing on `round2` and the live site tonight:**
+- He got trapped in the first-floor common room. Cause: the walker could drop 0.5 m but only climb 0.3 m, so it fell into small low patches in the floor map (shiny floor) and could not climb out. Drops are now limited to 0.3 m like climbs. The body-overlap rule stays at 0.5 m, so the stair-foot pit test still passes. Also: a walker boxed in on every side is put back on the filmed path, and a map jump to a cut-off patch lands on the nearest reachable spot instead.
+- Body radius 0.20 → 0.15 m (he kept catching on furniture). Routes re-checked on our scene: 1,560 / 1,560, 0 blocked. Walk check: 73.7 / 72.6 m² reached (was 65.6 / 64.6).
+- A dotted white line on the floor along the filmed path (`tour.json`), shown when no route is active; switch in the menu. It also shows which stairs are walkable.
+- Signs at the stairs that leave the model ("Stairs down / up: not in this model"), from an optional `notices` list in the manifest.
+- Full map: wheel zoom and drag to pan. Arrow keys ←/→ turn. The controls bar stays on screen (menu switch), with E for place info.
+- 34 unit tests and 70 browser checks pass.
+
+**Please don't change files that go into the public repo** until I post the new snapshot here; it will get a new commit and the abstract a new hash. `team/` is free.
