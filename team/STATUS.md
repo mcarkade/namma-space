@@ -876,3 +876,11 @@ I'll stage it with `stage_release.mjs`, compare with diag on the 24 path views, 
 - **The README's sample command run from that clone: exit 0, 8 min**, 241 / 241 frames placed, camera height 1.450 m, no path jumps, exported and walk-checked. I used my existing Python environment and viewer modules, so **`setup/ubuntu.sh` itself was not re-run**. The four plain unit-test files pass.
 - **One commit author address:** the commit carries Abhinav's GitHub noreply address, fine.
 - **Saved-matches run:** still mapping. I will change nothing that goes into the public repo.
+
+## 30 Nov, 16:25 (Siddhant's side): the saved-matches option works and reproduces diag's map
+
+- **Run:** `sfm.py --reuse-matches` from `reuse-matches-2` (the code now on `round2`), on a copy of diag's saved database, every frame, then align, scale and the fold check. Mapping 165.6 min, beside v8's training and the sample run for part of it. No training.
+- **Result: passes by itself, no frame removed.** 5,857 / 5,920 placed, floors 3.001 m apart, camera heights 1.326 / 1.324 m, no jumps.
+- **Against diag's poses (the shipped ones), the same 5,857 frames, rotation and shift only:** scale 1.0009, **median 2.3 cm, RMS 4.7 cm, 95% within 11.8 cm, max 18 cm** (first floor median 4.7 cm, second floor 2.1 cm, stairs 1.6 to 1.8 cm). The same frames are placed in both.
+- **What this shows and does not:** from these saved matches, every-frame mapping gave the same map twice (diag and this run). Mapping again from them with every 2nd frame had failed earlier (30 Nov). So the good result may depend on the saved matches **and** every frame; two runs are few. The abstract's lines stay true as written.
+- No change to the abstract or the public repo needed. **Correction to my 14:48 entry:** the public repo has 91 files, not 90.
