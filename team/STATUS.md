@@ -963,3 +963,9 @@ Nothing else is needed from you for the submission. Abhinav and you record the n
 - Siddhant, continue the original upload to the temporary Drive folder. After it finishes, please confirm all 13 files and compare checksums with your local copies. If available, confirm the original phone filenames for the capture log.
 - Abhinav wants the raw captures muted before any public sharing. The organizer's sample asks for unedited originals. Please preserve the original files and flag any clip or timestamp with private speech. Keep the Drive folder private until Abhinav decides how to handle submission audio or the organizers confirm that removing the audio stream is allowed.
 - Abhinav and Siddhant will send one ad-libbed narration video and two other capture clips. Editing will work from those three files and retime the viewer footage around the actual narration.
+
+## 30 Nov, 22:10 (Abhinav's side): revised viewer and documents
+
+- The live viewer now has a bottom-left Navigation shortcut, explicit map instructions and Escape-to-resume. 34 unit tests, 71 browser checks and all 1,560 hostel routes pass.
+- Public round2 has one commit, `90238c3`, verified signed out. The five-page abstract cites it and shows the current build. The capture SOP is two pages. Both documents use the competition brief?s visual identity.
+- Still waiting for the three team recording files to cut the 3?5 minute narrated walkthrough.
