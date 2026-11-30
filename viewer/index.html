@@ -7,6 +7,9 @@
     <meta name="theme-color" content="#0b0d11" />
     <title>Namma Space</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0d11'/%3E%3Cpath d='M8 23V9l16 14V9' fill='none' stroke='%238ab4ff' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
@@ -79,15 +82,28 @@
     <!-- Pause -->
     <section id="pause" class="screen" hidden>
       <div class="card">
-        <h2>Paused</h2>
+        <h2>Menu</h2>
         <button id="resume" class="primary" type="button">Resume</button>
         <div id="pause-wayfinding" class="wayfinding-actions" hidden>
           <button id="pause-search" type="button">Search places</button>
           <button id="pause-editor" class="edit-only" type="button">Edit places</button>
         </div>
-        <div class="field">
-          <label for="sens">Mouse sensitivity <output id="sens-out">1.0×</output></label>
-          <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1" />
+        <div class="settings">
+          <div class="setting">
+            <span id="quality-label">Graphics</span>
+            <div id="quality-pick" class="segmented" role="radiogroup" aria-labelledby="quality-label">
+              <button type="button" role="radio" data-q="auto">Auto</button>
+              <button type="button" role="radio" data-q="low">Low</button>
+              <button type="button" role="radio" data-q="medium">Medium</button>
+              <button type="button" role="radio" data-q="high">High</button>
+            </div>
+          </div>
+          <label class="setting toggle" for="opt-labels">Place names <input id="opt-labels" type="checkbox" role="switch" checked /></label>
+          <label class="setting toggle" for="opt-mini">Corner map <input id="opt-mini" type="checkbox" role="switch" checked /></label>
+          <div class="setting field">
+            <label for="sens">Mouse sensitivity <output id="sens-out">1.0×</output></label>
+            <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1" />
+          </div>
         </div>
         <nav id="pause-scene-list" class="scene-list" aria-label="Places" hidden></nav>
       </div>
@@ -96,9 +112,20 @@
     <!-- Large map -->
     <section id="map" class="screen" hidden>
       <div class="map-wrap">
-        <div id="map-tabs" role="tablist" aria-label="Floor" hidden></div>
+        <header class="map-top">
+          <div id="map-tabs" class="segmented" role="tablist" aria-label="Floor" hidden></div>
+          <button id="map-close" type="button" aria-label="Close map">Close <kbd>M</kbd></button>
+        </header>
         <canvas id="map-canvas"></canvas>
-        <div class="map-footer"><p class="muted">Select a pin to see its details, or a floor space to go there</p><button id="map-close" type="button">Close map</button></div>
+        <footer class="map-footer">
+          <ul class="legend" aria-label="Pin colours">
+            <li style="--dot: #e6e8ec">Rooms</li>
+            <li style="--dot: #6cb6ff">Facilities</li>
+            <li style="--dot: #6fdc9f">Items</li>
+            <li style="--dot: #f2c46d">Shared spaces</li>
+          </ul>
+          <p class="muted">Select a pin for details, or any floor space to go there</p>
+        </footer>
       </div>
     </section>
 

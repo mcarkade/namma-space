@@ -33,6 +33,7 @@ let navigationUnlockPending = false;
 const stats = new FrameStats();
 const settings = loadSettings();
 let quality = 'medium';
+let qualityMode = settings.quality ?? 'auto'; // 'auto' steps down on slow frames; a named preset stays put
 let sensitivity = settings.sensitivity ?? 1;
 let lockEverWorked = false;
 let mapLevel = 0;
@@ -117,7 +118,7 @@ async function boot() {
   }
   buildMapTabs();
   setupUi();
-  applyQuality(detectPreset(renderer.getContext()));
+  applyQuality(qualityMode === 'auto' ? detectPreset(renderer.getContext()) : qualityMode);
 
   player.applyTo(camera);
   startLoop();
@@ -227,7 +228,7 @@ function onResize() {
 // Auto mode: if the first seconds of play run slow, step the preset down once per window.
 let slowSince = 0;
 function autoAdapt(now) {
-  if (state !== 'playing') return (slowSince = 0);
+  if (state !== 'playing' || qualityMode !== 'auto') return (slowSince = 0);
   const s = stats.summary(60);
   if (s.frames < 60 || s.avg < 23) return (slowSince = 0);
   slowSince ||= now;
@@ -337,7 +338,7 @@ function updateDebug() {
     `pos ${p.x.toFixed(2)} ${p.y.toFixed(2)} ${p.z.toFixed(2)}  yaw ${((player.yaw * 180) / Math.PI).toFixed(0)}°\n` +
     `layer ${layer}  surfaces ${surf}\n` +
     `floor ${minimap ? minimap.levels[minimap.playerLevel(p.y)].name : '-'}  state ${state}${meshes.length > 1 ? `  storey splat ${meshes.indexOf(mesh) + 1}` : ''}\n` +
-    `quality ${quality} (auto)  dpr ${renderer.getPixelRatio().toFixed(2)}  ${renderer.domElement.width}x${renderer.domElement.height}\n` +
+    `quality ${quality} (${qualityMode})  dpr ${renderer.getPixelRatio().toFixed(2)}  ${renderer.domElement.width}x${renderer.domElement.height}\n` +
     `splats ${(mesh?.packedSplats?.numSplats || mesh?.numSplats || 0).toLocaleString('en')}  active ${spark.activeSplats?.toLocaleString?.('en') ?? '?'}`;
 }
 
@@ -458,6 +459,36 @@ function setupUi() {
     showSens();
     saveSettings({ sensitivity });
   });
+
+  // Graphics: Auto keeps stepping down on slow frames; a named preset is held.
+  const qualityPick = $('quality-pick');
+  const showQuality = () => {
+    for (const b of qualityPick.querySelectorAll('button')) b.setAttribute('aria-checked', String(b.dataset.q === qualityMode));
+  };
+  showQuality();
+  qualityPick.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    qualityMode = b.dataset.q;
+    applyQuality(qualityMode === 'auto' ? detectPreset(renderer.getContext()) : qualityMode);
+    saveSettings({ quality: qualityMode });
+    showQuality();
+  });
+
+  // Place names on the walls and the maps, and the corner map itself.
+  const labels = $('opt-labels');
+  const mini = $('opt-mini');
+  const showOptions = () => {
+    document.body.classList.toggle('no-labels', !labels.checked);
+    document.body.classList.toggle('no-mini', !mini.checked);
+    minimap.labels = labels.checked;
+    minimap.lastKey = '';
+  };
+  labels.checked = settings.labels ?? true;
+  mini.checked = settings.mini ?? true;
+  showOptions();
+  labels.addEventListener('change', () => (showOptions(), saveSettings({ labels: labels.checked })));
+  mini.addEventListener('change', () => (showOptions(), saveSettings({ mini: mini.checked })));
   window.addEventListener('blur', pause);
   document.addEventListener('visibilitychange', () => document.hidden && pause());
   document.addEventListener('pointerlockchange', () => {

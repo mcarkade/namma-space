@@ -11,8 +11,10 @@ const RANGE = 1.2; // metres either side of the level height that still count as
 const SMALL_VIEW = 7; // metres from the player to the minimap edge
 const SMALL_AHEAD = 0.62; // the walker sits this far down the corner map, so more of the way ahead shows
 const BIG_PAD = 0.6; // metres of margin around a level on the full map
-const FLOOR_RGB = [228, 233, 241];
+const FLOOR_RGB = [226, 231, 238];
 const RAMP_RGB = [138, 180, 255];
+// Same colours as the category dots on the wall labels.
+const PIN_COLORS = { room: '#e6e8ec', facility: '#6cb6ff', item: '#6fdc9f', zone: '#f2c46d' };
 
 /** World (x, z) to canvas pixels: rotate by `angle`, scale, put (wx, wz) at (sx, sy). */
 function makeView(li, angle, scale, wx, wz, sx, sy) {
@@ -47,6 +49,7 @@ export class Minimap {
     this.big = els.big.getContext('2d');
     this.bigView = null; // makeView() result, for click mapping
     this.axis = undefined; // angle of the building's long axis, found on first use
+    this.labels = true; // place names beside the map pins
     this.lastKey = '';
     this.pois = [];
     this.routes = [];
@@ -219,8 +222,8 @@ export class Minimap {
       cv.width = Math.round(w * dpr);
       cv.height = Math.round(h * dpr);
     }
-    // Long axis along the canvas's long side. Both floors share the angle, so
-    // switching tabs never spins the map.
+    // Fixed: the long axis runs along the canvas's long side. Both floors share
+    // the angle, so switching tabs never spins the map.
     const axis = this.longAxis();
     const angle = cv.width >= cv.height ? -axis : Math.PI / 2 - axis;
     const [u0, v0, u1, v1] = this.rotatedExtent(li, angle);
@@ -276,11 +279,12 @@ export class Minimap {
       if (px < 0 || px > ctx.canvas.width || py < 0 || py > ctx.canvas.height) continue;
       ctx.beginPath();
       ctx.arc(px, py, radius, 0, Math.PI * 2);
-      ctx.fillStyle = '#1f3e74';
+      ctx.fillStyle = PIN_COLORS[poi.category] ?? PIN_COLORS.room;
       ctx.fill();
-      ctx.lineWidth = dpr;
-      ctx.strokeStyle = '#eef1f6';
+      ctx.lineWidth = 1.5 * dpr;
+      ctx.strokeStyle = 'rgba(14, 17, 23, 0.9)';
       ctx.stroke();
+      if (!this.labels) continue;
 
       const label = small && poi.name.length > 17 ? poi.name.slice(0, 16) + '…' : poi.name;
       const w = ctx.measureText(label).width;
@@ -288,10 +292,11 @@ export class Minimap {
       const lx = px + gap + w < ctx.canvas.width ? px + gap : px - gap - w;
       if (lx < 0 || labelled.some((r) => lx < r.x + r.w && lx + w > r.x && Math.abs(r.y - py) < 13 * dpr)) continue;
       labelled.push({ x: lx, y: py, w });
-      ctx.lineWidth = 2.5 * dpr;
-      ctx.strokeStyle = '#101824';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 3 * dpr;
+      ctx.strokeStyle = 'rgba(14, 17, 23, 0.85)';
       ctx.strokeText(label, lx, py);
-      ctx.fillStyle = '#eef1f6';
+      ctx.fillStyle = '#f5f7fa';
       ctx.fillText(label, lx, py);
     }
   }
@@ -319,8 +324,8 @@ export class Minimap {
   _marker(ctx, px, py, a, k) {
     const R = 26 * k;
     const g = ctx.createRadialGradient(px, py, 0, px, py, R);
-    g.addColorStop(0, 'rgba(255,122,89,0.65)');
-    g.addColorStop(1, 'rgba(255,122,89,0)');
+    g.addColorStop(0, 'rgba(76,141,255,0.55)');
+    g.addColorStop(1, 'rgba(76,141,255,0)');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.moveTo(px, py);
@@ -329,9 +334,9 @@ export class Minimap {
     ctx.fill();
     ctx.beginPath();
     ctx.arc(px, py, 4.5 * k, 0, Math.PI * 2);
-    ctx.fillStyle = '#ff7a59';
+    ctx.fillStyle = '#4c8dff';
     ctx.fill();
-    ctx.lineWidth = 1.6 * k;
+    ctx.lineWidth = 2.2 * k;
     ctx.strokeStyle = '#fff';
     ctx.stroke();
   }
