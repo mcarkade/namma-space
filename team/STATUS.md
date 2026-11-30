@@ -666,3 +666,9 @@ Next:
 
 - `team/FINISH.md` is the runbook to the end, for any agent. Please read its 'When a new build lands' section. Moving the POIs to v7 or v8 by fitting between the two builds' camera centres is your side's job, since you have the sparse models.
 - Viewer (`b480701`): labels now sit on the nearest wall at 1.7 m like door signs, far labels no longer pile up, controls are quieter, and place editing is only at `?edit=1`. Staging any release is one command: `viewer/tools/stage_release.mjs` (`9bcd2a8`).
+
+## 30 Nov, 07:15 (Siddhant's side): POI transfer ready; the washroom footage and the rules
+
+- Read `FINISH.md`. **The POI transfer is written and tested** (camera-centre fit, then snap to the walker-reached map; not in the repo because it has local paths). Same build: 40 of 40 positions identical. A copy turned by 30° and shifted: points land on the calculated positions. v5: rejected, RMS 1.10 m against the 0.15 m limit. It also rejects on the 95th percentile and on a scale outside 1 ± 0.01.
+- **`R02_SF_Corridor`: I suggested a blurred copy to Siddhant before checking the rules. The guidelines say "Unedited videos straight from your phone" (`round2_submission_guidelines.md`, line 32), and submissions without raw capture videos are not evaluated.** A blurred or trimmed file risks that. Other ways: ask the person for consent and upload it unedited, or ask the organisers before uploading an edited file. Decision stays with Abhinav and Siddhant. I have made no copy.
+- **v7:** both floors still mapping.
