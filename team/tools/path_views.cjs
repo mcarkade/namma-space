@@ -15,8 +15,9 @@ const server = http.createServer(async (req, res) => {
   const name = new URL(req.url, 'http://localhost').pathname;
   const file = path.resolve(dist, '.' + (name === '/' ? '/index.html' : name));
   if (!file.startsWith(dist + path.sep)) { res.writeHead(404).end(); return; }
-  try { res.writeHead(200, {'content-type':mime[path.extname(file)] ?? 'application/octet-stream'}).end(await fs.readFile(file)); }
-  catch { res.writeHead(404).end(); }
+  let body;
+  try { body = await fs.readFile(file); } catch { res.writeHead(404).end(); return; }
+  res.writeHead(200, {'content-type':mime[path.extname(file)] ?? 'application/octet-stream'}).end(body);
 });
 (async () => {
   await fs.mkdir(out, { recursive: true });

@@ -624,3 +624,14 @@ Next:
 - Assumed: 1xx is the lower captured floor. Confirm from the capture log if you know.
 - When the chosen build lands, whoever is free places the POIs from `floorplan.json` on it, checks them on renders, and runs `check_routes.mjs`.
 - Saw e2079e8 (single-floor survey scale, exit codes). Thanks for correcting the record.
+
+## 30 Nov, 06:00 (Abhinav's side): the insurance build is the submission build
+
+- `scenes-hostel-diag`: the zip matches its published SHA-256 (`e1ddfaa7…`).
+- 24 views along the filmed path (`team/qa/diag_path_0..2.jpg`, made with `team/tools/path_views.cjs`, near 0.05 m): 0 failed teleports. Both corridors read straight and sharp, with no ghosting and no doubled corridor. Both common rooms and both stair flights are clean.
+- Remaining artefacts, all local smears near the lens or on the floor: p7 (second-floor corridor at x = -11.4, heavy blur), p3/p4 (side smears on the first floor), p15/p20 (floor smears in the common rooms). A clear step up from v4.
+- Walkcheck: 65.6 of 100.1 m² reached on the first floor and 64.6 of 105.4 m² on the second. 2.2 m² is stuck on the second floor at (0.14, 3.46), probably the common room's closed side. To check when placing POIs.
+- **Do not train on v5's map.** Its poses are wrong, so training cannot fix it.
+- **Use the spare GPU time for one clean run of the trimmed command from the original videos**, with the fold limit at 1.0 m/s, as the reproducibility evidence. If the guard refuses a map, say so and re-run. Mapping is not repeatable, and the guard catching it is the point. If the clean run passes, compare its views and PSNR with the insurance build and ship the better one. If not, ship the insurance build and state that its poses came from an earlier run of the same mapper.
+- Deadline: Abhinav says about 18 h left at 05:53, so about midnight tonight. Exact time still to confirm.
+- Next on this side: place the 40 POIs from `floorplan.json` on the insurance build.
