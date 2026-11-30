@@ -1,0 +1,610 @@
+[
+ {
+  "id": "vk165",
+  "name": "VK 165",
+  "category": "room",
+  "aliases": [
+   "165",
+   "room 165"
+  ],
+  "position": [
+   21.633,
+   0,
+   -0.056
+  ],
+  "floor": 0
+ },
+ {
+  "id": "vk166",
+  "name": "VK 166",
+  "category": "room",
+  "aliases": [
+   "166",
+   "room 166"
+  ],
+  "position": [
+   18.233,
+   0,
+   -0.006
+  ],
+  "floor": 0
+ },
+ {
+  "id": "vk167",
+  "name": "VK 167",
+  "category": "room",
+  "aliases": [
+   "167",
+   "room 167"
+  ],
+  "position": [
+   14.983,
+   0,
+   -0.106
+  ],
+  "floor": 0
+ },
+ {
+  "id": "vk169",
+  "name": "VK 169",
+  "category": "room",
+  "aliases": [
+   "169",
+   "room 169"
+  ],
+  "position": [
+   11.433,
+   0,
+   -0.056
+  ],
+  "floor": 0
+ },
+ {
+  "id": "vk171",
+  "name": "VK 171",
+  "category": "room",
+  "aliases": [
+   "171",
+   "room 171"
+  ],
+  "position": [
+   7.683,
+   0,
+   -0.206
+  ],
+  "floor": 0
+ },
+ {
+  "id": "common-room-07",
+  "name": "Common room 07",
+  "category": "room",
+  "aliases": [
+   "common room",
+   "lounge",
+   "07"
+  ],
+  "position": [
+   -2.417,
+   0,
+   -1.006
+  ],
+  "floor": 0
+ },
+ {
+  "id": "vk175",
+  "name": "VK 175",
+  "category": "room",
+  "aliases": [
+   "175",
+   "room 175"
+  ],
+  "position": [
+   -5.717,
+   0,
+   -0.456
+  ],
+  "floor": 0
+ },
+ {
+  "id": "vk177",
+  "name": "VK 177",
+  "category": "room",
+  "aliases": [
+   "177",
+   "room 177"
+  ],
+  "position": [
+   -9.267,
+   0,
+   -0.556
+  ],
+  "floor": 0
+ },
+ {
+  "id": "vk178",
+  "name": "VK 178",
+  "category": "room",
+  "aliases": [
+   "178",
+   "room 178"
+  ],
+  "position": [
+   -12.617,
+   0,
+   -0.556
+  ],
+  "floor": 0
+ },
+ {
+  "id": "washroom-6",
+  "name": "Washroom 6",
+  "category": "facility",
+  "aliases": [
+   "toilet",
+   "bathroom",
+   "restroom"
+  ],
+  "position": [
+   14.433,
+   0,
+   0.644
+  ],
+  "floor": 0
+ },
+ {
+  "id": "water-cooler-6",
+  "name": "Water cooler (Washroom 6)",
+  "category": "item",
+  "aliases": [
+   "water",
+   "drinking water"
+  ],
+  "position": [
+   14.783,
+   0,
+   0.694
+  ],
+  "floor": 0
+ },
+ {
+  "id": "vk168",
+  "name": "VK 168",
+  "category": "room",
+  "aliases": [
+   "168",
+   "room 168"
+  ],
+  "position": [
+   11.383,
+   0,
+   0.544
+  ],
+  "floor": 0
+ },
+ {
+  "id": "vk170",
+  "name": "VK 170",
+  "category": "room",
+  "aliases": [
+   "170",
+   "room 170"
+  ],
+  "position": [
+   7.783,
+   0,
+   0.494
+  ],
+  "floor": 0
+ },
+ {
+  "id": "vk172",
+  "name": "VK 172",
+  "category": "room",
+  "aliases": [
+   "172",
+   "room 172"
+  ],
+  "position": [
+   4.533,
+   0,
+   0.394
+  ],
+  "floor": 0
+ },
+ {
+  "id": "stairs-1",
+  "name": "Stairs",
+  "category": "facility",
+  "aliases": [
+   "staircase",
+   "steps",
+   "upstairs"
+  ],
+  "position": [
+   1.083,
+   0,
+   0.444
+  ],
+  "floor": 0
+ },
+ {
+  "id": "vk173",
+  "name": "VK 173",
+  "category": "room",
+  "aliases": [
+   "173",
+   "room 173"
+  ],
+  "position": [
+   -2.367,
+   0,
+   0.394
+  ],
+  "floor": 0
+ },
+ {
+  "id": "vk174",
+  "name": "VK 174",
+  "category": "room",
+  "aliases": [
+   "174",
+   "room 174"
+  ],
+  "position": [
+   -5.867,
+   0,
+   0.244
+  ],
+  "floor": 0
+ },
+ {
+  "id": "vk176",
+  "name": "VK 176",
+  "category": "room",
+  "aliases": [
+   "176",
+   "room 176"
+  ],
+  "position": [
+   -9.467,
+   0,
+   0.244
+  ],
+  "floor": 0
+ },
+ {
+  "id": "washroom-10",
+  "name": "Washroom 10",
+  "category": "facility",
+  "aliases": [
+   "toilet",
+   "bathroom",
+   "restroom"
+  ],
+  "position": [
+   -12.367,
+   0,
+   0.144
+  ],
+  "floor": 0
+ },
+ {
+  "id": "water-cooler-10",
+  "name": "Water cooler (Washroom 10)",
+  "category": "item",
+  "aliases": [
+   "water",
+   "drinking water"
+  ],
+  "position": [
+   -12.717,
+   0,
+   0.144
+  ],
+  "floor": 0
+ },
+ {
+  "id": "vk265",
+  "name": "VK 265",
+  "category": "room",
+  "aliases": [
+   "265",
+   "room 265"
+  ],
+  "position": [
+   22.083,
+   3.011,
+   -0.106
+  ],
+  "floor": 1
+ },
+ {
+  "id": "vk266",
+  "name": "VK 266",
+  "category": "room",
+  "aliases": [
+   "266",
+   "room 266"
+  ],
+  "position": [
+   18.583,
+   3.011,
+   -0.006
+  ],
+  "floor": 1
+ },
+ {
+  "id": "vk267",
+  "name": "VK 267",
+  "category": "room",
+  "aliases": [
+   "267",
+   "room 267"
+  ],
+  "position": [
+   15.083,
+   3.011,
+   -0.106
+  ],
+  "floor": 1
+ },
+ {
+  "id": "vk269",
+  "name": "VK 269",
+  "category": "room",
+  "aliases": [
+   "269",
+   "room 269"
+  ],
+  "position": [
+   11.533,
+   3.011,
+   -0.056
+  ],
+  "floor": 1
+ },
+ {
+  "id": "vk271",
+  "name": "VK 271",
+  "category": "room",
+  "aliases": [
+   "271",
+   "room 271"
+  ],
+  "position": [
+   8.083,
+   3.011,
+   -0.206
+  ],
+  "floor": 1
+ },
+ {
+  "id": "common-room-06",
+  "name": "Common room 06",
+  "category": "room",
+  "aliases": [
+   "common room",
+   "lounge",
+   "06"
+  ],
+  "position": [
+   -2.467,
+   3.011,
+   -1.006
+  ],
+  "floor": 1
+ },
+ {
+  "id": "vk275",
+  "name": "VK 275",
+  "category": "room",
+  "aliases": [
+   "275",
+   "room 275"
+  ],
+  "position": [
+   -5.917,
+   3.011,
+   -0.406
+  ],
+  "floor": 1
+ },
+ {
+  "id": "vk277",
+  "name": "VK 277",
+  "category": "room",
+  "aliases": [
+   "277",
+   "room 277"
+  ],
+  "position": [
+   -9.317,
+   3.011,
+   -0.556
+  ],
+  "floor": 1
+ },
+ {
+  "id": "vk278",
+  "name": "VK 278",
+  "category": "room",
+  "aliases": [
+   "278",
+   "room 278"
+  ],
+  "position": [
+   -13.017,
+   3.011,
+   -0.556
+  ],
+  "floor": 1
+ },
+ {
+  "id": "washroom-11",
+  "name": "Washroom 11",
+  "category": "facility",
+  "aliases": [
+   "toilet",
+   "bathroom",
+   "restroom"
+  ],
+  "position": [
+   14.733,
+   3.011,
+   0.694
+  ],
+  "floor": 1
+ },
+ {
+  "id": "water-cooler-11",
+  "name": "Water cooler (Washroom 11)",
+  "category": "item",
+  "aliases": [
+   "water",
+   "drinking water"
+  ],
+  "position": [
+   14.983,
+   3.011,
+   0.694
+  ],
+  "floor": 1
+ },
+ {
+  "id": "vk268",
+  "name": "VK 268",
+  "category": "room",
+  "aliases": [
+   "268",
+   "room 268"
+  ],
+  "position": [
+   11.533,
+   3.011,
+   0.594
+  ],
+  "floor": 1
+ },
+ {
+  "id": "vk270",
+  "name": "VK 270",
+  "category": "room",
+  "aliases": [
+   "270",
+   "room 270"
+  ],
+  "position": [
+   8.033,
+   3.011,
+   0.494
+  ],
+  "floor": 1
+ },
+ {
+  "id": "vk272",
+  "name": "VK 272",
+  "category": "room",
+  "aliases": [
+   "272",
+   "room 272"
+  ],
+  "position": [
+   4.533,
+   3.011,
+   0.394
+  ],
+  "floor": 1
+ },
+ {
+  "id": "stairs-2",
+  "name": "Stairs",
+  "category": "facility",
+  "aliases": [
+   "staircase",
+   "steps",
+   "downstairs"
+  ],
+  "position": [
+   0.983,
+   3.011,
+   0.594
+  ],
+  "floor": 1
+ },
+ {
+  "id": "vk273",
+  "name": "VK 273",
+  "category": "room",
+  "aliases": [
+   "273",
+   "room 273"
+  ],
+  "position": [
+   -2.467,
+   3.011,
+   0.394
+  ],
+  "floor": 1
+ },
+ {
+  "id": "vk274",
+  "name": "VK 274",
+  "category": "room",
+  "aliases": [
+   "274",
+   "room 274"
+  ],
+  "position": [
+   -5.867,
+   3.011,
+   0.244
+  ],
+  "floor": 1
+ },
+ {
+  "id": "vk276",
+  "name": "VK 276",
+  "category": "room",
+  "aliases": [
+   "276",
+   "room 276"
+  ],
+  "position": [
+   -9.517,
+   3.011,
+   0.244
+  ],
+  "floor": 1
+ },
+ {
+  "id": "washroom-15",
+  "name": "Washroom 15",
+  "category": "facility",
+  "aliases": [
+   "toilet",
+   "bathroom",
+   "restroom"
+  ],
+  "position": [
+   -12.567,
+   3.011,
+   0.144
+  ],
+  "floor": 1
+ },
+ {
+  "id": "water-cooler-15",
+  "name": "Water cooler (Washroom 15)",
+  "category": "item",
+  "aliases": [
+   "water",
+   "drinking water"
+  ],
+  "position": [
+   -12.917,
+   3.011,
+   0.094
+  ],
+  "floor": 1
+ }
+]
