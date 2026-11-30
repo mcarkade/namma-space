@@ -1,6 +1,6 @@
 # Setup on Windows 11 with an NVIDIA GPU
 
-The pipeline runs on Windows the same as on Ubuntu (Abhinav's laptop runs it on an RTX 4050). Everything goes into `work\` next to the repository. Use short paths without spaces, for example `C:\namma\namma-space` and `C:\namma\work`.
+The pipeline runs on Windows the same as on Ubuntu. Everything goes into `work\` next to the repository. Use short paths without spaces, for example `C:\namma\namma-space` and `C:\namma\work`.
 
 ## 1. Install once
 
@@ -40,14 +40,14 @@ cd viewer; npm ci; npm test; cd ..
 ```powershell
 ..\work\env\Scripts\python -c "import torch, gsplat; from gsplat import csrc; print(torch.cuda.get_device_name(0), gsplat.__version__)"
 ..\work\colmap\bin\colmap.exe -h
-..\work\env\Scripts\python pipeline\run.py --images test\photos --id sample --name Sample --steps 2000
+..\work\env\Scripts\python pipeline\run.py test\sample\R01_FF_CommonRoom.mp4 --measurements test\sample\measurements.json --id sample --name Sample --steps 2000
 ```
 
-The last command runs the whole pipeline on the 56 sample photos. It must finish with "Done" and print held-out quality. If COLMAP's GPU feature extraction fails on the RTX 5090, write it in `team/STATUS.md` with the error; Abhinav can send the COLMAP build that works on his laptop.
+The last command runs the whole pipeline on the sample video. It must finish with "Done" and print held-out quality.
 
 Commands in the README use `../work/env/bin/python`; on Windows that is `..\work\env\Scripts\python`.
 
 ## Notes
 
-- Add `C:\namma` to Windows Defender exclusions: scanning thousands of photos and checkpoints slows every stage.
+- Add `C:\namma` to Windows Defender exclusions: scanning thousands of frames and checkpoints slows every stage.
 - Windows can hold files open for a moment; the pipeline retries deletes. If a stage still fails on a locked file, close Explorer windows on the run folder and rerun.

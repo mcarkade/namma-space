@@ -1,5 +1,5 @@
 {
-  "_how": "All lengths in cm, as written on the floor-plan sheets. Labels (L1, L2, ...) match the sheets. Leave nothing estimated: a length that was not taped is left out. floor_names gives the name shown in the viewer for each floor code used in the video names (GF, FF, SF, TF). Each stairs entry is named by the two floors it joins; riser_cm x steps is the floor-to-floor height that sets the scale.",
+  "_how": "All lengths in cm, as written on the floor-plan sheets. Labels (L1, L2, ...) match the sheets. Leave nothing estimated: a length that was not taped is left out. floor_names gives the name shown in the viewer for each floor code used in the video names (GF, FF, SF, TF, 4F, ..., B1, ...). camera_height_cm is floor to lens, held as when filming; a single floor needs it. Each stairs entry is named by the two floors it joins; riser_cm x steps is the floor-to-floor height that sets the scale.",
   "camera_height_cm": null,
   "stairs": [
     {

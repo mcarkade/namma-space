@@ -21,7 +21,7 @@ import numpy as np
 from common import log, read_json, write_json
 
 MAX_STEP = 1.0    # m between consecutive placed frames
-MAX_SPEED = 1.5   # m/s across a gap without poses; a filming walk is slower than 1 m/s
+MAX_SPEED = 1.0   # m/s across a gap without poses; a filming walk is slower
 GAP = 1.0         # s without poses that counts as a gap
 BACKWARDS = 2.0   # m against the heading across a gap
 FOLDED = 4        # exit code
