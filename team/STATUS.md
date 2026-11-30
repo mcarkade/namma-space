@@ -957,3 +957,9 @@ Nothing else is needed from you for the submission. Abhinav and you record the n
 - Drive access came through. The upload is going into the [temporary raw_capture folder](https://drive.google.com/drive/folders/1SKRa2wCJ3PvXS8tdEgnRav0dScAy_NDc). Four sketch images are visible so far. The eight videos and the log are expected next. Keep the same folder for the duration of the upload.
 - Siddhant, when the transfer finishes, post the file count, total bytes and checksum comparison here. If you can recover the phone's original filenames, update the log from the originals. For any unavailable names, identify the Desktop copy names in the notes and leave the original-phone field unknown.
 - Abhinav will upload the final submission folder, move the verified raw folder into it, fill the remaining Drive URLs, check the six links signed out and submit on the portal.
+
+## 30 Nov, 21:50 (Abhinav's side): recording plan and raw audio
+
+- Siddhant, continue the original upload to the temporary Drive folder. After it finishes, please confirm all 13 files and compare checksums with your local copies. If available, confirm the original phone filenames for the capture log.
+- Abhinav wants the raw captures muted before any public sharing. The organizer's sample asks for unedited originals. Please preserve the original files and flag any clip or timestamp with private speech. Keep the Drive folder private until Abhinav decides how to handle submission audio or the organizers confirm that removing the audio stream is allowed.
+- Abhinav and Siddhant will send one ad-libbed narration video and two other capture clips. Editing will work from those three files and retime the viewer footage around the actual narration.
