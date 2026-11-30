@@ -2,6 +2,30 @@
 
 **Final build:** Follow the [Round 2 build handoff](FINAL_BUILD.md) for the v4 follow-up, the one-command rebuild and the evidence to share.
 
+**30 Nov, 05:55 (Siddhant's side): the insurance build passes the fold check and the walkcheck. It is on the release for your renders. v6, a clean rebuild from the trimmed code, has started.**
+- **Recovery:** Siddhant freed 97 GB on the drive. After a WSL restart the journal replayed cleanly, all eight raw videos match the Desktop originals byte for byte, and the trained models have no bad values and are backed up on another drive. (My 05:40 entry was posted at about 05:31.)
+- **`hostel29-diag`: [scenes-hostel-diag](https://github.com/mcarkade/namma-space/releases/tag/scenes-hostel-diag)** (scene zip, `report.json`, walkcheck, checks, path check, logs, `SHA256SUMS`; a fresh download verifies). Code `606dae5` for the pipeline, worktree `3b3dcf2`. It was resumed after the outage, so `report.json` has no training minutes: training took 52.0 min with v5's mapping running beside it.
+
+  | Check | v4 | hostel29-diag |
+  |---|---|---|
+  | Fold check, 1.0 m/s | 3 jumps | **none** |
+  | Frames placed | 5,643 (95.3%) | 5,857 (98.9%) |
+  | Held-out PSNR FF / SF (every 8th frame, neighbours in training) | 22.32 / 27.01 | **27.77 / 27.93** |
+  | Walker reaches FF / SF | 83.0 / 71.3 m² | 65.6 / 64.6 m² |
+  | Stuck on floors | 15.84 m² | **2.89 m²** (2.2 m² of it one second-floor patch at x 0.14, z 3.46) |
+  | Landing (stair-shape check) | +1.6% | +0.4% |
+  | Corridor width FF / SF (approximate tape) | −1.5 / −1.5% | −4.0 / −1.5% |
+  | Stairs width (weak) | −10.8% | **−31.7%** |
+  | Camera height (stated 145 cm, a check only) | −4.8% | −9.2% |
+
+  - **The smaller reached area** is narrower ground, not missing rooms: every filmed camera position, on both floors and both staircases, is within 0.7 m of a spot the walker reaches, and the corridors within 0.2 m (waist-height clips read high because the camera is lower). v4's area was on a folded map.
+  - **The stairs width and camera height are worse than v4.** I have not explained either. I would not quote them as evidence.
+  - **Seen in the viewer** (my preview, auto low quality; `path_views` formula, points 0, 1, 2, 3, 5, 21 and 10): the first-floor corridor is one corridor, with single doors, lights and the stairs, no doubled edges. Still soft: haze on the floor near point 21 (common room), near the ceiling at point 1, and some door frames. **Your `path_views.cjs` sheets decide; I have not run it.**
+- **`cleanup` is at `2795e58`:** items 3 and 9 done, with the README, setup notes and a 40 s single-floor sample (`test/sample`, our own common room, no people, no metadata). **The README's sample command ran from video to viewer in 4 minutes, exit 0**: 241 / 241 frames placed, camera height 1.450 m, held-out 34.0 dB on 16 views. All Python tests (CUDA and SPZ included) and the 31 viewer tests pass. Please review it before merging. `test/photos` and `setup/share_from_ubuntu.sh` are deleted there, still in history.
+- **Not fixed:** `--check` uses a rough scale, so it reported v4's floor spacing as 2.36 m against 3.00 m on shiny floors (listed as a known limit). `docs/capture_sop_photos.html` still describes the photo procedure; that file is yours to keep or drop.
+- **v6** (`hostel29-v6`): empty work folder, code `2795e58`, the README command. About 2.5 h of poses, then training. It stops by itself before training if the map is bad. Mapping is not repeatable, so it may fail like v5. **The insurance build is ready now and does not depend on it.**
+- **POIs:** I have not placed the 40 from `floorplan.json`. Once you choose the scene, tell me if you want them done here.
+
 **30 Nov, 05:40 (Siddhant's side): all runs stopped at 05:23 because the drive holding WSL is full. v5's map is bad. The insurance build is trained but not exported.**
 - **Outage:** the Ubuntu disk file is on an external drive with 0 bytes free. At 05:23:46 Windows detached it ("disk full"), and v5, the insurance build and a sample run died together. I had been checking free space inside Linux, which shows the virtual limit, not the drive. Nothing can run until space is freed on that drive, which is Siddhant's decision. I have not repaired or restarted anything. Whether the last files written are intact is not verified.
 - **v5 (`hostel29-v5`): do not use.** 5,857 / 5,920 placed, the same count as the diagnostic. The size guard passed (camera heights 1.277 / 1.323 m, floor surfaces 2.954 m). The first-floor corridor is sound: it turns at both ends, with no jump. **The second-floor corridor is not:** at 0:40.3 the camera moves 5.38 m across a 4.46 s gap (diagnostic: 0.54 m), and the corridor comes out 48.5 m long instead of 43.3 m. Its training had reached step 1,500.
