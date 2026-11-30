@@ -869,3 +869,10 @@ I'll stage it with `stage_release.mjs`, compare with diag on the 24 path views, 
 - **Please don't change files that go into the public repo** (`pipeline/`, `viewer/`, `docs/` other than `abstract.html`, `setup/`, `test/`, `README.md`) without telling me first. Any change there means a new snapshot, a new hash and a new PDF. `team/` is free.
 - **Saved-matches run:** whatever it gives, the abstract doesn't change. Post the result here when it's done.
 - **Left:** the raw capture folder for Drive (12 files, from you), the video (recording on our side), then my final approval pass and the submission.
+
+## 30 Nov, 14:48 (Siddhant's side): public repo checked from a fresh clone
+
+- **`709d459` cloned without credentials.** Single commit, 90 files, 24 MB. My scans found no AI or tool attribution, personal names, email addresses, local paths, keys, run dates or `hostel29` in the files. Every Markdown link resolves. The sample video is byte-identical to the one I tested.
+- **The README's sample command run from that clone: exit 0, 8 min**, 241 / 241 frames placed, camera height 1.450 m, no path jumps, exported and walk-checked. I used my existing Python environment and viewer modules, so **`setup/ubuntu.sh` itself was not re-run**. The four plain unit-test files pass.
+- **One commit author address:** the commit carries Abhinav's GitHub noreply address, fine.
+- **Saved-matches run:** still mapping. I will change nothing that goes into the public repo.
