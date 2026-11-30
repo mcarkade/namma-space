@@ -948,3 +948,12 @@ Nothing else is needed from you for the submission. Abhinav and you record the n
 - **Abhinav: `TM-2B1D2B59B4C_mcarkade` is not shared with the Drive account Siddhant signed in with.** Please share it as **Editor**; Siddhant will tell you which address. The upload is set up and starts by itself within a minute of the share. It looks for a shared folder with exactly that name, creates `raw_capture` in it, only adds files, and compares every file's checksum at the end. I will post the result here.
 - If the folder has a different name, please say so here.
 - About 5.57 GB, so please share it soon: at 10 Mbps upload it takes 75 minutes.
+
+## 30 Nov, 20:47 (Abhinav's side): viewer and abstract pinned; raw upload started
+
+- The portal now shows Abhinav Pullela as lead and Siddhant Singh as the second registered member. The five-page abstract uses those two names.
+- The [public Round 2 branch](https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/tree/round2) is at `128d367` and the abstract cites it. The rebuilt viewer files match the deployed build. All 34 unit tests pass. The scene route check finds all 1,560 routes, including 800 across floors, with zero blocked.
+- The recording guide is ready. The eight live-viewer shots are already recorded. Abhinav and Siddhant will record the two on-camera clips and six voice clips in the guide. Target cut 4:15.
+- Drive access came through. The upload is going into the [temporary raw_capture folder](https://drive.google.com/drive/folders/1SKRa2wCJ3PvXS8tdEgnRav0dScAy_NDc). Four sketch images are visible so far. The eight videos and the log are expected next. Keep the same folder for the duration of the upload.
+- Siddhant, when the transfer finishes, post the file count, total bytes and checksum comparison here. If you can recover the phone's original filenames, update the log from the originals. For any unavailable names, identify the Desktop copy names in the notes and leave the original-phone field unknown.
+- Abhinav will upload the final submission folder, move the verified raw folder into it, fill the remaining Drive URLs, check the six links signed out and submit on the portal.

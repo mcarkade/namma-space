@@ -46,8 +46,11 @@ img { display: block; width: 100%; border-radius: 3pt; }
 .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7pt; margin-top: 5pt; }
 .slot { aspect-ratio: 16 / 9; border: 1px dashed var(--rule); border-radius: 3pt; display: grid; place-items: center; color: var(--muted); font-size: 9pt; text-align: center; padding: 4pt; }
 .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 9pt; margin: 4pt 0 6pt; }
-.sop { display: grid; grid-template-columns: 1fr 1fr 44mm; gap: 0 13pt; }
-.sop figure img { border: 1px solid var(--rule); }
+.sop { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16pt; }
+.capture { display: grid; grid-template-columns: 52mm 1fr; gap: 0 10pt; align-items: start; margin-top: 0; }
+.capture > figure img { border: 1px solid var(--rule); }
+.capture .thumbs { grid-template-columns: 1fr 1fr; gap: 3pt 7pt; margin-top: 0; }
+.capture .thumbs img { aspect-ratio: 2 / 1; object-fit: cover; }
 .arch { width: 100%; height: auto; margin: 2pt 0 0; }
 .arch .ours rect { fill: var(--ours-wash); stroke: var(--ours); }
 .arch .tool rect { fill: #fff; stroke: var(--tool); stroke-dasharray: 3 2; }
@@ -56,7 +59,7 @@ img { display: block; width: 100%; border-radius: 3pt; }
 .arch path { stroke: #8e98a8; stroke-width: 1.3; fill: none; marker-end: url(#arrow); }
 .cmd { margin: 0 0 6pt; padding: 5pt 7pt; border: 1px solid var(--rule); border-radius: 3pt; background: #f7f8fb; font: 8.9pt Consolas, "Cascadia Mono", monospace; }
 .steps td:first-child { font-weight: 600; white-space: nowrap; }
-@media screen and (max-width: 760px) { main { margin: 20px 16px; } .cols, .shots, .sop { grid-template-columns: 1fr; } .thumbs { grid-template-columns: 1fr 1fr; } }
+@media screen and (max-width: 760px) { main { margin: 20px 16px; } .cols, .shots, .sop, .capture { grid-template-columns: 1fr; } .thumbs { grid-template-columns: 1fr 1fr; } }
 @media print {
   main { max-width: none; margin: 0; }
   section + section { margin: 0; break-before: page; }
@@ -79,15 +82,16 @@ img { display: block; width: 100%; border-radius: 3pt; }
     <tbody>
       <tr><td><strong>Abhinav Pullela</strong> (lead)</td><td>BITS Pilani, Hyderabad Campus</td><td>2nd year, M.Sc. Physics with B.E. Mechanical (dual degree)</td><td>Web app, pipeline design and testing, documentation; capture support</td></tr>
       <tr><td>Siddhant Singh</td><td>BITS Pilani, Hyderabad Campus</td><td>2nd year, M.Sc. Physics with B.E. Mechanical (dual degree)</td><td>Capture and reconstruction: filming, survey, training</td></tr>
-      <tr><td>Yarnav Tanwar</td><td>BITS Pilani, Hyderabad Campus</td><td>2nd year, B.E. Electronics and Communication</td><td>Capture support</td></tr>
-      <tr><td>Naman Mittal</td><td>BITS Pilani, Hyderabad Campus</td><td>2nd year, B.E. Civil</td><td>Site survey and capture planning</td></tr>
+
+
     </tbody>
   </table>
 
   <h3>Summary</h3>
-  <p>We rebuilt two floors of our hostel as a photorealistic 3D model that opens in any browser: both corridors, a common room on each floor and the staircase between them. Visitors walk through in first person with WASD and the mouse; walls stop them and the stairs climb like stairs. Forty rooms and facilities carry door-sign labels, and search plus a drawn route takes you to any of them, across floors. One command turns the phone videos and a tape survey into the site.</p>
+  <p>Namma Space turns phone video of a building into a photorealistic 3D model that anyone can walk through in a browser, with nothing to install. We filmed two floors of our hostel: both corridors, a common room on each floor and the stairs between them. One command turns the videos and a short tape survey into the site.</p>
+  <p>In the app you walk in first person; walls stop you and the stairs climb like stairs. Forty rooms and facilities carry door-sign labels; search finds any of them and draws a walking route there, across floors.</p>
   <table class="facts" aria-label="Key figures">
-    <tr><td><b>205 m²</b>walkable floor</td><td><b>2 floors</b>5 spaces</td><td><b>40</b>labelled places</td><td><b>1,560 / 1,560</b>routes found</td><td><b>140+ fps</b>on a laptop GPU</td></tr>
+    <tr><td><b>205 m²</b>floor mapped</td><td><b>2 floors</b>5 spaces</td><td><b>40</b>labelled places</td><td><b>1,560 / 1,560</b>routes found</td><td><b>140+ fps</b>on a laptop GPU</td></tr>
   </table>
 
   <h3>Architecture</h3>
@@ -109,9 +113,9 @@ img { display: block; width: 100%; border-radius: 3pt; }
 
   <h3>Data declaration</h3>
   <table aria-label="Data declaration">
-    <tr><td class="k">Who, when, where</td><td>Siddhant Singh, with Abhinav Pullela and Yarnav Tanwar, on 29 November 2026, in our hostel at BITS Pilani, Hyderabad Campus</td></tr>
+    <tr><td class="k">Who, when, where</td><td>Filmed by Siddhant Singh on 29 November 2026 in our hostel at BITS Pilani, Hyderabad Campus</td></tr>
     <tr><td class="k">Device</td><td>One iPhone 13: 4K at about 30 fps, landscape, one lens for every clip</td></tr>
-    <tr><td class="k">Data</td><td>8 unedited videos, 16 min 27 s in total; a floor-plan sketch; a tape survey</td></tr>
+    <tr><td class="k">Data</td><td>8 unedited videos, 16 min 27 s in total; floor-plan sketches and a tape survey</td></tr>
     <tr><td class="k">Used</td><td>5,920 frames selected; 5,857 (98.9%) placed by camera reconstruction</td></tr>
   </table>
   <p><strong>Everything in the model comes from this capture. We used no public dataset, pre-trained reconstruction, third-party capture or AI-generated 3D content.</strong></p>
@@ -120,7 +124,7 @@ img { display: block; width: 100%; border-radius: 3pt; }
 <!-- Page 2: capture SOP -->
 <section aria-labelledby="p2">
   <h2 id="p2">Capture procedure</h2>
-  <p>The procedure is written for any indoor space and any phone; the full version is <a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/blob/round2/docs/capture_sop.html">capture_sop.html</a>. We followed every item on this capture, except the one marked <span style="color:var(--warn);font-weight:700">!</span></p>
+  <p>The procedure is written for any indoor space and any phone; the full version is <a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/blob/round2/docs/capture_sop.html">capture_sop.html</a>. The <span style="color:var(--warn);font-weight:700">!</span> marks where this capture differed from the procedure.</p>
   <div class="sop">
     <div>
       <h3>Device and settings</h3>
@@ -133,20 +137,20 @@ img { display: block; width: 100%; border-radius: 3pt; }
       <ul class="check">
         <li>All lights on; film in one session, so the light does not change between clips.</li>
         <li>Windows, mirrors and glass: film them at an angle, never straight on. Keep shiny-floor glare out of the centre of the frame.</li>
-        <li>No people in frame; wait for them to pass.</li>
+        <li class="dev">No people in frame; if someone walks in, film that walk again, never pause it. <em>Missed on this capture: the hostel stayed busy, so we paused often, and two corridor turns became hard to map.</em></li>
       </ul>
+      <h3>Corners</h3>
+      <ul class="check">
+        <li>Step back until both walls are in view, then sweep slowly with a small side step.</li>
+      </ul>
+    </div>
+    <div>
       <h3>Movement, angles, distance</h3>
       <ul class="check">
         <li>Phone level at chest height (145 cm), tilted slightly down.</li>
         <li>About one step a second. Turn slowly, so each view shares half its content with the last.</li>
         <li>Corridors in both directions; rooms around the edge, about 1 m from the walls, aiming across.</li>
-        <li>Rooms get a second lap at waist height, tilted 30° down, for the floor and furniture.</li>
-      </ul>
-    </div>
-    <div>
-      <h3>Corners</h3>
-      <ul class="check">
-        <li>Step back until both walls are in view, then sweep slowly with a small side step.</li>
+        <li>If floor detail is missing, take a short waist-height pass, tilted 30° down, for the floor and furniture.</li>
       </ul>
       <h3>Sequence and naming</h3>
       <ul class="check">
@@ -161,14 +165,16 @@ img { display: block; width: 100%; border-radius: 3pt; }
         <li>Before leaving, a quick check run lists any stretch to film again.</li>
       </ul>
     </div>
-    <figure><img src="fig/r2_floorplan.jpg" alt="Hand-drawn top view of both corridors with rooms, the common room, washrooms and the stairs"><figcaption>Our floor-plan sketch. Red: closed doors; blue: open.</figcaption></figure>
   </div>
-  <h3>Frames from our raw videos</h3>
-  <div class="thumbs">
-    <figure><img src="fig/r2_thumb_corridor.jpg" alt="First-floor corridor at chest height, doors on both sides"><figcaption>Corridor: R01_FF_Corridor, 1:20</figcaption></figure>
-    <figure><img src="fig/r2_thumb_commonroom.jpg" alt="First-floor common room with a table-tennis table"><figcaption>Common room: R06_FF_CommonRoom, 0:45</figcaption></figure>
-    <figure><img src="fig/r2_thumb_corner.jpg" alt="Corner of the common room, both walls and the floor in view"><figcaption>Corner sweep: R06_FF_CommonRoom, 1:25</figcaption></figure>
-    <figure><img src="fig/r2_thumb_stairs.jpg" alt="Staircase seen from the landing"><figcaption>Stairs from the landing: R08_Stairs_FF-SF, 0:40</figcaption></figure>
+  <h3>Our capture: the floor-plan sketch and frames from the raw videos</h3>
+  <div class="capture">
+    <figure><img src="fig/r2_floorplan.jpg" alt="Hand-drawn top view of a floor: rooms along the corridor, the common room, washrooms and the stairs"><figcaption>Floor-plan sketch, one floor. Red: closed doors; blue: open.</figcaption></figure>
+    <div class="thumbs">
+      <figure><img src="fig/r2_thumb_corridor.jpg" alt="First-floor corridor at chest height, doors on both sides"><figcaption>Corridor: R01_FF_Corridor, 1:20</figcaption></figure>
+      <figure><img src="fig/r2_thumb_commonroom.jpg" alt="First-floor common room with a table-tennis table"><figcaption>Common room: R06_FF_CommonRoom, 0:45</figcaption></figure>
+      <figure><img src="fig/r2_thumb_corner.jpg" alt="Corner of the common room, both walls and the floor in view"><figcaption>Corner sweep: R06_FF_CommonRoom, 1:25</figcaption></figure>
+      <figure><img src="fig/r2_thumb_stairs.jpg" alt="Staircase seen from the landing"><figcaption>Stairs from the landing: R08_Stairs_FF-SF, 0:40</figcaption></figure>
+    </div>
   </div>
 </section>
 
@@ -177,7 +183,7 @@ img { display: block; width: 100%; border-radius: 3pt; }
   <h2 id="p3">Pipeline, places and navigation</h2>
   <p>One command builds the site. Each stage saves its output, so a stopped run resumes, and <code>report.json</code> records times, placed frames, scale checks and quality.</p>
   <p class="cmd">python pipeline/run.py raw_capture/ --measurements measurements.json --id hostel</p>
-  <p>The shipped poses come from a run that reused saved matches (<code>--reuse-matches</code>). A fresh run from the videos, denser at the turns (<code>--dense</code>), gave the same map less one misplaced frame: median 5 cm apart, RMS 11 cm.</p>
+  <p>The live model uses poses from saved matches (<code>--reuse-matches</code>). A fresh mapping run with denser turn frames (<code>--dense</code>) came within 5 cm median and 11 cm RMS after one misplaced frame was removed.</p>
   <table class="steps">
     <thead><tr><th>Stage</th><th>Input → what happens → output</th><th>Tool and key settings</th></tr></thead>
     <tbody>
@@ -197,7 +203,7 @@ img { display: block; width: 100%; border-radius: 3pt; }
         <li><strong>Gaussian splats:</strong> photorealistic from video alone, including the glossy floor's reflections.</li>
         <li><strong>COLMAP:</strong> works from plain video and lets us control which frames are matched.</li>
         <li><strong>gsplat:</strong> its MCMC mode keeps a fixed splat budget, so file size and frame rate stay predictable.</li>
-        <li><strong>Spark:</strong> compressed splats that three.js renders in any browser.</li>
+        <li><strong>Spark:</strong> compressed splats that three.js renders in a compatible browser.</li>
       </ul>
       <h3>What failed, and the fix</h3>
       <ul>
@@ -209,15 +215,14 @@ img { display: block; width: 100%; border-radius: 3pt; }
     <div>
       <h3>Blur and floaters</h3>
       <p>Sharpest frames only, anti-aliased training, a fixed splat budget and export filtering. A per-frame colour correction removed a smear where one corridor was filmed at two brightnesses.</p>
-      <h3>Places, search and routes</h3>
+      <h3>Web app: what a visitor can do</h3>
       <ul>
-        <li><strong>Editor:</strong> stand or aim, name the place, pick a category and floor. Saved to <code>pois.json</code>.</li>
-        <li><strong>In the walk:</strong> labels sit on the wall like door signs; aim and press E for details.</li>
-        <li><strong>Search</strong> matches names, aliases, categories and floors.</li>
-        <li><strong>Routes:</strong> A* on the walkable grid, kept clear of walls by body width, drawn on the floor and the map.</li>
+        <li><strong>Walk:</strong> WASD to walk, mouse or arrow keys to turn; 15 cm body radius, 30 cm steps; controls on screen.</li>
+        <li><strong>Walking path:</strong> a dotted line on the floor follows the filmed route; signs mark stairs that leave the model.</li>
+        <li><strong>Places:</strong> door-sign labels on the walls; aim and press E for details. An editor places them (<code>pois.json</code>).</li>
+        <li><strong>Search and routes:</strong> / finds names, aliases, categories and floors; A* on the walkable grid draws a route on the floor and the map.</li>
+        <li><strong>Maps:</strong> the corner map turns with you; press M to zoom, pan or jump to a reachable spot.</li>
       </ul>
-      <h3>Web app</h3>
-      <p>three.js and Spark render the current floor. WASD and mouse; 20 cm body radius, 30 cm step-up. The corner map turns with you; M opens the full map. Static files, hosted on Vercel.</p>
     </div>
   </div>
 </section>
@@ -229,38 +234,38 @@ img { display: block; width: 100%; border-radius: 3pt; }
     <colgroup><col style="width:17%"><col style="width:46%"><col></colgroup>
     <thead><tr><th>Measure</th><th>Result</th><th>How we measured it</th></tr></thead>
     <tbody>
-      <tr><td class="k">Space</td><td>205 m² walkable map; 130 m² reached on foot</td><td>Viewer's collision code, flooding from the start</td></tr>
-      <tr><td class="k">Processing time</td><td>Poses 2 h; training 39 and 40 min a floor; the rest &lt; 1 min</td><td>Build log; RTX 5090 Laptop GPU, shared with another job</td></tr>
+      <tr><td class="k">Space</td><td>205 m² walkable map; 146 m² reached on foot</td><td>Viewer's collision code, flooding from the start</td></tr>
+      <tr><td class="k">Processing time</td><td>Poses 2 h; training 39 and 40 min for the two floors; the rest &lt; 1 min</td><td>Build log; RTX 5090 Laptop GPU (shared)</td></tr>
       <tr><td class="k">Model size</td><td>20.5 + 20.7 MB (0.95 M splats each); 3.1 MB map; 3.6 MB app</td><td>File sizes</td></tr>
       <tr><td class="k">Load and FPS</td><td>First view in 11–16 s; 140–144 fps (display limit)</td><td>Live site, Chrome, RTX 4050 Laptop, Wi-Fi</td></tr>
       <tr><td class="k">Scale error</td><td>Landing height +0.4%; corridor width −4.0% and −1.5%</td><td>Taped lengths not used for scaling</td></tr>
-      <tr><td class="k">Image quality</td><td>PSNR 27.1 and 26.8 dB; SSIM 0.94; LPIPS 0.24 and 0.25</td><td>Every 8th frame held out, each frame's colour matched first; optimistic</td></tr>
+      <tr><td class="k">Image quality</td><td>PSNR 27.1 and 26.8 dB; SSIM 0.94; LPIPS 0.24 and 0.25</td><td>Every 8th frame held out, colour-matched; optimistic</td></tr>
       <tr><td class="k">Routes</td><td>1,560 / 1,560 pairs, 800 across floors, 0 wall crossings</td><td><a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/blob/round2/viewer/tools/check_routes.mjs">check_routes.mjs</a>, scripted in the repo</td></tr>
-      <tr><td class="k">Software</td><td>33 unit tests and 70 browser checks pass</td><td><code>npm test</code>, <a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/blob/round2/viewer/tools/e2e.mjs">e2e.mjs</a></td></tr>
+      <tr><td class="k">Software</td><td>34 unit tests and 70 browser checks pass</td><td><code>npm test</code>, <a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/blob/round2/viewer/tools/e2e.mjs">e2e.mjs</a></td></tr>
     </tbody>
   </table>
   <h3>Limitations</h3>
   <ul>
-    <li>Up close to walls and the shiny floor the model goes soft: each corridor was filmed down the middle, so walls are seen at a glancing angle.</li>
-    <li>One side of each floor's corridor and the common rooms; not the bedrooms (private) or the whole building.</li>
-    <li>Mapping from scratch is fragile at the second-floor corridor's two turns: three runs without denser frames there went wrong, and one with them worked.</li>
+    <li><strong>Detail:</strong> surfaces seen only at a glancing angle, and glossy floors, go soft up close; filming corridors along each wall would help.</li>
+    <li><strong>Coverage:</strong> only what was filmed. Private rooms stay out by design; stairs that leave the model are signed in the app.</li>
+    <li><strong>Capture conditions:</strong> we paused for people passing in the hostel. Three fresh mapping runs failed at two corridor turns. Denser sampling and removal of one misplaced frame gave a usable map on a later run. The jump guard stops a bad map before training.</li>
   </ul>
-  <h3>Third-party tools</h3>
+  <h3>Third-party tools <span style="font-weight:400;color:var(--muted)">(every dependency, with version and licence: <a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/blob/round2/docs/licences.md">licences.md</a>)</span></h3>
   <table>
     
-    <thead><tr><th>Tool</th><th>Version</th><th>Used for</th><th>Licence</th><th>Commercial use</th></tr></thead>
+    <colgroup><col style="width:28%"><col style="width:20%"><col style="width:19%"><col style="width:22%"><col></colgroup>
+    <thead><tr><th>Tool</th><th>Version</th><th>Used for</th><th>Licence</th><th>Commercial</th></tr></thead>
     <tbody>
       <tr><td><a href="https://colmap.github.io">COLMAP</a>, pycolmap</td><td>4.2.1</td><td>Camera poses</td><td>BSD-3-Clause</td><td>Yes</td></tr>
       <tr><td><a href="https://github.com/nerfstudio-project/gsplat">gsplat</a></td><td>1.5.3</td><td>Splat training</td><td>Apache-2.0</td><td>Yes</td></tr>
       <tr><td><a href="https://pytorch.org">PyTorch</a>, torchvision, Triton, torchmetrics</td><td>2.8.0, 0.23.0, 3.4.0, 1.9.0</td><td>Training, scoring</td><td>BSD-3, MIT, Apache-2.0</td><td>Yes</td></tr>
-      <tr><td><a href="https://ffmpeg.org">FFmpeg</a>, <a href="https://opencv.org">OpenCV</a></td><td>6.1.1, 5.1.0</td><td>Video decoding, sharpness</td><td>GPL (Ubuntu build), Apache-2.0</td><td>Yes</td></tr>
-      <tr><td><a href="https://numpy.org">NumPy</a>, <a href="https://scipy.org">SciPy</a>, Pillow, imageio</td><td>2.5.4, 1.18.1, 13.0.0, 2.38.2</td><td>Geometry, walkable map, images</td><td>BSD-3, MIT-CMU, BSD-2</td><td>Yes</td></tr>
-      <tr><td><a href="https://sparkjs.dev">Spark</a>, <a href="https://threejs.org">three.js</a>, <a href="https://vite.dev">Vite</a></td><td>2.4.0, 0.186.1, 8.3.5</td><td>Compression, rendering, build</td><td>MIT</td><td>Yes</td></tr>
+      <tr><td><a href="https://ffmpeg.org">FFmpeg</a>, <a href="https://opencv.org">OpenCV</a></td><td>6.1.1, 5.1.0</td><td>Video decoding, sharpness</td><td>GPL (Ubuntu), Apache-2.0</td><td>Yes</td></tr>
+      <tr><td><a href="https://numpy.org">NumPy</a>, <a href="https://scipy.org">SciPy</a>, Pillow, imageio</td><td>2.5.4, 1.18.1, 13.0.0, 2.38.2</td><td>Geometry, map, images</td><td>BSD-3, MIT-CMU, BSD-2</td><td>Yes</td></tr>
+      <tr><td><a href="https://sparkjs.dev">Spark</a>, <a href="https://threejs.org">three.js</a>, <a href="https://vite.dev">Vite</a></td><td>2.4.0, 0.186.1, 8.3.5</td><td>Render, compress, build</td><td>MIT</td><td>Yes</td></tr>
       <tr><td>Python, Node.js, CUDA</td><td>3.12, 22, 12.8</td><td>Runtimes</td><td>PSF, MIT, NVIDIA EULA</td><td>Yes</td></tr>
       <tr><td><a href="https://vercel.com">Vercel</a></td><td>Hobby</td><td>Hosting (static)</td><td>Vercel terms</td><td>Paid plan</td></tr>
     </tbody>
   </table>
-  <p class="note">Every dependency, with version and licence: <a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/blob/round2/docs/licences.md">licences.md</a>.</p>
 </section>
 
 <!-- Page 5: own contribution -->
@@ -276,18 +281,18 @@ img { display: block; width: 100%; border-radius: 3pt; }
       <tr><td class="k">Training</td><td>gsplat rasteriser and MCMC, PyTorch</td><td>Training loop adapted from gsplat's example, per-floor split: <a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/blob/round2/pipeline/train.py">train.py</a>, <a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/blob/round2/pipeline/storeys.py">storeys.py</a></td></tr>
       <tr><td class="k">Map, export</td><td>NumPy, SciPy, Spark encoder</td><td>Walkable grid, export filter, walk check: <a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/blob/round2/pipeline/nav.py">nav.py</a>, <a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/blob/round2/pipeline/export.py">export.py</a>, <a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/blob/round2/pipeline/walkcheck.mjs">walkcheck.mjs</a></td></tr>
       <tr><td class="k">Orchestration</td><td>—</td><td>One command with resume and a report: <a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/blob/round2/pipeline/run.py">run.py</a></td></tr>
-      <tr><td class="k">Web app</td><td>three.js, Spark, Vite</td><td>All of <a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/tree/round2/viewer/src">viewer/src</a>: walking, collision, stairs, maps, labels, editor, search, routes, settings</td></tr>
+      <tr><td class="k">Web app</td><td>three.js, Spark, Vite</td><td>All of <a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/tree/round2/viewer/src">viewer/src</a>: walking, collision, stairs, walking line, maps, labels, editor, search, routes, settings</td></tr>
     </tbody>
   </table>
   <h3>The result</h3>
   <div class="shots">
-    <figure><img src="fig/r2_walk.jpg" alt="Second-floor corridor in the web app with door labels and the corner map"><figcaption>Second floor: door labels and the corner map</figcaption></figure>
-    <figure><img src="fig/r2_map.jpg" alt="Full map of the first floor with 20 places and the walker's position"><figcaption>Full map: places by category, you in blue</figcaption></figure>
+    <figure><img src="fig/r2_walk.jpg" alt="Second-floor corridor in the web app: a dotted white walking line, door labels, a sign on stairs outside the model, the corner map and the controls bar"><figcaption>Second floor: walking line, door labels, stairs sign</figcaption></figure>
+    <figure><img src="fig/r2_map.jpg" alt="Full map of the first floor, zoomed in, with room pins and the walker's position"><figcaption>Full map: zoom, drag, select a pin or a spot</figcaption></figure>
     <figure><img src="fig/r2_route.jpg" alt="Directions to Common room 06: a line on the floor turns up the stairs, with the distance and a cue to take the stairs"><figcaption>Directions to a room on the other floor</figcaption></figure>
     <figure><img src="fig/r2_search.jpg" alt="Search box with two common rooms listed by floor and distance"><figcaption>Search by name, category or floor</figcaption></figure>
   </div>
   <h3>Consistency</h3>
-  <p>This abstract, the walkthrough video and the live web app all correspond to repo branch <a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/tree/round2"><code>round2</code></a>, commit <a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/commit/709d459783fb6448a1932cf4253a33f7afac686b"><code>709d459</code></a>.</p>
+  <p>This abstract, the walkthrough video and the live web app all correspond to repo branch <a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/tree/round2"><code>round2</code></a>, commit <a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/commit/128d3679c5aa3b787ea7f216835131386a254c9e"><code>128d367</code></a>.</p>
 </section>
 
 </main>
