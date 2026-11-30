@@ -1,182 +1,258 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Namma Space | Round 2 technical abstract (working draft)</title>
+<title>Namma Space, Round 2 abstract, TM-2B1D2B59B4C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
 <style>
-@page { size: A4; margin: 15mm 16mm; }
+@page { size: A4; margin: 13mm 14mm 12mm; }
 * { box-sizing: border-box; }
-:root { --ink: #182525; --muted: #495d5a; --accent: #184f46; --line: #cad8d4; --wash: #edf3f1; }
-body { margin: 0; color: var(--ink); font: 10pt/1.35 "Segoe UI", Arial, sans-serif; }
-main { max-width: 176mm; margin: 28px auto; }
-section + section { margin-top: 44px; }
+:root { --ink: #161b24; --muted: #5a6475; --line: #dde2ea; --wash: #f3f5f8; --ours: #1f4fa3; --ours-wash: #e8effb; --tool: #6b7280; }
+body { margin: 0; color: var(--ink); font: 9.4pt/1.42 Figtree, "Segoe UI", Arial, sans-serif; }
+main { max-width: 182mm; margin: 24px auto; }
+section + section { margin-top: 40px; }
 h1, h2, h3 { margin: 0; line-height: 1.15; }
-h1 { font-size: 26pt; letter-spacing: -.35pt; }
-h2 { font-size: 21pt; letter-spacing: -.22pt; }
-h3 { margin: 12pt 0 4pt; font-size: 12pt; color: var(--accent); }
-p { margin: 0 0 6pt; }
-code { font: .9em Consolas, monospace; overflow-wrap: anywhere; }
-table { width: 100%; border-collapse: collapse; margin: 6pt 0 9pt; }
-th, td { padding: 5pt 6pt; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-th { background: var(--wash); color: var(--accent); font-weight: 650; }
-caption { text-align: left; margin-bottom: 4pt; font-weight: 650; }
-.compact th, .compact td { padding: 3.4pt 5pt; }
-.tools { font-size: 8.8pt; }
-.tools th, .tools td { padding: 2.7pt 4pt; }
-.identity { margin: 5pt 0 8pt; color: var(--muted); }
-.draft { margin: 5pt 0 8pt; color: var(--muted); }
-.pending { color: #8b3d1d; }
-.flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14pt 16pt; list-style: none; margin: 6pt 0; padding: 0; }
-.flow li { position: relative; border: 1px solid var(--line); border-left: 3px solid var(--accent); padding: 6pt 7pt; }
-.flow li:nth-child(4) { grid-area: 2 / 3; }
-.flow li:nth-child(5) { grid-area: 2 / 2; }
-.flow li:nth-child(6) { grid-area: 2 / 1; }
-.flow li::after { position: absolute; color: var(--accent); }
-.flow li:nth-child(-n+2)::after { content: "→"; top: 50%; left: calc(100% + 4pt); translate: 0 -50%; }
-.flow li:nth-child(3)::after { content: "↓"; top: 100%; left: 50%; translate: -50% 0; }
-.flow li:nth-child(n+4):nth-child(-n+5)::after { content: "←"; top: 50%; right: calc(100% + 4pt); translate: 0 -50%; }
-.flow strong, .flow span { display: block; }
-.flow span { margin-top: 2pt; font-size: 9pt; color: var(--muted); }
-.steps { margin: 7pt 0 0; padding-left: 17pt; }
-.steps li { margin-bottom: 5pt; }
-.small { font-size: 9pt; color: var(--muted); }
-@media screen and (max-width: 760px) { main { margin: 22px 16px; } }
+h1 { font-size: 24pt; font-weight: 700; letter-spacing: -0.4pt; }
+h2 { font-size: 16pt; font-weight: 700; letter-spacing: -0.2pt; margin-bottom: 7pt; }
+h3 { font-size: 10.5pt; font-weight: 700; margin: 9pt 0 3pt; }
+p { margin: 0 0 5pt; }
+ul { margin: 0 0 5pt; padding-left: 13pt; }
+li { margin-bottom: 2pt; }
+code { font: 0.88em Consolas, "Cascadia Mono", monospace; overflow-wrap: anywhere; }
+.meta { margin: 3pt 0 9pt; color: var(--muted); font-size: 10pt; }
+table { width: 100%; border-collapse: collapse; margin: 4pt 0 7pt; }
+th, td { padding: 3.6pt 5pt; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--wash); font-weight: 600; font-size: 8.8pt; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.small, .small td, .small th { font-size: 8.3pt; }
+.note { color: var(--muted); font-size: 8.4pt; }
+.todo { background: #fff2c6; }
+.lead { font-weight: 600; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16pt; }
+.check { list-style: none; padding: 0; }
+.check li { position: relative; padding-left: 15pt; margin-bottom: 3.5pt; }
+.check li::before { content: "✓"; position: absolute; left: 0; color: var(--ours); font-weight: 700; }
+figure { margin: 0; }
+figcaption { margin-top: 2pt; color: var(--muted); font-size: 8pt; }
+.thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6pt; margin-top: 5pt; }
+.thumbs img, .shots img { width: 100%; display: block; border-radius: 3pt; }
+.thumbs .slot { aspect-ratio: 16 / 9; border-radius: 3pt; display: grid; place-items: center; color: var(--muted); font-size: 8pt; text-align: center; }
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; margin: 4pt 0 6pt; }
+.arch { width: 100%; height: auto; margin: 3pt 0 2pt; }
+.arch .ours rect { fill: var(--ours-wash); stroke: var(--ours); }
+.arch .tool rect { fill: #fff; stroke: var(--tool); stroke-dasharray: 3 2; }
+.arch text { font: 600 8.4px Figtree, Arial, sans-serif; fill: var(--ink); }
+.arch .sub { font-weight: 400; font-size: 7.2px; fill: var(--muted); }
+.arch path { stroke: #9aa3b2; stroke-width: 1.2; fill: none; marker-end: url(#arrow); }
+.steps td:first-child { font-weight: 600; white-space: nowrap; }
+@media screen and (max-width: 760px) { main { margin: 20px 16px; } .cols, .shots { grid-template-columns: 1fr; } .thumbs { grid-template-columns: 1fr 1fr; } }
 @media print {
   main { max-width: none; margin: 0; }
   section + section { margin: 0; break-before: page; }
-  tr, .flow li { break-inside: avoid; }
+  tr, figure, li { break-inside: avoid; }
   h2, h3 { break-after: avoid; }
   html { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .todo { background: #fff2c6; }
 }
 </style>
 </head>
 <body>
 <main>
-<section aria-labelledby="team">
-  <h1 id="team">Namma Space</h1>
-  <p class="identity">Team TM-2B1D2B59B4C · mcarkade</p>
-  <p class="draft">Round 2 technical abstract · Working draft</p>
-  <table aria-label="Team details">
-    <thead><tr><th>Member</th><th>Current year and programme</th><th>Role</th></tr></thead>
+
+<!-- Page 1: overview, architecture and data -->
+<section aria-labelledby="p1">
+  <h1 id="p1">Namma Space</h1>
+  <p class="meta">Team ID TM-2B1D2B59B4C, team mcarkade. Birla Institute of Technology and Science, Pilani, Hyderabad Campus.</p>
+  <table class="small" aria-label="Team details">
+    <thead><tr><th>Member</th><th>College</th><th>Year and programme</th><th>Role</th></tr></thead>
     <tbody>
-      <tr><td>Abhinav Pullela</td><td>Second year · M.Sc. Physics and B.E. Mechanical Engineering (dual degree)</td><td>Team lead, viewer</td></tr>
-      <tr><td>Siddhant Singh</td><td>Second year · M.Sc. Physics and B.E. Mechanical Engineering (dual degree)</td><td>Capture and reconstruction</td></tr>
-      <tr><td>Naman Mittal</td><td>Second year · B.E. Civil Engineering</td><td class="pending">To confirm</td></tr>
-      <tr><td>Yarnav Tanwar</td><td>Second year · B.E. Electronics and Communication Engineering</td><td class="pending">To confirm</td></tr>
+      <tr><td class="lead">Abhinav Pullela (lead)</td><td>BITS Pilani, Hyderabad</td><td>Second year, M.Sc. Physics and B.E. Mechanical Engineering (dual degree)</td><td>Team lead. Web app, navigation, pipeline design and verification, documentation</td></tr>
+      <tr><td>Siddhant Singh</td><td>BITS Pilani, Hyderabad</td><td>Second year, M.Sc. Physics and B.E. Mechanical Engineering (dual degree)</td><td>Capture and reconstruction: filming, survey, pipeline runs and training</td></tr>
+      <tr><td>Yarnav Tanwar</td><td>BITS Pilani, Hyderabad</td><td>Second year, B.E. Electronics and Communication Engineering</td><td>Capture support on site</td></tr>
+      <tr><td>Naman Mittal</td><td>BITS Pilani, Hyderabad</td><td>Second year, B.E. Civil Engineering</td><td>Site survey and capture planning</td></tr>
     </tbody>
   </table>
-  <p>All four members attend Birla Institute of Technology and Science (BITS) Pilani, Hyderabad Campus.</p>
 
-  <h3>Overview</h3>
-  <p>We reconstructed the first and second floors of a campus hostel, including both common rooms, both corridors and the stairwell between them. The reconstruction uses Gaussian splats for photorealistic views and a layered floor grid for walking and collision. In the browser, visitors can look around, check their position on the minimap, search for named destinations and follow routes between floors. The current floor grid marks 267.9 m² as walkable before body-clearance and reachability checks.</p>
+  <h3>Summary</h3>
+  <p>We reconstructed two floors of a campus hostel: both corridors, both common rooms and the staircase between them, about 205 m² of floor in the walkable map. A visitor opens a web link and walks through it in first person with WASD and the mouse, bounded by walls and climbing real stairs. Door-sign labels name 40 places; search finds a room, item or floor and a drawn route leads there across floors. The model is photorealistic: one 3D Gaussian-splat model per floor, trained from one phone's video, with a separate 5 cm walkable grid for collision, the minimap and routing. One command turns the videos and a tape survey into the site.</p>
 
-  <h3>System architecture</h3>
-  <ol class="flow" aria-label="Pipeline stages in execution order">
-    <li><strong>1. Capture</strong>Phone video and tape survey<span>Team capture procedure</span></li>
-    <li><strong>2. Select frames</strong>Sharp frames and blur report<span>Team code, FFmpeg and OpenCV</span></li>
-    <li><strong>3. Recover poses</strong>Floor-aware matching and metric alignment<span>Team code and COLMAP</span></li>
-    <li><strong>4. Train each floor</strong>Gaussian splats in a shared coordinate system<span>Team training code, gsplat and PyTorch</span></li>
-    <li><strong>5. Build navigation</strong>Walkable height grid and points of interest<span>Team code</span></li>
-    <li><strong>6. Explore in the browser</strong>Walkthrough, minimap, search and directions<span>Team viewer, three.js and Spark</span></li>
-  </ol>
+  <h3>Architecture</h3>
+  <svg class="arch" viewBox="0 0 640 150" role="img" aria-label="Pipeline from capture to web app. Solid boxes are our code; dashed boxes are open-source tools.">
+    <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9aa3b2" stroke="none"/></marker></defs>
+    <g class="ours"><rect x="2" y="8" width="92" height="44" rx="5"/><text x="10" y="25">Capture SOP</text><text class="sub" x="10" y="37">phone video, tape survey,</text><text class="sub" x="10" y="46">capture_log.csv</text></g>
+    <g class="ours"><rect x="112" y="8" width="92" height="44" rx="5"/><text x="120" y="25">Frame selection</text><text class="sub" x="120" y="37">sharpest frame per 1/6 s</text><text class="sub" x="120" y="46">uses FFmpeg, OpenCV</text></g>
+    <g class="tool"><rect x="222" y="8" width="96" height="44" rx="5"/><text x="230" y="25">Camera poses</text><text class="sub" x="230" y="37">COLMAP 4.2.1, our floor-</text><text class="sub" x="230" y="46">aware pairing and merge</text></g>
+    <g class="ours"><rect x="336" y="8" width="96" height="44" rx="5"/><text x="344" y="25">Align, scale, check</text><text class="sub" x="344" y="37">levels, taped scale,</text><text class="sub" x="344" y="46">camera-jump guard</text></g>
+    <g class="tool"><rect x="450" y="8" width="92" height="44" rx="5"/><text x="458" y="25">Train per floor</text><text class="sub" x="458" y="37">gsplat 1.5.3, PyTorch;</text><text class="sub" x="458" y="46">our training script</text></g>
+    <g class="ours"><rect x="450" y="92" width="92" height="44" rx="5"/><text x="458" y="109">Walkable map</text><text class="sub" x="458" y="121">5 cm layered height grid,</text><text class="sub" x="458" y="130">40 places (POIs)</text></g>
+    <g class="tool"><rect x="336" y="92" width="96" height="44" rx="5"/><text x="344" y="109">Export</text><text class="sub" x="344" y="121">Spark SPZ per floor,</text><text class="sub" x="344" y="130">manifest, nav.bin</text></g>
+    <g class="ours"><rect x="168" y="92" width="150" height="44" rx="5"/><text x="176" y="109">Web app</text><text class="sub" x="176" y="121">walker, collision, minimap, search,</text><text class="sub" x="176" y="130">A* routes; three.js + Spark</text></g>
+    <g class="tool"><rect x="40" y="92" width="110" height="44" rx="5"/><text x="48" y="109">Static hosting</text><text class="sub" x="48" y="121">Vercel; any static host</text><text class="sub" x="48" y="130">works (Vite build)</text></g>
+    <path d="M94 30 H110"/><path d="M204 30 H220"/><path d="M318 30 H334"/><path d="M432 30 H448"/>
+    <path d="M496 52 V90"/><path d="M450 114 H434"/><path d="M336 114 H320"/><path d="M168 114 H152"/>
+    <g transform="translate(560 96)"><rect x="0" y="0" width="12" height="9" rx="2" fill="#e8effb" stroke="#1f4fa3"/><text class="sub" x="17" y="8">our code</text><rect x="0" y="18" width="12" height="9" rx="2" fill="#fff" stroke="#6b7280" stroke-dasharray="3 2"/><text class="sub" x="17" y="26">open-source tool,</text><text class="sub" x="17" y="35">driven by our code</text></g>
+  </svg>
 
   <h3>Data declaration</h3>
-  <p>Siddhant Singh recorded eight videos on 29 November 2026 with an iPhone 13 at 4K, approximately 30 fps. The footage totals 16 min 27 s by the capture log. Camera reconstruction used 5,920 selected frames. A sketch records the shared layout of the two floors. We used our own capture to reconstruct the space and used no public scene data, pre-trained reconstruction, third-party capture or AI-generated geometry.</p>
+  <p>Siddhant Singh, assisted by Yarnav Tanwar, filmed the hostel on 29 November 2026 with one iPhone 13 at 4K, about 30 fps, landscape, one lens throughout, with the building lights on. The capture is 8 unedited videos totalling 16 min 27 s: one per corridor, two per common room and one per stair direction. A hand-drawn top-view sketch and a tape survey (stair risers, landing, corridor and door widths, camera height) complete it. 5,920 frames were selected, of which 5,857 (98.9%) were placed by camera reconstruction. <strong>Everything in the model comes from this capture: we used no public dataset, pre-trained reconstruction, third-party capture or AI-generated 3D content.</strong></p>
 </section>
 
-<section aria-labelledby="sop">
-  <h2 id="sop">Data capture procedure</h2>
-  <h3>Phone and lighting</h3>
-  <p>Use one phone and a fixed lens. Record 4K at 30 fps in landscape with standard stabilisation. Turn off HDR, filters and automatic frame rate if available. Before each clip, lock focus and exposure on a midtone surface at a typical filming distance. Use even light. Turn on the lights in the rooms, corridor and stairwell, and check the steps and landings on screen. Angle away from strong reflections in glass and mirrors. Open connecting doors and wait for people to pass.</p>
-  <p>For our capture we used an iPhone 13 in SDR at night with the building lights on. The capture log records that focus and exposure were unlocked. <span class="pending">Confirm lens and stabilisation from the source footage or operator.</span></p>
+<!-- Page 2: capture SOP -->
+<section aria-labelledby="p2">
+  <h2 id="p2">Capture procedure</h2>
+  <p class="note">The full procedure is <code>docs/capture_sop.html</code> in the repository. Each item below was followed for this capture; where we deviated, it says so.</p>
+  <div class="cols">
+    <div>
+      <h3>Device and settings</h3>
+      <ul class="check">
+        <li>One phone and one lens for every clip, so all frames share one camera model (iPhone 13, <span class="todo">lens to confirm</span>).</li>
+        <li>4K at 30 fps, landscape. HDR video, filters and auto frame rate off; standard stabilisation.</li>
+        <li>Lock focus and exposure on a mid-grey surface before each clip. <em>Not done on this capture: the log records them unlocked.</em> The training colour correction absorbs part of the brightness change; we list it as a limit.</li>
+      </ul>
+      <h3>Lighting</h3>
+      <ul class="check">
+        <li>All corridor, room and stair lights on; filmed at night, so no changing daylight between clips.</li>
+        <li>Angle away from glass and the shiny floor's direct reflections; open the connecting doors; wait for people to pass.</li>
+      </ul>
+      <h3>Movement, angles and distance</h3>
+      <ul class="check">
+        <li>Phone level at chest height (taped: 145 cm floor to lens), about one slow step per second, slow turns that keep earlier features in view.</li>
+        <li>Rooms: walk the perimeter aiming diagonally across, about 1 m from walls and furniture where space allows.</li>
+        <li>Corridors: walk both ways, turning before the end wall with a fixed feature in view.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Corners</h3>
+      <ul class="check">
+        <li>Stand back to see both walls, sweep slowly with a small side step, tilt slightly down so the wall-floor line shows.</li>
+      </ul>
+      <h3>Sequence and naming</h3>
+      <ul class="check">
+        <li>Spaces in walking order; doorways crossed looking through, then back.</li>
+        <li>Stairs: one clip up and one down, starting and ending about 2 m into the floors they join. Floors are joined only through these clips.</li>
+        <li>Files <code>R&lt;nn&gt;_&lt;floor&gt;_&lt;Room&gt;</code> and <code>R&lt;nn&gt;_Stairs_&lt;from&gt;-&lt;to&gt;</code>; originals copied unedited and checksummed; one <code>capture_log.csv</code> row per file.</li>
+      </ul>
+      <h3>Floor plan and survey</h3>
+      <ul class="check">
+        <li>A top-view sketch of the floors with every room, door and the stairs; it fixes orientation and names the 40 places.</li>
+        <li>Tape survey in centimetres in <code>measurements.json</code>: stair risers and step count (floor-to-floor height, which sets the scale), landing height, corridor and door widths, camera height.</li>
+        <li>On site, <code>run.py --check</code> computes rough camera poses and names any section to film again before leaving.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Frames from our raw videos</h3>
+  <div class="thumbs">
+    <figure><div class="slot todo">First-floor corridor<br>(from R01)</div><figcaption class="todo">R01_FF_Corridor, timestamp</figcaption></figure>
+    <figure><img src="fig/r2_thumb_commonroom.jpg" alt="Doorway into the first-floor common room, filmed at chest height"><figcaption>First-floor common room, from the doorway</figcaption></figure>
+    <figure><div class="slot todo">Stair landing<br>(from R05 or R08)</div><figcaption class="todo">R0x_Stairs, timestamp</figcaption></figure>
+    <figure><div class="slot todo">Corner sweep<br>(from a common room)</div><figcaption class="todo">R0x, timestamp</figcaption></figure>
+  </div>
+</section>
 
-  <h3>Route and camera motion</h3>
+<!-- Page 3: pipeline, POIs and navigation -->
+<section aria-labelledby="p3">
+  <h2 id="p3">Pipeline, places and navigation</h2>
+  <p class="note">One command: <code>python pipeline/run.py raw_capture/R*.MOV --measurements measurements.json --id hostel --name "Hostel"</code>. Each stage writes to the run folder, so a stopped run resumes where it stopped; <code>report.json</code> records inputs, hardware, minutes per stage, placed frames, scale checks, held-out quality and reachability.</p>
+  <table class="steps small">
+    <thead><tr><th>Stage</th><th>Input → what happens → output</th><th>Tool and key parameters</th></tr></thead>
+    <tbody>
+      <tr><td>Frames</td><td>Videos → sharpest frame in each 1/6 s window, HDR tone-mapped, blur flagged → 5,920 frames at 1920×1080</td><td>Our <code>frames.py</code>; FFmpeg decode, OpenCV Laplacian sharpness</td></tr>
+      <tr><td>Camera poses</td><td>Frames → features matched along each walk plus loop closure by image retrieval; pairs across floors dropped except through the stairs clips; each floor mapped with its stairs, then merged on the shared stair frames and adjusted together → poses and sparse points</td><td>COLMAP 4.2.1, GPU SIFT, sequential + vocabulary-tree matching, incremental mapper; our <code>sfm.py</code>, <code>folders.py</code></td></tr>
+      <tr><td>Align and scale</td><td>Poses → +Y up, walls on the axes, floor levels from the camera planes; one uniform scale so the floor-to-floor height equals the taped stairs (3.00 m) → metric model</td><td>Our <code>align.py</code>, <code>scale.py</code></td></tr>
+      <tr><td>Jump guard</td><td>Camera paths → stop before training if consecutive placed frames jump over 1 m, or move faster than 1.0 m/s across a gap → pass, or exit code 4 with the clip and time</td><td>Our <code>foldcheck.py</code></td></tr>
+      <tr><td>Train</td><td>Undistorted frames → one Gaussian-splat model per floor; every 8th frame held out → model and quality scores</td><td>gsplat 1.5.3: MCMC densification, 1.5 M Gaussians cap, anti-aliased rasterisation, SH degree 3, 30,000 steps; our <code>train.py</code>, <code>storeys.py</code></td></tr>
+      <tr><td>Walkable map</td><td>Model and walked path → 5 cm height grid grown from the feet positions over floor splats, stopping where opacity between ankle and head height marks a wall or furniture; separate layers for surfaces above one another → <code>nav.bin</code></td><td>Our <code>nav.py</code>, NumPy, SciPy</td></tr>
+      <tr><td>Export and checks</td><td>Models → low-opacity splats filtered, clipped to a box around the walkable map → one SPZ per floor and a manifest; the viewer's own collision code walks the map; taped lengths compared</td><td>Spark SPZ encoding; our <code>export.py</code>, <code>walkcheck.mjs</code>, <code>checks.py</code></td></tr>
+    </tbody>
+  </table>
+  <div class="cols">
+    <div>
+      <h3>What failed, and what we changed</h3>
+      <ul>
+        <li><strong>A folded corridor.</strong> An early build laid the corridor's return pass onto itself turned by 180°: two walls blended. The pose solver reported success. We wrote the jump guard, which now refuses such a map before 50 minutes of training are spent on it.</li>
+        <li><strong>Look-alike floors.</strong> Identical corridors on two floors matched each other. Matching only through the stairs clips fixed it.</li>
+        <li><strong>Reflections.</strong> The shiny floor put points below the floor and biased a fit of camera height; scale now comes from the taped stairs, and y = 0 is the real floor.</li>
+        <li><strong>One model cut at a height</strong> lost detail at the cut; one model per floor keeps it.</li>
+      </ul>
+      <h3>Blur and floaters</h3>
+      <p>Sharpest-frame selection, anti-aliased training, MCMC's bounded Gaussian budget, held-out scoring, opacity filtering and a clip box around the walkable map at export.</p>
+    </div>
+    <div>
+      <h3>Places, search and routes</h3>
+      <p>Places are edited in the viewer (author mode): stand or aim, name it, set a category, floor and aliases; the list exports to <code>pois.json</code>. In the walk, each place shows as a label on the nearest wall at door-sign height; E opens it. Search matches names, aliases, categories and floors. Routes use A* on the layered grid in a web worker, with body clearance, step-height limits and smoothing only where the shortcut stays clear; the cyan ribbon and the minimap update as you walk.</p>
+      <h3>Web app</h3>
+      <p>three.js with Spark renders the current floor's splats. First-person controller: WASD and mouse look, 20 cm collision radius, step-up limit 30 cm. The corner map turns with the walker; the full map lies along the screen with a floor switch, and clicking any floor spot goes there. Graphics adapt to the device. Static files only, hosted on Vercel.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Page 4: results, limits and tools -->
+<section aria-labelledby="p4">
+  <h2 id="p4">Results, limitations and third-party tools</h2>
+  <table class="small">
+    <thead><tr><th>Measure</th><th>Result</th><th>How it was measured</th></tr></thead>
+    <tbody>
+      <tr><td>Space</td><td>2 floors: 2 corridors, 2 common rooms, 1 staircase; 100.1 + 105.4 m² walkable map, 65.6 + 64.6 m² reached by the walker</td><td><code>walkcheck.mjs</code>: the viewer's collision code floods out from the spawn</td></tr>
+      <tr><td>Processing time</td><td>Camera poses about 2 h; training 23.3 and 22.6 min per floor; walkable map and export under 1 min</td><td>Stage timestamps in the build log; RTX 5090 Laptop GPU, 24 GB</td></tr>
+      <tr><td>Model size</td><td>20.5 + 20.5 MB SPZ (906,653 and 896,194 splats), 3.1 MB walkable map, 3.6 MB app code</td><td>Exported file sizes</td></tr>
+      <tr><td>Load time and FPS</td><td>First view in 11 to 16 s; 140 to 144 fps at 1600×900 (the display's refresh cap)</td><td>Live site in Chrome on an HP Victus laptop (RTX 4050 Laptop GPU), home Wi-Fi, 6 points along the path</td></tr>
+      <tr><td>Scale error</td><td>Landing height 150.6 cm vs 150.0 taped (+0.4%); corridor width 190 and 195 cm vs 198 taped (−4.0%, −1.5%)</td><td>Lengths not used for scaling; widths are the most common wall-to-wall distance over 17 to 24 slices 0.5 m apart</td></tr>
+      <tr><td>Image quality</td><td>27.77 and 27.93 dB PSNR, SSIM 0.939 and 0.941, LPIPS 0.252 and 0.251</td><td>Every 8th frame held out (141 and 143 views). Neighbouring frames are in training, so this is optimistic</td></tr>
+      <tr><td>Routes</td><td>1,560 of 1,560 ordered pairs of the 40 places reached, 800 across floors, 0 blocked</td><td>Scripted test in the repo: <code>viewer/tools/check_routes.mjs</code>, each route walked against the grid with body clearance</td></tr>
+      <tr><td>Software checks</td><td>33 unit tests, 70 browser checks pass</td><td><code>npm test</code>, <code>viewer/tools/e2e.mjs</code> in Chrome</td></tr>
+    </tbody>
+  </table>
+  <h3>Limitations</h3>
+  <ul class="small">
+    <li>Up close to a wall or looking down at the shiny floor, the model goes soft; one stretch of the second-floor corridor is smeared. Each corridor was filmed in one central pass, so walls are seen at grazing angles, and exposure was not locked.</li>
+    <li>We captured one side of each floor's corridor loop and the common rooms, not bedrooms (private) or the whole building.</li>
+    <li>Camera poses are not repeatable bit for bit between runs; the jump guard catches the failures we have seen, not every possible one. The stairs-width check is unreliable (the handrail reads as the wall), so it is not reported.</li>
+  </ul>
+  <h3>Third-party tools</h3>
+  <table class="small">
+    <thead><tr><th>Tool</th><th>Version</th><th>Used for</th><th>Licence</th><th>Commercial use</th></tr></thead>
+    <tbody>
+      <tr><td>COLMAP, pycolmap</td><td>4.2.1</td><td>Camera poses, sparse points</td><td>BSD-3-Clause</td><td>Yes</td></tr>
+      <tr><td>gsplat</td><td>1.5.3</td><td>Splat rasterisation, MCMC; training adapted from its examples</td><td>Apache-2.0</td><td>Yes</td></tr>
+      <tr><td>PyTorch, torchvision, Triton, torchmetrics</td><td>2.8.0, 0.23.0, 3.4.0, 1.9.0</td><td>Training; LPIPS for evaluation only</td><td>BSD-3-Clause, BSD-3-Clause, MIT, Apache-2.0</td><td>Yes</td></tr>
+      <tr><td>FFmpeg, OpenCV</td><td>6.1.1, 5.1.0</td><td>Video decoding, frame sharpness</td><td>GPL (Ubuntu build), Apache-2.0</td><td>Yes</td></tr>
+      <tr><td>NumPy, SciPy, Pillow, imageio</td><td>2.5.4, 1.18.1, 13.0.0, 2.38.2</td><td>Geometry, walkable map, images</td><td>BSD-3-Clause, BSD-3-Clause, MIT-CMU, BSD-2-Clause</td><td>Yes</td></tr>
+      <tr><td>Spark, three.js, Vite</td><td>2.4.0, 0.186.1, 8.3.5</td><td>SPZ encoding, rendering, site build</td><td>MIT</td><td>Yes</td></tr>
+      <tr><td>Python, Node.js, CUDA</td><td>3.12, 22, 12.8</td><td>Runtimes</td><td>PSF, MIT, NVIDIA EULA</td><td>Yes</td></tr>
+      <tr><td>Vercel</td><td>Hobby plan</td><td>Static hosting</td><td>Vercel terms</td><td>On a paid plan; the site is static and runs on any host</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Every dependency with its version and licence notice: <code>docs/licences.md</code>.</p>
+</section>
+
+<!-- Page 5: own contribution -->
+<section aria-labelledby="p5">
+  <h2 id="p5">Our contribution</h2>
   <table>
-    <thead><tr><th scope="col">Space</th><th scope="col">Camera movement</th></tr></thead>
+    <thead><tr><th>Stage</th><th>Used as supplied</th><th>Written or changed by us (repository files)</th></tr></thead>
     <tbody>
-      <tr><td>Room</td><td>Walk the perimeter at about one slow step per second. Hold the phone at chest height, aim diagonally across the room and keep about 1 m from the wall or furniture where possible. Keep some of the same details visible as you turn.</td></tr>
-      <tr><td>Corner</td><td>During the perimeter pass, stand back so both walls are visible. Sweep slowly across them with a small sideways step and angle slightly down to show the wall-floor junction. Take one short angled view if the junction is hidden.</td></tr>
-      <tr><td>Floor detail</td><td>Where furniture bases or the floor were missed, take a short waist-height pass, tilted about 30° down. If furniture fills the centre, film diagonally from the clear sides.</td></tr>
-      <tr><td>Doorway and corridor</td><td>Look through the doorway, cross it, then look back. Start the next clip in the overlap. Walk the corridor in both directions and turn before the end wall, keeping a fixed feature in view.</td></tr>
-      <tr><td>Stairs</td><td>Film one clip up and another down. Start about 2 m back where space allows and finish about 2 m into the next corridor. Walk at about one step per second and turn slowly through the landing.</td></tr>
+      <tr><td>Capture</td><td>Phone camera app</td><td>Capture procedure and on-site check (<code>docs/capture_sop.html</code>, <code>run.py --check</code>); file naming and ingest with checksums (<code>pipeline/ingest.py</code>); survey format (<code>docs/measurements_template.json</code>)</td></tr>
+      <tr><td>Frames</td><td>FFmpeg decoding, OpenCV image operations</td><td>Sharpest-frame selection, HDR handling and blur report (<code>pipeline/frames.py</code>)</td></tr>
+      <tr><td>Camera poses</td><td>COLMAP feature extraction, matching, mapper, bundle adjustment</td><td>Floor-aware pairing from file names, per-floor mapping with stairs, merge on shared frames, database per floor (<code>pipeline/sfm.py</code>, <code>pipeline/folders.py</code>)</td></tr>
+      <tr><td>Align and scale</td><td>—</td><td>Levelling, floor detection, uniform scale from the survey, scale checks, the jump guard (<code>pipeline/align.py</code>, <code>scale.py</code>, <code>checks.py</code>, <code>foldcheck.py</code>)</td></tr>
+      <tr><td>Training</td><td>gsplat rasteriser and MCMC strategy, PyTorch</td><td>Training loop adapted from gsplat's examples, kept in metric coordinates, with held-out scoring and resume; per-floor split and merge (<code>pipeline/train.py</code>, <code>bilagrid.py</code>, <code>storeys.py</code>)</td></tr>
+      <tr><td>Navigation and export</td><td>NumPy, SciPy; Spark SPZ encoder</td><td>Walkable grid extraction, export filtering and clip box, manifest, reachability check (<code>pipeline/nav.py</code>, <code>export.py</code>, <code>walkcheck.mjs</code>, <code>walk_report.py</code>)</td></tr>
+      <tr><td>Orchestration</td><td>—</td><td>One-command run with resume, stage exit codes and <code>report.json</code> (<code>pipeline/run.py</code>, <code>common.py</code>)</td></tr>
+      <tr><td>Web app</td><td>three.js, Spark renderer, Vite</td><td>Everything in <code>viewer/src/</code>: walker, collision and stairs, minimap and full map, wall labels, place editor and storage, search, layered A* in a worker, loading, graphics settings, touch controls; tests and tools in <code>viewer/test/</code> and <code>viewer/tools/</code></td></tr>
     </tbody>
   </table>
-  <p>Cover rooms as they connect to the corridor. Name footage in capture order, for example <code>R01_FF_Corridor.MOV</code> and <code>R08_Stairs_FF-SF.MOV</code>. Keep the phone files unedited and log each one in <code>capture_log.csv</code>.</p>
-
-  <h3>Floor sketch and tape survey</h3>
-  <p>Draw one top-view sketch per floor with rooms, doorways, corridors, stairs and landings. Mark both ends of every tape reading, give each reading an ID and write the lengths in centimetres. Measure widths, lengths and door openings on both floors. Count the rises on each stair flight and use measured riser heights to calculate total floor spacing. Photograph each sketch from above and record the same readings in <code>measurements.json</code>.</p>
-
-  <h3>Capture examples</h3>
-  <p class="pending">Add three or four frames from the original room, corridor and stair clips, with the clip name and timestamp for each.</p>
+  <h3>The result</h3>
+  <div class="shots">
+    <figure><img src="fig/r2_walk.jpg" alt="Second-floor corridor in the web app with door labels and the corner map"><figcaption>Second floor in the web app: door labels, corner map, controls</figcaption></figure>
+    <figure><img src="fig/r2_map.jpg" alt="Full map of the first floor with 20 places and the walker's position"><figcaption>Full map, first floor: places by category, the walker in blue</figcaption></figure>
+  </div>
+  <h3>Consistency</h3>
+  <p>This abstract, the walkthrough video and the live web app all correspond to repository branch <code>round2</code>, commit <code class="todo">xxxxxxx</code>, at <code>github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C</code>. Live app: <code>namma-space-mcarkade.vercel.app</code>.</p>
 </section>
 
-<section aria-labelledby="pipeline">
-  <h2 id="pipeline">Reconstruction and navigation</h2>
-  <ol class="steps">
-    <li><strong>Frames.</strong> FFmpeg decodes the original videos. Our selector keeps the sharpest frame in each sampling window and flags blur that remains. The current build selected about six frames per second and used 1,920-pixel-wide frames for pose recovery.</li>
-    <li><strong>Camera poses.</strong> COLMAP extracts and matches features, then reconstructs poses and a sparse point cloud. Floor-aware matching keeps look-alike corridors on different floors apart. The halves of each stair clip match their corresponding floors, preserving overlap through the landing. Full-resolution mapping placed 5,643 of 5,920 frames.</li>
-    <li><strong>Metric alignment.</strong> We scale the reconstructed camera planes to the 3.00 m measured floor-to-floor distance and place the lower physical floor at zero height. Shiny tiles created reflections under the floor that biased a camera-height fit. Stretching only the stairs broke a previous model's walking connection. A single uniform scale preserves the stair geometry.</li>
-    <li><strong>Splat training.</strong> gsplat fits colour, position and opacity against the calibrated images. We train one model per floor for 30,000 steps with a budget of 1.5 million Gaussians each. The colour correction accounts for exposure variation. A separate model per floor retains detail lost by cutting and merging the two models at a fixed height.</li>
-    <li><strong>Walkable grid.</strong> Our code starts from foot positions along the reconstructed camera path and grows a grid in 5 cm cells. Accumulated opacity identifies floor support and blocks cells with obstacles between ankle and head height. Separate grid layers represent surfaces above one another. Small isolated blocked cells and stair pits are cleaned before export.</li>
-    <li><strong>Export.</strong> Spark encodes the separate floor models as compressed SPZ files. Export filters low-opacity splats and clips outlying geometry. The scene manifest gives the coordinate system, floor heights and locations of the models and grid.</li>
-  </ol>
-
-  <h3>Places, routes and browser controls</h3>
-  <p>The editor positions a place at the walker or crosshair and records its name, category, floor, aliases and 3D location. It exports the list to <code>pois.json</code>. A pin opens the place label and directions. Search matches names, aliases, categories and floors.</p>
-  <p>A* searches the layered grid in a worker. The router checks body clearance, limits changes in step height and only smooths a path where the shortcut stays clear. The minimap draws the active floor from the grid and updates the position arrow and route as the visitor moves. The first-person controller uses WASD and mouse look with a 20 cm collision radius. Spark renders the current floor's splats through three.js.</p>
-  <p class="pending">Verify these stages against the final clean-run command and confirm the browser build and hosting URL.</p>
-</section>
-
-<section aria-labelledby="results">
-  <h2 id="results">Results and dependencies</h2>
-  <table class="compact">
-    <thead><tr><th>Metric</th><th>29 November build</th><th>Measurement</th></tr></thead>
-    <tbody>
-      <tr><td>Coverage and reach</td><td>2 common rooms, 2 corridors and 1 stairwell on 2 floors. The walker reaches 83.0 m² and 71.3 m² on the two floors.</td><td>Scripted reach from the spawn point using the viewer's movement rules.</td></tr>
-      <tr><td>Processing time</td><td>22 min per floor for training, RTX 5090. <span class="pending">Other stage times pending.</span></td><td>Reported training wall time.</td></tr>
-      <tr><td>Model size</td><td>40.0 MB for both floor SPZ files, plus 3.37 MB for the walkable grid.</td><td>Exported file sizes, rounded in decimal MB.</td></tr>
-      <tr><td>Scale error</td><td class="pending">Pending independent lengths and corresponding model measurements.</td><td>The 3.00 m stair rise sets scale. Evaluate error against separate readings.</td></tr>
-      <tr><td>Image quality</td><td>First floor: 22.32 dB PSNR, 0.888 SSIM, 0.354 LPIPS. Second: 27.01 dB, 0.934, 0.264.</td><td>Every eighth frame withheld, 134 and 140 views. <span class="pending">Contiguous test pending.</span></td></tr>
-      <tr><td>Web and routes</td><td class="pending">First-view time, FPS, and POI-to-POI reach and wall-crossing counts pending.</td><td>Timed browser run on an ordinary laptop and scripted routes on the exported scene.</td></tr>
-    </tbody>
-  </table>
-  <p>The first-floor corridor shows smearing. Two patches near the upper landing were unreachable in the scripted walk. Bedrooms fall outside the capture scope.</p>
-
-  <h3>Third-party tools and services</h3>
-  <table class="tools">
-    <thead><tr><th>Tool</th><th>Version</th><th>Use</th><th>Licence</th><th>Commercial use</th></tr></thead>
-    <tbody>
-      <tr><td>FFmpeg, OpenCV</td><td>6.1.1, 5.1.0</td><td>Video decode, frame checks</td><td>GPL, Apache-2.0</td><td>Yes</td></tr>
-      <tr><td>COLMAP and pycolmap</td><td>4.2.1</td><td>Camera poses and sparse geometry</td><td>BSD-3-Clause</td><td>Yes</td></tr>
-      <tr><td>gsplat</td><td>1.5.3</td><td>Splat training</td><td>Apache-2.0</td><td>Yes</td></tr>
-      <tr><td>PyTorch, torchvision, Triton</td><td>2.8.0, 0.23.0, 3.4.0</td><td>Training and evaluation</td><td>BSD-3-Clause, BSD-3-Clause, MIT</td><td>Yes</td></tr>
-      <tr><td>NVIDIA CUDA</td><td>12.8</td><td>GPU runtime</td><td>NVIDIA EULA</td><td>Yes</td></tr>
-      <tr><td>NumPy, SciPy</td><td>2.5.4, 1.18.1</td><td>Geometry and navigation</td><td>BSD-3-Clause</td><td>Yes</td></tr>
-      <tr><td>Pillow, imageio, torchmetrics</td><td>13.0.0, 2.38.2, 1.9.0</td><td>Images and quality measures</td><td>MIT-CMU, BSD-2-Clause, Apache-2.0</td><td>Yes</td></tr>
-      <tr><td>jaxtyping, Ninja, Rich</td><td>0.3.11, 1.13.2, 15.0.0</td><td>Typing, extension build, terminal output</td><td>MIT, Apache-2.0, MIT</td><td>Yes</td></tr>
-      <tr><td>Python, Node.js</td><td>3.12, 22</td><td>Pipeline runtimes</td><td>PSF, MIT</td><td>Yes</td></tr>
-      <tr><td>Spark, three.js, Vite</td><td>2.4.0, 0.186.1, 8.3.5</td><td>SPZ, rendering, site build</td><td>MIT</td><td>Yes</td></tr>
-      <tr><td>Vercel preview</td><td>Hobby</td><td>Static hosting</td><td>Vercel terms of service</td><td class="pending">No. Final hosting pending.</td></tr>
-    </tbody>
-  </table>
-  <p class="small">The full dependency inventory and licence notices are in <code>docs/licences.md</code>. LPIPS uses a pre-trained feature network for evaluation only. It does not participate in scene reconstruction or the web app.</p>
-</section>
-
-<section aria-labelledby="contribution">
-  <h2 id="contribution">Team contribution</h2>
-  <table>
-    <thead><tr><th>Stage</th><th>Tool used as supplied</th><th>Written or adapted by the team</th></tr></thead>
-    <tbody>
-      <tr><td>Capture and frame selection</td><td>FFmpeg video decoding and OpenCV image operations.</td><td>Capture procedure, file log and sharp-frame selection in <code>pipeline/frames.py</code>.</td></tr>
-      <tr><td>Camera reconstruction</td><td>COLMAP feature extraction, matching and pose estimation.</td><td>Floor-aware pairing, matching rules and metric alignment in <code>pipeline/sfm.py</code>, <code>pipeline/folders.py</code> and <code>pipeline/align.py</code>.</td></tr>
-      <tr><td>Gaussian splats</td><td>gsplat rasterisation and Gaussian optimisation, PyTorch training operations.</td><td>Training and colour correction adapted from gsplat examples in <code>pipeline/train.py</code> and <code>pipeline/bilagrid.py</code>. Split, shared frame and model assembly in <code>pipeline/storeys.py</code>.</td></tr>
-      <tr><td>Navigation and export</td><td>NumPy and SciPy numerical operations, Spark SPZ encoding.</td><td>Height-grid extraction and checks, scene packaging and filtering in <code>pipeline/nav.py</code>, <code>pipeline/walkcheck.mjs</code> and <code>pipeline/export.py</code>.</td></tr>
-      <tr><td>Walkthrough and directions</td><td>three.js and Spark rendering, Vite build.</td><td>Movement and collision, minimap, editable places, search, layered A* routes and scene loading in <code>viewer/src/</code>.</td></tr>
-    </tbody>
-  </table>
-  <p class="pending">Add the consistency statement after the final public repo commit, narrated video and hosted build are verified together.</p>
-</section>
 </main>
 </body>
 </html>
