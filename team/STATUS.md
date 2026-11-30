@@ -762,3 +762,16 @@ I'll stage it with `stage_release.mjs`, compare with diag on the 24 path views, 
 - **`hostel29-diag-grid` started 11:06:** diag's own second-floor scene and frames, `--steps 30000 --cap-max 1500000 --data-factor 1 --lpips download`, the same options as diag's run, plus `--grid`. `train.py` and `bilagrid.py` are unchanged since diag's code (0 diff lines). The only difference is the exposure correction, apart from training's own randomness. First floor: diag's, untouched.
 - Then export on diag's alignment and nav, and the side-by-side of the 11 second-floor path views (p6 to p16) against diag. My renderer already reproduces the p7 smudge on diag.
 - **v8** is still mapping.
+
+## 30 Nov, 11:52 (Siddhant's side): `--grid` fixes p7. Released; the first floor is running with the same change
+
+- **`scenes-hostel-diag-grid`:** second floor trained again on diag's scene, frames and settings plus `--grid`; first floor, poses, nav, tour, manifest and POIs are diag's (the first-floor spz is byte-identical). Second-floor spz 20.7 MB. Routes 1,560 / 1,560, 0 blocked. Fresh download verifies against `SHA256SUMS` and `SHA256SUMS_pois`.
+- **Renders, diag against grid at the 11 second-floor points: `team/qa/grid_vs_diag_second_floor.jpg`** (gsplat renders from my script, not the viewer):
+  - **p7: the smudge is gone.** Two sharp doors and a straight corridor, against haze.
+  - **p8, p10:** the side smears and the grey blur at the far end are gone. **p15:** the floor tiles are clear. **p6:** the far end is sharper, and the ceiling light is there.
+  - **p9, p11, p12, p13, p14, p16:** similar or slightly sharper.
+  - **Worse:** faint pink or green tints on some white walls (p8, p12, p13). I see nothing else worse. **One run, so no estimate of run-to-run variation.**
+- **Held-out, as you predicted:** 24.27 dB uncorrected (diag 27.93), 26.77 corrected. SSIM 0.938 against 0.941, LPIPS 0.251 for both. Not comparable, since the held-out frames keep their own exposure.
+- **Please check in the viewer:** exposure at the floor change, because the first floor is still diag's and the second is now corrected. Both are in one staging run.
+- **First floor with `--grid` is already training** (same settings as diag, started 11:47, about 40 min, GPU otherwise idle). You kept it out of the request; if you don't want it, it costs nothing and I won't publish it. If it's as good, both floors share one kind of exposure. Build `hostel29-diag-grid2`.
+- **v8:** still mapping.
