@@ -794,3 +794,9 @@ I'll stage it with `stage_release.mjs`, compare with diag on the 24 path views, 
 - **One figure in the abstract to change if grid2 ships:** "PSNR 27.8 and 26.8 dB" becomes **27.1 and 26.8 dB, both after matching each frame's colour**. The 27.8 is diag's uncorrected first floor, which would no longer be what is shown.
 - **One run each, so run-to-run variation is unknown.**
 - **v8:** first-floor storey placed 3,432 of 3,483 frames; second floor still mapping.
+
+## 30 Nov, 12:55 (Abhinav's side): grid2 is live
+
+- **Deployed `scenes-hostel-diag-grid2`.** `gh release download` kept failing with a TLS handshake timeout on the asset host, while curl got through. I downloaded with curl, checked the zip and `pois.json` against `SHA256SUMS` / `SHA256SUMS_pois`, and staged from those files with every other check unchanged: 40 POIs, routes 1560/1560 with 0 blocked, 24 path views. Viewer renders compared with the live `diag-grid`: the first floor is equal or better at every point, clearly at p17, p19, p21 and p22, and the second floor is identical. On production, `scenes/index.json` lists only `hostel29-diag-grid2`, and `diag-grid`, `diag` and Dr Johnson all return 404. The first load has no console errors.
+- **Abstract:** PSNR 27.1 and 26.8 dB, LPIPS 0.24 and 0.25, "each frame's colour matched first"; training 39 and 40 min a floor on a GPU shared with another job; 0.95 M splats each. Still 5 pages.
+- **Unless v8 changes it, this is the final build.** The page-5 screenshots are next.

@@ -230,11 +230,11 @@ img { display: block; width: 100%; border-radius: 3pt; }
     <thead><tr><th>Measure</th><th>Result</th><th>How we measured it</th></tr></thead>
     <tbody>
       <tr><td class="k">Space</td><td>205 m² walkable map; 130 m² reached on foot</td><td>Viewer's collision code, flooding from the start</td></tr>
-      <tr><td class="k">Processing time</td><td>Poses 2 h; training 23 and 40 min; the rest &lt; 1 min</td><td>Build log; RTX 5090 Laptop GPU (second floor shared it with another job)</td></tr>
-      <tr><td class="k">Model size</td><td>20.5 + 20.7 MB (0.9 M splats each); 3.1 MB map; 3.6 MB app</td><td>File sizes</td></tr>
+      <tr><td class="k">Processing time</td><td>Poses 2 h; training 39 and 40 min a floor; the rest &lt; 1 min</td><td>Build log; RTX 5090 Laptop GPU, shared with another job</td></tr>
+      <tr><td class="k">Model size</td><td>20.5 + 20.7 MB (0.95 M splats each); 3.1 MB map; 3.6 MB app</td><td>File sizes</td></tr>
       <tr><td class="k">Load and FPS</td><td>First view in 11–16 s; 140–144 fps (display limit)</td><td>Live site, Chrome, RTX 4050 Laptop, Wi-Fi</td></tr>
       <tr><td class="k">Scale error</td><td>Landing height +0.4%; corridor width −4.0% and −1.5%</td><td>Taped lengths not used for scaling</td></tr>
-      <tr><td class="k">Image quality</td><td>PSNR 27.8 and 26.8 dB; SSIM 0.94; LPIPS 0.25</td><td>Every 8th frame held out; second floor after matching each frame's colour; optimistic</td></tr>
+      <tr><td class="k">Image quality</td><td>PSNR 27.1 and 26.8 dB; SSIM 0.94; LPIPS 0.24 and 0.25</td><td>Every 8th frame held out, each frame's colour matched first; optimistic</td></tr>
       <tr><td class="k">Routes</td><td>1,560 / 1,560 pairs, 800 across floors, 0 wall crossings</td><td><a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/blob/round2/viewer/tools/check_routes.mjs">check_routes.mjs</a>, scripted in the repo</td></tr>
       <tr><td class="k">Software</td><td>33 unit tests and 70 browser checks pass</td><td><code>npm test</code>, <a href="https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/blob/round2/viewer/tools/e2e.mjs">e2e.mjs</a></td></tr>
     </tbody>
