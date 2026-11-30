@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pycolmap
 
-from common import colmap, log, read_json, remove, run, vocab_tree, write_json
+from common import colmap, log, read_json, remove, run, stop_running, vocab_tree, write_json
 
 IMAGE_EXT = {".jpg", ".jpeg", ".png"}
 # Pairs of frames far apart in the walk need this many verified matches: joins through a few weak
@@ -194,7 +194,9 @@ def storey_mapping(c, db, args, names, w, logf, sparse):
     every --map-every'th frame, all storeys at once; the other frames of the storey are placed against
     that model; model_merger joins the storeys on the shared stairs frames, and one bundle adjustment
     settles everything."""
-    from concurrent.futures import ThreadPoolExecutor
+    import shutil
+    import sqlite3
+    from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
     from folders import parse
     frames = read_json(args.frames_json)["frames"]
     folder = {f["name"]: f.get("folder") for f in frames}
@@ -218,6 +220,7 @@ def storey_mapping(c, db, args, names, w, logf, sparse):
             remove(d)
             d.mkdir()
         klog = w / f"colmap_storey{k}.log"
+        db = w / f"database_storey{k}.db"
         log(f"Storey {k}: incremental mapping of {len(mine[::every])} of its {len(mine)} frames")
         run([c, "mapper", "--database_path", db, "--image_path", args.images, "--output_path", first,
              "--Mapper.image_list_path", sub, *fast], klog)
@@ -227,10 +230,21 @@ def storey_mapping(c, db, args, names, w, logf, sparse):
              "--Mapper.image_list_path", full, "--Mapper.min_num_matches", MIN_NEIGHBOUR_MATCHES], klog)
         n = pycolmap.Reconstruction(out).num_reg_images()
         log(f"Storey {k}: placed {n} of {len(mine)} frames")
+        remove(db)
         return out
 
+    # One database per storey: mappers opening the same file at the same moment fail with "database is locked".
+    link = sqlite3.connect(db)
+    link.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    link.close()
+    for k in floors:
+        shutil.copyfile(db, w / f"database_storey{k}.db")
     with ThreadPoolExecutor(len(floors)) as pool:
-        models = list(pool.map(one, floors))
+        jobs = [pool.submit(one, k) for k in floors]
+        done, _ = wait(jobs, return_when=FIRST_EXCEPTION)
+        if any(j.exception() for j in done):
+            stop_running()   # the other storeys' work is of no use
+        models = [j.result() for j in jobs]
     merged = models[0]
     for i, other in enumerate(models[1:], 2):
         out = w / f"sparse_merged{i}"

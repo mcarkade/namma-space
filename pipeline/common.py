@@ -97,19 +97,31 @@ def log(msg):
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
+RUNNING = set()   # commands started by run() that have not finished
+
+
+def stop_running():
+    """Stop commands still running in other threads."""
+    for p in list(RUNNING):
+        p.terminate()
+
+
 def run(cmd, logfile=None):
     """Run a command, mirror its output to a log file, and stop the pipeline if it fails."""
     cmd = [str(c) for c in cmd]
     log(" ".join(Path(cmd[0]).name if i == 0 else c for i, c in enumerate(cmd)))
     with open(logfile, "a", encoding="utf-8") if logfile else open(os.devnull, "w") as f:
         p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+        RUNNING.add(p)
         tail = []
         for line in p.stdout:
             f.write(line)
             if line.startswith("[") and line[1:3].isdigit():   # progress lines from our own stages
                 print("    " + line.rstrip(), flush=True)
             tail = (tail + [line.rstrip()])[-30:]
-        if p.wait() != 0:
+        code = p.wait()
+        RUNNING.discard(p)
+        if code != 0:
             print("\n".join(tail))
             log(f"Command failed with exit code {p.returncode}: {Path(cmd[0]).name} {cmd[1] if len(cmd) > 1 else ''}")
             sys.exit(p.returncode if p.returncode > 0 else 1)   # the caller sees the stage's own code
