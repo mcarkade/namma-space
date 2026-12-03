@@ -27,6 +27,16 @@ Ask through the portal Doubt section: GPU model and run time limit; whether our 
 
 About 25 public projects had real evidence. All the strong ones captured one floor; ours is the only one found with two floors joined by real stairs. Our pitch should lead with that difficulty: two floors, stairs, a busy hostel, no LiDAR, real tape scale.
 
+Abhinav walked the live viewers on 3 Dec. Verdict: ours is ahead of every one on image quality and on scope.
+- Claudus: strong README numbers, but the walk-through looks worse than ours.
+- Atharv: movement does not work and image quality is far worse, despite the best feature list.
+- Doorway: clean model that does not break down anywhere (it is a Scaniverse mesh, not splats). Navigation is a different, original take. The closest real threat on look, but a commercial app built the model.
+- Kaish: breaks down off the filmed path like ours, but worse overall.
+- rpk, TM-12354C3F6F2, teamCookie: behind ours.
+- Topoloka: broken, shows scattered points only.
+
+Rule for Round 3: take only what fixes a weakness a judge will actually hit. Do not copy feature lists. A short list that works beats a long list where movement breaks (Atharv).
+
 Capture and SOP:
 - Film each floor in one uninterrupted take on a gimbal, off-peak (Claudus: one 5 min 50 s take). Our two corridor-turn failures came from pausing.
 - At every turn, slow down and look back over the last few metres so the mapper can close the turn.
@@ -36,12 +46,11 @@ Capture and SOP:
 Evidence:
 - Report image quality (PSNR) on every 8th frame held out of training, as Claudus did (29.15 dB). Keep the all-pairs route check (ours: 1,560 routes).
 
-Viewer, cheapest first:
-- "Guide me" auto-walk along the route, with turn-by-turn text and floor arrows.
-- Typo-tolerant search with aliases and "nearest ..." queries.
-- Routes that keep a body width clear of walls; an optional step-free route.
-- Fix the short-tap keyboard issue above.
-- Optional: multi-stop routes, overhead route preview, touch controls, WebXR arrows for the AR bonus once the core loop is proven.
+Viewer, keep it lean:
+- Fix the short-tap keyboard issue above. Movement must never fail in a demo.
+- Make the cross-floor route impossible to miss: a judge who never climbs the stairs never sees our main advantage. One "Guide me" auto-walk along the route would do this.
+- Typo-tolerant search, only if it is a small change.
+- Not planned unless the core loop is proven early: multi-stop routes, overhead preview, touch controls, WebXR arrows for the AR bonus.
 
 ## Round 3 order of work
 
