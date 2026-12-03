@@ -14,6 +14,43 @@ For Round 3, reproduce with short taps and physical key holds in T3 Preview and 
 2. Prepare the proposed organizer handoff as a clean Linux GPU ZIP with one Bash entry point. Verify setup, stage timings, logs, resume, and rebuilding without the hostel's saved matches or developer paths. The organizers ruled out SSH and have yet to specify the final packaging and GPU limits.
 3. Rehearse checking coverage and the stairs before leaving the venue, then tagging the supplied POIs, publishing the viewer, and walking real cross-floor routes in a clean browser. Time the complete loop through the live demo.
 
-The public Round 2 branch at `a96c9e2` is the judge-facing snapshot referenced by the abstract. The separate keyboard maintenance snapshot is `f41d7f3`. Keep new Round 3 work in the private development repo while awaiting the finalist instructions. The competition lists on-site capture and processing on 16 December and the live demo and Q&A on 17 December. AR is optional bonus credit.
+## What Round 3 is (known on 3 Dec)
+
+- 16 Dec: capture a new IIT Bombay venue, reconstruct it, tag POIs and deploy. Expect multiple floors and people; capturing off-peak is allowed. Organizers give rough dimensions and a rough floor plan, and the POI names on site. Human POI labelling is allowed.
+- Compute: no SSH. Finalists hand over one ZIP with a Bash script that unzips and runs the pipeline end to end on the organizers' GPUs. GPU type, time limit, laptop use, venue internet and Day 1 hours are still unconfirmed.
+- 17 Dec: 10-minute live pitch and demo, 5-minute technical Q&A. WebXR AR navigation is bonus credit and is tied to the Juspay job mention.
+- Judging so far ranked reconstruction quality first, then SOP and pipeline soundness, viewer performance, and documentation. Organizers asked for large spaces with multiple floors and rooms, and give more weight to good results without LiDAR.
+
+Ask through the portal Doubt section: GPU model and run time limit; whether our own laptop GPU may run or back up the pipeline; whether we can watch logs and rerun a failed stage; venue internet; Day 1 hours; whether AI coding assistants may be used on site; whether the Round 3 code must also be public.
+
+## Learnings from other teams' Round 2 builds (survey of 3 Dec)
+
+About 25 public projects had real evidence. All the strong ones captured one floor; ours is the only one found with two floors joined by real stairs. Our pitch should lead with that difficulty: two floors, stairs, a busy hostel, no LiDAR, real tape scale.
+
+Capture and SOP:
+- Film each floor in one uninterrupted take on a gimbal, off-peak (Claudus: one 5 min 50 s take). Our two corridor-turn failures came from pausing.
+- At every turn, slow down and look back over the last few metres so the mapper can close the turn.
+- Record phone motion poses as a mapping prior if an allowed app gives them (Atharv used ARCore poses). This targets the corridor-turn failures directly.
+- Take more tape readings: corridor lengths, room sizes, door widths, ceiling height and every stair flight. Report model error in centimetres per reading.
+
+Evidence:
+- Report image quality (PSNR) on every 8th frame held out of training, as Claudus did (29.15 dB). Keep the all-pairs route check (ours: 1,560 routes).
+
+Viewer, cheapest first:
+- "Guide me" auto-walk along the route, with turn-by-turn text and floor arrows.
+- Typo-tolerant search with aliases and "nearest ..." queries.
+- Routes that keep a body width clear of walls; an optional step-free route.
+- Fix the short-tap keyboard issue above.
+- Optional: multi-stop routes, overhead route preview, touch controls, WebXR arrows for the AR bonus once the core loop is proven.
+
+## Round 3 order of work
+
+1. Ask the organizer questions above.
+2. Build the clean Linux ZIP and Bash entry point; run it from an empty cache.
+3. Rehearse a full day on an unfamiliar two-floor building with the new SOP, with timings.
+4. Add the cheap viewer items, then AR only if time remains.
+5. Write the 10-minute pitch and rehearse Q&A, including why splats smear off the filmed path.
+
+The public Round 2 branch at `a96c9e2` is the judge-facing snapshot referenced by the abstract. The keyboard maintenance snapshot `f41d7f3` was removed from the public repo and is kept only in the local snapshot folder. Keep new Round 3 work in the private development repo while awaiting the finalist instructions. The competition lists on-site capture and processing on 16 December and the live demo and Q&A on 17 December. AR is optional bonus credit.
 
 Sources: [public competition page](https://techfest.org/competitions/nammaspace), [organizer Q&A](reference/rules_and_organizer_answers.md), [submission rules and GPU note](reference/round2_submission_guidelines.md), [reconstruction results](STATUS.md).
