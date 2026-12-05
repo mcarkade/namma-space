@@ -1,5 +1,9 @@
 # Namma Space Round 3 readiness
 
+## For Siddhant: action needed
+
+- **Push the original hostel tape survey, `measurements.json`.** It was never committed; it is only on your machine. Put it at `setup/sharanga/hostel_measurements.json`, replacing the stand-in there. The stand-in was rebuilt from STATUS.md (15 cm risers × 20 steps = 3.00 m floor to floor) and has no corridor or room lengths, so the Sharanga mapping test can only check floor-to-floor scale until the real file is in.
+
 ## Desktop keyboard follow-up
 
 On 1 December, T3 Preview opened the live hostel scene and pressed W, A, S and D while the viewer was playing and the canvas had focus. The page received trusted keydown and keyup events about 3–7 ms apart. W left the position unchanged. A, S and D each moved it by roughly 6–7 mm. M opened the map. W, A and S were tested while the mouse was captured.
@@ -19,7 +23,7 @@ For Round 3, reproduce with short taps and physical key holds in T3 Preview and 
 Finalist list published 5 Dec: TM-2B1D2B59B4C is one of 24 teams. The announcement gives the Grand Finale as 16–18 December at IIT Bombay; schedule, accommodation and guidelines will come by email.
 
 - 16 Dec: capture a new IIT Bombay venue, reconstruct it, tag POIs and deploy. Expect multiple floors and people; capturing off-peak is allowed. Organizers give rough dimensions and a rough floor plan, and the POI names on site. Human POI labelling is allowed.
-- Compute: no SSH. Finalists hand over one ZIP with a Bash script that unzips and runs the pipeline end to end on the organizers' GPUs. GPU type, time limit, laptop use, venue internet and Day 1 hours are still unconfirmed.
+- Compute: no SSH. Finalists hand over one ZIP with a Bash script that unzips and runs the pipeline end to end on the organizers' GPUs. GPU type, time limit, laptop use, venue internet and Day 1 hours are still unconfirmed. The machine may be an IIT Bombay HPC cluster or something else, so the hand-over must run on any Linux GPU box: a container recipe (Apptainer for HPC without root, Docker otherwise) plus one Bash entry point, with no paths or caches from our machines.
 - 17 Dec: 10-minute live pitch and demo, 5-minute technical Q&A. WebXR AR navigation is bonus credit and is tied to the Juspay job mention.
 - Judging so far ranked reconstruction quality first, then SOP and pipeline soundness, viewer performance, and documentation. Organizers asked for large spaces with multiple floors and rooms, and give more weight to good results without LiDAR.
 
