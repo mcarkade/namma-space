@@ -75,6 +75,9 @@ Viewer, keep it lean:
 - Filming and the AR demo move to Abhinav's OnePlus 15R (Android). Siddhant's iPhone 13 is older. Android Chrome supports WebXR immersive AR through ARCore; iPhone Safari does not. Phone motion tracking (ARCore poses) gets tested in the new SOP together with the gimbal.
 - New SOP, then a recapture, then retraining on Sharanga (BITS HPC) as often as needed. Sharanga work stays in `/scratch/abhisheks/abhinavpullelascratch/namma` and is cleaned up after each test.
 - Viewer changes wait until the finalist survey (`reference/finalists_survey_5dec.md`) is analysed. No clutter, no overengineering; test phone UX on the Android emulator and the real phone.
+- Recapture: Abhinav and Siddhant film the hostel thoroughly and hand the footage over: gimbal, ARCore poses, every corridor out and back, several passes and camera angles. Claude experiments with it on Sharanga and asks for specific parts to be refilmed if needed.
+- The final SOP is written after the Round 3 instructions arrive: detailed and robust, no filler.
+- AR, viewer UX and new features are planned after the mapping test results.
 - First test: is our camera-pose mapping repeatable? Same hostel footage, fresh runs on Sharanga, fold check on each. Scripts: `setup/namma.def` (Apptainer image, COLMAP 4.2.1 with CUDA) and `setup/sharanga/`.
 
 ## Finalists (survey of 5 Dec, IDs checked against each repo)
