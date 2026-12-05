@@ -150,6 +150,7 @@ People in the captures (organizers: "The venue may have people present. If your 
 3. Training: the same masks, undistorted to the training cameras, are ignored by the loss (`train.py` already supported masks; `storeys.py` now links them per floor).
 4. Leftovers the detector misses (shadows, reflections, carried bags): a robust loss that ignores pixels the model persistently fails to explain (SpotLessSplats-style), only if the people test shows them.
 Navigation is unaffected (the walkable map comes from where the camera walked), and phone AR tracking tolerates passers-by.
+Check on the people-free hostel frames (Sharanga job 483920, every 20th frame): unit checks pass; 9 of 296 frames got a false detection (clothes hanging in a doorway, something under the table-tennis table), at most 2.6% of a frame; 1.0 s per frame on 32 CPU cores (about 5.5 h for 20,000 frames on CPU; a GPU is far faster). The score threshold (0.5) is tuned on the people test.
 Test needed: one corridor and the common room filmed twice with the SOP, once empty and once with 2 to 3 people walking both ways, one standing still about 10 s and one sitting. Compare empty, people without masks, and people with masks.
 
 Round 3 changes: nothing seen so far ties Round 3 to the Round 2 code. The venue is new, the pipeline runs from our ZIP, and the rules on open-source, local reconstruction and original work still apply. Change what the evidence supports; keep the story continuous for the pitch.
