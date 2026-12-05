@@ -23,7 +23,7 @@ Finalist list published 5 Dec: TM-2B1D2B59B4C is one of 24 teams. The announceme
 - 17 Dec: 10-minute live pitch and demo, 5-minute technical Q&A. WebXR AR navigation is bonus credit and is tied to the Juspay job mention.
 - Judging so far ranked reconstruction quality first, then SOP and pipeline soundness, viewer performance, and documentation. Organizers asked for large spaces with multiple floors and rooms, and give more weight to good results without LiDAR.
 
-Ask through the portal Doubt section: GPU model and run time limit; whether our own laptop GPU may run or back up the pipeline; whether we can watch logs and rerun a failed stage; venue internet; Day 1 hours; whether the Round 3 code must also be public.
+We send no questions to the organizers. Plan for the unknowns and adapt when their instructions arrive.
 
 ## Learnings from other teams' Round 2 builds (survey of 3 Dec)
 
@@ -61,7 +61,7 @@ Viewer, keep it lean:
 - Walking data: fix ghost obstacles, floor dips and collision edges. Allow alternative paths where a space has them.
 - SOP: make it standard and robust enough to work first time at an unknown venue, and choose the variant that fits the floor plan they give.
 - Test recording phone motion poses (iPhone ARKit) during capture as a mapping prior.
-- AI coding assistants on site: Abhinav says yes. The other organizer questions are still open.
+- AI coding assistants on site: Abhinav says yes.
 - Time: there is time until 16 Dec, so these are planned work, not leftovers.
 - Q&A: no fumbles on technical questions. Prepare a written question bank with short, checked answers.
 
@@ -100,11 +100,10 @@ What to take, and nothing more:
 
 ## Round 3 order of work
 
-1. Ask the open organizer questions.
-2. Before the finalist instructions: one rehearsal capture with the new SOP (single take per floor, gimbal, look back at turns, phone poses, more tape readings).
-3. When the instructions arrive: implement and test everything, rerun and retrain from an empty cache, and finish the clean Linux ZIP and Bash entry point. Everything must work from outside before we travel.
-4. Viewer: keyboard fix, Guide me across floors, walking-data fixes, phone UX, then WebXR AR.
-5. Write the 10-minute pitch, opening with the two-floor difficulty, and rehearse the Q&A bank, including why splats smear off the filmed path.
+1. Before the finalist instructions: one rehearsal capture with the new SOP (single take per floor, gimbal, look back at turns, phone poses, more tape readings).
+2. When the instructions arrive: implement and test everything, rerun and retrain from an empty cache, and finish the clean Linux ZIP and Bash entry point. Everything must work from outside before we travel.
+3. Viewer: keyboard fix, Guide me across floors, walking-data fixes, phone UX, then WebXR AR.
+4. Write the 10-minute pitch, opening with the two-floor difficulty, and rehearse the Q&A bank, including why splats smear off the filmed path.
 
 The public Round 2 branch at `a96c9e2` is the judge-facing snapshot referenced by the abstract. The keyboard maintenance snapshot `f41d7f3` was removed from the public repo and is kept only in the local snapshot folder. Keep new Round 3 work in the private development repo while awaiting the finalist instructions. The competition lists on-site capture and processing on 16 December and the live demo and Q&A on 17 December. AR is optional bonus credit.
 
