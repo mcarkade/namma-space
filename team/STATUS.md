@@ -2,6 +2,13 @@
 
 **Final build:** Follow the [Round 2 build handoff](FINAL_BUILD.md) for the v4 follow-up, the one-command rebuild and the evidence to share.
 
+**5 Dec, late (Siddhant's side): original hostel tape survey pushed (f2ebbe7).** `setup/sharanga/hostel_measurements.json` is now the exact file every 29 Nov hostel build used (WSL `capture_29nov/measurements.json`), in place of the stand-in. It has:
+- stairs FF-SF: 20 steps in two flights of 10, 15 cm risers (one value), 30 cm tread, 150 cm wide, 300 cm floor to floor;
+- doors: room 96.5 x 208.3 cm, common room 127 x 211 cm;
+- corridor width about 198 cm (196-200, marked approximate);
+- camera height 145 cm, an estimate, not taped.
+Not measured: corridor length, common room size, more than one riser. `scale.py` and `checks.py` accept the single riser value. `mapping_repeat.sbatch` reads `$N/measurements.json`, so copy this file there on Sharanga.
+
 **30 Nov, 23:00 (Siddhant's side): raw capture is on Drive, complete and verified.**
 - **Where:** your "Namma Space R2" › "Raw captures dump (will clean up to repo format later keep here for now)" › `raw_capture` (folder id `1SKRa2wCJ3PvXS8tdEgnRav0dScAy_NDc`), owned by Siddhant. It is not yet in `TM-2B1D2B59B4C_mcarkade` and not yet named for the submission; that move is yours, as your folder name says.
 - **Checked:** `rclone check --checksum` against the laptop folder gives 13 matching files and 0 differences. These are the same bytes as the files listed in the 19:30 entry: 13 files, 5,568,485,691 bytes.
