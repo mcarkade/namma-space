@@ -14,6 +14,7 @@ in the model for alignment.
 """
 import argparse
 import math
+import os
 import time
 from pathlib import Path
 
@@ -30,6 +31,10 @@ MIN_MATCHES = 50
 MIN_NEIGHBOUR_MATCHES = 15
 DARK_MEAN = 70   # mean lightness (0-255) under which a frame's features come from an equalised copy
 PAIR = 2147483647   # COLMAP pair_id = image_id1 * PAIR + image_id2
+# NAMMA_COLMAP_CPU=1 runs SIFT extraction and matching on the CPU, for machines without a free GPU.
+CPU = os.environ.get("NAMMA_COLMAP_CPU") == "1"
+EXTRACT_CPU = ["--FeatureExtraction.use_gpu", 0] if CPU else []
+MATCH_CPU = ["--FeatureMatching.use_gpu", 0] if CPU else []
 
 
 def drop_weak_far_pairs(db_path, names, window):
@@ -175,7 +180,7 @@ def match(c, db, args, names, w, logf):
     log(f"Features for {len(names)} images ({dark} dark frames contrast-equalised for matching only)")
     run([c, "feature_extractor", "--database_path", db, "--image_path", feats,
          "--ImageReader.single_camera", 1, "--ImageReader.camera_model", "OPENCV",
-         "--FeatureExtraction.type", "SIFT", "--SiftExtraction.max_num_features", args.max_features], logf)
+         "--FeatureExtraction.type", "SIFT", "--SiftExtraction.max_num_features", args.max_features] + EXTRACT_CPU, logf)
 
     sequential(c, db, args, names, w, logf)
     from folders import STAIR_WINDOW, keeper
@@ -188,7 +193,7 @@ def match(c, db, args, names, w, logf):
 
 def sequential(c, db, args, names, w, logf):
     tree = vocab_tree()
-    seq = [c, "sequential_matcher", "--database_path", db, "--SequentialMatching.overlap", args.overlap]
+    seq = [c, "sequential_matcher", "--database_path", db, "--SequentialMatching.overlap", args.overlap] + MATCH_CPU
     if tree:
         log("Sequential matching with loop closure by image retrieval")
         run(seq + ["--SequentialMatching.loop_detection", 1, "--SequentialMatching.loop_detection_period", 5,
@@ -200,7 +205,7 @@ def sequential(c, db, args, names, w, logf):
         if npairs:
             log(f"Loop-closure matching: {nk} keyframes, {npairs} pairs")
             run([c, "matches_importer", "--database_path", db, "--match_list_path", w / "loop_pairs.txt",
-                 "--match_type", "pairs"], logf)
+                 "--match_type", "pairs"] + MATCH_CPU, logf)
 
 
 def storey_mapping(c, db, args, names, w, logf, sparse):
