@@ -144,6 +144,14 @@ Training is not urgent; Sharanga runs go slowly in the background. Siddhant's RT
 
 Before travelling: a reference PDF like the Round 2 abstract with every feature, the pipeline, results and the Q&A bank, for the review and the pitch.
 
+People in the captures (organizers: "The venue may have people present. If your algorithm struggles with people, you may scan during off-peak hours."). Our hostel captures had nobody in them, so the pipeline has never been tested with people. Layers, cheapest first:
+1. Capture: film off-peak; keep walking when someone crosses (stopping multiplies the frames with them in); ask anyone standing in a corridor to step aside or wait; the several passes per corridor give every surface people-free views.
+2. Mapping: `people.py` finds people in every frame (torchvision Mask R-CNN, COCO person, grown about 1% of the frame width) and `sfm.py --masks` keeps COLMAP's features off them. `run.py --people` runs both.
+3. Training: the same masks, undistorted to the training cameras, are ignored by the loss (`train.py` already supported masks; `storeys.py` now links them per floor).
+4. Leftovers the detector misses (shadows, reflections, carried bags): a robust loss that ignores pixels the model persistently fails to explain (SpotLessSplats-style), only if the people test shows them.
+Navigation is unaffected (the walkable map comes from where the camera walked), and phone AR tracking tolerates passers-by.
+Test needed: one corridor and the common room filmed twice with the SOP, once empty and once with 2 to 3 people walking both ways, one standing still about 10 s and one sitting. Compare empty, people without masks, and people with masks.
+
 Round 3 changes: nothing seen so far ties Round 3 to the Round 2 code. The venue is new, the pipeline runs from our ZIP, and the rules on open-source, local reconstruction and original work still apply. Change what the evidence supports; keep the story continuous for the pitch.
 
 ## Round 3 order of work

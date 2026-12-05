@@ -67,6 +67,11 @@ def split(run):
             dst = out / "images" / im.name
             if im.image_id in ids and src.exists() and not dst.exists():
                 os.symlink(src.resolve(), dst)
+            mask = scene / "masks" / f"{im.name}.png"   # person masks (people.py), if any
+            if im.image_id in ids and mask.exists():
+                (out / "masks").mkdir(exist_ok=True)
+                if not (out / "masks" / mask.name).exists():
+                    os.symlink(mask.resolve(), out / "masks" / mask.name)
             linked += dst.exists()
         drop = [pid for pid, p in rec.points3D.items()
                 if sum(el.image_id in ids for el in p.track.elements) < 2]

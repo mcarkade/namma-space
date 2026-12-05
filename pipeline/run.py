@@ -262,6 +262,8 @@ def main():
     ap.add_argument("--floor-to-floor", type=float, help="measured height between floors (m); --check compares the model with it")
     ap.add_argument("--measurements", type=Path, help="taped survey (measurements.json): floor-to-floor heights, floor "
                                                       "names and, for a single floor, the camera height")
+    ap.add_argument("--people", action="store_true", help="mask people out of feature matching and training "
+                    "(people.py; needs torch and torchvision). After changing it, rerun with --redo sfm")
     args = ap.parse_args()
     from folders import video_folder
     named = {Path(p): video_folder(Path(p).stem) for p, _ in video_inputs(args.videos)}
@@ -291,6 +293,12 @@ def main():
     sfm_cmd += (["--max-features", 4096] if args.check else
                 ["--train-every", max(1, round(args.fps / TRAIN_FPS)), "--train-max", args.train_max])
     sfm_cmd += ["--reuse-matches"] if args.reuse_matches else []
+    if args.people:
+        masks = w / "masks"
+        if not (masks / "people.json").exists() or forced(args, "sfm"):
+            log("=== people (person masks) ===")
+            run([PY, HERE / "people.py", "detect", "--images", images, "--out", masks], w / "pipeline.log")
+        sfm_cmd += ["--masks", masks]
     stage("sfm", args, w / "sfm" / "sfm_report.json", sfm_cmd)
     scene = w / "sfm" / "scene"
     # Until the survey sets the scale, poses need only be roughly metric.

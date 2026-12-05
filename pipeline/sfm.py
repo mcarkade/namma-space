@@ -118,6 +118,8 @@ def main():
                     help="map again from the features and matches in the existing database.db")
     ap.add_argument("--map-every", type=int, default=1,
                     help="map every Nth frame of a storey, then place the rest against that model (default 1, all frames)")
+    ap.add_argument("--masks", type=Path, help="person masks from people.py: no features there, and undistorted "
+                                                "copies in <work>/scene/masks for training")
     args = ap.parse_args()
 
     w = args.work
@@ -180,7 +182,8 @@ def match(c, db, args, names, w, logf):
     log(f"Features for {len(names)} images ({dark} dark frames contrast-equalised for matching only)")
     run([c, "feature_extractor", "--database_path", db, "--image_path", feats,
          "--ImageReader.single_camera", 1, "--ImageReader.camera_model", "OPENCV",
-         "--FeatureExtraction.type", "SIFT", "--SiftExtraction.max_num_features", args.max_features] + EXTRACT_CPU, logf)
+         "--FeatureExtraction.type", "SIFT", "--SiftExtraction.max_num_features", args.max_features] + EXTRACT_CPU
+        + (["--ImageReader.mask_path", args.masks] if args.masks else []), logf)
 
     sequential(c, db, args, names, w, logf)
     from folders import STAIR_WINDOW, keeper
@@ -304,6 +307,9 @@ def mapping(c, db, args, names, w, logf, t0):
     log(f"Undistorting {len(train)} frames (every {every}) to PINHOLE cameras for training")
     run([c, "image_undistorter", "--image_path", args.images, "--input_path", model,
          "--output_path", w / "scene", "--output_type", "COLMAP", "--image_list_path", w / "train_list.txt"], logf)
+    if args.masks:
+        from people import undistort_masks
+        undistort_masks(args.masks, model, w / "scene", log)
 
     missing = [n for n in names if n not in registered]
     report = {
