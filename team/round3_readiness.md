@@ -73,6 +73,31 @@ Viewer, keep it lean:
 - Viewer changes wait until the finalist survey (`reference/finalists_survey_5dec.md`) is analysed. No clutter, no overengineering; test phone UX on the Android emulator and the real phone.
 - First test: is our camera-pose mapping repeatable? Same hostel footage, fresh runs on Sharanga, fold check on each. Scripts: `setup/namma.def` (Apptainer image, COLMAP 4.2.1 with CUDA) and `setup/sharanga/`.
 
+## Finalists (survey of 5 Dec, IDs checked against each repo)
+
+Full survey with links and screenshots: [reference/finalists_survey_5dec.md](reference/finalists_survey_5dec.md). 9 of 24 finalists identified; 15 IDs have no public match. Atharv, Doorway, rpk, Topoloka and TM-12354C3F6F2 are not confirmed finalists (three of them carry IDs outside the list).
+
+Ranking by the judging order (reconstruction quality and scope first, then SOP and pipeline, viewer, docs), with rule risks:
+
+| # | Team | Space | Why |
+|---|---|---|---|
+| 1 | mcarkade (us) | Hostel, 2 floors joined by stairs, 205 m² | Only multi-floor entry. Own pipeline, no LiDAR, tape scale, 1,560/1,560 routes. Weak: no AR yet, smearing off the filmed path. |
+| 2 | Ply (TM-18D1E070E23) | 2 classrooms + corridor, 62 m² walkable | Strongest rival. Clean image, polished UI, Docker and CI, **working WebXR AR code** (two floor taps align phone and model). Risks: DJI action camera and a Leica laser scan for the office; proprietary licence. 16 fps in the survey preview. |
+| 3 | Splats (TM-3D7DA1DDE3B) | 13th-floor corridor, squash court, gallery | Large, clean-looking architecture. No search, no AR; 14 fps. |
+| 4 | Claudus (TM-60628EED289) | ~35 m² suite | Best guided route UX (Guide me, Jump there, turn card). Blurry up close, 79% of frames placed. |
+| 5 | StarDust (TM-AFF7A2B2207) | Two separate hostel rooms | Sharp but small; search and routes. |
+| 6 | Team Kaish (TM-F5DDFC6439C) | Apartment ~65 m², floor ~50 m² | Dense scenes, breaks down off path. Reconstruction by Postshot (proprietary): rule risk. |
+| 7 | 8BITS (TM-C3041549728) | Playroom | Live demo shows "Setup required", no route possible. |
+| 8 | teamCookie (TM-30FE4AE51AA) | Classroom + corridor, 163 m² | Polycam LiDAR mesh: rule risk; visible holes. |
+| 9 | Epic Stars (TM-829CFFAF53A) | 3-room suite | Mesh is documented as procedural CAD/BIM geometry: high rule risk. Heading-only AR arrow. |
+
+What to take, and nothing more:
+- **AR navigation (must).** Our own code; Ply's licence forbids copying. Android Chrome WebXR `immersive-ar` with `local-floor`, hit test and DOM overlay. Align by tapping the floor at two known places far apart (rotation and position from two points; scale checked, not assumed), with a third place as a check and a Realign button at any labelled place. Route from the existing route worker, drawn as chevrons on the real floor for the next few metres, replanned every ~0.4 m, distance and next turn on screen. Stairs: the phone's tracked height tells the floor; realign at the stair top. Test on the real hostel with the OnePlus 15R and measure drift at the far end of a corridor.
+- **Guided route** that walks the visitor along the route (Claudus). We already have Jump there.
+- **Phone asset**: a smaller scene file for phones (Ply ships an 18 MB mobile model).
+- **Hand-over**: pinned container, one entry script, stage reports, a small sample capture (Ply, StarDust, teamCookie all ship Docker files). Our Apptainer recipe is in `setup/namma.def`.
+- **Mapping guards**: drop badly placed frames and register them again; checkpoint the mapper (Claudus, Ply). Decide after the Sharanga repeatability test.
+
 ## Round 3 order of work
 
 1. Ask the open organizer questions.
