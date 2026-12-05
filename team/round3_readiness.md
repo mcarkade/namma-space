@@ -114,6 +114,38 @@ What to take, and nothing more:
 - **Hand-over**: pinned container, one entry script, stage reports, a small sample capture (Ply, StarDust, teamCookie all ship Docker files). Our Apptainer recipe is in `setup/namma.def`.
 - **Mapping guards**: drop badly placed frames and register them again; checkpoint the mapper (Claudus, Ply). Decide after the Sharanga repeatability test.
 
+## Walk-through verdicts on new finalists (Abhinav, 6 Dec)
+
+- Matrix: ours is better.
+- Tron: breaks down far less at the edges, very good image quality next to our Round 2 build, proper collision boundary; several unconnected places. Lesson: film right up to the walls, and add floor and ceiling passes.
+- Sunday Wasters: same as Tron.
+- NoGrass: AR does not work, viewer is basic, fine detail is good.
+
+## Plans (6 Dec, finalised after the Round 3 instructions)
+
+Capture SOP draft: [sop_round3_draft.md](sop_round3_draft.md). Several passes per corridor in both directions, wall, low and high passes, gimbal, ARCore poses recorded with the video.
+
+ARCore poses in the pipeline, in order of risk (each step only if the previous one is proven on the recapture):
+1. Checks: align the ARCore path to the mapped camera path and flag any frame that disagrees by more than about 0.5 m (a fold). Floor of each frame from its height. Metric scale cross-check against the tape.
+2. Matching: pairs of frames close in ARCore position become candidate loop pairs (COLMAP spatial matching), which targets the corridor-turn failures.
+3. Mapping: positions as pose priors in COLMAP's mapper, only if fresh runs still fold.
+ARCore drifts on long walks and can lose tracking in blank corridors, so the poses are a check and a hint, never the answer.
+
+AR navigation (Android Chrome WebXR, the OnePlus 15R):
+- Session: `immersive-ar` with `local-floor`, hit test and DOM overlay. Both the phone and our model work in metres with Y up, so alignment needs only a heading and a position.
+- Align: tap the floor at two numbered markers far apart (known in the model). Heading and position come from the two taps; the distance between them must match the model within about 3%. A third marker checks the fit. Realign at any marker.
+- Route: the existing route worker plans from the phone's position mapped into the model. Chevrons on the floor for the next ~6 m; distance and next turn in the overlay; replan every ~0.4 m walked or when more than 1 m off the route.
+- Stairs: the phone's tracked height tells the floor; realign at the stair-top marker.
+- Test on the hostel, both floors, and measure drift at the far end of each corridor. Develop with the Android emulator's virtual ARCore scene, then the real phone.
+
+Viewer features from the survey: we already have POI aliases in search, map-click waypoints, the minimap, the controls bar and distance on the place card. Add only: Guide me (auto-walk along the route, across floors), walking time next to distance, and the walking-data fixes.
+
+Training is not urgent; Sharanga runs go slowly in the background. Siddhant's RTX 5090 laptop remains available for training. On 16 Dec the pipeline settings may be adjusted to the venue after capture, before submitting.
+
+Before travelling: a reference PDF like the Round 2 abstract with every feature, the pipeline, results and the Q&A bank, for the review and the pitch.
+
+Round 3 changes: nothing seen so far ties Round 3 to the Round 2 code. The venue is new, the pipeline runs from our ZIP, and the rules on open-source, local reconstruction and original work still apply. Change what the evidence supports; keep the story continuous for the pitch.
+
 ## Round 3 order of work
 
 1. Before the finalist instructions: one rehearsal capture with the new SOP (single take per floor, gimbal, look back at turns, phone poses, more tape readings).
