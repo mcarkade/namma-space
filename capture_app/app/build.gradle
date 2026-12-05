@@ -1,0 +1,27 @@
+plugins {
+    id 'com.android.application' version '9.3.0'
+}
+
+def arcoreVersion = '1.57.0'
+
+android {
+    namespace 'org.nammaspace.capture'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'org.nammaspace.capture'
+        minSdk 29
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+        buildConfigField 'String', 'ARCORE_SDK_VERSION', '"' + arcoreVersion + '"'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+}
+
+dependencies {
+    implementation "com.google.ar:core:${arcoreVersion}"
+}

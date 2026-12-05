@@ -2,6 +2,10 @@
 
 **Final build:** Follow the [Round 2 build handoff](FINAL_BUILD.md) for the v4 follow-up, the one-command rebuild and the evidence to share.
 
+**6 Dec (Abhinav's side): `--train-max` no longer defaults to 2,000; person masks added.**
+- `run.py` and `sfm.py` default `--train-max` to 0 (no cap: every placed frame at the 3 fps training rate). Abhinav doesn't want a fixed count before we know the Round 3 venue. Your 30 Nov comparison stands (no evidence more frames help), so the count is now a test on the recapture: same steps, about 1,000 vs 2,000 vs all per floor. `train.py` now checks at the start that the floor's images fit in RAM and stops with a clear message if not. Pass `--train-max 2000` to reproduce the Round 2 setting.
+- `people.py` + `run.py --people`: person masks for COLMAP features and training. Details in `round3_readiness.md`.
+
 **5 Dec, late (Siddhant's side): original hostel tape survey pushed (f2ebbe7).** `setup/sharanga/hostel_measurements.json` is now the exact file every 29 Nov hostel build used (WSL `capture_29nov/measurements.json`), in place of the stand-in. It has:
 - stairs FF-SF: 20 steps in two flights of 10, 15 cm risers (one value), 30 cm tread, 150 cm wide, 300 cm floor to floor;
 - doors: room 96.5 x 208.3 cm, common room 127 x 211 cm;

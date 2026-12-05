@@ -155,6 +155,18 @@ Test needed: one corridor and the common room filmed twice with the SOP, once em
 
 Round 3 changes: nothing seen so far ties Round 3 to the Round 2 code. The venue is new, the pipeline runs from our ZIP, and the rules on open-source, local reconstruction and original work still apply. Change what the evidence supports; keep the story continuous for the pitch.
 
+## Testing before we travel (each with a pass mark)
+
+1. Mapping: several fresh runs of the SOP recapture all pass the fold check, and their camera paths agree within a few cm. (The CPU runs of 6 Dec test the old capture.)
+2. People: empty vs people vs people with masks on the same corridor and common room; no ghosts or holes worse than the empty run.
+3. Recorder app on the OnePlus: video size and fps, pose rows match video frames, ARCore path length vs tape at each corridor end.
+4. Training frames per floor: about 1,000 vs 2,000 vs all at the same steps; held-out PSNR and a side-by-side look. The winner becomes the setting.
+5. Clean hand-over: the Linux ZIP from an empty cache on a machine that has never run it, end to end, timed.
+6. Phone: viewer and AR on both floors and the stairs.
+7. Dress rehearsal in a campus building we have not filmed, with only a rough plan, timed to the on-site window. This is the closest practice for learning a new venue quickly.
+
+On site (16 Dec), after seeing the venue: frame rate and `--dense` for tight turns, the person-mask threshold, training frames and `--data-factor` for the machine, steps. Each is a run option, so nothing in the code changes on the day.
+
 ## Round 3 order of work
 
 1. Before the finalist instructions: one rehearsal capture with the new SOP (single take per floor, gimbal, look back at turns, phone poses, more tape readings).

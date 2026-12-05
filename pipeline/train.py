@@ -92,6 +92,28 @@ def masked_mean(values, mask):
     return torch.where(mask[..., None], values, 0).sum() / (mask.sum() * values.shape[-1]).clamp_min(1)
 
 
+def check_memory(root, reconstruction, factor, share=0.7):
+    """Every training image is held decoded in RAM. Stop before loading if they would take more than
+    `share` of the memory available now, instead of capping the frame count in advance."""
+    need = 0
+    for image in reconstruction.images.values():
+        if (root / "images" / image.name).exists():
+            camera = reconstruction.cameras[image.camera_id]
+            need += max(1, camera.width // factor) * max(1, camera.height // factor) * 4   # RGB + mask
+    try:
+        free = next(int(line.split()[1]) * 1024 for line in open("/proc/meminfo") if line.startswith("MemAvailable"))
+    except (OSError, StopIteration):
+        try:
+            import psutil
+            free = psutil.virtual_memory().available
+        except ImportError:
+            return
+    if need > share * free:
+        raise SystemExit(f"Training images need {need / 2**30:.1f} GB of RAM; {free / 2**30:.1f} GB is available. "
+                         f"Use a larger --data-factor, or thin the frames with run.py --train-max.")
+    log(f"Training images need {need / 2**30:.1f} GB of RAM of {free / 2**30:.1f} GB available")
+
+
 class Scene:
     """Read an undistorted model once; retain resized uint8 RGB on the CPU."""
 
@@ -100,6 +122,7 @@ class Scene:
         if not any((sparse / f"cameras.{ext}").is_file() for ext in ("bin", "txt")):
             sparse = sparse / "0"
         reconstruction = pycolmap.Reconstruction(str(sparse))
+        check_memory(root, reconstruction, factor)
         self.views, self.cameras = [], []
         signature = hashlib.sha256()
         for image in sorted(reconstruction.images.values(), key=lambda im: im.name):

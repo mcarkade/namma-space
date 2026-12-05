@@ -248,9 +248,10 @@ def main():
                     help="a stretch of one video sampled at a higher rate (see frames.py); repeatable")
     ap.add_argument("--steps", type=int, default=30000)
     ap.add_argument("--cap-max", type=int, default=1500000, help="Gaussian budget (1.5M for 24 GB, 400k for 6 GB)")
-    ap.add_argument("--train-max", type=int, default=2000,
-                    help="most frames kept for training across all floors (default 2000; about 6 MB of RAM each "
-                         "for the floor being trained). Above the cap, frames are thinned evenly")
+    ap.add_argument("--train-max", type=int, default=0,
+                    help="most frames kept for training across all floors (default 0: no cap, every frame at the "
+                         "training rate). Training holds the floor's frames in RAM (about 8 MB each at 1080p) and "
+                         "stops at the start if they do not fit; then thin them with this or use --data-factor")
     ap.add_argument("--data-factor", type=int, default=1, help="training image downscale")
     ap.add_argument("--patch-size", type=int, help="training crop size; 0 forces full images (default: crops only on <=8 GB GPUs)")
     ap.add_argument("--reuse-matches", action="store_true", help="when camera poses run again (--redo sfm), keep the saved "

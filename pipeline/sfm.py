@@ -9,7 +9,7 @@ Pairs the folder rule (folders.py) forbids are dropped, so identical floors only
 and weak pairs are kept only between nearby frames of the same clip (see MIN_MATCHES). Each storey is then
 mapped incrementally and the storeys are joined on the stairs (see storey_mapping). Frames are sampled
 densely so consecutive views overlap; training needs fewer, so only every --train-every frame of the
-largest model (at most --train-max) is undistorted to PINHOLE cameras in <work>/scene. All cameras stay
+largest model (at most --train-max, if set) is undistorted to PINHOLE cameras in <work>/scene. All cameras stay
 in the model for alignment.
 """
 import argparse
@@ -112,7 +112,7 @@ def main():
     ap.add_argument("--loop-every", type=int, default=15, help="keyframe spacing for loop closure without the index (default 15)")
     ap.add_argument("--max-features", type=int, default=8192)
     ap.add_argument("--train-every", type=int, default=1, help="undistort every Nth placed frame for training (default 1)")
-    ap.add_argument("--train-max", type=int, default=2000, help="most frames undistorted for training (default 2000)")
+    ap.add_argument("--train-max", type=int, default=0, help="most frames undistorted for training (default 0, no cap)")
     ap.add_argument("--frames-json", type=Path, required=True, help="frames.json; its frames carry floor/stairs folders")
     ap.add_argument("--reuse-matches", action="store_true",
                     help="map again from the features and matches in the existing database.db")
@@ -301,7 +301,7 @@ def mapping(c, db, args, names, w, logf, t0):
     registered = {im.name for im in rec.images.values() if im.has_pose}
     n_reg = len(registered)
 
-    every = max(args.train_every, math.ceil(n_reg / args.train_max))
+    every = max(args.train_every, math.ceil(n_reg / args.train_max) if args.train_max else 1)
     train = sorted(registered)[::every]
     (w / "train_list.txt").write_text("\n".join(train) + "\n", encoding="utf-8")
     log(f"Undistorting {len(train)} frames (every {every}) to PINHOLE cameras for training")

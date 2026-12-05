@@ -6,7 +6,7 @@ Goal: every walkable metre seen from both directions, every wall, floor edge and
 
 ## Kit
 
-- OnePlus 15R on the gimbal, at least 60 GB free, charged, plus a power bank.
+- OnePlus 15R on the gimbal (DJI Osmo Mobile 7, phone without its case), at least 60 GB free, charged, plus a power bank. Gimbal in Follow mode with slow follow speed; tilt set by hand for the low and high passes.
 - ARCore recorder app (see "Phone motion data" below): video and per-frame phone pose in one recording.
 - Tape measure (5 m) and a long tape or laser measure for corridors.
 - Masking tape and a marker pen for numbered floor markers.
