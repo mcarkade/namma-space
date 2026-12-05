@@ -1,0 +1,9 @@
+{
+  "_note": "Hostel 29 Nov capture, rebuilt for the Sharanga mapping test from the values in team/STATUS.md: risers 15 cm x 20 steps = 3.00 m floor to floor, tread 30 cm. The original file stayed on Siddhant's machine; its length readings are not needed for this test.",
+  "camera_height_cm": null,
+  "stairs": [
+    {"between": "FF-SF", "riser_cm": [15, 15, 15], "steps": 20, "tread_cm": 30}
+  ],
+  "lengths": [],
+  "floor_names": {"FF": "First floor", "SF": "Second floor"}
+}

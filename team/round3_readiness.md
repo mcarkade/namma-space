@@ -65,6 +65,14 @@ Viewer, keep it lean:
 - Time: there is time until 16 Dec, so these are planned work, not leftovers.
 - Q&A: no fumbles on technical questions. Prepare a written question bank with short, checked answers.
 
+## Decisions (5 Dec, after the finalist list)
+
+- AR navigation is a must, not a bonus to drop. The problem statement's end goal is "Google Maps walking directions, but indoors. Guided live through the camera view, with directions that update as you walk", with "live camera arrows on the real floor".
+- Filming and the AR demo move to Abhinav's OnePlus 15R (Android). Siddhant's iPhone 13 is older. Android Chrome supports WebXR immersive AR through ARCore; iPhone Safari does not. Phone motion tracking (ARCore poses) gets tested in the new SOP together with the gimbal.
+- New SOP, then a recapture, then retraining on Sharanga (BITS HPC) as often as needed. Sharanga work stays in `/scratch/abhisheks/abhinavpullelascratch/namma` and is cleaned up after each test.
+- Viewer changes wait until the finalist survey (`reference/finalists_survey_5dec.md`) is analysed. No clutter, no overengineering; test phone UX on the Android emulator and the real phone.
+- First test: is our camera-pose mapping repeatable? Same hostel footage, fresh runs on Sharanga, fold check on each. Scripts: `setup/namma.def` (Apptainer image, COLMAP 4.2.1 with CUDA) and `setup/sharanga/`.
+
 ## Round 3 order of work
 
 1. Ask the open organizer questions.
