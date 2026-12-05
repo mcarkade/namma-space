@@ -3,3 +3,5 @@
 *.spz binary
 *.bin binary
 *.ply binary
+*.sbatch text eol=lf
+*.def text eol=lf
