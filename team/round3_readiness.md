@@ -16,6 +16,8 @@ For Round 3, reproduce with short taps and physical key holds in T3 Preview and 
 
 ## What Round 3 is (known on 3 Dec)
 
+Finalist list published 5 Dec: TM-2B1D2B59B4C is one of 24 teams. The announcement gives the Grand Finale as 16–18 December at IIT Bombay; schedule, accommodation and guidelines will come by email.
+
 - 16 Dec: capture a new IIT Bombay venue, reconstruct it, tag POIs and deploy. Expect multiple floors and people; capturing off-peak is allowed. Organizers give rough dimensions and a rough floor plan, and the POI names on site. Human POI labelling is allowed.
 - Compute: no SSH. Finalists hand over one ZIP with a Bash script that unzips and runs the pipeline end to end on the organizers' GPUs. GPU type, time limit, laptop use, venue internet and Day 1 hours are still unconfirmed.
 - 17 Dec: 10-minute live pitch and demo, 5-minute technical Q&A. WebXR AR navigation is bonus credit and is tied to the Juspay job mention.
