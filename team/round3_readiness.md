@@ -1,8 +1,6 @@
 # Namma Space Round 3 readiness
 
-## For Siddhant: action needed
-
-- **Push the original hostel tape survey, `measurements.json`.** It was never committed; it is only on your machine. Put it at `setup/sharanga/hostel_measurements.json`, replacing the stand-in there. The stand-in was rebuilt from STATUS.md (15 cm risers × 20 steps = 3.00 m floor to floor) and has no corridor or room lengths, so the Sharanga mapping test can only check floor-to-floor scale until the real file is in.
+The original hostel tape survey is in `setup/sharanga/hostel_measurements.json` (Siddhant, f2ebbe7) and is the file the Sharanga mapping test uses.
 
 ## Desktop keyboard follow-up
 
