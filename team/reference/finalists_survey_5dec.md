@@ -1,8 +1,8 @@
 # Namma Space Round 2 finalist survey
 
-**5 December 2026 · Techfest IIT Bombay · 9 of 24 finalists matched to public Round 2 projects.** Eight are other teams. Fifteen IDs remain unresolved. A match requires an exact ID in team-owned submission material or public repository evidence. The 24-ID roster is the list supplied for this survey. Submission to the organizer is a separate question from what remains publicly discoverable.
+**Updated 6 December 2026 · Techfest IIT Bombay · 17 of 24 finalists matched to public Round 2 projects.** Sixteen are other teams. Seven IDs remain unresolved. A match requires either the finalist ID in public project evidence or a team-owned competition artifact that names the same team as the Round 1 qualification list. Organizer receipt and eligibility were not verified.
 
-**Follow-up.** The survey still identifies 9 of 24 finalists after exact-ID checks at 1,111 branch heads across 606 public candidates. GitHub searches, fork checks and deadline event logs supplied leads.
+**Team-name follow-up.** The Round 1 qualification CSV provided the names for the 15 previously unresolved IDs. GitHub repository, account and code searches, web and hosting searches, and checks of README files, submission material, contributors and branch histories added eight matches. The earlier exact-ID pass checked 1,111 branch heads across 606 candidates and established the first nine matches. [Qualification CSV](<//wsl.localhost/Ubuntu-24.04/mnt/wsl/agent-ssd/AgentStorage/namma-finalists/r1_list.csv>)
 
 GitHub's repository search covered Namma Space spelling variants, repository descriptions and READMEs, and the 15 November–1 December push window. Related search terms surfaced further candidates. The authenticated code search covered all 24 full IDs. GitHub initially returned 403 rate-limit responses for the later IDs. A paced retry returned HTTP 200 for every search. Only four finalist IDs hit that index. The remaining confirmed matches came from the public submission materials or repository identity. The repository census fetched metadata for 129 candidate repositories and requested 163 ref trees. Two ref-tree requests returned HTTP 409 (omkar-103/GeoNexus-Namma-Space `main` and jmrinalini/namma-space-3d `main`), so those refs supplied no files to the scan. The second artifact pass searched 5,072 text and extracted PDF files, prioritising Round 2 refs. Search matches are limited by indexed refs, file availability, text extraction, and the public scope. Last pushes below are repository-level GitHub `pushed_at` in UTC. A live deployment may differ from the branch head and from the submission made at the deadline.
 
@@ -12,42 +12,45 @@ The organizer's Round 2 guidance required a public GitHub branch and preferred a
 
 | Team ID | Name | Space | Floors | LiDAR | Reconstruction | Viewer | AR | Notable |
 |---|---|---|---|---|---|---|---|---|
-| TM-01842E9BF07 | Unresolved | — | — | — | — | — | — | No verified project match |
-| TM-128CF6184E6 | Unresolved | — | — | — | — | — | — | No verified project match |
+| TM-01842E9BF07 | ruakpeedkahem (rpk) | One classroom, reused Round 1 scan | 1 | No LiDAR documented, DSLR + gimbal | COLMAP/GLOMAP + MoGe-2 + gsplat | [Classroom](https://namma-space-7ny.pages.dev/) | Unverified | Recast routes and multi-stop visits. Phone-capture requirement risk. |
+| TM-128CF6184E6 | SpatialX | — | — | — | — | — | — | Unresolved |
 | TM-18D1E070E23 | Ply | 2 classrooms and corridor (62 m² walkable), separate office (16 m²) | 1 per scene | Classroom no, office external Leica scan | COLMAP + gsplat | [Classrooms](https://ricco.codes/ply/walk.html?scene=https%3A%2F%2Fply-api.ricco-ply.workers.dev%2Fv1%2Fscenes%2F6efa6bd0-2c3f-4370-8652-b22966cdcffc%2Fscene.json) | WebXR two-point registration in source | Pose checkpointing, separate mobile asset |
 | TM-2B1D2B59B4C | mcarkade | Hostel, 205 m² mapped, 154 m² reachable | 2 joined by stairs | No | COLMAP + gsplat | [Hostel](https://namma-space-mcarkade.vercel.app/) | Unverified | 40 POIs, 800 cross-floor route pairs reported |
-| TM-2D85427C069 | Unresolved | — | — | — | — | — | — | No verified project match |
+| TM-2D85427C069 | Triple Musketeer | One documented home scan and separate demo packages | 1 documented | LiDAR use unresolved, Polycam reconstruction risk | Polycam import or COLMAP/OpenMVS, then gsplat | [Reported demo](https://amey-bauchkar.github.io/NammaSpace/demo/new-room/) (404) | Unverified | Progressive mesh and splats, scale status and measurement tools |
 | TM-30FE4AE51AA | teamCookie | Classroom and corridor (163 m²), 4 other scans | 1 per scene | Yes, iPhone 17 Pro | Polycam mesh | [Classroom](https://nama-space.vercel.app/spaces/classroom-corridor) | Unverified | Room segmentation, guided tour, Polycam risk |
-| TM-35E998A05A2 | Unresolved | — | — | — | — | — | — | No verified project match |
+| TM-35E998A05A2 | NoGrass | Two separate hostel rooms, ~20 m² each | 1 per scene | Phone video, no LiDAR documented | COLMAP + nerfstudio Splatfacto | [Hostel rooms](https://adarcside.github.io/namma-space/round2/) | Two-marker WebXR, phone test unverified | Tape scale, height-layer collision, voice-guided walking |
 | TM-3D7DA1DDE3B | Splats | 13th-floor corridor, court and gallery, separate suite | 1 per scene | Unverified | COLMAP + Brush | [Gate 3](https://teamsplats-8gg929sik-abhijeet-2a75.vercel.app/?scene=13th-floor&model=gate3) | Out of scope per README | Fixed-poses extension, 4-layer floor checks |
-| TM-44E185DB126 | Unresolved | — | — | — | — | — | — | No verified project match |
-| TM-4CA2C36D746 | Unresolved | — | — | — | — | — | — | No verified project match |
+| TM-44E185DB126 | CheckMate | Four separate rooms, ~110 m² combined footprint | 1 per scene | Ordinary phone video documented | COLMAP/nerfstudio + Brush + SuperSplat | [Escape Grid](https://genuine-belekoy-dc4668.netlify.app/) | Unverified | Escape puzzles, multiplayer and hand-built surface rule risk |
+| TM-4CA2C36D746 | Tron | Electrical switch room, about 19 m² | 1 live | No LiDAR stated, model licences require checking | SuperPoint/LightGlue + COLMAP + 3DGS/2DGS | [Switch room](https://jarvis2801-namma-tour.static.hf.space/) | WebXR with optional depth matching, phone walk unverified | Spatial expressions, movable test obstacles, assisted search |
 | TM-60628EED289 | Claudus | Student suite, hall/kitchen and 2 rooms, ~35 m² | 1 | No | COLMAP + Brush | [Suite](https://namma-space-claudus.pages.dev/) | Unverified | 552/552 routes and 29.15 dB reported |
-| TM-6E564631EF6 | Unresolved | — | — | — | — | — | — | No verified project match |
+| TM-6E564631EF6 | Zero0ne | — | — | — | — | — | — | Unresolved |
 | TM-829CFFAF53A | Epic Stars | Living room, kitchen and bedroom suite | 1 | None documented | Panos → COLMAP/gsplat pipeline, deployed textured mesh and 360° tour | [Mesh](https://epic-space.vercel.app/) · [Tour](https://epic-space.vercel.app/pano) | WebXR heading arrow, gyro and desktop modes | 17 stations, procedural geometry risk |
-| TM-8BCB5CC4DD1 | Unresolved | — | — | — | — | — | — | No verified project match |
-| TM-9BC96CFC43E | Unresolved | — | — | — | — | — | — | No verified project match |
-| TM-9EDFB23FC70 | Unresolved | — | — | — | — | — | — | No verified project match |
-| TM-A06DEAC448B | Unresolved | — | — | — | — | — | — | No verified project match |
+| TM-8BCB5CC4DD1 | One Beyond | — | — | — | — | — | — | Unresolved |
+| TM-9BC96CFC43E | teamFaah() | — | — | — | — | — | — | Unresolved |
+| TM-9EDFB23FC70 | Palak Sharma | Indirapuram home, 2 bedroom POIs, kitchen and bathroom | 1 published grid | Scaniverse 3DGS, sensor use unverified | Scaniverse + SuperSplat + PlayCanvas | [Round 2 viewer](https://palaksharma3.github.io/Namma-space/) | Unverified | Live raw-grid route. All 32,656 primary grid cells blocked. |
+| TM-A06DEAC448B | Sunday Wasters | House, 6 labeled rooms, 111.3 m² reported across labels | 1 in live House | RGB workflow, noncommercial SILICA/MVSAnywhere weights | COLMAP/GLOMAP + depth fusion + gsplat + Qwen labels | [GaussWalk](https://gausswalk.pages.dev/) | Unverified | Automatic POI labels and room clips. Viewer source private. |
 | TM-AFF7A2B2207 | StarDust | Two separate hostel rooms | 1 per scene | None documented | COLMAP + Splatfacto | [Gallery](https://stardust-ns.vercel.app/) | Roadmap | Per-run reports, 25.3 MB room SPZ |
-| TM-B604070EDFD | Unresolved | — | — | — | — | — | — | No verified project match |
+| TM-B604070EDFD | Kirk-Innovations | — | — | — | — | — | — | Unresolved |
 | TM-C3041549728 | 8BITS | Playroom and separate venue catalogues | 1 per scene | Supported, demo use unknown | COLMAP + gsplat/VkSplat pipeline, live SOG | [Playroom](https://nammaspace-1-0.onrender.com/?view=demo&scene=playroom) | Out of scope in abstract | Calibration gate blocked routing on the live demo |
-| TM-C53C5ABF664 | Unresolved | — | — | — | — | — | — | No verified project match |
-| TM-E95444948E3 | Unresolved | — | — | — | — | — | — | No verified project match |
+| TM-C53C5ABF664 | CodeManiacs | — | — | — | — | — | — | Unresolved |
+| TM-E95444948E3 | Matrix | 4K hallway and bedroom with adjacent tagged areas, plus separate scans | 1 in the 4K walkthrough | Phone RGB workflow, no LiDAR documented | COLMAP + Splatfacto/gsplat + Spark | [4K hallway and bedroom](https://namma-space.pages.dev/hallway-4k/) | Unverified | 29.12 dB reported, route grid from splats and the capture path |
 | TM-F5DDFC6439C | Team Kaish | ~65 m² apartment and ~50 m² My Floor | 1 per scene | No | Jawset Postshot Splat3 | [Apartment](https://nammaspace-digital-twin.vercel.app/) | In-viewer route ribbon | Two dense scenes, proprietary reconstruction risk |
-| TM-FCBE9D41141 | Unresolved | — | — | — | — | — | — | No verified project match |
+| TM-FCBE9D41141 | TESSERACTION | — | — | — | — | — | — | Unresolved |
 
 ## Team evidence
 
-Asset loads and browser actions are dated 5 December. Quantitative reconstruction, performance and test results attributed to the teams were read from their artifacts. No competitor repo code, training or tests were run locally. Desktop browser checks used the deployed sites in Chromium preview. They are spot checks, with no physical phone tracking, drift, full collision sweep, or finale execution tested.
+The first browser checks were on 5 December and the team-name follow-up was on 6 December. Quantitative reconstruction, performance and test results attributed to teams were read from their artifacts. Desktop Chromium checks covered deployed viewers and example inputs. Physical phone tracking, drift, full collision coverage and finale execution remain unverified.
 
-### TM-01842E9BF07 · Unresolved
+### TM-01842E9BF07 · ruakpeedkahem (rpk)
 
-No exact project match in the public materials checked. Capture, repository, viewer, results and AR remain unverified.
+- **Submission.** The Round 1 qualification CSV pairs TM-01842E9BF07 with ruakpeedkahem (rpk). The public `round2` README and live viewer name the same NIT Goa team. Inspected head `899e7dd`, repo pushed 30 Nov 13:56 UTC. [Qualification CSV](<//wsl.localhost/Ubuntu-24.04/mnt/wsl/agent-ssd/AgentStorage/namma-finalists/r1_list.csv>) · [Round 2 branch](https://github.com/TheCodeNotTakenT-T/namma-space/tree/round2)
+- **Space and capture.** One classroom on one level. The team reused its Round 1 reconstruction and identifies the source as a 4 min 47 s DSLR video on a gimbal at 1080p/50. The pipeline accepts phone videos, but this deployed capture raises a direct issue with the Round 2 phone-video requirement. No LiDAR or proprietary reconstruction engine is documented. Floor area was unverified. [Capture SOP](https://github.com/TheCodeNotTakenT-T/namma-space/blob/round2/docs/CAPTURE_SOP.md) · [Round 2 README](https://github.com/TheCodeNotTakenT-T/namma-space/blob/round2/README.md)
+- **Pipeline and viewer.** COLMAP/GLOMAP, SIFT with an ALIKED/LightGlue fallback, MoGe-2 metric depth and normals, gsplat MCMC, TSDF collision mesh, and Aholo/Recast. The packager estimates scale from depth or capture height. Six tagged places and a zone support fuzzy search, floor arrows, turn instructions, guided walking, a bird's-eye map and multi-stop ordering. The team reports 20.7 dB PSNR and 0.888 SSIM over 26 held-out frames. Multi-room video joining and navigation levels are documented. Joined floors and camera AR were unverified. [Pipeline and tests](https://github.com/TheCodeNotTakenT-T/namma-space/blob/round2/README.md) · [Viewer implementation](https://github.com/TheCodeNotTakenT-T/namma-space/blob/round2/viewer/README.md)
+- **Browser evidence.** The classroom SPZ and collision GLB loaded. `proj` found Projector, and Directions showed 7 m. Walk me there moved the camera and reported arrival. Benches, windows and ceiling fixtures read clearly from the tested view. [Live viewer](https://namma-space-7ny.pages.dev/) · [Screenshot](<//wsl.localhost/Ubuntu-24.04/mnt/wsl/agent-ssd/AgentStorage/namma-finalists/rpk-classroom-route.png>)
 
-### TM-128CF6184E6 · Unresolved
+### TM-128CF6184E6 · SpatialX (unresolved)
 
-No exact project match in the public materials checked. Capture, repository, viewer, results and AR remain unverified.
+GitHub name and spelling-variant searches found unrelated geospatial accounts and projects. The inspected competition leads did not link the name to a Round 2 repository or viewer.
 
 ### TM-18D1E070E23 · Ply
 
@@ -66,9 +69,12 @@ No exact project match in the public materials checked. Capture, repository, vie
 - **Evidence and finale.** The public pipeline writes pose coverage, path jumps, walk checks, survey errors and held-out scores, and provides route and movement tests. The local submission abstract reports 98.9% frame registration, 27.1/26.8 dB PSNR and 0.94 SSIM, 1,560/1,560 routes including 800 across floors, independent scale differences of +0.4%, −4.0% and −1.5%, 34 unit tests and 75 browser checks. It records 2 h for poses and 39/40 min for each floor on an RTX 5090 laptop, and 140–144 fps at the display limit on an RTX 4050 laptop. Every eighth frame is held out, with neighbours still in training. It also discloses run-to-run mapper variation. Ubuntu setup, a single Python command, stage reuse and a fast `--check` are useful for the bash handoff. A packaged finale ZIP and in-building WebXR navigation were unverified. [Local submission results](../../docs/abstract.html) · [Pipeline and limitations](https://github.com/mcarkade/namma-space_round2_mcarkade_TM-2B1D2B59B4C/tree/round2#readme)
 - **Browser evidence.** First-floor corridor and stair pin visible after entry and forward input. HTTP 200. [Screenshot](<//wsl.localhost/Ubuntu-24.04/mnt/wsl/agent-ssd/AgentStorage/namma-finalists/mcarkade-walk.png>)
 
-### TM-2D85427C069 · Unresolved
+### TM-2D85427C069 · Triple Musketeer
 
-No exact project match in the public materials checked. Capture, repository, viewer, results and AR remain unverified.
+- **Submission.** The Round 2 abstract names Triple Musketeer. Inspected `main` head `5080094`, repo pushed 2 Dec 21:21 UTC. [Round 2 abstract](https://github.com/amey-bauchkar/NammaSpace/blob/main/docs/round2/TECHNICAL_ABSTRACT_UPDATED.md) · [Repository](https://github.com/amey-bauchkar/NammaSpace/tree/main)
+- **Space and capture.** The abstract describes an own-home room capture with an iPhone 14, 218 frames and the ≤20 m² training profile. A separate plain-video route uses COLMAP and OpenMVS. The abstract calls the home path Polycam/LiDAR but names the device only as iPhone 14 and elsewhere warns that Polycam imports do not establish LiDAR. The specific input sensor remains unverified. The Polycam import supplies reconstructed geometry used for navigation and to seed training, which raises a commercial reconstruction question. Noncommercial benchmark datasets are described as local evaluation inputs. [Capture and pipeline](https://github.com/amey-bauchkar/NammaSpace/blob/main/docs/round2/TECHNICAL_ABSTRACT_UPDATED.md) · [Deployment notes](https://github.com/amey-bauchkar/NammaSpace/blob/main/docs/DEPLOY.md) The team's demo brief also describes a separate Large room Polycam import and Dr Johnson photo reconstruction. [Demo brief](https://github.com/amey-bauchkar/NammaSpace/blob/main/docs/round2/DEMO_BRIEF_CURRENT.md)
+- **Pipeline and viewer.** Three.js/Spark, gsplat, progressive mesh and splat loading, floor-grid collision, POI tagging/search and A*, an interactive minimap, and 3D measurements with scale status. The code describes estimated planar backing for missing surfaces. A joined-floor demo, camera AR and the reconstruction behind the currently inaccessible public URL were unverified. [Round 2 implementation notes](https://github.com/amey-bauchkar/NammaSpace/blob/main/docs/phase_reports/R2_R4_IMPLEMENTATION.md) · [Reported viewer](https://amey-bauchkar.github.io/NammaSpace/demo/new-room/)
+- **Browser evidence.** The abstract's GitHub Pages walkthrough returned GitHub Pages' 404 page. No working public alternative was verified. The team's reported local browser checks describe its static exports. [Reported walkthrough](https://amey-bauchkar.github.io/NammaSpace/demo/new-room/) · [Round 2 checklist](https://github.com/amey-bauchkar/NammaSpace/blob/main/docs/ROUND2_CHECKLIST.md)
 
 ### TM-30FE4AE51AA · teamCookie
 
@@ -78,9 +84,13 @@ No exact project match in the public materials checked. Capture, repository, vie
 - **Evidence and finale.** The abstract reports 80/80 named-place routes across three spaces, median 0.6 ms and worst 6.1 ms, with 3.2 s/3.7 MB for the processed classroom asset. The repo has Vitest, GitHub Actions, Docker and a one-command GLB-to-browser pipeline. The upstream Polycam scan/export remains external to that command. No physical WebXR or end-to-end finale ZIP was verified. [Benchmarks](https://github.com/0xteamCookie/nama-space/blob/main/docs/abstract/abstract.html) · [Dockerfile](https://github.com/0xteamCookie/nama-space/blob/main/Dockerfile) · [CI](https://github.com/0xteamCookie/nama-space/blob/main/.github/workflows/ci.yml)
 - **Browser evidence.** HTTP 200. The classroom GLB and navigation files loaded, and the tour moved through its stops with a route card and minimap. The corridor image includes large uncaptured patches at the edge of the mesh. Manual movement was unverified. [Screenshot](<//wsl.localhost/Ubuntu-24.04/mnt/wsl/agent-ssd/AgentStorage/namma-finalists/teamcookie-classroom.png>)
 
-### TM-35E998A05A2 · Unresolved
+### TM-35E998A05A2 · NoGrass
 
-No exact project match in the public materials checked. Capture, repository, viewer, results and AR remain unverified.
+- **Submission.** The `round-2` README names NoGrass and links the GitHub Pages app. Inspected head `a2b477c`, repo pushed 26 Nov 19:46 UTC. [Round 2 branch](https://github.com/ADarcside/NSIITB/tree/round-2)
+- **Space and capture.** K-720 and Room 3 are two self-captured VIT Vellore hostel rooms, each a separate single-level scene of about 20 m². K-720 measures 5.86 × 3.43 m from the manifest bounds and Room 3 is reported at 6.05 × 3.40 m. The SOP uses phone RGB and tape-measured dimensions. Room 3 was filmed on an iPhone 16e. No LiDAR or proprietary reconstruction engine is documented. The team says it has yet to test connected multi-room capture. [Capture SOP](https://github.com/ADarcside/NSIITB/blob/round-2/docs/sop.md) · [K-720 manifest](https://github.com/ADarcside/NSIITB/blob/round-2/sample/test-capture/scn_hostelroomac/manifest.json) · [Room 3 capture](https://github.com/ADarcside/NSIITB/blob/round-2/sample/room3-capture/README.md)
+- **Pipeline and viewer.** COLMAP, nerfstudio Splatfacto, photo-checked floater cleanup, full and lite SPZ, and a height-layer walk grid. The viewer offers fuzzy search, A* with clearance and smoothing, a minimap, voice instructions, guided walking, browser tagging and multiplayer. Team reports all 182 ordered distinct-POI paths in K-720 and 72 in Room 3. [Navigation](https://github.com/ADarcside/NSIITB/blob/round-2/docs/round2.md)
+- **AR.** A WebXR/ARCore guide aligns two tagged tape markers about 2 m apart. It draws floor arrows and a destination pin and gives arrival cues. The team reports desktop emulation and tests. An ARCore phone walk was unverified. [AR source](https://github.com/ADarcside/NSIITB/tree/round-2/viewer/src/ar) · [Deployed AR entry](https://adarcside.github.io/namma-space/round2/ar.html)
+- **Browser evidence.** K-720 rendered. The typo `dor` found Front door. A 3.1 m route appeared on the floor and minimap. Take me there moved the camera and changed the place card to “you're here.” Bunks and cupboards were recognizable in Lite mode, with softened fine detail. [Screenshot](<//wsl.localhost/Ubuntu-24.04/mnt/wsl/agent-ssd/AgentStorage/namma-finalists/nograss-k720-route.png>)
 
 ### TM-3D7DA1DDE3B · Splats
 
@@ -90,13 +100,20 @@ No exact project match in the public materials checked. Capture, repository, vie
 - **Evidence and finale.** On the repo-linked Gate 3 URL, HTTP 200, the 1.2M-splat scene, 13 POIs and nav file loaded. Walk input moved the coordinate readout from `(0.0, 1.3, −3.0)` to `(−0.7, 1.3, −1.7)`. Gate 3 showed 14 fps in one survey frame on the RTX 4050 Laptop GPU. The report's 83–144+ fps and 30–40 min reconstruction figures refer to the smaller 102k-splat SuperClean scene. No comparative timing inference follows from the two readings. Staged reconstruction scripts and scene-bundle outputs are cited. A finale ZIP/bash entry point and local PSNR/SSIM were unverified. [Live Gate 3](https://teamsplats-8gg929sik-abhijeet-2a75.vercel.app/?scene=13th-floor&model=gate3) · [SuperClean figures](https://github.com/HotMochaaa/Splats/blob/Round-2/SECTORS_ARCHITECTURE_REPORT.md)
 - **Browser evidence.** Gate 3 after forward input. Preview refused pointer lock, while keyboard translation changed the reported camera coordinates. [Screenshot](<//wsl.localhost/Ubuntu-24.04/mnt/wsl/agent-ssd/AgentStorage/namma-finalists/splats-gate3.png>)
 
-### TM-44E185DB126 · Unresolved
+### TM-44E185DB126 · CheckMate
 
-No exact project match in the public materials checked. Capture, repository, viewer, results and AR remain unverified.
+- **Submission.** The `round2` README names Team CheckMate and links the Netlify app. Inspected head `198d966`, repo pushed 29 Nov 18:28 UTC. [Round 2 branch](https://github.com/DoublePower12/NammaSpace-Checkmate/tree/round2)
+- **Space and capture.** Four independent one-level captures called Our room, Hostel room, Guitar room and Peacock room. Their documented dimensions give about 33, 39, 24 and 14 m² respectively, about 110 m² combined. The game links room pages, with no physical floor or stair connection. One 1080p phone video per room, with no LiDAR or proprietary reconstruction engine documented. The team reports adding backdrop walls and a floor to Peacock room and floor/occlusion patches to Guitar room. These additions raise a rule question under the ban on hand-built rooms. The Hostel room uses an earlier self-capture to fill a missed corner. [Capture and edits](https://github.com/DoublePower12/NammaSpace-Checkmate/blob/round2/README.md) · [Tools and licences](https://github.com/DoublePower12/NammaSpace-Checkmate/blob/round2/CREDITS.md)
+- **Pipeline and viewer.** COLMAP, nerfstudio for the Hostel capture, Brush training, SuperSplat cleanup, and a Three.js/GaussianSplats3D viewer. The team uses a 10 cm walk grid with A*, 5 cm voxels to grow POI outlines and PeerJS for multiplayer. The site provides search, guided directions, floor plans, a dollhouse view, real-vs-3D checks, capture coaching and an escape game. Camera AR was unverified. [Round 2 implementation](https://github.com/DoublePower12/NammaSpace-Checkmate/tree/round2) · [Live viewer](https://genuine-belekoy-dc4668.netlify.app/)
+- **Browser evidence.** Our room rendered in free roam. Forward input brought the Desk and Noticeboard labels into view. The flashlight and minimap were visible. Puzzle completion, multiplayer and collision throughout all four rooms were unverified. [Free roam](https://genuine-belekoy-dc4668.netlify.app/room?room=1) · [Screenshot](<//wsl.localhost/Ubuntu-24.04/mnt/wsl/agent-ssd/AgentStorage/namma-finalists/checkmate-our-room.png>)
 
-### TM-4CA2C36D746 · Unresolved
+### TM-4CA2C36D746 · Tron
 
-No exact project match in the public materials checked. Capture, repository, viewer, results and AR remain unverified.
+- **Submission.** The `round2/poi-navigation` README names Team Tron and links the Hugging Face tour. `main` and that branch shared inspected head `cb40425`, repo pushed 30 Nov 17:31 UTC. [Round 2 branch](https://github.com/SuryanshSinha2801/NAMMA/tree/round2/poi-navigation) · [Team declaration](https://github.com/SuryanshSinha2801/NAMMA/blob/cb4042574bdd31e2d34289a542f0e8fdeeb43363/README.md#team-tron)
+- **Space and capture.** One electrical switch room filmed on a phone, with no LiDAR stated in the handoff. A fitted outline of 5.60 × 3.40 m implies about 19 m². The repo has no overall licence file. The handoff describes restricted tools and public datasets in earlier experiments, including a Difix3D+ trial dropped from the production path. Exact weight licences for the live build remain open. [Capture and handoff](https://github.com/SuryanshSinha2801/NAMMA/blob/cb4042574bdd31e2d34289a542f0e8fdeeb43363/docs/HANDOFF.md) · [Pipeline and floor outline](https://github.com/SuryanshSinha2801/NAMMA/blob/cb4042574bdd31e2d34289a542f0e8fdeeb43363/docs/HANDOFF_V3.md)
+- **Pipeline and viewer.** SuperPoint/LightGlue and COLMAP poses, 3D Gaussians for appearance and a 2DGS surface mesh for collision. Fourteen POIs use a Morton-keyed spatial grid. The viewer supports distance/filter expressions, an editable test-obstacle layer that replans locally, A* with clearance, a floor plan, guided walking and a separate voice/text assistant. The team reports 16 routing/search tests, including a blocked doorway. [Round 2 routing and search](https://github.com/SuryanshSinha2801/NAMMA/blob/cb4042574bdd31e2d34289a542f0e8fdeeb43363/docs/ROUND2_POI_NAVIGATION.md)
+- **AR.** The camera guide requests an immersive WebXR session and draws the route over the camera view. The client supports optional depth matching against the reconstructed room. The desktop tour showed an AR entry, and the source includes tests for alignment. Physical phone positioning and a guided AR walk were unverified. [AR viewer source](https://github.com/SuryanshSinha2801/NAMMA/blob/cb4042574bdd31e2d34289a542f0e8fdeeb43363/colab/real_scenes/final/ar_page.html) · [AR tests](https://github.com/SuryanshSinha2801/NAMMA/blob/cb4042574bdd31e2d34289a542f0e8fdeeb43363/tests/browser/ar_core_test.mjs)
+- **Browser evidence.** The room and collision mesh loaded. `nearest exit` found Main door and produced a visible floor band. Take me there changed the viewpoint and ended the route. Controls, floor markings and electrical cabinets read clearly in the tested view. [Screenshot](<//wsl.localhost/Ubuntu-24.04/mnt/wsl/agent-ssd/AgentStorage/namma-finalists/tron-switch-room-route.png>)
 
 ### TM-60628EED289 · Claudus
 
@@ -106,9 +123,9 @@ No exact project match in the public materials checked. Capture, repository, vie
 - **Evidence and finale.** Team reports 552/552 ordered routes between 24 POIs with zero sampled path points outside the grid, 29.15 dB mean PSNR and 0.937 SSIM from 34 held-out views, 23.5 MB SPZ and 56 fps at 1080p on an RTX 5050 laptop. The held-out renders were measured before cleanup and packing. Camera registration reached 79.2% against their 85% target, and the team directly observed only 30.7% of the derived walkable area. The route check tests the derived grid and cannot by itself prove agreement with physical walls. The branch supplies a Windows-first one-command pipeline and Python, JS and browser CI configuration. Finale ZIP was unverified. [Results](https://github.com/TheRealLaksh/namma-space-r1/tree/round-2#results) · [CI workflow](https://github.com/TheRealLaksh/namma-space-r1/blob/round-2/.github/workflows/test.yml)
 - **Browser evidence.** Live route screenshot taken before selecting Guide me. The guide then ended with the arrival message in Room B. [Screenshot](<//wsl.localhost/Ubuntu-24.04/mnt/wsl/agent-ssd/AgentStorage/namma-finalists/claudus-guitar-route.png>)
 
-### TM-6E564631EF6 · Unresolved
+### TM-6E564631EF6 · Zero0ne (unresolved)
 
-No exact project match in the public materials checked. Capture, repository, viewer, results and AR remain unverified.
+Searches for Zero0ne, ZeroOne and Zero One returned no team-owned Namma Space submission. The GitHub account and other event results reviewed did not establish a project match.
 
 ### TM-829CFFAF53A · Epic Stars
 
@@ -118,21 +135,27 @@ No exact project match in the public materials checked. Capture, repository, vie
 - **AR, evidence and finale.** Source and docs describe three tiers, WebXR, camera/gyro and desktop waypoint preview. The WebXR tier requests an immersive session. Across tiers the controller takes the next route bearing from the current graph station, adjusts a heading offset and places a near-camera arrow. The controller has no reviewed map-to-world position registration like Ply's two-point fit. Camera and gyro fallback does not localise translation. Physical behaviour was unverified. Team reports 289/289 reachable station pairs and supplies graph validation plus per-stage outputs and reports. The reduced test fixture reports 12.03 dB PSNR and 0.670 SSIM. Those numbers describe held-out panorama crops from the test fixture, with no equivalence established to the live mesh. The count is station pairs, including self-pairs, so it is different from Claudus's ordered distinct-POI counts. The repo includes a Makefile, Dockerfile, Python stage runner and a submission packager. An organizer-run finale package was unverified. [AR controller](https://github.com/epicdigital2024-crypto/Epic-Space/blob/main/viewer/js/ar-nav.js) · [Graph checks](https://github.com/epicdigital2024-crypto/Epic-Space/blob/main/scripts/test_venue_nav.mjs) · [Fixture metrics](https://github.com/epicdigital2024-crypto/Epic-Space/blob/main/repository/test/verified/metrics.json) · [Pipeline](https://github.com/epicdigital2024-crypto/Epic-Space/tree/main#readme)
 - **Browser evidence.** The home route resolved to the 3D mesh viewer at HTTP 200. The textured model rendered. The surveyed pose moved from X 0.19, Z 0.20 to X −0.85, Z −0.88 after forward input. Physical camera AR was unverified. [Screenshot](<//wsl.localhost/Ubuntu-24.04/mnt/wsl/agent-ssd/AgentStorage/namma-finalists/epic-space-mesh.png>)
 
-### TM-8BCB5CC4DD1 · Unresolved
+### TM-8BCB5CC4DD1 · One Beyond (unresolved)
 
-No exact project match in the public materials checked. Capture, repository, viewer, results and AR remain unverified.
+The exact-name GitHub organization and other spelling-variant results reviewed did not link to Namma Space. No public Round 2 viewer or repository was verified.
 
-### TM-9BC96CFC43E · Unresolved
+### TM-9BC96CFC43E · teamFaah() (unresolved)
 
-No exact project match in the public materials checked. Capture, repository, viewer, results and AR remain unverified.
+Searches surfaced teams called FAAH or TechFaah at other hackathons. None of the reviewed results linked this roster team to Namma Space.
 
-### TM-9EDFB23FC70 · Unresolved
+### TM-9EDFB23FC70 · Palak Sharma
 
-No exact project match in the public materials checked. Capture, repository, viewer, results and AR remain unverified.
+- **Submission.** The competition README labels its GitHub Pages build as the Round 2 submission. The owner profile names Palak Sharma, matching the qualification CSV team name. Inspected `main` head `1b0c55c`, repo pushed 30 Nov 18:30 UTC. [Owner profile](https://github.com/palaksharma3) · [Round 2 README](https://github.com/palaksharma3/Namma-space/blob/main/README.md)
+- **Space and capture.** One Indirapuram home scene with two bedroom POIs, a kitchen and a bathroom on one grid. The 7.85 × 10.40 m grid extent includes blocked and unobserved space. The captured floor area was unverified. Round 1 and Round 2 describe the same 463,573-Gaussian result. The capture uses an iPhone with Scaniverse's on-device 3DGS. The team's SOP treats LiDAR as optional, so use on this scan remains unverified. Scaniverse performs reconstruction, which raises a commercial-platform rule question. SuperSplat supplies cleanup and the earlier round's viewer. [Capture SOP](https://github.com/palaksharma3/Namma-space/blob/main/SOP.md) · [Pipeline](https://github.com/palaksharma3/Namma-space/blob/main/README.md)
+- **Pipeline and viewer.** The Round 2 viewer loads the compressed PLY in PlayCanvas. A 5 cm occupancy grid supports sliding collision and 8-way A* with 15 cm of obstacle inflation and line-of-sight smoothing. The viewer has POI search, local tags, export, a minimap and routes. The tight-doorway fallback uses the raw obstacle grid when the inflated path fails. Joined floors and camera AR were unverified. [Viewer source](https://github.com/palaksharma3/Namma-space/blob/main/app.js) · [Grid builder](https://github.com/palaksharma3/Namma-space/blob/main/scripts/build_navgrid.py)
+- **Browser evidence.** The compressed PLY rendered with heavy smearing at the starting viewpoint. Forward input changed the Kitchen pin's screen position. A* returned a 1.95 m route with five waypoints. The live `navgrid.json` marked all 32,656 primary cells blocked, so the route used the raw-obstacle fallback. Movement code allows a step from a blocked cell, so the result does not establish wall collision or 15 cm clearance. [Deployed grid](https://palaksharma3.github.io/Namma-space/data/navgrid.json) · [Viewer source](https://github.com/palaksharma3/Namma-space/blob/main/app.js) · [Screenshot](<//wsl.localhost/Ubuntu-24.04/mnt/wsl/agent-ssd/AgentStorage/namma-finalists/palak-indirapuram-route.png>)
 
-### TM-A06DEAC448B · Unresolved
+### TM-A06DEAC448B · Sunday Wasters
 
-No exact project match in the public materials checked. Capture, repository, viewer, results and AR remain unverified.
+- **Submission.** The `r2-submission` README names Sunday Wasters and links GaussWalk. Inspected head `69671c2`, repo pushed 1 Dec 14:20 UTC. The public branch builds scene data. The team says it keeps the frontend in a private repository. [Round 2 branch](https://github.com/utkrshm/namma-space-iitb/tree/r2-submission)
+- **Space and capture.** The live House has a dining room, drawing room, living room, two bedrooms and kitchen on its displayed plan. The six live room labels report a total of 111.3 m² and 46 places. The pipeline derives approximate scale from camera height. These are displayed estimates. The live capture device and use of LiDAR were unverified. The public reconstruction pipeline takes RGB video. [Live House](https://gausswalk.pages.dev/) · [Scale and labeling](https://github.com/utkrshm/namma-space-iitb/blob/r2-submission/docs/ARCHITECTURE.md)
+- **Pipeline and viewer.** ALIKED/LightGlue and COLMAP/GLOMAP, depth estimates and Open3D TSDF fusion, gsplat and PlayCanvas SOG export. Qwen3.5 labels objects across adjacent frames, projects them into 3D and votes on room labels. The README flags commercial-use restrictions on SILICA and MVSAnywhere weights. The checked branch establishes support and licensing risk. It does not identify which weight paths generated the deployed House. The public viewer has room thumbnails tied to the original video, destination search, a 2D route map and guided walking. Camera AR and joined floors were unverified. [Model stack](https://github.com/utkrshm/namma-space-iitb/blob/r2-submission/README.md) · [Data flow](https://github.com/utkrshm/namma-space-iitb/blob/r2-submission/docs/ARCHITECTURE.md)
+- **Browser evidence.** The House splat and collision assets loaded. Selecting Kitchen exposed its measured-in-app room area and associated video frames. A plan click selected a spot in Bedroom 1, and Walk here moved the camera before “You have arrived” appeared. The hallway had visible ceiling smearing at the tested viewpoint. [Screenshot](<//wsl.localhost/Ubuntu-24.04/mnt/wsl/agent-ssd/AgentStorage/namma-finalists/sunday-wasters-house.png>)
 
 ### TM-AFF7A2B2207 · StarDust
 
@@ -142,9 +165,9 @@ No exact project match in the public materials checked. Capture, repository, vie
 - **Evidence and finale.** Team reports Room 2 at 1,474/1,486 registered frames, 60k training iterations on a local RTX 5060/WSL2, 1.323M exported splats and a 25.3 MB SPZ. Full training on all registered images limits what can be inferred about held-out quality. Bash/PowerShell and Colab workflows, stage-specific resume, registration gates, per-run logs and CI configuration are present. A finale ZIP was unverified. [Pipeline and checks](https://github.com/positron-nb/starDust_NS/tree/round2#readme) · [CI](https://github.com/positron-nb/starDust_NS/blob/round2/.github/workflows/ci.yml)
 - **Browser evidence.** The gallery and Room 2 loaded at HTTP 200. The splat rendered after model loading and entry. Window and Window desk labels moved in response to forward input. Phone gestures were unverified. [Screenshot](<//wsl.localhost/Ubuntu-24.04/mnt/wsl/agent-ssd/AgentStorage/namma-finalists/stardust-room2.png>)
 
-### TM-B604070EDFD · Unresolved
+### TM-B604070EDFD · Kirk-Innovations (unresolved)
 
-No exact project match in the public materials checked. Capture, repository, viewer, results and AR remain unverified.
+Searches for Kirk-Innovations and Kirk Innovations found no public Round 2 project linked to the roster name.
 
 ### TM-C3041549728 · 8BITS
 
@@ -154,13 +177,16 @@ No exact project match in the public materials checked. Capture, repository, vie
 - **Evidence and finale.** At HTTP 200 the Playroom SOG rendered and viewpoint changed with forward input. In a clean session it showed “Setup required” and “No verified POIs.” The published demo could not plan a route as opened. The submission reports typecheck, ESLint and a Vite production build passing. It lists the first-person route demonstration as video evidence. No scale error, PSNR/SSIM, all-pairs route result or FPS measured by this survey. The capture pipeline subtree has CI and an NVIDIA Linux Dockerfile. This establishes container scaffolding, with end-to-end finale ZIP unverified. [Report](https://github.com/atharva5645/nammaspace-1.0/blob/main/docs/ROUND2_SUBMISSION.html) · [Dockerfile](https://github.com/atharva5645/nammaspace-1.0/blob/main/pipeline-capture-splat/docker/Dockerfile.linux-nvidia)
 - **Browser evidence.** Playroom rendered with the calibration gate and empty published POI list visible. [Screenshot](<//wsl.localhost/Ubuntu-24.04/mnt/wsl/agent-ssd/AgentStorage/namma-finalists/8bits-playroom.png>)
 
-### TM-C53C5ABF664 · Unresolved
+### TM-C53C5ABF664 · CodeManiacs (unresolved)
 
-No exact project match in the public materials checked. Capture, repository, viewer, results and AR remain unverified.
+The CodeManiacs GitHub organization and similarly named accounts did not link to the competition in the public work reviewed.
 
-### TM-E95444948E3 · Unresolved
+### TM-E95444948E3 · Matrix
 
-No exact project match in the public materials checked. Capture, repository, viewer, results and AR remain unverified.
+- **Submission.** The `round2` README and team-authored submission files name Team Matrix. Inspected head `f8a03d0`, repo pushed 30 Nov 11:53 UTC. [Round 2 branch](https://github.com/chepuridathathreya/Namma-Space/tree/round2) · [Named submission file](https://github.com/chepuridathathreya/Namma-Space/blob/round2/submission/round1/abstract/_source/CODE_REPOSITORY.html)
+- **Space and capture.** The primary 4K scene is a hallway and bedroom, with kitchen and washroom POIs in the same scene. The project also lists separate room and bedroom captures. The team documents phone RGB video and additional corner photos as its capture method, with no LiDAR or proprietary reconstruction engine documented. Joined floors and measured area were unverified. [Capture SOP](https://github.com/chepuridathathreya/Namma-Space/blob/round2/docs/capture-sop.md) · [4K scene report](https://github.com/chepuridathathreya/Namma-Space/blob/round2/scenes/hallway-bedroom-4k/notes/TRAINING_REPORT.md)
+- **Pipeline and viewer.** COLMAP, nerfstudio Splatfacto/gsplat, floor alignment and scale, and a Spark/Three.js viewer. The collision grid combines the camera path with splat data. Browser tagging checks that places can be approached. Search, A* paths, guided walk or fly, and a live map are documented. The team reports 937 frames, 29.12 dB PSNR and 0.912 SSIM on held-out 4K frames, and describes unfilmed gaps and a rough ceiling. Camera AR was unverified. [Pipeline and scores](https://github.com/chepuridathathreya/Namma-Space/blob/round2/README.md) · [Places and routes](https://github.com/chepuridathathreya/Namma-Space/blob/round2/docs/places-and-routes.md)
+- **Browser evidence.** The 4K SPZ rendered. Search showed 15 named results across the hallway and adjacent areas. The Bedroom Window card offered a 6.8 m walk, and Walk there moved the camera and reported arrival. [Screenshot](<//wsl.localhost/Ubuntu-24.04/mnt/wsl/agent-ssd/AgentStorage/namma-finalists/matrix-hallway-route.png>)
 
 ### TM-F5DDFC6439C · Team Kaish
 
@@ -170,19 +196,17 @@ No exact project match in the public materials checked. Capture, repository, vie
 - **Evidence and finale.** Team reports 154 test passes and 2.98M/3.05M splats, at 68.43/70.11 MB. The live UI displayed 60 fps, which is neither a frame-time measurement across hardware nor validation of the team's broad 60 fps claim. Local PSNR/SSIM and scale-error measurements were unverified. Viewer setup and checks are present. An unattended capture-to-viewer finale entry point was unverified. Postshot's documented role as the proprietary reconstruction engine is a rule and handoff risk given the reported organizer guidance about commercial reconstruction platforms and unattended GPU execution. [Test files](https://github.com/Kaish-sheikh/nammaspace-digital-twin/tree/round-2/viewer/tests) · [Tool attribution](https://github.com/Kaish-sheikh/nammaspace-digital-twin/tree/round-2#readme)
 - **Browser evidence.** Apartment screenshot after forward movement. Distances in the live POI list changed. [Screenshot](<//wsl.localhost/Ubuntu-24.04/mnt/wsl/agent-ssd/AgentStorage/namma-finalists/kaish-apartment.png>)
 
-### TM-FCBE9D41141 · Unresolved
+### TM-FCBE9D41141 · TESSERACTION (unresolved)
 
-No exact project match in the public materials checked. Capture, repository, viewer, results and AR remain unverified.
+The visible GitHub and web results for this name pointed to unrelated projects. No team-owned Namma Space evidence was verified.
 
 ## Named leads outside the confirmed finalist count
 
 - **Doorway.** The public Round 2 repo ties itself to the known URL. It documents Scaniverse textured meshes, geometry-based stitching, gap repair, a Spark splat option, capsule collision and a strong browser POI tagging workflow. On-site AR is framed as future work in the README. Scaniverse's reconstruction role raises a rules question. No matching finalist ID was found in the inspected materials. [Round 2 source](https://github.com/yashrajkanawade357/Namma-Space-Game-AR-VR/tree/round-2) · [Walkthrough](https://namma-space-three.vercel.app/experience/)
-- **rpk, NIT Goa.** The `round2` repository and Cloudflare viewer are public. The project documents a classroom scene, COLMAP/gsplat, MoGe-2 metric depth and TSDF collision, with rich desktop directions and search. This is a useful depth/scale benchmark lead. No matching finalist ID was found. [Round 2 source](https://github.com/TheCodeNotTakenT-T/namma-space/tree/round2) · [Viewer](https://namma-space-7ny.pages.dev/)
 - **Atharv Namdeo.** `atharv-namdeo/3d-mapping` identifies TM-EB77AB937DF in its Round 2 links. That ID is outside the supplied roster, even though the similar-sounding `atharva5645/nammaspace-1.0` is the confirmed 8BITS entry. [Round 2 links](https://github.com/atharv-namdeo/3d-mapping/blob/main/submission/round2/ROUND2_LINKS.md) · [Viewer](https://atharvnamdeo.github.io/3d-mapping/app/)
 - **Topoloka.** The project's own abstract identifies TM-60A7F03511D, outside the supplied roster. The tech remains relevant as a monocular metric-scale splat and 5 cm navigation example. [Submission abstract](https://github.com/sciencebanda09/topoloka/blob/main/docs/abstract.md) · [Viewer](https://sciencebanda09.github.io/topoloka/)
 - **TM-12354C3F6F2.** The `0-Playor-0/namma-space` README and the linked docs establish the non-roster ID. Source matches in `ujeshauchitha-glitch/NAMMA-SPACE` refer to the same ID. [Round 2 repo](https://github.com/0-Playor-0/namma-space) · [Viewer](https://namma-space-pearl.vercel.app/)
-- **Other named repositories.** HemakshiAG, ShashwatK27 and amey-bauchkar supplied no exact match in the artifacts inspected. YASHCHAUDHARI007's README gives TM-CF2EE972EFB, outside the supplied roster. Import support, alternative paths and synthetic demos in these repositories do not by themselves establish what a team submitted. [HemakshiAG](https://github.com/HemakshiAG/NammaSpace) · [ShashwatK27](https://github.com/ShashwatK27/Nammaspace) · [amey-bauchkar](https://github.com/amey-bauchkar/NammaSpace) · [YASHCHAUDHARI007](https://github.com/YASHCHAUDHARI007/NammaSpace)
-- **Additional AR lead.** `ADarcside/NSIITB` has WebXR session and UI code in its Round 2 branch. Its roster ID was unverified, so it does not establish another finalist using AR. [Round 2 AR source](https://github.com/ADarcside/NSIITB/tree/round-2/viewer/src/ar)
+- **Other named repositories.** The inspected README files, submission documents, contributor lists and relevant refs for HemakshiAG and ShashwatK27 supplied no roster match. YASHCHAUDHARI007's README gives TM-CF2EE972EFB, outside the supplied roster. [HemakshiAG](https://github.com/HemakshiAG/NammaSpace) · [ShashwatK27](https://github.com/ShashwatK27/Nammaspace) · [YASHCHAUDHARI007](https://github.com/YASHCHAUDHARI007/NammaSpace)
 
 ## Strongest ideas to borrow
 
