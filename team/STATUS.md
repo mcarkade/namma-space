@@ -2,6 +2,12 @@
 
 **Final build:** Follow the [Round 2 build handoff](FINAL_BUILD.md) for the v4 follow-up, the one-command rebuild and the evidence to share.
 
+**6 Dec, evening (Abhinav's side): AR directions, first version (not yet on a phone).**
+- Viewer: **Walk with AR** on the directions panel, shown only where the browser supports WebXR AR (Chrome on an ARCore phone; the OnePlus 15R is on Google's ARCore list). Mark two named places on the floor, then chevrons on the real floor, next turn or stairs, distance and time; plan again 1.2 m off the route; Realign with one mark; Exit returns the 3D view to the phone's position. How it works: `viewer/README.md`, "AR directions".
+- Checked: alignment and cue unit tests (`viewer/test/ar.test.js`); the whole flow in desktop Chrome with simulated tracking (`viewer/tools/ar_check.mjs`: wrong marks refused, chevrons on the route, stairs announced, realign, arrival upstairs); the existing 77 browser checks still pass. Not checked: a real WebXR session. The T3 Android emulator tools would not start today, so the first real test is on the OnePlus.
+- Phone test, when the phone is connected: hit test on shiny floors, drift at the far end of each corridor, the floor change on the stairs, and whether the card covers too much of the view.
+- Sharanga H200 GPUs: 4 CPUs per GPU and a per-user job limit. Another job on the shared account (gpu24) holds the H200 slot until about 18:15 today. Then submit: `RUN=gpuh200a MODE=fresh sbatch -p gpu_h200_8 -c 4 --mem=150G -t 12:00:00 --qos=qos_gpu_h200 repo/setup/sharanga/mapping_repeat.sbatch`. The A100 jobs wait on a group GPU quota; the H100 queue has about 49 jobs ahead.
+
 **6 Dec, 16:00 (Abhinav's side): the fold came from mapping, not from the matches.**
 - Job 483908 mapped cpu1's saved features and matches again (the run that folded by 43 m). This time it came out clean: no jumps, 5,791 of 5,920 frames placed, floors 3.008 m apart against 3.000 m taped. Against clean run cpu2: median 3.0 cm, 95th percentile 8.7 cm, worst frame 12.6 cm, scale within 0.6%, no frame over 0.5 m. That is as close as cpu2 and cpu3 are to each other (1.9 / 7.7 / 11.8 cm).
 - So the same matches can give a folded or a clean map: COLMAP's mapper is not deterministic on 32 threads. This differs from 30 Nov, when two remaps of the same matches repeated the same fault, so a remap alone is not guaranteed to fix a fold either.

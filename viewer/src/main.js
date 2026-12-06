@@ -12,6 +12,7 @@ import { $, showScreen, setLoading, showError, toast, flashFloor, mb } from './u
 import { PoiStore } from './pois.js';
 import { NavigationUi } from './navigation-ui.js';
 import { Wayfinding } from './wayfinding.js';
+import { ArNavigation, arSupported } from './ar.js';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
@@ -44,6 +45,8 @@ let tourAt = 0; // index into tour.points, fractional
 let walkway = []; // tour.json points [x, eyeY, z, yaw, pitch] along the filmed path
 let stuckFor = 0; // seconds of movement input without movement
 let linkedPlace = null; // ?poi=<id>: directions to it start when the visitor enters
+let arNavigation = null;
+let arActive = false; // the 3D view is paused while AR directions run
 
 boot().catch(fatal);
 window.addEventListener('unhandledrejection', (e) => state === 'loading' && fatal(e.reason));
@@ -253,7 +256,7 @@ function startLoop() {
   last = performance.now();
   renderer.setAnimationLoop(frame);
   document.addEventListener('visibilitychange', () => {
-    if (state === 'error') return;
+    if (state === 'error' || arActive) return;
     if (document.hidden) renderer.setAnimationLoop(null);
     else {
       last = performance.now();
@@ -421,6 +424,34 @@ async function enterPlay() {
   }
 }
 
+/* ------------------------------------------------------------------ AR directions */
+
+function startAr() {
+  const destination = wayfinding?.destination;
+  if (arActive || state !== 'playing' || !destination?.position) return;
+  arNavigation ??= new ArNavigation({ wayfinding, onEnd: endAr });
+  arActive = true;
+  input.reset();
+  player.stop();
+  renderer.setAnimationLoop(null);
+  // Called inside the tap: the browser opens AR only during the user's gesture.
+  arNavigation.start(destination).catch((error) => {
+    console.warn('AR did not start:', error);
+    toast('AR could not start on this phone.');
+    endAr(null);
+  });
+}
+
+/** Back from AR: the 3D view resumes where the phone was, when AR knew it. */
+function endAr(position) {
+  if (!arActive) return;
+  arActive = false;
+  if (position) player.teleport(...position);
+  last = performance.now();
+  stats.reset();
+  renderer.setAnimationLoop(frame);
+}
+
 function pause() {
   if (state !== 'playing' || navigationUi?.open) return;
   state = 'paused';
@@ -481,6 +512,10 @@ function renderMapTabs() {
 }
 
 function setupUi() {
+  if (wayfinding) {
+    $('route-ar').addEventListener('click', startAr);
+    arSupported().then((ok) => { $('route-ar').hidden = !ok; });
+  }
   $('start').addEventListener('click', () => state === 'menu' && enterPlay());
   $('resume').addEventListener('click', () => state === 'paused' && enterPlay());
   renderer.domElement.addEventListener('click', () => {

@@ -1,0 +1,82 @@
+/** Geometry along a walking route: a polyline of [x, y, z] floor points from the router. */
+
+/** Where `pos` is along the route: squared distance to it, metres from the start, and the segment index. */
+export function routeProgress(points, pos) {
+  if (points.length === 1) {
+    const [x, y, z] = points[0];
+    return { nearest2: (pos.x - x) ** 2 + (pos.y - y) ** 2 + (pos.z - z) ** 2, along: 0, index: 0 };
+  }
+  let nearest2 = Infinity, along = 0, travelled = 0, index = 0;
+  for (let i = 1; i < points.length; i++) {
+    const [x, y, z] = points[i - 1], [tx, ty, tz] = points[i];
+    const vx = tx - x, vy = ty - y, vz = tz - z;
+    const dx = pos.x - x, dy = pos.y - y, dz = pos.z - z;
+    const length2 = vx * vx + vy * vy + vz * vz;
+    if (!length2) continue;
+    const t = Math.max(0, Math.min(1, (vx * dx + vy * dy + vz * dz) / length2));
+    const d2 = (dx - t * vx) ** 2 + (dy - t * vy) ** 2 + (dz - t * vz) ** 2;
+    const length = Math.sqrt(length2);
+    if (d2 < nearest2) {
+      nearest2 = d2;
+      along = travelled + t * length;
+      index = i - 1;
+    }
+    travelled += length;
+  }
+  return { nearest2, along, index };
+}
+
+/** Distance from the start to each point, measured along the route. */
+export function cumulative(points) {
+  const out = [0];
+  for (let i = 1; i < points.length; i++) {
+    const [x, y, z] = points[i - 1], [tx, ty, tz] = points[i];
+    out.push(out[i - 1] + Math.hypot(tx - x, ty - y, tz - z));
+  }
+  return out;
+}
+
+/** The point `s` metres along the route (clamped to its ends). */
+export function pointAt(points, s, along = cumulative(points)) {
+  if (s <= 0 || points.length === 1) return points[0].slice();
+  for (let i = 1; i < points.length; i++) {
+    if (along[i] < s) continue;
+    const span = along[i] - along[i - 1];
+    const t = span > 0 ? (s - along[i - 1]) / span : 0;
+    return points[i - 1].map((v, k) => v + (points[i][k] - v) * t);
+  }
+  return points.at(-1).slice();
+}
+
+const TURN = 35 * Math.PI / 180; // a bend sharper than this is announced as a turn
+const SHORT = 0.25;              // m; shorter level pieces (stair nosings, grid steps) don't set a heading
+
+/**
+ * The next announcement from `s` metres along the route, within `range` metres:
+ * { kind: 'left' | 'right', in } at a bend, { kind: 'floor', to, in } where the route reaches another floor,
+ * else { kind: 'straight', in: metres to the end or to the range }. `floorOf(y)` returns a floor index or
+ * null on the stairs. Headings are taken in plan (x, z); +Y is up, so a positive cross product is a left turn.
+ */
+export function nextCue(points, s, floorOf, range = 25, along = cumulative(points)) {
+  const end = along.at(-1);
+  const here = floorOf(pointAt(points, s, along)[1]);
+  let heading = null;
+  for (let i = 1; i < points.length; i++) {
+    if (along[i] <= s) continue;
+    if (along[i - 1] - s > range) break;
+    const [x, y, z] = points[i - 1], [tx, ty, tz] = points[i];
+    const at = Math.max(0, along[i - 1] - s);
+    const floor = floorOf(ty);
+    if (floor !== null && here !== null && floor !== here) return { kind: 'floor', to: floor, in: at };
+    const dx = tx - x, dz = tz - z, flat = Math.hypot(dx, dz);
+    if (flat < SHORT || Math.abs(ty - y) > 0.5 * flat) continue; // stair runs keep the heading of their approach
+    const h = [dx / flat, dz / flat];
+    if (heading) {
+      const cross = heading[1] * h[0] - heading[0] * h[1];
+      const dot = heading[0] * h[0] + heading[1] * h[1];
+      if (Math.atan2(Math.abs(cross), dot) > TURN) return { kind: cross > 0 ? 'left' : 'right', in: at };
+    }
+    heading = h;
+  }
+  return { kind: 'straight', in: Math.max(0, Math.min(end - s, range)) };
+}

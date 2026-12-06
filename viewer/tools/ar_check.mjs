@@ -1,0 +1,115 @@
+// AR directions flow in real Chrome, with the phone's tracking simulated: no WebXR session is opened.
+// The phone space is the model turned and shifted by a known amount; the check marks two places, walks,
+// realigns and arrives, and compares the drawn chevrons and cues with the model.
+//   node tools/ar_check.mjs [baseUrl] [--headless]      (dev server running; test-house fixture)
+import { chromium } from 'playwright';
+
+const base = (process.argv.find((a) => a.startsWith('http')) ?? 'http://127.0.0.1:5173/').replace(/\/?$/, '/');
+const browser = await chromium.launch({ channel: 'chrome', headless: process.argv.includes('--headless') });
+const page = await browser.newPage({ viewport: { width: 412, height: 915 } });
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('console', (m) => m.type() === 'error' && !/X4122|X3203|X3550|\[vite\]|Program Info Log|ReadPixels/.test(m.text()) && errors.push(m.text()));
+await page.goto(`${base}?scene=test-house&debug=1`);
+await page.waitForFunction(() => window.__viewer?.state === 'menu', null, { timeout: 60000 });
+await page.click('#start');
+
+const results = await page.evaluate(async () => {
+  const { ArNavigation } = await import('/src/ar.js');
+  const { toPhone, toModel } = await import('/src/ar-math.js');
+  const { THREE, wayfinding } = window.__viewer;
+  const $ = (id) => document.getElementById(id);
+  const out = {};
+  const truth = { yaw: 0.9, t: [1.5, -0.2, -3] };
+  const place = (id) => wayfinding.placed.find((p) => p.id === id);
+  const ar = new ArNavigation({ wayfinding, onEnd: () => {} });
+  ar.renderer = ar.createRenderer();
+  Object.assign(ar, { session: { end() {} }, destination: place('reading-room'), heights: [], T: null, route: null });
+  ar.fillPlaces();
+  ar.setPhase('first');
+  const markAt = (id, phone) => {
+    $('ar-place').value = String(ar.places.indexOf(place(id)));
+    ar.hit = phone;
+    ar.viewerY = phone[1] + 1.4;
+    ar.mark();
+  };
+  let clock = performance.now();
+  const standAt = async (model) => {
+    ar.viewer = toPhone(truth, [model[0], model[1] + 1.4, model[2]]);
+    ar.lost = false;
+    for (let i = 0; i < 60; i++) {
+      clock += 2000;
+      ar.guide(clock);
+      await new Promise((r) => setTimeout(r, 30));
+      if (ar.route && !ar.planning) break;
+    }
+    ar.guide(clock);
+  };
+
+  // A wrong second place is refused (8.2 m in the model, marked 5 m away).
+  markAt('entrance', toPhone(truth, place('entrance').position));
+  markAt('east-gallery', toPhone(truth, [7.5, 0, 0.95]));
+  out.refused = { phase: ar.phase, text: $('ar-step').textContent };
+
+  // Two good marks, the second 5 cm off.
+  markAt('entrance', toPhone(truth, place('entrance').position));
+  const g = place('east-gallery').position;
+  markAt('east-gallery', toPhone(truth, [g[0] + 0.05, g[1], g[2]]));
+  out.aligned = { phase: ar.phase, yawError: Math.abs(ar.T.yaw - truth.yaw), text: $('ar-step').textContent };
+
+  await standAt([3.0, 0, 1.5]);
+  ar.routeGroup.updateMatrixWorld(true);
+  const shown = ar.chevrons.filter((c) => c.visible);
+  // Each chevron, carried into phone space by the group, must sit where the model point maps.
+  const worst = Math.max(...shown.map((c) => {
+    const w = c.getWorldPosition(new THREE.Vector3());
+    const want = toPhone(ar.T, [c.position.x, c.position.y, c.position.z]);
+    return Math.hypot(w.x - want[0], w.y - want[1], w.z - want[2]);
+  }));
+  const first = shown[0]?.position;
+  out.start = {
+    chevrons: shown.length, worst, floor: $('ar-floor').textContent, cue: $('ar-cue').textContent, detail: $('ar-detail').textContent,
+    firstOnRoute: first ? Math.min(...ar.route.points.map((p) => Math.hypot(p[0] - first.x, p[2] - first.z))) : null,
+    routeEnd: ar.route.points.at(-1),
+  };
+
+  await standAt(place('stair-entrance').position);
+  out.stairs = { cue: $('ar-cue').textContent };
+
+  // Drift: the phone thinks it is 0.5 m off. Realign at the corridor.
+  ar.setPhase('realign');
+  const c = place('central-corridor').position;
+  markAt('central-corridor', toPhone(truth, [c[0] + 0.5, c[1], c[2]]));
+  out.realign = { phase: ar.phase, text: $('ar-step').textContent, shift: Math.hypot(...toModel(ar.T, [0, 0, 0]).map((v, i) => v - toModel(truth, [0, 0, 0])[i])) };
+
+  ar.T = { ...truth };
+  ar.setTransform();
+  await standAt(place('reading-room').position);
+  out.arrived = { detail: $('ar-detail').textContent, floor: $('ar-floor').textContent, chevrons: ar.chevrons.filter((x) => x.visible).length };
+  return out;
+});
+
+let failed = 0;
+const check = (ok, name, detail) => {
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}  (${JSON.stringify(detail)})`);
+  if (!ok) failed++;
+};
+const r = results;
+check(r.refused.phase === 'first' && /mark again/.test(r.refused.text), 'marks at the wrong spacing are refused', r.refused);
+check(r.aligned.phase === 'guide' && r.aligned.yawError < 0.02, 'two marks align the phone with the model', r.aligned);
+check(r.start.chevrons >= 5 && r.start.worst < 1e-4, 'chevrons ahead, placed in phone space by the alignment', r.start);
+check(r.start.firstOnRoute !== null && r.start.firstOnRoute < 2, 'the first chevron is on the route', r.start.firstOnRoute);
+check(r.start.floor === 'Ground floor' && /m · about/.test(r.start.detail) && r.start.cue, 'floor, distance, time and cue shown', r.start);
+check(/Stairs up to First floor/.test(r.stairs.cue), 'stairs announced at the stair entrance', r.stairs);
+check(r.realign.phase === 'guide' && /moved (4\d|5\d) cm/.test(r.realign.text), 'realign reports the drift it removed', r.realign);
+check(/arrived/.test(r.arrived.detail) && r.arrived.floor === 'First floor' && r.arrived.chevrons === 0, 'arrival on the upper floor', r.arrived);
+check(!errors.length, 'no console errors', errors);
+const shot = process.argv.find((a) => a.startsWith('--shot='))?.slice(7);
+if (shot) {
+  // The overlay as it looks while guiding (over the 3D view here; over the camera on the phone).
+  await page.evaluate(() => { document.getElementById('ar').hidden = false; });
+  await page.screenshot({ path: shot });
+}
+await browser.close();
+console.log(failed ? `${failed} failed` : 'all AR checks passed');
+process.exit(failed ? 1 : 0);

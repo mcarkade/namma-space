@@ -3,6 +3,7 @@ import { nearestFloorIndex } from './nav.js';
 import { Router } from './route.js';
 import { WALK_SPEED } from './player.js';
 import { metres } from './navigation-ui.js';
+import { routeProgress } from './path.js';
 import { $, toast } from './ui.js';
 
 const PIN_DISTANCE = 25;
@@ -83,31 +84,6 @@ function ribbon(segments, material, edge = EDGE) {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.renderOrder = 100;
   return mesh;
-}
-
-function routeProgress(points, pos) {
-  if (points.length === 1) {
-    const [x, y, z] = points[0];
-    return { nearest2: (pos.x - x) ** 2 + (pos.y - y) ** 2 + (pos.z - z) ** 2, along: 0, index: 0 };
-  }
-  let nearest2 = Infinity, along = 0, travelled = 0, index = 0;
-  for (let i = 1; i < points.length; i++) {
-    const [x, y, z] = points[i - 1], [tx, ty, tz] = points[i];
-    const vx = tx - x, vy = ty - y, vz = tz - z;
-    const dx = pos.x - x, dy = pos.y - y, dz = pos.z - z;
-    const length2 = vx * vx + vy * vy + vz * vz;
-    if (!length2) continue;
-    const t = Math.max(0, Math.min(1, (vx * dx + vy * dy + vz * dz) / length2));
-    const d2 = (dx - t * vx) ** 2 + (dy - t * vy) ** 2 + (dz - t * vz) ** 2;
-    const length = Math.sqrt(length2);
-    if (d2 < nearest2) {
-      nearest2 = d2;
-      along = travelled + t * length;
-      index = i - 1;
-    }
-    travelled += length;
-  }
-  return { nearest2, along, index };
 }
 
 export class Wayfinding {
@@ -359,17 +335,22 @@ export class Wayfinding {
     return this.router.find(start, target);
   }
 
+  /** The walkable floor point a route to this place ends at. */
+  targetOf(poi) {
+    const [x, y, z] = poi.position;
+    const nominal = this.floors[poi.floor].y;
+    const ref = this.minimap.currentLevel(y) === poi.floor ? y : nominal;
+    const height = this.nav.probeCell(this.nav.col(x), this.nav.row(z), ref, Infinity, Infinity);
+    return [x, height !== null && this.minimap.currentLevel(height) === poi.floor ? height : nominal, z];
+  }
+
   async directions(poi, now = performance.now()) {
     if (this.destination && this.destination !== poi) this.showRoute(null);
     this.destination = poi;
     this.pendingRoute = true;
     const generation = ++this.generation;
     this.checkAt = now + UPDATE_MS;
-    const [x, y, z] = poi.position;
-    const nominal = this.floors[poi.floor].y;
-    const ref = this.minimap.currentLevel(y) === poi.floor ? y : nominal;
-    const height = this.nav.probeCell(this.nav.col(x), this.nav.row(z), ref, Infinity, Infinity);
-    const target = [x, height !== null && this.minimap.currentLevel(height) === poi.floor ? height : nominal, z];
+    const target = this.targetOf(poi);
     $('route-name').textContent = poi.name;
     $('route-detail').textContent = this.route ? 'Updating directions…' : 'Finding a walking route…';
     $('route-cue').textContent = '';

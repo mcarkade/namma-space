@@ -27,7 +27,10 @@
         <strong id="route-name"></strong>
         <div id="route-detail" role="status"></div>
         <div id="route-cue"></div>
-        <button id="route-clear" type="button" aria-keyshortcuts="X" title="Clear directions (X)">Clear</button>
+        <div class="route-buttons">
+          <button id="route-ar" type="button" hidden title="Directions on the real floor through the camera">Walk with AR</button>
+          <button id="route-clear" type="button" aria-keyshortcuts="X" title="Clear directions (X)">Clear</button>
+        </div>
       </section>
       <div id="mini">
         <canvas id="mini-canvas" width="168" height="168"></canvas>
@@ -206,6 +209,26 @@
       </section>
       <p id="place-status" role="status" hidden></p>
     </dialog>
+
+    <!-- AR directions: the only page content shown over the camera (WebXR DOM overlay) -->
+    <div id="ar" hidden>
+      <div id="ar-top"><span id="ar-floor"></span><span id="ar-lost" hidden>Tracking lost. Move slowly and point at the floor.</span></div>
+      <section id="ar-card" aria-live="polite">
+        <div id="ar-route" hidden>
+          <strong id="ar-dest"></strong>
+          <div id="ar-cue"></div>
+          <div id="ar-detail"></div>
+        </div>
+        <p id="ar-step"></p>
+        <label id="ar-place-row">Place <select id="ar-place"></select></label>
+        <div class="ar-buttons">
+          <button id="ar-mark" type="button" class="ar-primary">Mark</button>
+          <button id="ar-realign" type="button" hidden>Realign</button>
+          <button id="ar-restart" type="button" hidden>Start over</button>
+          <button id="ar-exit" type="button">Exit AR</button>
+        </div>
+      </section>
+    </div>
 
     <script type="module" src="./src/main.js"></script>
   </body>
