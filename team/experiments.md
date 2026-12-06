@@ -6,6 +6,15 @@ For the 29 Nov hostel builds, FF and SF mean the first and second floors. The co
 
 ## Experiments
 
+### 00 · 6 Dec, 16:00 · Remapping a folded run's saved matches
+
+Does a fold come from the matches or from the mapping?
+
+- **Setup.** Sharanga job 483908, node5, 32 CPU cores. cpu1's features and matches (the run that folded) mapped again with the same settings as experiment 01, then align, scale and fold check. Compared with cpu2 by `setup/sharanga/compare_runs.py`.
+- **Result.** Clean: no jumps in the 8 videos. 5,791 of 5,920 frames placed (97.8%), floors 3.008 m apart against 3.000 m taped (+0.3%). Mapping took 236.6 min. Against cpu2: median 3.0 cm, 95th percentile 8.7 cm, worst frame 12.6 cm, fitted scale 0.9946, no frame over 0.5 m.
+- **Conclusion and repeats.** One run. The same matches gave a 43 m fold in cpu1 and a clean map here, so the mapper itself is not deterministic. On 30 Nov two remaps of the same matches repeated the same fault, so a remap is not guaranteed to fix a fold. Both remapping and fresh matching can give a clean map.
+- **Sources.** [STATUS.md, 6 Dec 16:00](STATUS.md), Sharanga `namma_map.483908.out`, `tmp/compare_reuse.json`.
+
 ### 01 · 6 Dec, 11:30 · Fresh CPU mapping on Sharanga
 
 How repeatable is every-frame mapping from scratch?

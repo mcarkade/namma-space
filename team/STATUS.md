@@ -2,6 +2,12 @@
 
 **Final build:** Follow the [Round 2 build handoff](FINAL_BUILD.md) for the v4 follow-up, the one-command rebuild and the evidence to share.
 
+**6 Dec, 16:00 (Abhinav's side): the fold came from mapping, not from the matches.**
+- Job 483908 mapped cpu1's saved features and matches again (the run that folded by 43 m). This time it came out clean: no jumps, 5,791 of 5,920 frames placed, floors 3.008 m apart against 3.000 m taped. Against clean run cpu2: median 3.0 cm, 95th percentile 8.7 cm, worst frame 12.6 cm, scale within 0.6%, no frame over 0.5 m. That is as close as cpu2 and cpu3 are to each other (1.9 / 7.7 / 11.8 cm).
+- So the same matches can give a folded or a clean map: COLMAP's mapper is not deterministic on 32 threads. This differs from 30 Nov, when two remaps of the same matches repeated the same fault, so a remap alone is not guaranteed to fix a fold either.
+- `run.py` still matches afresh on a retry. On a GPU machine matching takes minutes and mapping takes hours, so reusing the matches would save little there. Decide in the rewrite: one remap from the saved matches first, then fresh matching, is the cheapest order the evidence supports.
+- Plan: Abhinav and Siddhant do one thorough recapture of the hostel with the new SOP on Sat 12 and Sun 13 Dec, after the Round 3 instructions arrive and the gimbal comes (Fri 11 Dec).
+
 **6 Dec, 13:00 (Abhinav's side): automatic mapping retry; experiment log; pipeline audit.**
 - `run.py --map-tries N` (default 3): when the scale guard (exit 3) or the fold check (exit 4) rejects a map, the run matches and maps again by itself, and stops only after N rejected attempts. Every attempt goes in `map_attempts.json` (and `report.json`); rejected attempts' reports are kept in `map_attempts/<n>/`. Retries match afresh, not from the saved matches: on 30 Nov a remap from the same matches repeated the same fault, and diag's matches gave the same good map twice, while fresh runs differ (6 Dec: 2 of 3 clean). Job 483908 (cpu1's folded matches mapped again) tests this directly; if it comes out clean, retries can skip matching. Test: `pipeline/test_map_retry.py`.
 - [experiments.md](experiments.md): every measured run since 27 Nov, newest first, with sources and open questions. Add new results there.

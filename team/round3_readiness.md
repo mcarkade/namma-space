@@ -80,6 +80,12 @@ Viewer, keep it lean:
 - First test: is our camera-pose mapping repeatable? Same hostel footage, fresh runs on Sharanga, fold check on each. Scripts: `setup/namma.def` (Apptainer image, COLMAP 4.2.1 with CUDA) and `setup/sharanga/`.
 - Result (6 Dec, 3 fresh CPU runs of the old capture): 2 clean, 1 folded and stopped by the fold check. The clean runs agree to 1.9 cm median, 11.8 cm worst frame. Consequence: `run.py` now matches and maps again by itself when a guard rejects a map (`--map-tries`, default 3). Numbers in `STATUS.md` and [experiments.md](experiments.md). The pipeline is rebuilt from scratch after the Round 3 instructions, using [pipeline_audit.md](pipeline_audit.md) and the experiment log.
 
+## Decisions (6 Dec, afternoon)
+
+- One thorough recapture of the hostel with the new SOP on Sat 12 and Sun 13 Dec, after the Round 3 instructions arrive and the gimbal comes (Fri 11 Dec). It is the test footage for the rebuilt pipeline, the people test, the recorder app and the training-frame comparison.
+- The pipeline is rebuilt from scratch after the instructions, from [pipeline_audit.md](pipeline_audit.md) and [experiments.md](experiments.md), so that the recapture runs through the new pipeline.
+- A fold comes from the mapper, not the matches (job 483908): the folded run's own matches mapped again gave a clean map. Retry order for the rewrite: remap once, then match afresh.
+
 ## Finalists (survey of 5 Dec, IDs checked against each repo)
 
 Full survey with links and screenshots: [reference/finalists_survey_5dec.md](reference/finalists_survey_5dec.md). 17 of 24 finalists identified (6 Dec: the Round 1 qualified sheet gives team names; most teams never wrote their ID in the repo). Unresolved: CodeManiacs, One Beyond, SpatialX, TESSERACTION, Zero0ne, Kirk-Innovations, teamFaah(). Atharv, Doorway, Topoloka and TM-12354C3F6F2 are not finalists (IDs outside the list).
