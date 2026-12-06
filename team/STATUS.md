@@ -2,6 +2,11 @@
 
 **Final build:** Follow the [Round 2 build handoff](FINAL_BUILD.md) for the v4 follow-up, the one-command rebuild and the evidence to share.
 
+**7 Dec, 03:30 (Abhinav's side): the first GPU map folded in the same place as cpu1.**
+- H100 job 483811 (`fresh1`) folded with jumps of 43.7 m and 43.1 m in R01_FF_Corridor and 7.5 m in R07, nearly the same as cpu1 (43.6 m, 43.2 m, 7.2 m). Fresh maps now stand at 2 clean and 2 folded, always at the same spots. Details: [experiments.md](experiments.md), entry 00.
+- Time on one H100 with 12 CPU cores: matching 39 min against about 152 min on 32 CPU cores, and mapping 3 h 40 min (still CPU-bound). Whole job 4 h 20 min, against 6.2 h on the CPU.
+- Next: `reuse1` and `reuse2` remap fresh1's saved matches, which tests a remap-first retry on a folded run. `fresh2` and `fresh3` are queued on the A100s. Worth a look before the recapture: what R01 shows at about 43 s and 129 s and R07 at 86 s. If those are look-alike stretches, the SOP should say how to film them.
+
 **6 Dec, evening (Abhinav's side): AR directions, first version (not yet on a phone).**
 - Viewer: **Walk with AR** on the directions panel, shown only where the browser supports WebXR AR (Chrome on an ARCore phone; the OnePlus 15R is on Google's ARCore list). Mark two named places on the floor, then chevrons on the real floor, next turn or stairs, distance and time; plan again 1.2 m off the route; Realign with one mark; Exit returns the 3D view to the phone's position. How it works: `viewer/README.md`, "AR directions".
 - Checked: alignment and cue unit tests (`viewer/test/ar.test.js`); the whole flow in desktop Chrome with simulated tracking (`viewer/tools/ar_check.mjs`: wrong marks refused, chevrons on the route, stairs announced, realign, arrival upstairs); the existing 77 browser checks still pass. Not checked: a real WebXR session. The T3 Android emulator tools would not start today, so the first real test is on the OnePlus.

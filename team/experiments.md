@@ -1,21 +1,30 @@
 # Namma Space experiment log
 
-Evidence through 6 December 2026 on `round2`. Entries are ordered by result date and by reported time where available. A comparison or sweep counts as one entry. Reruns of the same test are grouped when the sources report them together. Build and viewer checks are included when they measured an outcome. Dates on trials from reports are run dates when the report gives them. A missing setup detail means the source did not give it.
+Evidence through 7 December 2026 on `round2`. Entries are ordered by result date and by reported time where available. A comparison or sweep counts as one entry. Reruns of the same test are grouped when the sources report them together. Build and viewer checks are included when they measured an outcome. Dates on trials from reports are run dates when the report gives them. A missing setup detail means the source did not give it.
 
 For the 29 Nov hostel builds, FF and SF mean the first and second floors. The common input was eight iPhone 13 clips, 4K at 29.97 fps, SDR, with lights on and exposure unlocked. Each floor has a corridor clip, a chest-height common-room clip and a 30° waist pass. Two stair clips join the floors. The build scale used 20 rises and one taped 15 cm riser, giving 3.00 m. The corridor width of 196–200 cm was approximate. 145 cm was an estimated camera height. The door measurements were 96.5 × 208.3 cm and 127 × 211 cm. The capture laptop used an RTX 5090. Viewer checks list the test machine when the source identifies it. The headline video PSNR split held out every 8th frame with neighbours in training. Individual entries give exceptions, paired splits, and colour correction. [STATUS.md, lines 17–22](STATUS.md#L17-L22), [55–66](STATUS.md#L55-L66), [187–189](STATUS.md#L187-L189), [234–240](STATUS.md#L234-L240), [292–301](STATUS.md#L292-L301)
 
 ## Experiments
 
-### 00 · 6 Dec, 16:00 · Remapping a folded run's saved matches
+### 00 · 7 Dec, 02:17 · Fresh GPU mapping on Sharanga (H100)
+
+Does GPU matching change how often a fresh map folds, and how much time does it save?
+
+- **Setup.** Sharanga job 483811 (run `fresh1`), gpunode6, one H100 80 GB, 12 CPU cores (the most `qos_gpu_h100` allows per job). Same 5,920 frames and settings as experiment 02. SIFT extraction and matching ran on the GPU. Mapping runs on the CPU in either case.
+- **Result.** Folded. 5,858 of 5,920 frames were registered in one model. Storey 2 placed 3,361 of 3,375 frames and storey 3 placed 3,418 of 3,466. The fold check found jumps of 43.7 m (42.9 to 45.4 s) and 43.1 m (128.6 to 128.8 s) in R01_FF_Corridor, 7.5 m in R07_FF_CommonRoom (85.9 to 86.1 s) and 1.6 m in R05_Stairs_SF-FF. The run stopped before training (exit 4). Floors were 2.964 m apart against 3.000 m taped (−1.2%), and the median reprojection error was 0.90 px. Against cpu2 the fitted scale was 0.48, the median 4.4 m, and 5,784 of 5,791 common frames were over 0.5 m. The fold spoils the whole-map fit. Features and matching took 39 min (CPU: about 152 min). Mapping took 3 h 40 min (CPU: about 220 min on 32 cores). The job took 4 h 20 min (CPU: 6.2 h).
+- **Conclusion and repeats.** One run. Fresh maps now stand at 2 clean and 2 folded. Both folds are in the same clips with nearly the same size (cpu1 jumped 43.6 m and 43.2 m in R01 and 7.2 m in R07). The folds are not spread at random across the map, so R01 and R07 hold a weak spot that the mapper gets wrong about half the time. One guess, not yet checked, is look-alike stretches of corridor. The GPU saves about 2 h of matching, and mapping stays CPU-bound. Still queued: `fresh2` and `fresh3` (A100), plus `reuse1` (H100) and `reuse2` (A100), which remap fresh1's saved matches.
+- **Sources.** Sharanga `namma_map.483811.out`; `runs/fresh1/info.txt`, `path_check.json` and `sfm/sfm_report.json`; `setup/sharanga/compare_runs.py runs cpu2 fresh1`.
+
+### 01 · 6 Dec, 16:00 · Remapping a folded run's saved matches
 
 Does a fold come from the matches or from the mapping?
 
-- **Setup.** Sharanga job 483908, node5, 32 CPU cores. cpu1's features and matches (the run that folded) mapped again with the same settings as experiment 01, then align, scale and fold check. Compared with cpu2 by `setup/sharanga/compare_runs.py`.
+- **Setup.** Sharanga job 483908, node5, 32 CPU cores. cpu1's features and matches (the run that folded) mapped again with the same settings as experiment 02, then align, scale and fold check. Compared with cpu2 by `setup/sharanga/compare_runs.py`.
 - **Result.** Clean: no jumps in the 8 videos. 5,791 of 5,920 frames placed (97.8%), floors 3.008 m apart against 3.000 m taped (+0.3%). Mapping took 236.6 min. Against cpu2: median 3.0 cm, 95th percentile 8.7 cm, worst frame 12.6 cm, fitted scale 0.9946, no frame over 0.5 m.
 - **Conclusion and repeats.** One run. The same matches gave a 43 m fold in cpu1 and a clean map here, so the mapper itself is not deterministic. On 30 Nov two remaps of the same matches repeated the same fault, so a remap is not guaranteed to fix a fold. Both remapping and fresh matching can give a clean map.
 - **Sources.** [STATUS.md, 6 Dec 16:00](STATUS.md), Sharanga `namma_map.483908.out`, `tmp/compare_reuse.json`.
 
-### 01 · 6 Dec, 11:30 · Fresh CPU mapping on Sharanga
+### 02 · 6 Dec, 11:30 · Fresh CPU mapping on Sharanga
 
 How repeatable is every-frame mapping from scratch?
 
@@ -24,7 +33,7 @@ How repeatable is every-frame mapping from scratch?
 - **Conclusion and repeats.** Three fresh runs, 2 clean and 1 folded. The clean maps agree. The team called for GPU matching at the venue. Re-mapping cpu1's saved matches was in progress as job 483908.
 - **Sources.** [STATUS.md, lines 5–11](STATUS.md#L5-L11), [round3_readiness.md, lines 79–81](round3_readiness.md#L79-L81), [setup/sharanga/mapping_repeat.sbatch, lines 1–45](../setup/sharanga/mapping_repeat.sbatch#L1-L45).
 
-### 02 · 6 Dec, 11:30 · Reprojection-error reporting
+### 03 · 6 Dec, 11:30 · Reprojection-error reporting
 
 Did the very large mean indicate damaged camera poses?
 
@@ -33,7 +42,7 @@ Did the very large mean indicate damaged camera poses?
 - **Conclusion and repeats.** The unset values spoiled the mean. Positions were unaffected. The source reports the diagnostic across the repeatability runs.
 - **Sources.** [STATUS.md, lines 5–11](STATUS.md#L5-L11).
 
-### 03 · 6 Dec · Person-mask false detections and speed
+### 04 · 6 Dec · Person-mask false detections and speed
 
 How often does the detector mask stationary objects, and what does CPU masking cost?
 
@@ -42,7 +51,7 @@ How often does the detector mask stationary objects, and what does CPU masking c
 - **Conclusion and repeats.** One sample check. The source treats the sample as people-free. The Round 2 raw-video review found a person at about 1:51 in R02, and the later test does not say whether that frame was sampled. Recall, GPU speed and scene quality with people are still open.
 - **Sources.** [round3_readiness.md, lines 149–156](round3_readiness.md#L149-L156), [setup/sharanga/people_check.sbatch, lines 2–13](../setup/sharanga/people_check.sbatch#L2-L13), [setup/sharanga/people_check.sbatch, lines 23–29](../setup/sharanga/people_check.sbatch#L23-L29), [STATUS.md, line 42](STATUS.md#L42).
 
-### 04 · 5 Dec · Finalist browser survey
+### 05 · 5 Dec · Finalist browser survey
 
 Which viewer behaviours were actually observed across finalist demos?
 
@@ -51,7 +60,7 @@ Which viewer behaviours were actually observed across finalist demos?
 - **Conclusion and repeats.** One survey with per-site spot checks. Guided walking and clear arrival feedback were useful in the review. The results do not measure relative reconstruction quality or device performance.
 - **Sources.** [reference/finalists_survey_5dec.md, lines 44–93](reference/finalists_survey_5dec.md#L44-L93), [reference/finalists_survey_5dec.md, lines 120–151](reference/finalists_survey_5dec.md#L120-L151), [reference/finalists_survey_5dec.md, lines 185–197](reference/finalists_survey_5dec.md#L185-L197), [round3_readiness.md, lines 83–118](round3_readiness.md#L83-L118).
 
-### 05 · 1 Dec · Desktop key taps and holds
+### 06 · 1 Dec · Desktop key taps and holds
 
 What did the live hostel viewer do with desktop keyboard input?
 
@@ -60,7 +69,7 @@ What did the live hostel viewer do with desktop keyboard input?
 - **Conclusion and repeats.** Two test conditions. Preview taps sometimes miss the frame that samples input. The physical-keyboard report is still open. The mouse-recapture fix covers a separate case.
 - **Sources.** [round3_readiness.md, lines 5–11](round3_readiness.md#L5-L11).
 
-### 06 · 30 Nov, 23:00 · Raw capture checksum
+### 07 · 30 Nov, 23:00 · Raw capture checksum
 
 Did Drive receive the full capture package?
 
@@ -69,7 +78,7 @@ Did Drive receive the full capture package?
 - **Conclusion and repeats.** One upload verification. The phone filenames were previously reported as in the CSV, then corrected to Desktop filenames. Only the Desktop bytes were checked.
 - **Sources.** [STATUS.md, lines 24–33](STATUS.md#L24-L33), [STATUS.md, lines 938–958](STATUS.md#L938-L958), [STATUS.md, lines 969–974](STATUS.md#L969-L974).
 
-### 07 · 30 Nov, 22:48 · Map waypoint viewer release
+### 08 · 30 Nov, 22:48 · Map waypoint viewer release
 
 Did the release with map waypoints still pass navigation checks?
 
@@ -78,7 +87,7 @@ Did the release with map waypoints still pass navigation checks?
 - **Conclusion and repeats.** One reported pass on this release.
 - **Sources.** [STATUS.md, lines 1003–1007](STATUS.md#L1003-L1007).
 
-### 08 · 30 Nov, 22:10 · Navigation shortcut viewer release
+### 09 · 30 Nov, 22:10 · Navigation shortcut viewer release
 
 Did the shortcut, map instructions and Escape-to-resume pass?
 
@@ -87,7 +96,7 @@ Did the shortcut, map instructions and Escape-to-resume pass?
 - **Conclusion and repeats.** One reported pass on this release.
 - **Sources.** [STATUS.md, lines 997–1001](STATUS.md#L997-L1001).
 
-### 09 · 30 Nov, 20:47 · Public viewer build match
+### 10 · 30 Nov, 20:47 · Public viewer build match
 
 Did the public snapshot build match the deployment?
 
@@ -96,7 +105,7 @@ Did the public snapshot build match the deployment?
 - **Conclusion and repeats.** One reported check of this snapshot.
 - **Sources.** [STATUS.md, lines 982–986](STATUS.md#L982-L986).
 
-### 10 · 30 Nov, 19:40 · Walker traps and body radius
+### 11 · 30 Nov, 19:40 · Walker traps and body radius
 
 Did the walker stop getting stuck in grid2 floor dips?
 
@@ -105,7 +114,7 @@ Did the walker stop getting stuck in grid2 floor dips?
 - **Conclusion and repeats.** Two checks reproduced reach and route counts. The smaller body fits more cells, which raised the stuck-area measure. The independent replay covered its chosen step length. It did not exercise the rescue code.
 - **Sources.** [STATUS.md, lines 928–934](STATUS.md#L928-L934), [STATUS.md, lines 962–966](STATUS.md#L962-L966).
 
-### 11 · 30 Nov, 16:25 · Saved-matches remap
+### 12 · 30 Nov, 16:25 · Saved-matches remap
 
 Can the supported reuse option reproduce diag's camera map?
 
@@ -114,7 +123,7 @@ Can the supported reuse option reproduce diag's camera map?
 - **Conclusion and repeats.** Two clean mappings from these matches with every frame, counting diag. An earlier every-2nd-frame mapping from the same matches failed. The source leaves the dependence on the matches and sample density open.
 - **Sources.** [STATUS.md, lines 856–869](STATUS.md#L856-L869), [STATUS.md, lines 910–916](STATUS.md#L910-L916).
 
-### 12 · 30 Nov, 14:48 · Fresh-clone sample
+### 13 · 30 Nov, 14:48 · Fresh-clone sample
 
 Does the public README command work on a fresh clone?
 
@@ -123,7 +132,7 @@ Does the public README command work on a fresh clone?
 - **Conclusion and repeats.** One fresh-clone run, plus the earlier checkout run. The setup script was not rerun.
 - **Sources.** [STATUS.md, line 66](STATUS.md#L66), [STATUS.md, lines 903–908](STATUS.md#L903-L908), [STATUS.md, line 916](STATUS.md#L916).
 
-### 13 · 30 Nov, 14:15–14:40 · v8 build versus grid2
+### 14 · 30 Nov, 14:15–14:40 · v8 build versus grid2
 
 Did the denser-turn map lead to a better final scene?
 
@@ -132,7 +141,7 @@ Did the denser-turn map lead to a better final scene?
 - **Conclusion and repeats.** One v8 build, interrupted once. Two reviewers saw nearly identical renders at 23 of 24 path points. v8 was rougher in some views. The held-out sets differed. Grid2 stayed live. v8 reached more floor and independently recovered a similar layout.
 - **Sources.** [STATUS.md, lines 834–841](STATUS.md#L834-L841), [STATUS.md, lines 873–896](STATUS.md#L873-L896).
 
-### 14 · 30 Nov, 13:20 · Viewer separator fix
+### 15 · 30 Nov, 13:20 · Viewer separator fix
 
 Did fixing the double-encoded separator preserve the live viewer checks?
 
@@ -141,7 +150,7 @@ Did fixing the double-encoded separator preserve the live viewer checks?
 - **Conclusion and repeats.** One reported retest.
 - **Sources.** [STATUS.md, lines 843–846](STATUS.md#L843-L846).
 
-### 15 · 30 Nov, 13:00 · v8 denser turns and isolated-frame rule
+### 16 · 30 Nov, 13:00 · v8 denser turns and isolated-frame rule
 
 Does targeted denser sampling avoid the corridor folds and can the guard recover one misplaced frame?
 
@@ -150,7 +159,7 @@ Does targeted denser sampling avoid the corridor folds and can the guard recover
 - **Conclusion and repeats.** One denser-turn run. Three clean-start maps without denser turns went wrong, including two every-frame runs. The isolated-frame rule was added after seeing v8's failure. It drops at most three per capture and never two in a row.
 - **Sources.** [STATUS.md, lines 735–739](STATUS.md#L735-L739), [STATUS.md, lines 834–851](STATUS.md#L834-L851), [STATUS.md, lines 856–861](STATUS.md#L856-L861).
 
-### 16 · 30 Nov, 12:35–12:55 · Grid2 first-floor exposure correction
+### 17 · 30 Nov, 12:35–12:55 · Grid2 first-floor exposure correction
 
 Does the grid improve the first floor on the same input?
 
@@ -159,7 +168,7 @@ Does the grid improve the first floor on the same input?
 - **Conclusion and repeats.** One run per setting. The gsplat render comparison found gains at p1, p4, p19, p21 and p22, with faint tints in some views and the p20 floor smear still present. p23 fell outside the FF render selection. Viewer review agreed on the build and grid2 went live. Corrected and uncorrected PSNR describe different scores.
 - **Sources.** [STATUS.md, lines 815–832](STATUS.md#L815-L832), [STATUS.md, line 49](STATUS.md#L49).
 
-### 17 · 30 Nov, 11:52–12:15 · Diag-grid second-floor exposure correction
+### 18 · 30 Nov, 11:52–12:15 · Diag-grid second-floor exposure correction
 
 Does `--grid` clear the p7 smear without a new map?
 
@@ -168,7 +177,7 @@ Does `--grid` clear the p7 smear without a new map?
 - **Conclusion and repeats.** One training run per setting on this floor. Both render and viewer reviews preferred the grid. It became the pipeline default at `207be47`. The held-out frames keep their exposure, which changes the interpretation of PSNR.
 - **Sources.** [STATUS.md, lines 789–812](STATUS.md#L789-L812).
 
-### 18 · 30 Nov, 10:50 · Saved-matches input checks
+### 19 · 30 Nov, 10:50 · Saved-matches input checks
 
 Does reuse mode reject missing or mismatched inputs and skip matching when it can?
 
@@ -177,7 +186,7 @@ Does reuse mode reject missing or mismatched inputs and skip matching when it ca
 - **Conclusion and repeats.** One stubbed test set. The 16:25 entry covers the actual remap.
 - **Sources.** [STATUS.md, lines 775–779](STATUS.md#L775-L779).
 
-### 19 · 30 Nov, 10:10–11:08 · HQ frame-count and schedule trial
+### 20 · 30 Nov, 10:10–11:08 · HQ frame-count and schedule trial
 
 Do more frames and a longer, otherwise similar retrain improve diag?
 
@@ -186,7 +195,7 @@ Do more frames and a longer, otherwise similar retrain improve diag?
 - **Conclusion and repeats.** One completed floor. The source found no gain here. Frame count and schedule changed together. The SF run yielded no final metrics. The HQ post gives 1,953 for the earlier input total. The later grid2 table gives 980 / 997 training images by floor. The notes do not reconcile the tallies.
 - **Sources.** [STATUS.md, lines 735–751](STATUS.md#L735-L751), [STATUS.md, lines 762–765](STATUS.md#L762-L765), [STATUS.md, lines 780–792](STATUS.md#L780-L792), [STATUS.md, lines 839–841](STATUS.md#L839-L841), [STATUS.md, lines 879–887](STATUS.md#L879-L887).
 
-### 20 · 30 Nov, 10:10 · HQ cap and opacity tests
+### 21 · 30 Nov, 10:10 · HQ cap and opacity tests
 
 Which cap and opacity settings keep the FF training stable?
 
@@ -195,7 +204,7 @@ Which cap and opacity settings keep the FF training stable?
 - **Conclusion and repeats.** One run each, scored early. 1.5M was chosen for the restart. The tests changed cap and regularisation together.
 - **Sources.** [STATUS.md, lines 735–751](STATUS.md#L735-L751).
 
-### 21 · 30 Nov, 10:00 · Second-floor p7 clip inspection
+### 22 · 30 Nov, 10:00 · Second-floor p7 clip inspection
 
 Was p7 caused by blur, a passerby or differing exposures?
 
@@ -204,7 +213,7 @@ Was p7 caused by blur, a passerby or differing exposures?
 - **Conclusion and repeats.** One inspection. Exposure was the suspected cause. The team kept the frames and tested the grid on the same inputs.
 - **Sources.** [STATUS.md, lines 724–733](STATUS.md#L724-L733), [STATUS.md, lines 735–742](STATUS.md#L735-L742).
 
-### 22 · 30 Nov, before 10:00 · Fresh v7 map
+### 23 · 30 Nov, before 10:00 · Fresh v7 map
 
 Would the race fix and fold guard allow a clean default build?
 
@@ -213,7 +222,7 @@ Would the race fix and fold guard allow a clean default build?
 - **Conclusion and repeats.** One fresh v7 run. The guard stopped the bad map automatically.
 - **Sources.** [STATUS.md, lines 35–44](STATUS.md#L35-L44), [STATUS.md, lines 735–739](STATUS.md#L735-L739).
 
-### 23 · 30 Nov, 09:05 · Live diag viewer performance
+### 24 · 30 Nov, 09:05 · Live diag viewer performance
 
 How quickly did the live viewer load and draw on the test laptop?
 
@@ -222,7 +231,7 @@ How quickly did the live viewer load and draw on the test laptop?
 - **Conclusion and repeats.** Reported range. The sample count was unspecified.
 - **Sources.** [STATUS.md, lines 706–710](STATUS.md#L706-L710), [STATUS.md, lines 724–728](STATUS.md#L724-L728).
 
-### 24 · 30 Nov, 08:45 · Diag deployment smoke checks
+### 25 · 30 Nov, 08:45 · Diag deployment smoke checks
 
 Did the staged scene and merged viewer pass?
 
@@ -231,7 +240,7 @@ Did the staged scene and merged viewer pass?
 - **Conclusion and repeats.** One reported deployment check.
 - **Sources.** [STATUS.md, lines 706–711](STATUS.md#L706-L711).
 
-### 25 · 30 Nov, 07:15 · POI transfer guards
+### 26 · 30 Nov, 07:15 · POI transfer guards
 
 Can names and locations move between compatible camera maps?
 
@@ -240,7 +249,7 @@ Can names and locations move between compatible camera maps?
 - **Conclusion and repeats.** Three input cases. The source accepted the transfer for matching maps and rejected v5.
 - **Sources.** [STATUS.md, lines 700–704](STATUS.md#L700-L704).
 
-### 26 · 30 Nov, 06:12–06:40 · Diag POI positions and routes
+### 27 · 30 Nov, 06:12–06:40 · Diag POI positions and routes
 
 Are the mapped pins in the right order and reachable?
 
@@ -249,7 +258,7 @@ Are the mapped pins in the right order and reachable?
 - **Conclusion and repeats.** One placement and route suite, followed by a second visual and file check. The signs and order supported 1xx on the first floor.
 - **Sources.** [STATUS.md, lines 35–41](STATUS.md#L35-L41), [STATUS.md, lines 688–693](STATUS.md#L688-L693).
 
-### 27 · 30 Nov, 06:40 · Washroom 11 appearance in diag
+### 28 · 30 Nov, 06:40 · Washroom 11 appearance in diag
 
 Did the source-video passerby remain recognisable in the scene?
 
@@ -258,7 +267,7 @@ Did the source-video passerby remain recognisable in the scene?
 - **Conclusion and repeats.** One visual review. The raw clip still showed a person from behind.
 - **Sources.** [STATUS.md, line 42](STATUS.md#L42), [STATUS.md, lines 688–692](STATUS.md#L688-L692).
 
-### 28 · 30 Nov, 06:03 · Fresh v6 database race
+### 29 · 30 Nov, 06:03 · Fresh v6 database race
 
 Could the trimmed build map the floors concurrently?
 
@@ -267,7 +276,7 @@ Could the trimmed build map the floors concurrently?
 - **Conclusion and repeats.** One failed v6 run. Earlier runs escaped the race. The source gives no repeat count for the fix tests.
 - **Sources.** [STATUS.md, lines 35–44](STATUS.md#L35-L44), [STATUS.md, lines 66–68](STATUS.md#L66-L68).
 
-### 29 · 30 Nov, 05:55–06:00 · Diag insurance build
+### 30 · 30 Nov, 05:55–06:00 · Diag insurance build
 
 Did the clean saved-match poses train and walk through both floors?
 
@@ -276,7 +285,7 @@ Did the clean saved-match poses train and walk through both floors?
 - **Conclusion and repeats.** One completed build with a resume. Two visual checks agreed on the sharp, single corridors and accepted the build over v4. The source attributes the smaller reach area to narrower ground and treats the stairs-width and camera-height numbers as unexplained. No common timing basis is given for the 52.0 min total and the later floor times.
 - **Sources.** [STATUS.md, lines 47–67](STATUS.md#L47-L67), [STATUS.md, lines 76–84](STATUS.md#L76-L84), [STATUS.md, lines 126–129](STATUS.md#L126-L129), [STATUS.md, lines 670–686](STATUS.md#L670-L686), [STATUS.md, line 823](STATUS.md#L823).
 
-### 30 · 30 Nov, 05:55 · Cleanup README sample
+### 31 · 30 Nov, 05:55 · Cleanup README sample
 
 Does a single-floor video run to the viewer through the trimmed command?
 
@@ -285,7 +294,7 @@ Does a single-floor video run to the viewer through the trimmed command?
 - **Conclusion and repeats.** One completed checkout run and one interrupted attempt. The public clone run later repeated placement and scale.
 - **Sources.** [STATUS.md, lines 47–68](STATUS.md#L47-L68), [STATUS.md, lines 71–85](STATUS.md#L71-L85).
 
-### 31 · 30 Nov, 05:40 · Fresh v5 map
+### 32 · 30 Nov, 05:40 · Fresh v5 map
 
 Does every-frame mapping from raw clips reproduce diag without saved matches?
 
@@ -294,7 +303,7 @@ Does every-frame mapping from raw clips reproduce diag without saved matches?
 - **Conclusion and repeats.** One v5 run. It had no in-command fold guard. A manual check rejected the map. Matching from scratch and mapping every frame did not guarantee a clean result.
 - **Sources.** [STATUS.md, lines 71–76](STATUS.md#L71-L76), [STATUS.md, lines 170–189](STATUS.md#L170-L189), [STATUS.md, lines 775–779](STATUS.md#L775-L779).
 
-### 32 · 30 Nov, 05:15 · Scale and exit codes through `run.py`
+### 33 · 30 Nov, 05:15 · Scale and exit codes through `run.py`
 
 Does the normal entry point apply the survey and stop before training on bad data?
 
@@ -303,7 +312,7 @@ Does the normal entry point apply the survey and stop before training on bad dat
 - **Conclusion and repeats.** Multiple input cases. The 03:55 note called single-floor scale done. The 05:15 correction says the original `run.py` did not call it. The later sample is the real end-to-end single-floor check.
 - **Sources.** [STATUS.md, lines 109–125](STATUS.md#L109-L125).
 
-### 33 · 30 Nov, 04:40 · Fold guard calibration
+### 34 · 30 Nov, 04:40 · Fold guard calibration
 
 Can the guard reject wrong geometry before training?
 
@@ -312,7 +321,7 @@ Can the guard reject wrong geometry before training?
 - **Conclusion and repeats.** Several real maps and synthetic cases, with the threshold tuned on observed failures. A fold that closes without a detectable jump may still pass.
 - **Sources.** [STATUS.md, lines 73–75](STATUS.md#L73-L75), [STATUS.md, lines 128–137](STATUS.md#L128-L137), [STATUS.md, lines 47–54](STATUS.md#L47-L54).
 
-### 34 · 30 Nov, 04:40 · v4 near-plane and alpha trials
+### 35 · 30 Nov, 04:40 · v4 near-plane and alpha trials
 
 Can clipping close splats fix corridor haze in the viewer?
 
@@ -321,7 +330,7 @@ Can clipping close splats fix corridor haze in the viewer?
 - **Conclusion and repeats.** One render comparison across settings and views. The source kept the viewer near plane and called for a registration fix.
 - **Sources.** [STATUS.md, lines 145–158](STATUS.md#L145-L158).
 
-### 35 · 30 Nov, 04:25 · v4 fold and corridor pass alignment
+### 36 · 30 Nov, 04:25 · v4 fold and corridor pass alignment
 
 Was the first-floor corridor actually folded, and how far apart were the passes?
 
@@ -330,7 +339,7 @@ Was the first-floor corridor actually folded, and how far apart were the passes?
 - **Conclusion and repeats.** One map per variant. The v4 return pass was placed 180° round. The 29 Nov statements that the paths overlapped within 7 cm and footage/poses were fine were superseded. The timing check missed the fold and the size guard passed it. FF quality and walkability on that map cannot validate the real corridor.
 - **Sources.** [STATUS.md, lines 87–107](STATUS.md#L87-L107), [STATUS.md, lines 128–136](STATUS.md#L128-L136), [STATUS.md, lines 248–251](STATUS.md#L248-L251), [STATUS.md, lines 287–304](STATUS.md#L287-L304), [STATUS.md, line 313](STATUS.md#L313).
 
-### 36 · 30 Nov, 02:50 · Every-frame diagnostic remap
+### 37 · 30 Nov, 02:50 · Every-frame diagnostic remap
 
 Can denser mapping recover a clean layout from existing matches?
 
@@ -339,7 +348,7 @@ Can denser mapping recover a clean layout from existing matches?
 - **Conclusion and repeats.** One diagnostic run. The mapped corridor turns and stair joins looked clean despite the gaps. The 16:25 remap later reproduced this layout.
 - **Sources.** [STATUS.md, lines 172–189](STATUS.md#L172-L189), [STATUS.md, lines 910–915](STATUS.md#L910-L915).
 
-### 37 · 30 Nov, 00:30 · Every-2nd-frame one-command rebuild
+### 38 · 30 Nov, 00:30 · Every-2nd-frame one-command rebuild
 
 Would the new survey-scaled command reproduce v4?
 
@@ -348,7 +357,7 @@ Would the new survey-scaled command reproduce v4?
 - **Conclusion and repeats.** Two completed bad maps and one stopped attempt. The plan describes wrong SF joins in 2 of 3 every-2nd-frame maps. Its earlier claim of a good v4 map was corrected once v4's FF fold was found.
 - **Sources.** [STATUS.md, lines 209–246](STATUS.md#L209-L246), [STATUS.md, lines 87–105](STATUS.md#L87-L105), [PLAN_28-30nov.md, lines 218–223](PLAN_28-30nov.md#L218-L223).
 
-### 38 · 29–30 Nov · v4 routes, stairs and destinations
+### 39 · 29–30 Nov · v4 routes, stairs and destinations
 
 Which parts of v4 could the independent viewer walk?
 
@@ -357,7 +366,7 @@ Which parts of v4 could the independent viewer walk?
 - **Conclusion and repeats.** Two checks on the same release. These results describe the existing model. The later fold diagnosis invalidates using the FF corridor routes as physical validation.
 - **Sources.** [STATUS.md, line 168](STATUS.md#L168), [STATUS.md, lines 199–201](STATUS.md#L199-L201), [STATUS.md, lines 100–104](STATUS.md#L100-L104), [FINAL_BUILD.md, line 3](FINAL_BUILD.md#L3).
 
-### 39 · 29 Nov, 21:00 · v4 pruning at cameras
+### 40 · 29 Nov, 21:00 · v4 pruning at cameras
 
 Does removing splats close to cameras clear the v4 haze and retain walking?
 
@@ -366,7 +375,7 @@ Does removing splats close to cameras clear the v4 haze and retain walking?
 - **Conclusion and repeats.** One pruning trial, reverted. The association with near-camera splats did not establish the main cause. The corridor fold was confirmed later.
 - **Sources.** [STATUS.md, lines 248–256](STATUS.md#L248-L256), [STATUS.md, lines 87–104](STATUS.md#L87-L104).
 
-### 40 · 29 Nov, 21:00 · Corridor footage and common-room passes
+### 41 · 29 Nov, 21:00 · Corridor footage and common-room passes
 
 How did clip quality and placement differ between floors and camera heights?
 
@@ -375,7 +384,7 @@ How did clip quality and placement differ between floors and camera heights?
 - **Conclusion and repeats.** One inspection with four common-room clips. Chest-height clips passed. Waist passes helped floor coverage but fell short alone. The neighbour check missed v4's major fold.
 - **Sources.** [STATUS.md, lines 248–266](STATUS.md#L248-L266), [STATUS.md, lines 87–104](STATUS.md#L87-L104).
 
-### 41 · 29 Nov, 20:20 · Per-floor v4 build and survey scaling
+### 42 · 29 Nov, 20:20 · Per-floor v4 build and survey scaling
 
 Did uniform stair-survey scale and per-floor training restore the two-floor walk?
 
@@ -384,7 +393,7 @@ Did uniform stair-survey scale and per-floor training restore the two-floor walk
 - **Conclusion and repeats.** One original build. It reached both floors in the model. The later fold diagnosis rules out v4 as a clean physical baseline, especially on the FF corridor (median 17.2 dB).
 - **Sources.** [STATUS.md, lines 216–233](STATUS.md#L216-L233), [STATUS.md, lines 268–290](STATUS.md#L268-L290), [STATUS.md, lines 302–311](STATUS.md#L302-L311), [STATUS.md, lines 87–105](STATUS.md#L87-L105).
 
-### 42 · 29 Nov, 19:30 · Joint v1 build and stair stretching
+### 43 · 29 Nov, 19:30 · Joint v1 build and stair stretching
 
 Would stretching the stairs to taped height connect the two floors?
 
@@ -393,7 +402,7 @@ Would stretching the stairs to taped height connect the two floors?
 - **Conclusion and repeats.** One joint build. Stretching detached the landing from the walk, so v2 started again from the earlier poses and used uniform scale.
 - **Sources.** [STATUS.md, lines 292–315](STATUS.md#L292-L315).
 
-### 43 · 29 Nov · 960 px check versus 1920 px mapping
+### 44 · 29 Nov · 960 px check versus 1920 px mapping
 
 Did the quick check correctly reflect the full-resolution map?
 
@@ -402,7 +411,7 @@ Did the quick check correctly reflect the full-resolution map?
 - **Conclusion and repeats.** One reported comparison. Full resolution retained more frames. Placement and a low typical reprojection error did not guarantee correct geometry.
 - **Sources.** [STATUS.md, line 67](STATUS.md#L67), [STATUS.md, lines 87–105](STATUS.md#L87-L105), [STATUS.md, lines 292–306](STATUS.md#L292-L306).
 
-### 44 · 29 Nov · Tape survey for the video builds
+### 45 · 29 Nov · Tape survey for the video builds
 
 Which real dimensions were available to set or check scale?
 
@@ -411,7 +420,7 @@ Which real dimensions were available to set or check scale?
 - **Conclusion and repeats.** One survey. The stair spacing sets scale and the landing checks stair shape. Door measurements are available as independent references once the model edges are picked.
 - **Sources.** [STATUS.md, lines 17–22](STATUS.md#L17-L22), [STATUS.md, lines 292–301](STATUS.md#L292-L301), [STATUS.md, lines 193–196](STATUS.md#L193-L196), [FINAL_BUILD.md, lines 13–16](FINAL_BUILD.md#L13-L16).
 
-### 45 · 28 Nov, 06:15 · 27 Nov dark stair recheck
+### 46 · 28 Nov, 06:15 · 27 Nov dark stair recheck
 
 Does incremental checking catch the dark landing missed by global mapping?
 
@@ -420,7 +429,7 @@ Does incremental checking catch the dark landing missed by global mapping?
 - **Conclusion and repeats.** One new clip check. The datasets differ between the two figures. The team kept the incremental check to flag the failing R03 span.
 - **Sources.** [STATUS.md, lines 324–332](STATUS.md#L324-L332), [STATUS.md, lines 410–413](STATUS.md#L410-L413).
 
-### 46 · 28 Nov, 05:40 · 27 Nov build 3 repairs
+### 47 · 28 Nov, 05:40 · 27 Nov build 3 repairs
 
 Do refined poses, removal of drift, and adjusted floor heights solve the stairs?
 
@@ -429,7 +438,7 @@ Do refined poses, removal of drift, and adjusted floor heights solve the stairs?
 - **Conclusion and repeats.** One build after several pose and height fixes. The source concluded the dark stairs needed a lit recapture.
 - **Sources.** [STATUS.md, lines 341–350](STATUS.md#L341-L350), [STATUS.md, lines 500–505](STATUS.md#L500-L505).
 
-### 47 · 28 Nov, 05:00 · 27 Nov stair height sweep
+### 48 · 28 Nov, 05:00 · 27 Nov stair height sweep
 
 Can the footage determine the floor spacing if floor cameras stay fixed?
 
@@ -438,7 +447,7 @@ Can the footage determine the floor spacing if floor cameras stay fixed?
 - **Conclusion and repeats.** Several heights tried. Image error did not distinguish them. The team called for a measured spacing and lit stairs. 2.62 m and 3.0–3.3 m in that note were estimates.
 - **Sources.** [STATUS.md, lines 386–401](STATUS.md#L386-L401).
 
-### 48 · 28 Nov, 05:00 · 27 Nov build 1 and cap fallback
+### 49 · 28 Nov, 05:00 · 27 Nov build 1 and cap fallback
 
 Does the trial map train cleanly and reach both floors?
 
@@ -447,7 +456,7 @@ Does the trial map train cleanly and reach both floors?
 - **Conclusion and repeats.** One collapsed and one completed training setting. Neither qualifying walk nor a comparable improvement over the photo build was established. Every-Nth video holdout has close training neighbours.
 - **Sources.** [STATUS.md, lines 375–389](STATUS.md#L375-L389), [STATUS.md, lines 410–419](STATUS.md#L410-L419), [STATUS.md, lines 500–505](STATUS.md#L500-L505).
 
-### 49 · 28 Nov, 03:00 · 27 Nov mapping and per-storey scale
+### 50 · 28 Nov, 03:00 · 27 Nov mapping and per-storey scale
 
 Could incremental per-storey mapping recover the 27 Nov video after the global fold?
 
@@ -456,7 +465,7 @@ Could incremental per-storey mapping recover the 27 Nov video after the global f
 - **Conclusion and repeats.** Four tries reported. Per-storey mapping recovered most frames. Dark landings left unreliable stair scale. The earlier status cited different regulation dimensions for the table, 2.74 × 1.525 m and 0.76 m high. Neither passage gives an on-site table measurement.
 - **Sources.** [STATUS.md, lines 410–419](STATUS.md#L410-L419), [STATUS.md, lines 500–505](STATUS.md#L500-L505).
 
-### 50 · 26 Nov, 13:10 · Folder-name routing on mock video clips
+### 51 · 26 Nov, 13:10 · Folder-name routing on mock video clips
 
 Does naming floors and filtering match pairs break basic video processing?
 
@@ -465,7 +474,7 @@ Does naming floors and filtering match pairs break basic video processing?
 - **Conclusion and repeats.** Repeated runs, count unspecified. The source associates placement spread with the clips. CPU decoding and a check for early clip termination replaced the unreliable decode path.
 - **Sources.** [STATUS.md, lines 507–511](STATUS.md#L507-L511).
 
-### 51 · 25 Nov · Photo-hostel tour smoothing sweep
+### 52 · 25 Nov · Photo-hostel tour smoothing sweep
 
 Which smoothing lets the walker follow the filmed path through doors and turns?
 
@@ -474,7 +483,7 @@ Which smoothing lets the walker follow the filmed path through doors and turns?
 - **Conclusion and repeats.** One sweep with four settings. The source chose 2 photos for v3. With 6 photos the path cut corners and the walker lost it.
 - **Sources.** [reports/2026-11-hostel/report.md, lines 106–112](../reports/2026-11-hostel/report.md#L106-L112), [reports/2026-11-hostel/browser_check.json, lines 14–21](../reports/2026-11-hostel/browser_check.json#L14-L21), [reports/2026-11-hostel/tourwalk.json, lines 1–17](../reports/2026-11-hostel/tourwalk.json#L1-L17).
 
-### 52 · 25 Nov · Photo-hostel browser and splat swap
+### 53 · 25 Nov · Photo-hostel browser and splat swap
 
 Do both scene files load and does the floor label switch only near a floor?
 
@@ -483,7 +492,7 @@ Do both scene files load and does the floor label switch only near a floor?
 - **Conclusion and repeats.** One small-window reading. Both files loaded and the floor transitions worked. 1080p performance was open.
 - **Sources.** [STATUS.md, lines 513–519](STATUS.md#L513-L519), [reports/2026-11-hostel/report.md, lines 110–112](../reports/2026-11-hostel/report.md#L110-L112), [reports/2026-11-hostel/browser_check.json, lines 1–13](../reports/2026-11-hostel/browser_check.json#L1-L13).
 
-### 53 · 25 Nov · PLY reader and writer parity
+### 54 · 25 Nov · PLY reader and writer parity
 
 Did removing the plyfile dependency change the output?
 
@@ -492,7 +501,7 @@ Did removing the plyfile dependency change the output?
 - **Conclusion and repeats.** One reported comparison. The pipeline kept its own PLY reader and writer.
 - **Sources.** [STATUS.md, lines 513–514](STATUS.md#L513-L514).
 
-### 54 · 24–25 Nov · Photo-hostel nav v1, v2 and v3
+### 55 · 24–25 Nov · Photo-hostel nav v1, v2 and v3
 
 Do the map fixes remove false floors, stair pits and small obstructions?
 
@@ -501,7 +510,7 @@ Do the map fixes remove false floors, stair pits and small obstructions?
 - **Conclusion and repeats.** Three map variants. Both floors were reachable. v3 gained floor reach and still had stuck patches over the stairwell, outside the filmed walk. v2's 1.49 m² raised area is rounded to 1.5 m² in STATUS.
 - **Sources.** [STATUS.md, lines 515–525](STATUS.md#L515-L525), [reports/2026-11-hostel/report.md, lines 84–104](../reports/2026-11-hostel/report.md#L84-L104).
 
-### 55 · 24 Nov · Photo-hostel viewer stair and route replay
+### 56 · 24 Nov · Photo-hostel viewer stair and route replay
 
 Can the browser walker climb the real staircase and hold its floor label at the landing?
 
@@ -510,7 +519,7 @@ Can the browser walker climb the real staircase and hold its floor label at the 
 - **Conclusion and repeats.** One replay plus 40 sampled routes. The source kept preloaded per-storey splats and floor hysteresis.
 - **Sources.** [STATUS.md, lines 575–582](STATUS.md#L575-L582), [reports/2026-11-hostel/report.md, lines 19–21](../reports/2026-11-hostel/report.md#L19-L21).
 
-### 56 · 24 Nov · Whole photo-hostel training
+### 57 · 24 Nov · Whole photo-hostel training
 
 How does one larger joint model compare with two per-floor models?
 
@@ -519,7 +528,7 @@ How does one larger joint model compare with two per-floor models?
 - **Conclusion and repeats.** One joint run. It scored above the height-cut merge and below the separate floor models. A larger joint cap and a joint fine-tune stayed open.
 - **Sources.** [reports/2026-11-hostel/report.md, lines 72–82](../reports/2026-11-hostel/report.md#L72-L82), [reports/2026-11-hostel/report.md, lines 114–126](../reports/2026-11-hostel/report.md#L114-L126), [reports/2026-11-hostel/times.txt, lines 8–10](../reports/2026-11-hostel/times.txt#L8-L10), [reports/2026-11-hostel/joint_vs_storey.json, lines 2–19](../reports/2026-11-hostel/joint_vs_storey.json#L2-L19), [reports/2026-11-hostel/joint_vs_storey.json, lines 47–55](../reports/2026-11-hostel/joint_vs_storey.json#L47-L55), [STATUS.md, lines 527–533](STATUS.md#L527-L533).
 
-### 57 · 24 Nov · Photo-hostel height-cut merge sweep
+### 58 · 24 Nov · Photo-hostel height-cut merge sweep
 
 Can a cut combine the floor splats without losing floor-view quality?
 
@@ -528,7 +537,7 @@ Can a cut combine the floor splats without losing floor-view quality?
 - **Conclusion and repeats.** Twenty cut variants. None recovered the separate-storey results. Floor views see beyond the slab. Stairs-only scores can include views used in the other storey's training.
 - **Sources.** [reports/2026-11-hostel/report.md, lines 51–70](../reports/2026-11-hostel/report.md#L51-L70), [reports/2026-11-hostel/merge_tests.txt, lines 1–43](../reports/2026-11-hostel/merge_tests.txt#L1-L43), [STATUS.md, lines 527–533](STATUS.md#L527-L533).
 
-### 58 · 24 Nov · Photo-hostel per-floor training
+### 59 · 24 Nov · Photo-hostel per-floor training
 
 Does one model per storey recover the quality of the earlier isolated floors?
 
@@ -537,7 +546,7 @@ Does one model per storey recover the quality of the earlier isolated floors?
 - **Conclusion and repeats.** One run per floor. The source chose separate splats for display. The same floor and stair frame permits swapping models during the walk.
 - **Sources.** [reports/2026-11-hostel/report.md, lines 51–62](../reports/2026-11-hostel/report.md#L51-L62), [reports/2026-11-hostel/report.md, lines 76–82](../reports/2026-11-hostel/report.md#L76-L82), [reports/2026-11-hostel/report.md, lines 114–126](../reports/2026-11-hostel/report.md#L114-L126), [reports/2026-11-hostel/times.txt, lines 1–8](../reports/2026-11-hostel/times.txt#L1-L8), [STATUS.md, lines 527–533](STATUS.md#L527-L533).
 
-### 59 · 24 Nov · Photo-hostel folder pairs and mapper comparison
+### 60 · 24 Nov · Photo-hostel folder pairs and mapper comparison
 
 Do corrected stairs pairs and floor-aware alignment fix the stacked floors?
 
@@ -546,7 +555,7 @@ Do corrected stairs pairs and floor-aware alignment fix the stacked floors?
 - **Conclusion and repeats.** Multiple mapping/align variants. Corrected mappers gave two flat floors and one dog-leg stair. Global placed every photo and was retained. The tape had still to verify metric scale.
 - **Sources.** [STATUS.md, lines 537–545](STATUS.md#L537-L545), [reports/2026-11-hostel/report.md, lines 1–39](../reports/2026-11-hostel/report.md#L1-L39), [reports/2026-11-hostel/report.md, lines 114–133](../reports/2026-11-hostel/report.md#L114-L133), [reports/2026-11-hostel/incremental_old_pairs/sfm_report.json, lines 1–15](../reports/2026-11-hostel/incremental_old_pairs/sfm_report.json#L1-L15).
 
-### 60 · 24 Nov, 05:45 · WSL tooling and classroom smoke run
+### 61 · 24 Nov, 05:45 · WSL tooling and classroom smoke run
 
 Can the rebuilt stack process the small photo sample?
 
@@ -555,7 +564,7 @@ Can the rebuilt stack process the small photo sample?
 - **Conclusion and repeats.** One specified WSL smoke run and an old/new comparison with unspecified repeat count. The step rate reflects a small scene.
 - **Sources.** [STATUS.md, lines 537–562](STATUS.md#L537-L562).
 
-### 61 · 24 Nov · Classroom routes on uneven floor cells
+### 62 · 24 Nov · Classroom routes on uneven floor cells
 
 Did smoothing real routes still leave them walkable?
 
@@ -564,7 +573,7 @@ Did smoothing real routes still leave them walkable?
 - **Conclusion and repeats.** One reported test suite. Small height changes no longer forced a staircase-shaped route line.
 - **Sources.** [STATUS.md, lines 573–577](STATUS.md#L573-L577).
 
-### 62 · 24 Nov · Synthetic house route and search checks
+### 63 · 24 Nov · Synthetic house route and search checks
 
 Do route, POI and search features work on the fixture and how fast is a large grid query?
 
@@ -573,7 +582,7 @@ Do route, POI and search features work on the fixture and how fast is a large gr
 - **Conclusion and repeats.** One reported feature suite and one later all-pairs check. The timings and route counts apply to the fixture.
 - **Sources.** [STATUS.md, lines 575–577](STATUS.md#L575-L577), [STATUS.md, lines 199–201](STATUS.md#L199-L201).
 
-### 63 · 11 Nov · Joining separate photo floors
+### 64 · 11 Nov · Joining separate photo floors
 
 Can the two separately trained floors be put in a shared walkable frame?
 
@@ -582,7 +591,7 @@ Can the two separately trained floors be put in a shared walkable frame?
 - **Conclusion and repeats.** One join. Scene loaded and the start of the tour looked right. Rooms were about 2.8 m tall and 2.09 m separation cut off the lower ceiling. Real spacing and scale needed tape. Manual stairs and merged image quality were unchecked.
 - **Sources.** [u_instinct11-findings/findings.md, lines 1–7](../u_instinct11-findings/findings.md#L1-L7), [u_instinct11-findings/findings.md, lines 68–89](../u_instinct11-findings/findings.md#L68-L89), [STATUS.md, lines 537–538](STATUS.md#L537-L538), [STATUS.md, lines 568–571](STATUS.md#L568-L571).
 
-### 64 · 11 Nov · Separate photo floors at 7k and 30k
+### 65 · 11 Nov · Separate photo floors at 7k and 30k
 
 Do separately reconstructed floor photos train better and avoid collapse?
 
@@ -591,7 +600,7 @@ Do separately reconstructed floor photos train better and avoid collapse?
 - **Conclusion and repeats.** One run per setting and floor. Both floors trained at 30k. The 24 Nov status cites 30.1 / 30.3 min for these earlier runs. Floor A's scale remained unconfirmed.
 - **Sources.** [u_instinct11-findings/findings.md, lines 47–66](../u_instinct11-findings/findings.md#L47-L66), [STATUS.md, lines 537–545](STATUS.md#L537-L545).
 
-### 65 · 11 Nov · Incremental photo retrain and floor-stack diagnosis
+### 66 · 11 Nov · Incremental photo retrain and floor-stack diagnosis
 
 Does removing weak-link frames explain or fix the weak whole-building renders?
 
@@ -600,7 +609,7 @@ Does removing weak-link frames explain or fix the weak whole-building renders?
 - **Conclusion and repeats.** One new train run and cross-check of three layouts. Removing two weak links made the path continuous but did not fix image quality. Global and incremental stacked floors. Sequential separated them by only 1.5 m.
 - **Sources.** [u_instinct11-findings/findings.md, lines 9–45](../u_instinct11-findings/findings.md#L9-L45), [reports/2026-11-home-diagnosis/report.md, lines 53–64](../reports/2026-11-home-diagnosis/report.md#L53-L64).
 
-### 66 · 11 Nov · Three layouts of the 640 photos
+### 67 · 11 Nov · Three layouts of the 640 photos
 
 How much do matching and pose solver choices change the layout?
 
@@ -609,7 +618,7 @@ How much do matching and pose solver choices change the layout?
 - **Conclusion and repeats.** One run per layout. Incremental dropped weak-link photos 579 and 629 and had the most continuous path. Its overall shape agreed with the exhaustive map on the same matches. True scale still needed tape, and the photo layouts were later recognised as folding two storeys onto one.
 - **Sources.** [reports/2026-11-home-diagnosis/report.md, lines 1–37](../reports/2026-11-home-diagnosis/report.md#L1-L37), [reports/2026-11-home-diagnosis/report.md, lines 39–64](../reports/2026-11-home-diagnosis/report.md#L39-L64), [u_instinct11-findings/findings.md, lines 5–18](../u_instinct11-findings/findings.md#L5-L18).
 
-### 67 · 1 Nov · 7k photo retrain
+### 68 · 1 Nov · 7k photo retrain
 
 Can an early stop export a useful scene from the existing photo poses?
 
@@ -618,7 +627,7 @@ Can an early stop export a useful scene from the existing photo poses?
 - **Conclusion and repeats.** One run. The short run completed, but low quality and extra nav layers indicated a bad layout.
 - **Sources.** [reports/2026-11-01-photos/retrain_7k/report.md, lines 1–17](../reports/2026-11-01-photos/retrain_7k/report.md#L1-L17), [reports/2026-11-01-photos/retrain_7k/training_visible_trend.txt, lines 1–7](../reports/2026-11-01-photos/retrain_7k/training_visible_trend.txt#L1-L7), [reports/2026-11-home-diagnosis/report.md, lines 15–31](../reports/2026-11-home-diagnosis/report.md#L15-L31).
 
-### 68 · 1 Nov · 640-photo full training collapse
+### 69 · 1 Nov · 640-photo full training collapse
 
 Does the valid-looking sparse model train to the 30k target?
 
@@ -627,7 +636,7 @@ Does the valid-looking sparse model train to the 30k target?
 - **Conclusion and repeats.** One stopped full run. The camera metrics passed the then-current gate but the trainer collapsed. Later layout inspection found wrong geometry.
 - **Sources.** [reports/2026-11-01-photos/report.md, lines 1–16](../reports/2026-11-01-photos/report.md#L1-L16), [reports/2026-11-01-photos/training_visible_trend.txt, lines 1–17](../reports/2026-11-01-photos/training_visible_trend.txt#L1-L17), [reports/2026-11-home-diagnosis/report.md, lines 5–31](../reports/2026-11-home-diagnosis/report.md#L5-L31).
 
-### 69 · 1 Nov · Public-house grid on versus off
+### 70 · 1 Nov · Public-house grid on versus off
 
 Does per-image colour correction improve the render the viewer actually shows?
 
@@ -636,7 +645,7 @@ Does per-image colour correction improve the render the viewer actually shows?
 - **Conclusion and repeats.** One reported comparison per setting. The report turned grid off by default for this dataset. The later hostel grid tests used different images and saw visible gains.
 - **Sources.** `b43a796:reports/2026-11-01-drjohnson/report.md`, lines 1–6, `b43a796:reports/2026-11-01-drjohnson/report.md`, lines 24–30.
 
-### 70 · 1 Nov · Public-house mapper and camera outliers
+### 71 · 1 Nov · Public-house mapper and camera outliers
 
 Can a few misplaced photographs derail training on a public reference scene?
 
@@ -645,7 +654,7 @@ Can a few misplaced photographs derail training on a public reference scene?
 - **Conclusion and repeats.** Several setup variants. The source used exhaustive matching and rejected isolated camera placements before training.
 - **Sources.** `b43a796:reports/2026-11-01-drjohnson/report.md`, lines 20–32, [reference/history/5090_next.md, lines 5–8](reference/history/5090_next.md#L5-L8).
 
-### 71 · 1 Nov · Public-house end-to-end reference build
+### 72 · 1 Nov · Public-house end-to-end reference build
 
 Does the local capture-to-viewer stack run on a known multi-room dataset?
 
@@ -654,7 +663,7 @@ Does the local capture-to-viewer stack run on a known multi-room dataset?
 - **Conclusion and repeats.** One reported full build. Published reference used another LPIPS backbone. The reference dataset did not test the team's capture or its stairs.
 - **Sources.** `b43a796:reports/2026-11-01-drjohnson/report.md`, lines 1–21, `b43a796:reports/2026-11-01-drjohnson/report.md`, lines 30–32, [reference/history/5090_next.md, lines 5–8](reference/history/5090_next.md#L5-L8).
 
-### 72 · 31 Oct · Visibility penalties and empty export regressions
+### 73 · 31 Oct · Visibility penalties and empty export regressions
 
 Do full-frame opacity penalties affect unseen splats, and does empty export fail safely?
 
@@ -663,7 +672,7 @@ Do full-frame opacity penalties affect unseen splats, and does empty export fail
 - **Conclusion and repeats.** Reproduced before and after on the regression. Confirms the unwanted gradient and the export failure detection. The report leaves the remaining drift on the building data open.
 - **Sources.** [reports/2026-10-31-refilm/trainer_diagnosis.md, lines 9–25](../reports/2026-10-31-refilm/trainer_diagnosis.md#L9-L25), [reference/history/round1_decision.md, lines 39–43](reference/history/round1_decision.md#L39-L43).
 
-### 73 · 31 Oct · 2k classroom visibility smoke run
+### 74 · 31 Oct · 2k classroom visibility smoke run
 
 Does the updated full-frame trainer still render and export real photos?
 
@@ -672,7 +681,7 @@ Does the updated full-frame trainer still render and export real photos?
 - **Conclusion and repeats.** One short run. The smoke result confirms local rendering and export after the visibility change. The remote building case needed its own check.
 - **Sources.** [reports/2026-10-31-refilm/trainer_diagnosis.md, lines 18–25](../reports/2026-10-31-refilm/trainer_diagnosis.md#L18-L25).
 
-### 74 · 31 Oct · Saved refilm recovery collapse
+### 75 · 31 Oct · Saved refilm recovery collapse
 
 Can the largest connected piece be made into a partial scene without remapping?
 
@@ -681,7 +690,7 @@ Can the largest connected piece be made into a partial scene without remapping?
 - **Conclusion and repeats.** One recovery run. A larger connected input reproduced the earlier collapse. A finished training job and small file did not establish a usable scene.
 - **Sources.** [reports/2026-10-31-refilm/recovery_result/result.md, lines 1–27](../reports/2026-10-31-refilm/recovery_result/result.md#L1-L27), [reports/2026-10-31-refilm/trainer_diagnosis.md, lines 3–16](../reports/2026-10-31-refilm/trainer_diagnosis.md#L3-L16).
 
-### 75 · 31 Oct · Refilm placement and piece audit
+### 76 · 31 Oct · Refilm placement and piece audit
 
 Did the 22-clip refilm connect, and which frames were in separate pieces?
 
@@ -690,7 +699,7 @@ Did the 22-clip refilm connect, and which frames were in separate pieces?
 - **Conclusion and repeats.** One SfM run and later audit of the same data. Result RE-FILM. The original check's long unmatched spans included frames placed in a separate model.
 - **Sources.** [reports/2026-10-31-refilm/on_site_check.txt, lines 1–20](../reports/2026-10-31-refilm/on_site_check.txt#L1-L20), [reports/2026-10-31-refilm/recovery.md, lines 5–11](../reports/2026-10-31-refilm/recovery.md#L5-L11), [reports/2026-10-31-refilm/recovery_result/corrected_piece_report.txt, lines 2–29](../reports/2026-10-31-refilm/recovery_result/corrected_piece_report.txt#L2-L29).
 
-### 76 · 31 Oct · Metric MCMC noise check
+### 77 · 31 Oct · Metric MCMC noise check
 
 Can metric-space position noise reproduce the empty export with good poses?
 
@@ -699,7 +708,7 @@ Can metric-space position noise reproduce the empty export with good poses?
 - **Conclusion and repeats.** A before-and-after check. The report says metric noise caused the classroom failure and contributed alongside the pose problems in the building.
 - **Sources.** [reference/history/5090_refilm.md, lines 9–13](reference/history/5090_refilm.md#L9-L13), [reports/2026-10-30-rtx5090/report.md, lines 23–25](../reports/2026-10-30-rtx5090/report.md#L23-L25).
 
-### 77 · 31 Oct · 40 s frame-rate and matching trials
+### 78 · 31 Oct · 40 s frame-rate and matching trials
 
 Does finer sampling improve placement through turns?
 
@@ -708,7 +717,7 @@ Does finer sampling improve placement through turns?
 - **Conclusion and repeats.** Several configurations reported. Additional frames plus the matching changes improved placement on this sample. The test did not isolate either change.
 - **Sources.** [reference/history/5090_refilm.md, lines 7–13](reference/history/5090_refilm.md#L7-L13), [reports/2026-10-30-rtx5090/report.md, lines 25–33](../reports/2026-10-30-rtx5090/report.md#L25-L33).
 
-### 78 · 30–31 Oct · Original-video full RTX 5090 build
+### 79 · 30–31 Oct · Original-video full RTX 5090 build
 
 Can the first filming of the building make a usable model at default settings?
 
@@ -717,7 +726,7 @@ Can the first filming of the building make a usable model at default settings?
 - **Conclusion and repeats.** One full run. Pose and quality checks failed and the scene was unfit to walk. The original report attributed degeneration to the poses. Later clean classroom reproduction showed a trainer defect as well.
 - **Sources.** [reports/2026-10-30-rtx5090/report.md, lines 1–37](../reports/2026-10-30-rtx5090/report.md#L1-L37), [reference/history/5090_refilm.md, lines 9–13](reference/history/5090_refilm.md#L9-L13), [reports/2026-10-31-refilm/trainer_diagnosis.md, lines 9–16](../reports/2026-10-31-refilm/trainer_diagnosis.md#L9-L16).
 
-### 79 · 30–31 Oct · Original-video 40 s pose trials
+### 80 · 30–31 Oct · Original-video 40 s pose trials
 
 Can more matching or the incremental mapper rescue the two short clips?
 
@@ -726,7 +735,7 @@ Can more matching or the incremental mapper rescue the two short clips?
 - **Conclusion and repeats.** Two sample clips and several settings, repeat count unspecified. The source found breaks in the match graph.
 - **Sources.** [reports/2026-10-30-rtx5090/report.md, lines 25–33](../reports/2026-10-30-rtx5090/report.md#L25-L33).
 
-### 80 · 30–31 Oct · Original-video coarse on-site check
+### 81 · 30–31 Oct · Original-video coarse on-site check
 
 Did the initial 1 fps check detect coverage breaks?
 
@@ -735,7 +744,7 @@ Did the initial 1 fps check detect coverage breaks?
 - **Conclusion and repeats.** One coarse check. The full-resolution run also failed on this input.
 - **Sources.** [reports/2026-10-30-rtx5090/report.md, lines 10–16](../reports/2026-10-30-rtx5090/report.md#L10-L16), [reports/2026-10-30-rtx5090/report.md, lines 30–33](../reports/2026-10-30-rtx5090/report.md#L30-L33), [reports/2026-10-30-rtx5090/full_check/on_site_check.txt, lines 1–16](../reports/2026-10-30-rtx5090/full_check/on_site_check.txt#L1-L16).
 
-### 81 · By 30 Oct · Windows sample-room baseline
+### 82 · By 30 Oct · Windows sample-room baseline
 
 Can the original photo pipeline produce a usable viewer scene on a smaller space?
 
