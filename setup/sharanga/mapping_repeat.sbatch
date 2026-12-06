@@ -3,11 +3,11 @@
 #SBATCH --partition=gpu_h100_4
 #SBATCH --gres=gpu:1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=16
+#SBATCH --cpus-per-task=12
 #SBATCH --mem=96G
 #SBATCH --time=08:00:00
 #SBATCH --output=%x.%j.out
-# One partition per job (Sharanga refuses lists); override with -p gpu_a100_8 or gpu_v100_2. H200 allows only 4 CPUs per GPU, too few for the mapper.
+# One partition per job (Sharanga refuses lists); override with -p gpu_a100_8 or gpu_v100_2. The H100 and H200 QOS cap a job at 12 CPUs (a 16-CPU request waits forever as QOSMaxCpuPerJobLimit).
 # Mapping reliability test: the pipeline's own camera-pose stages, exactly as run.py calls them, on frames
 # extracted once (frames.json is copied in). MODE=fresh extracts features and matches from scratch;
 # MODE=reuse maps again from the database of run $SRC. Then level, scale from the taped floor-to-floor
