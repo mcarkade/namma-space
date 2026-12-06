@@ -2,6 +2,14 @@
 
 **Final build:** Follow the [Round 2 build handoff](FINAL_BUILD.md) for the v4 follow-up, the one-command rebuild and the evidence to share.
 
+**6 Dec, 11:30 (Abhinav's side): mapping repeatability on Sharanga, 3 fresh runs of the 29 Nov hostel frames (CPU COLMAP, every frame, 5,920 frames).**
+- 2 of 3 runs clean, 1 folded. All three placed 5,791 frames (97.8%) in one model. The folded run (cpu1) has jumps of 43.6 m and 43.2 m in R01_FF_Corridor and 7.2 m in R07_FF_CommonRoom; the fold check stopped it before training (exit 4), as designed.
+- The two clean runs (cpu2, cpu3) agree after a similarity fit: median 1.9 cm, 95th percentile 7.7 cm, worst frame 11.8 cm; scale within 0.5%. So when a map passes the guard it is the same map.
+- Time on 32 CPU cores: features about 5 min, matching about 147 min, mapping and merge about 220 min (6.2 h in all; the folded run 7.7 h). Matching must run on a GPU for Round 3.
+- Running: cpu1's saved matches mapped again (job 483908), to see if a fold is fixed by mapping again without new matches. If so, `run.py` can retry mapping automatically after a fold at a fraction of the cost.
+- Fixed: `sfm_report.json` showed a reprojection error of about 1e149 px. A handful of points (4–11) leave the storey merge with their error unset (COLMAP's sqrt(DBL_MAX) sentinel), which ruined the mean. The report now skips them and adds the median: 0.97 px mean, 0.86 px median. Positions were never affected.
+- Script: `setup/sharanga/compare_runs.py`.
+
 **6 Dec (Abhinav's side): `--train-max` no longer defaults to 2,000; person masks added.**
 - `run.py` and `sfm.py` default `--train-max` to 0 (no cap: every placed frame at the 3 fps training rate). Abhinav doesn't want a fixed count before we know the Round 3 venue. Your 30 Nov comparison stands (no evidence more frames help), so the count is now a test on the recapture: same steps, about 1,000 vs 2,000 vs all per floor. `train.py` now checks at the start that the floor's images fit in RAM and stops with a clear message if not. Pass `--train-max 2000` to reproduce the Round 2 setting.
 - `people.py` + `run.py --people`: person masks for COLMAP features and training. Details in `round3_readiness.md`.

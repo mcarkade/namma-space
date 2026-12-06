@@ -311,13 +311,20 @@ def mapping(c, db, args, names, w, logf, t0):
         from people import undistort_masks
         undistort_masks(args.masks, model, w / "scene", log)
 
+    import numpy as np
     missing = [n for n in names if n not in registered]
+    # A few points come out of the storey merge with their error unset (COLMAP leaves sqrt(DBL_MAX)),
+    # which wrecks compute_mean_reprojection_error, so skip those and report the median as well.
+    errs = np.array([p.error for p in rec.points3D.values()])
+    unset = ~np.isfinite(errs) | (errs > 1e100)
     report = {
         "images": len(names), "registered": n_reg, "registered_fraction": round(n_reg / len(names), 4),
         "models": len(found),
         "other_pieces": [p[1] for p in found[1:]],   # frames placed only in a smaller piece
         "points": rec.num_points3D(),
-        "mean_reprojection_error_px": round(rec.compute_mean_reprojection_error(), 3),
+        "mean_reprojection_error_px": round(float(errs[~unset].mean()), 3) if (~unset).any() else None,
+        "median_reprojection_error_px": round(float(np.median(errs[~unset])), 3) if (~unset).any() else None,
+        "points_without_error": int(unset.sum()),
         "mean_track_length": round(rec.compute_mean_track_length(), 2),
         "training_images": len(train), "unregistered": missing, "minutes": round((time.time() - t0) / 60, 1),
     }
