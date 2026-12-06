@@ -68,16 +68,23 @@ Deployment is a separate approved step. Once approved, run `vercel deploy --prod
 On a phone that supports WebXR AR (Chrome on an ARCore phone), the directions panel shows **Walk with AR**.
 It opens the camera and draws the route as chevrons on the real floor, a few metres ahead.
 
-1. Choose a place you can see from the list, aim the ring at the floor there and tap **Mark**.
-2. Do the same at a second place at least 3 m away. If the two marks are not as far apart as the two places
-   are in the model (12% tolerance), the marks are refused: one of them was at the wrong place.
+1. **You are at** shows the place nearest where the 3D view stands (usually the entrance). Stand there, change
+   it if you are somewhere else, and tap **I'm here**.
+2. **Point at** suggests a second place: an exact spot (stairs, door, item) in sight on the same floor, about
+   6 m away, or the nearest one to walk to if none is in sight. Aim the ring at the floor there and tap **Mark**.
+   If the two marks are not as far apart as the two places are in the model (12% tolerance), they are refused:
+   one of them was at the wrong place.
 3. Walk. The card shows the floor, the next turn or stairs, the distance and the walking time. The route is
    planned again when you are more than 1.2 m off it.
-4. If the chevrons drift from the real floor, tap **Realign** and mark any one place. **Exit AR** returns to the
-   3D view at the phone's position.
+4. If the chevrons drift from the real floor, tap **Realign**: it suggests a place near you to mark again.
+   **Exit AR** returns to the 3D view at the phone's position.
 
 The two marks fix the turn and shift between the phone's tracking and the model; the scale is the model's own
-(from the tape). Code: `src/ar.js` (session and overlay), `src/ar-math.js` (alignment), `src/path.js` (cues).
+(from the tape). Code: `src/ar.js` (session and overlay), `src/ar-places.js` (which places to suggest),
+`src/ar-math.js` (alignment), `src/path.js` (cues).
+
+The Android emulator (x86) has ARCore's emulator build but its Chrome reports no WebXR AR, so the AR session
+itself needs a real phone.
 `node tools/ar_check.mjs` runs the whole flow in desktop Chrome with simulated tracking; the real test needs a phone.
 
 Run `node tools/check_routes.mjs public/scenes/<id>` after exporting the scene's

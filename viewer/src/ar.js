@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { align, checkMarks, shiftTo, toModel } from './ar-math.js';
+import { POINT_MIN, inSight, nearestPlace, pointTarget } from './ar-places.js';
 import { cumulative, nextCue, pointAt, routeProgress } from './path.js';
 import { nearestFloorIndex } from './nav.js';
 import { WALK_SPEED } from './player.js';
@@ -10,8 +11,8 @@ const cm = (m) => (m < 1 ? `${Math.round(m * 100)} cm` : metres(m));
 
 /*
  * Walking directions drawn on the real floor through the phone camera (WebXR immersive-ar, Android Chrome).
- * The visitor marks two named places on the floor; that fixes the turn and shift between the phone's tracking
- * space and the model (ar-math.js). From then on the phone's position is a position in the model: the route is
+ * The visitor confirms the named place they stand at, then points at a second one that the viewer picks in sight
+ * (ar-places.js); the two marks fix the turn and shift between the phone's tracking space and the model (ar-math.js). From then on the phone's position is a position in the model: the route is
  * planned on the walkable map as in the viewer, and the next few metres are drawn as chevrons on the floor.
  * Realign marks one place again to remove drift. No splats are drawn in AR; the camera image is the scene.
  */
@@ -23,6 +24,7 @@ const OFF_ROUTE = 1.2;   // m from the route before planning again
 const ARRIVED = 1.0;     // m from the destination
 const REPLAN_MS = 1500;
 const CHEVRONS = Math.ceil(AHEAD / SPACING);
+const HAND = 1.4;        // m; phone height above the floor until a floor has been seen
 
 export async function arSupported() {
   try {
@@ -60,7 +62,8 @@ export class ArNavigation {
     this.session = null;
     $('ar-mark').addEventListener('click', () => this.mark());
     $('ar-realign').addEventListener('click', () => this.setPhase('realign'));
-    $('ar-restart').addEventListener('click', () => this.setPhase('first'));
+    $('ar-restart').addEventListener('click', () => this.setPhase('here'));
+    $('ar-place').addEventListener('change', () => this.showStep());
     $('ar-exit').addEventListener('click', () => this.session?.end());
   }
 
@@ -98,8 +101,11 @@ export class ArNavigation {
     this.route = null;
     this.lastPos = null;
     this.heights = [];
+    this.floorY = null;
+    const { x, y, z } = this.way.player.pos; // where the 3D view stands: usually the entrance
+    this.startGuess = [x, y, z];
     this.fillPlaces();
-    this.setPhase('first');
+    this.setPhase('here');
     this.renderer.setAnimationLoop((time, frame) => this.frame(time, frame));
   }
 
@@ -144,45 +150,76 @@ export class ArNavigation {
     }));
   }
 
+  /**
+   * here: confirm the place you stand at (guessed from the 3D view). point: aim at a second place, picked in sight
+   * of the first. realign: aim at a place picked near where the phone thinks it is. guide: walking.
+   */
   setPhase(phase, note = '') {
     this.phase = phase;
-    if (phase === 'first') {
+    this.note = note;
+    if (phase === 'here') {
       this.marks = [];
       this.T = null;
       this.route = null;
       for (const c of this.chevrons) c.visible = false;
     }
-    const marking = phase !== 'guide';
-    const steps = {
-      first: 'Step 1 of 2. Choose a place you can see. Aim the ring at the floor there and tap Mark.',
-      second: `Step 2 of 2. Now a second place, at least 3 m from ${this.marks[0]?.place.name ?? 'the first'}. Aim and tap Mark.`,
-      realign: 'Realign. Aim the ring at the floor at any named place and tap Mark.',
-      guide: '',
-    };
-    $('ar-step').textContent = this.places.length ? [note, steps[phase]].filter(Boolean).join(' ')
-      : 'This scene has no named places to line up with, so AR directions are not available.';
-    $('ar-step').hidden = !$('ar-step').textContent;
-    $('ar-place-row').hidden = $('ar-mark').hidden = !marking;
+    let pick = null;
+    if (phase === 'here') pick = nearestPlace(this.places, this.startGuess);
+    else if (phase === 'point') pick = pointTarget(this.nav, this.places, this.marks[0].place.position, [this.marks[0].place])?.place;
+    else if (phase === 'realign' && this.lastPos) {
+      const target = pointTarget(this.nav, this.places, this.lastPos);
+      pick = target?.inSight ? target.place : nearestPlace(this.places, this.lastPos);
+    }
+    if (pick) $('ar-place').value = String(this.places.indexOf(pick));
+    $('ar-place-row').hidden = $('ar-mark').hidden = phase === 'guide';
+    $('ar-place-label').textContent = phase === 'here' ? 'You are at' : 'Point at';
+    $('ar-mark').textContent = phase === 'here' ? "I'm here" : 'Mark';
     $('ar-realign').hidden = phase !== 'guide';
     $('ar-restart').hidden = phase !== 'realign';
     $('ar-route').hidden = !this.T;
     $('ar-dest').textContent = this.destination.name;
-    if (phase === 'second') {
-      // Suggest the next place in the list as the second one.
-      const select = $('ar-place');
-      select.value = String((Number(select.value) + 1) % this.places.length);
-    }
+    this.showStep();
+  }
+
+  /** The instruction for the current phase and the place chosen in the list. */
+  showStep() {
+    const place = this.places[Number($('ar-place').value)];
+    const from = this.phase === 'point' ? this.marks[0].place.position : this.lastPos;
+    const d = place && from ? Math.hypot(place.position[0] - from[0], place.position[2] - from[2]) : null;
+    const away = d === null ? '' : d < 1.5 ? ', next to you,' : `, about ${metres(d)} away,`;
+    const seen = place && from && inSight(this.nav, from, place.position);
+    const steps = {
+      here: 'Step 1 of 2. Stand at the place below (change it if you are somewhere else) and tap I\'m here.',
+      point: `Step 2 of 2. ${seen ? 'Find' : 'Walk to'} ${place?.name ?? 'a second place'}${away} and point the ring at the floor `
+        + `there, then tap Mark. Any place at least ${POINT_MIN} m away works.`,
+      realign: `Realign. ${seen ? 'Find' : 'Walk to'} ${place?.name ?? 'a named place'}${away} and point the ring at the floor `
+        + 'there, then tap Mark.',
+      guide: '',
+    };
+    $('ar-step').textContent = this.places.length ? [this.note, steps[this.phase]].filter(Boolean).join(' ')
+      : 'This scene has no named places to line up with, so AR directions are not available.';
+    $('ar-step').hidden = !$('ar-step').textContent;
+  }
+
+  /** The floor at the phone: the ring if the phone looks down at its own spot, else straight below the phone. */
+  feet() {
+    if (!this.viewer) return null;
+    const [x, y, z] = this.viewer;
+    if (this.hit && Math.hypot(this.hit[0] - x, this.hit[2] - z) < 1) return this.hit.slice();
+    return [x, this.floorY ?? y - HAND, z];
   }
 
   mark() {
-    if (!this.hit) {
-      $('ar-step').textContent = 'No floor under the ring yet. Point the phone at the floor and move it slowly.';
-      return;
-    }
     const place = this.places[Number($('ar-place').value)];
     if (!place) return;
-    const phone = this.hit.slice();
-    this.heights.push(this.viewerY - phone[1]);
+    const phone = this.phase === 'here' ? this.feet() : this.hit?.slice();
+    if (!phone || this.lost) {
+      $('ar-step').textContent = this.phase === 'here'
+        ? 'Tracking is not ready yet. Point the phone at the floor and move it slowly.'
+        : 'No floor under the ring yet. Point the phone at the floor and move it slowly.';
+      return;
+    }
+    if (this.floorY !== null || this.phase !== 'here') this.heights.push(this.viewerY - phone[1]);
     if (this.phase === 'realign') {
       const before = toModel(this.T, phone);
       this.T = shiftTo(this.T, place.position, phone);
@@ -194,18 +231,19 @@ export class ArNavigation {
       return;
     }
     if (this.marks.some((m) => m.place === place)) {
-      this.setPhase(this.phase, 'That place is already marked. Choose another.');
+      this.note = 'That place is already marked. Choose another.';
+      this.showStep();
       return;
     }
     this.marks.push({ place, model: place.position, phone });
     if (this.marks.length < 2) {
-      this.setPhase('second');
+      this.setPhase('point');
       return;
     }
     const fit = align(this.marks);
     const problem = checkMarks(fit);
     if (problem) {
-      this.setPhase('first', problem);
+      this.setPhase('here', problem);
       return;
     }
     this.T = fit;
@@ -258,6 +296,7 @@ export class ArNavigation {
         const m = result.getPose(this.space)?.transform.matrix;
         if (!m || m[5] < 0.85 || this.viewerY - m[13] < 0.4) continue;
         this.hit = [m[12], m[13], m[14]];
+        this.floorY = m[13];
         this.reticle.matrix.fromArray(m);
         this.reticle.matrixWorldNeedsUpdate = true;
         break;
@@ -268,7 +307,7 @@ export class ArNavigation {
 
   guide(time) {
     const cam = toModel(this.T, this.viewer);
-    const height = this.heights.reduce((a, h) => a + h, 0) / this.heights.length;
+    const height = this.heights.length ? this.heights.reduce((a, h) => a + h, 0) / this.heights.length : HAND;
     const guess = cam[1] - height;
     const { nav } = this;
     const foot = nav.probeCell(nav.col(cam[0]), nav.row(cam[2]), guess, 0.6, 0.6) ?? guess;

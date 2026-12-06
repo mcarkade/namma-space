@@ -24,13 +24,27 @@ const results = await page.evaluate(async () => {
   const place = (id) => wayfinding.placed.find((p) => p.id === id);
   const ar = new ArNavigation({ wayfinding, onEnd: () => {} });
   ar.renderer = ar.createRenderer();
-  Object.assign(ar, { session: { end() {} }, destination: place('reading-room'), heights: [], T: null, route: null });
+  Object.assign(ar, {
+    session: { end() {} }, destination: place('reading-room'), heights: [], T: null, route: null,
+    floorY: null, lastPos: null, startGuess: [2.5, 0, 2], // the fixture's spawn, next to the entrance
+  });
   ar.fillPlaces();
-  ar.setPhase('first');
+  ar.setPhase('here');
+  const chosen = () => ar.places[Number($('ar-place').value)]?.id;
+  out.suggestHere = { place: chosen(), button: $('ar-mark').textContent };
+  // Aim the ring at a place's floor (the phone stands over the spot, as when looking down at your feet).
   const markAt = (id, phone) => {
-    $('ar-place').value = String(ar.places.indexOf(place(id)));
+    if (id) $('ar-place').value = String(ar.places.indexOf(place(id)));
     ar.hit = phone;
+    ar.viewer = [phone[0], phone[1] + 1.4, phone[2]];
     ar.viewerY = phone[1] + 1.4;
+    ar.mark();
+  };
+  // "I'm here" with no floor seen yet: the floor is taken straight below the phone.
+  const standHere = (model) => {
+    ar.hit = null;
+    ar.viewer = toPhone(truth, [model[0], model[1] + 1.4, model[2]]);
+    ar.viewerY = ar.viewer[1];
     ar.mark();
   };
   let clock = performance.now();
@@ -51,10 +65,12 @@ const results = await page.evaluate(async () => {
   markAt('east-gallery', toPhone(truth, [7.5, 0, 0.95]));
   out.refused = { phase: ar.phase, text: $('ar-step').textContent };
 
-  // Two good marks, the second 5 cm off.
-  markAt('entrance', toPhone(truth, place('entrance').position));
-  const g = place('east-gallery').position;
-  markAt('east-gallery', toPhone(truth, [g[0] + 0.05, g[1], g[2]]));
+  // Two good marks: "I'm here" at the suggested entrance, then the suggested second place, 5 cm off.
+  $('ar-place').value = String(ar.places.indexOf(place('entrance')));
+  standHere(place('entrance').position);
+  out.suggestPoint = { place: chosen(), text: $('ar-step').textContent, label: $('ar-place-label').textContent };
+  const g = place(chosen()).position;
+  markAt(null, toPhone(truth, [g[0] + 0.05, g[1], g[2]]));
   out.aligned = { phase: ar.phase, yawError: Math.abs(ar.T.yaw - truth.yaw), text: $('ar-step').textContent };
 
   await standAt([3.0, 0, 1.5]);
@@ -76,10 +92,11 @@ const results = await page.evaluate(async () => {
   await standAt(place('stair-entrance').position);
   out.stairs = { cue: $('ar-cue').textContent };
 
-  // Drift: the phone thinks it is 0.5 m off. Realign at the corridor.
+  // Drift: the phone thinks it is 0.5 m off. Realign at the place it suggests near the stairs.
   ar.setPhase('realign');
-  const c = place('central-corridor').position;
-  markAt('central-corridor', toPhone(truth, [c[0] + 0.5, c[1], c[2]]));
+  out.suggestRealign = { place: chosen(), text: $('ar-step').textContent };
+  const c = place(chosen()).position;
+  markAt(null, toPhone(truth, [c[0] + 0.5, c[1], c[2]]));
   out.realign = { phase: ar.phase, text: $('ar-step').textContent, shift: Math.hypot(...toModel(ar.T, [0, 0, 0]).map((v, i) => v - toModel(truth, [0, 0, 0])[i])) };
 
   ar.T = { ...truth };
@@ -95,7 +112,11 @@ const check = (ok, name, detail) => {
   if (!ok) failed++;
 };
 const r = results;
-check(r.refused.phase === 'first' && /mark again/.test(r.refused.text), 'marks at the wrong spacing are refused', r.refused);
+check(r.suggestHere.place === 'entrance' && r.suggestHere.button === "I'm here", 'step 1 suggests the place nearest the 3D view', r.suggestHere);
+check(r.refused.phase === 'here' && /mark again/.test(r.refused.text), 'marks at the wrong spacing are refused', r.refused);
+check(r.suggestPoint.place === 'pillar' && /Pillar, about 6\.\d m away/.test(r.suggestPoint.text) && r.suggestPoint.label === 'Point at',
+  'step 2 suggests an exact spot in sight, about 6 m away', r.suggestPoint);
+check(r.suggestRealign.place && r.suggestRealign.place !== 'reading-room' && /Realign/.test(r.suggestRealign.text), 'realign suggests a place on the current floor', r.suggestRealign);
 check(r.aligned.phase === 'guide' && r.aligned.yawError < 0.02, 'two marks align the phone with the model', r.aligned);
 check(r.start.chevrons >= 5 && r.start.worst < 1e-4, 'chevrons ahead, placed in phone space by the alignment', r.start);
 check(r.start.firstOnRoute !== null && r.start.firstOnRoute < 2, 'the first chevron is on the route', r.start.firstOnRoute);

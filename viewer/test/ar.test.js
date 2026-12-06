@@ -5,6 +5,7 @@ import { align, checkMarks, shiftTo, toModel, toPhone } from '../src/ar-math.js'
 import { cumulative, nextCue, pointAt, routeProgress } from '../src/path.js';
 import { NavGrid, nearestFloorIndex } from '../src/nav.js';
 import { Router } from '../src/route.js';
+import { POINT_MIN, inSight, nearestPlace, pointTarget } from '../src/ar-places.js';
 
 const close = (a, b, tol = 1e-9) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < tol, `${a} vs ${b}`));
 
@@ -90,4 +91,43 @@ test('a cross-floor route announces the stairs before the bends of the landing',
     }
   }
   assert.ok(sawStairs);
+});
+
+test('AR setup suggests where you stand and an exact spot in sight to point at', () => {
+  const fixture = new URL('../public/scenes/test-house/', import.meta.url);
+  const read = (name) => readFileSync(new URL(name, fixture));
+  const manifest = JSON.parse(read('manifest.json'));
+  const bin = read('nav.bin');
+  const nav = new NavGrid(manifest.nav, new Int16Array(bin.buffer, bin.byteOffset, bin.length / 2));
+  const pois = JSON.parse(read('pois.json')).filter((p) => p.position);
+  const byId = (id) => pois.find((p) => p.id === id);
+  // Nearest place to the spawn, and floor 1 never wins on the ground floor even if closer in plan.
+  assert.equal(nearestPlace(pois, [2.5, 0, 2]).id, 'entrance');
+  assert.equal(nearestPlace(pois, [4.2, 0, 2.3]).id, 'welcome-room');
+  assert.equal(nearestPlace(pois, [3.1, 3.05, 2.2]).id, 'reading-room');
+  // From the entrance a wall hides the rest of the floor: the pillar (an exact spot, 6.6 m) is the one to walk
+  // to, ahead of the corridor zone that is nearer.
+  const target = pointTarget(nav, pois, byId('entrance').position, [byId('entrance')]);
+  assert.deepEqual([target.place.id, target.inSight], ['pillar', false]);
+  assert.ok(target.distance >= POINT_MIN);
+  // In the open gallery the pillar is in sight, but too close (1.7 m) to fix the turn well.
+  assert.equal(inSight(nav, byId('east-gallery').position, byId('pillar').position), true);
+  assert.notEqual(pointTarget(nav, pois, byId('east-gallery').position, [byId('east-gallery')]).place.id, 'pillar');
+  // On an open floor (20 m × 5 m) the spot nearest 6 m away wins among those in sight; a room at 6 m does not.
+  const open = new NavGrid({ origin: [0, 0], cell: 0.5, width: 40, depth: 10, layers: 1 }, new Int16Array(400));
+  const spots = [
+    { id: 'here', category: 'item', position: [1, 0, 1] },
+    { id: 'six', category: 'item', position: [7, 0, 1] },
+    { id: 'three', category: 'item', position: [1, 0, 4] },
+    { id: 'room', category: 'room', position: [1, 0, 7.5] },
+  ];
+  assert.deepEqual(pointTarget(open, spots, spots[0].position, [spots[0]]), { place: spots[1], distance: 6, inSight: true });
+  // A wall across x = 4 (every row) hides the 6 m spot; the 3 m one is then the best in sight.
+  for (let r = 0; r < 10; r++) open.data[r * 40 + 8] = -32768;
+  assert.equal(pointTarget(open, spots, spots[0].position, [spots[0]]).place.id, 'three');
+  // Places upstairs are never offered from the ground floor, and a wall blocks the line of sight.
+  assert.equal(inSight(nav, byId('entrance').position, byId('reading-room').position), false);
+  const outside = [manifest.nav.origin[0] + 0.05, 0, manifest.nav.origin[1] + 0.05];
+  assert.equal(inSight(nav, byId('entrance').position, outside), false);
+  assert.equal(inSight(nav, byId('entrance').position, byId('welcome-room').position), true);
 });
