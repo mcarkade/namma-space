@@ -1,0 +1,751 @@
+# Namma Space experiment log
+
+Evidence through 6 December 2026 on `round2`. Entries are ordered by result date and by reported time where available. A comparison or sweep counts as one entry. Reruns of the same test are grouped when the sources report them together. Build and viewer checks are included when they measured an outcome. Dates on trials from reports are run dates when the report gives them. A missing setup detail means the source did not give it.
+
+For the 29 Nov hostel builds, FF and SF mean the first and second floors. The common input was eight iPhone 13 clips, 4K at 29.97 fps, SDR, with lights on and exposure unlocked. Each floor has a corridor clip, a chest-height common-room clip and a 30° waist pass. Two stair clips join the floors. The build scale used 20 rises and one taped 15 cm riser, giving 3.00 m. The corridor width of 196–200 cm was approximate. 145 cm was an estimated camera height. The door measurements were 96.5 × 208.3 cm and 127 × 211 cm. The capture laptop used an RTX 5090. Viewer checks list the test machine when the source identifies it. The headline video PSNR split held out every 8th frame with neighbours in training. Individual entries give exceptions, paired splits, and colour correction. [STATUS.md, lines 17–22](STATUS.md#L17-L22), [55–66](STATUS.md#L55-L66), [187–189](STATUS.md#L187-L189), [234–240](STATUS.md#L234-L240), [292–301](STATUS.md#L292-L301)
+
+## Experiments
+
+### 01 · 6 Dec, 11:30 · Fresh CPU mapping on Sharanga
+
+How repeatable is every-frame mapping from scratch?
+
+- **Setup.** 29 Nov hostel, 5,920 frames, CPU COLMAP on 32 CPU cores. CPU SIFT mode came in at `a35f15b`. The results were recorded in `616fce0`.
+- **Result.** All three placed 5,791 frames (97.8%) in one model. cpu1 jumped 43.6 m and 43.2 m in R01 and 7.2 m in R07, and stopped before training with exit 4. cpu2 and cpu3 agreed after a similarity fit to median 1.9 cm, 95th percentile 7.7 cm and worst frame 11.8 cm. Scale was within 0.5%. Features took about 5 min, matching about 147 min and mapping plus merge about 220 min. Total 6.2 h, or 7.7 h for the folded run.
+- **Conclusion and repeats.** Three fresh runs, 2 clean and 1 folded. The clean maps agree. The team called for GPU matching at the venue. Re-mapping cpu1's saved matches was in progress as job 483908.
+- **Sources.** [STATUS.md, lines 5–11](STATUS.md#L5-L11), [round3_readiness.md, lines 79–81](round3_readiness.md#L79-L81), [setup/sharanga/mapping_repeat.sbatch, lines 1–45](../setup/sharanga/mapping_repeat.sbatch#L1-L45).
+
+### 02 · 6 Dec, 11:30 · Reprojection-error reporting
+
+Did the very large mean indicate damaged camera poses?
+
+- **Setup.** Same Sharanga runs. `sfm_report.json` after storey merge. Report change `616fce0`.
+- **Result.** Mean was about 1e149 px before filtering. 4–11 points had COLMAP's unset error value. Filtered mean 0.97 px and median 0.86 px.
+- **Conclusion and repeats.** The unset values spoiled the mean. Positions were unaffected. The source reports the diagnostic across the repeatability runs.
+- **Sources.** [STATUS.md, lines 5–11](STATUS.md#L5-L11).
+
+### 03 · 6 Dec · Person-mask false detections and speed
+
+How often does the detector mask stationary objects, and what does CPU masking cost?
+
+- **Setup.** Sharanga job 483920, 32 CPU cores, every 20th 29 Nov hostel frame, torchvision Mask R-CNN COCO person with masks grown about 1% of frame width. The check was reported in `b36ad73`.
+- **Result.** Unit checks passed. 9 of 296 sampled frames had a false detection. The largest mask covered 2.6% of a frame. Time was 1.0 s per frame. Examples were clothes in a doorway and an object under the table-tennis table.
+- **Conclusion and repeats.** One sample check. The source treats the sample as people-free. The Round 2 raw-video review found a person at about 1:51 in R02, and the later test does not say whether that frame was sampled. Recall, GPU speed and scene quality with people are still open.
+- **Sources.** [round3_readiness.md, lines 149–156](round3_readiness.md#L149-L156), [setup/sharanga/people_check.sbatch, lines 2–13](../setup/sharanga/people_check.sbatch#L2-L13), [setup/sharanga/people_check.sbatch, lines 23–29](../setup/sharanga/people_check.sbatch#L23-L29), [STATUS.md, line 42](STATUS.md#L42).
+
+### 04 · 5 Dec · Finalist browser survey
+
+Which viewer behaviours were actually observed across finalist demos?
+
+- **Setup.** Team browser survey using live desktop viewers. Browser hardware and common timing are unspecified. Competitor reconstruction metrics in the survey are their reported figures.
+- **Result.** The team's hostel returned HTTP 200 and showed its corridor and stair pin after input. rpk showed a 7 m projector route and completed it. Nograss found Front door from `dor`, showed 3.1 m and moved to the target. Ply loaded a 1.88M-splat asset after a 307 then 200 and responded to forward input. EPIC SPACE moved from X 0.19, Z 0.20 to X −0.85, Z −0.88. A surveyed grid returned a 1.95 m route with five waypoints while all 32,656 primary cells were blocked, using its fallback. Matrix showed 15 named results and completed a 6.8 m walk. MAMM's reported demo returned 404.
+- **Conclusion and repeats.** One survey with per-site spot checks. Guided walking and clear arrival feedback were useful in the review. The results do not measure relative reconstruction quality or device performance.
+- **Sources.** [reference/finalists_survey_5dec.md, lines 44–93](reference/finalists_survey_5dec.md#L44-L93), [reference/finalists_survey_5dec.md, lines 120–151](reference/finalists_survey_5dec.md#L120-L151), [reference/finalists_survey_5dec.md, lines 185–197](reference/finalists_survey_5dec.md#L185-L197), [round3_readiness.md, lines 83–118](round3_readiness.md#L83-L118).
+
+### 05 · 1 Dec · Desktop key taps and holds
+
+What did the live hostel viewer do with desktop keyboard input?
+
+- **Setup.** T3 Preview on the live scene while playing with canvas focus. W, A and S also tried with mouse capture. Separate Chrome check held each key for 450 ms with and without mouse capture.
+- **Result.** Trusted events in Preview were about 3–7 ms apart. W left the position unchanged. A, S and D moved about 6–7 mm each. M opened the map. Chrome key holds moved the player.
+- **Conclusion and repeats.** Two test conditions. Preview taps sometimes miss the frame that samples input. The physical-keyboard report is still open. The mouse-recapture fix covers a separate case.
+- **Sources.** [round3_readiness.md, lines 5–11](round3_readiness.md#L5-L11).
+
+### 06 · 30 Nov, 23:00 · Raw capture checksum
+
+Did Drive receive the full capture package?
+
+- **Setup.** `rclone check --checksum` against the laptop copies. The eight clips were also checked against the Desktop copies. Metadata inspection and the capture-log check preceded upload.
+- **Result.** 13 matching files, 0 differences, 5,568,485,691 bytes and 12 CSV rows. Eight Desktop copies matched byte for byte. All eight had iPhone 13 / iOS 18.7.8 tags, 02:55 to 04:39 capture times and 4K 29.97 fps H.264.
+- **Conclusion and repeats.** One upload verification. The phone filenames were previously reported as in the CSV, then corrected to Desktop filenames. Only the Desktop bytes were checked.
+- **Sources.** [STATUS.md, lines 24–33](STATUS.md#L24-L33), [STATUS.md, lines 938–958](STATUS.md#L938-L958), [STATUS.md, lines 969–974](STATUS.md#L969-L974).
+
+### 07 · 30 Nov, 22:48 · Map waypoint viewer release
+
+Did the release with map waypoints still pass navigation checks?
+
+- **Setup.** Live grid2 viewer, public snapshot `a96c9e2`. Map click sets a walking waypoint. Collision radius 11 cm. Place cards retain an explicit teleport action.
+- **Result.** 34 unit tests, 75 browser checks and 1,560 hostel routes passed.
+- **Conclusion and repeats.** One reported pass on this release.
+- **Sources.** [STATUS.md, lines 1003–1007](STATUS.md#L1003-L1007).
+
+### 08 · 30 Nov, 22:10 · Navigation shortcut viewer release
+
+Did the shortcut, map instructions and Escape-to-resume pass?
+
+- **Setup.** Live grid2 viewer, public snapshot `90238c3`.
+- **Result.** 34 unit tests, 71 browser checks and all 1,560 hostel routes passed.
+- **Conclusion and repeats.** One reported pass on this release.
+- **Sources.** [STATUS.md, lines 997–1001](STATUS.md#L997-L1001).
+
+### 09 · 30 Nov, 20:47 · Public viewer build match
+
+Did the public snapshot build match the deployment?
+
+- **Setup.** Grid2 with the public `5ad3ee7` snapshot and rebuilt viewer.
+- **Result.** Viewer files matched. All 34 unit tests and 1,560 routes passed, 800 across floors, 0 blocked.
+- **Conclusion and repeats.** One reported check of this snapshot.
+- **Sources.** [STATUS.md, lines 982–986](STATUS.md#L982-L986).
+
+### 10 · 30 Nov, 19:40 · Walker traps and body radius
+
+Did the walker stop getting stuck in grid2 floor dips?
+
+- **Setup.** Grid2, viewer `625751b`. Drop limit 0.5 → 0.3 m, body radius 0.20 → 0.15 m. Independent worktree replay moved in eight directions, one 5 cm cell per step, and checked return paths.
+- **Result.** Reach 73.7 / 72.6 m², up from 65.6 / 64.6. Routes 1,560 / 1,560, 0 blocked. Old code had 4 no-return places totalling 0.03 m², with two 41 to 42 cm dips in the FF common room. New code had none over 158.6 m² entered. Stuck floor area rose from 2.89 to 3.72 m², with a 2.65 m² patch at (0.14, 3.49). 34 unit tests and a production build passed. The first check also ran 70 browser checks.
+- **Conclusion and repeats.** Two checks reproduced reach and route counts. The smaller body fits more cells, which raised the stuck-area measure. The independent replay covered its chosen step length. It did not exercise the rescue code.
+- **Sources.** [STATUS.md, lines 928–934](STATUS.md#L928-L934), [STATUS.md, lines 962–966](STATUS.md#L962-L966).
+
+### 11 · 30 Nov, 16:25 · Saved-matches remap
+
+Can the supported reuse option reproduce diag's camera map?
+
+- **Setup.** `reuse-matches-2`, merged as `0b611f5`, every frame on a copy of diag's database, then align, scale and fold check. Partly alongside v8 training and the sample run. No training.
+- **Result.** 165.6 min mapping. 5,857 / 5,920 placed, floors 3.001 m apart, camera heights 1.326 / 1.324 m, no jumps and no frame removed. Same 5,857 frames as diag. Fit scale 1.0009, median 2.3 cm, RMS 4.7 cm, 95% within 11.8 cm, max 18 cm. Floor medians 4.7 and 2.1 cm, stairs 1.6 to 1.8 cm.
+- **Conclusion and repeats.** Two clean mappings from these matches with every frame, counting diag. An earlier every-2nd-frame mapping from the same matches failed. The source leaves the dependence on the matches and sample density open.
+- **Sources.** [STATUS.md, lines 856–869](STATUS.md#L856-L869), [STATUS.md, lines 910–916](STATUS.md#L910-L916).
+
+### 12 · 30 Nov, 14:48 · Fresh-clone sample
+
+Does the public README command work on a fresh clone?
+
+- **Setup.** Public snapshot `709d459`, 40 s single-floor sample. Existing Python environment and viewer modules. Same video as the cleanup sample.
+- **Result.** Exit 0 in 8 min, 241 / 241 frames placed, camera height 1.450 m, no path jumps, export and walkcheck complete. Four plain unit-test files passed. The file count was first written as 90 and corrected to 91.
+- **Conclusion and repeats.** One fresh-clone run, plus the earlier checkout run. The setup script was not rerun.
+- **Sources.** [STATUS.md, line 66](STATUS.md#L66), [STATUS.md, lines 903–908](STATUS.md#L903-L908), [STATUS.md, line 916](STATUS.md#L916).
+
+### 13 · 30 Nov, 14:15–14:40 · v8 build versus grid2
+
+Did the denser-turn map lead to a better final scene?
+
+- **Setup.** v8 continued on `c47654e` with `--grid` after the guard stopped it and a frame was removed. Old `--train-max 2000` selected every 4th frame for v8. Grid2 is the comparison build on diag poses.
+- **Result.** v8 took 187 min to map and exited 0 in 74 min after continuing, about 4 h 20 min end to end. Comparing grid2 with v8, placed 5,857 / 5,920 (98.9%) vs 6,077 / 6,166 (98.6%). FF / SF reach 65.6 / 64.6 vs 69.8 / 71.0 m². Stuck 2.89 vs 1.13 m². Landing +0.4% vs +1.2%. Corridor −4.0 / −1.5% vs −1.5 / −1.5%. Stair width −31.7% each. Colour-matched PSNR 27.06 / 26.77 (141 / 143 views) vs 26.52 / 26.54 (108 / 112 views). Training images 980 / 997 vs 750 / 780. Both 1,560 / 1,560 routes. POI fit RMS 0.09 m, median 5 cm, then local shifts median 6 cm and at most 14.5 cm, snap at most 9 cm. All 40 placed.
+- **Conclusion and repeats.** One v8 build, interrupted once. Two reviewers saw nearly identical renders at 23 of 24 path points. v8 was rougher in some views. The held-out sets differed. Grid2 stayed live. v8 reached more floor and independently recovered a similar layout.
+- **Sources.** [STATUS.md, lines 834–841](STATUS.md#L834-L841), [STATUS.md, lines 873–896](STATUS.md#L873-L896).
+
+### 14 · 30 Nov, 13:20 · Viewer separator fix
+
+Did fixing the double-encoded separator preserve the live viewer checks?
+
+- **Setup.** Grid2 restaged with viewer fix `864a311`.
+- **Result.** 33/33 unit tests and 70/70 browser checks. Staging passed. Bad bytes absent from the live bundle.
+- **Conclusion and repeats.** One reported retest.
+- **Sources.** [STATUS.md, lines 843–846](STATUS.md#L843-L846).
+
+### 15 · 30 Nov, 13:00 · v8 denser turns and isolated-frame rule
+
+Does targeted denser sampling avoid the corridor folds and can the guard recover one misplaced frame?
+
+- **Setup.** Fresh 29 Nov clips, `fd71d01`, every frame, 6 fps elsewhere. `--dense R01_FF_Corridor=39-49@12 --dense R01_FF_Corridor=125-133@12 --dense R02_SF_Corridor=36-48@12 --dense R02_SF_Corridor=131-142@12`. Guard change `c47654e`, merged as `3036b6c`.
+- **Result.** 6,078 / 6,166 placed (98.6%) before filtering. Floors 3.026 m apart, camera heights 1.334 / 1.308 m (2%). No fold. Exit 4 for `c02_00096.jpg` at 0:16.0, out 4 m and back 0.3 s later. For 5,657 time-paired frames, fit scale 1.0014, median 5.0 cm, RMS 10.6 cm, 95% within 19 cm. SF median 4.5 cm, stairs 3 cm, FF 9.5 cm with 95% within 28 cm. Corridor lengths 43.7 and 43.3 m. Removing the single frame let v8 pass. v4, v5 and v7 still failed the guard and diag passed unchanged.
+- **Conclusion and repeats.** One denser-turn run. Three clean-start maps without denser turns went wrong, including two every-frame runs. The isolated-frame rule was added after seeing v8's failure. It drops at most three per capture and never two in a row.
+- **Sources.** [STATUS.md, lines 735–739](STATUS.md#L735-L739), [STATUS.md, lines 834–851](STATUS.md#L834-L851), [STATUS.md, lines 856–861](STATUS.md#L856-L861).
+
+### 16 · 30 Nov, 12:35–12:55 · Grid2 first-floor exposure correction
+
+Does the grid improve the first floor on the same input?
+
+- **Setup.** Diag FF poses, frames and training settings plus `--grid`. SF SPZ reused byte for byte from diag-grid. Same nav, tour, manifest and POIs. Both training jobs overlapped v8 mapping.
+- **Result.** FF held-out 27.06 dB corrected and 24.49 uncorrected on 141 views, SSIM 0.942 and corrected LPIPS 0.242. Diag FF uncorrected 27.77. Training including eval and export 38.6 min FF / 39.5 SF. Diag floors reported as 23.3 / 22.6 min here. Routes 1,560 / 1,560, 0 blocked, reach 65.6 / 64.6 m² and 2.89 m² stuck. Staging checked all 40 POIs and 24 path views.
+- **Conclusion and repeats.** One run per setting. The gsplat render comparison found gains at p1, p4, p19, p21 and p22, with faint tints in some views and the p20 floor smear still present. p23 fell outside the FF render selection. Viewer review agreed on the build and grid2 went live. Corrected and uncorrected PSNR describe different scores.
+- **Sources.** [STATUS.md, lines 815–832](STATUS.md#L815-L832), [STATUS.md, line 49](STATUS.md#L49).
+
+### 17 · 30 Nov, 11:52–12:15 · Diag-grid second-floor exposure correction
+
+Does `--grid` clear the p7 smear without a new map?
+
+- **Setup.** Same diag SF scene, frames and trainer as before. `--steps 30000 --cap-max 1500000 --data-factor 1 --lpips download` plus `--grid`. FF SPZ and nav reused. 11 SF path points from p6 to p16.
+- **Result.** p7 smear gone. p6, p8, p10 and p15 improved. Some white walls took faint pink or green tints. PSNR 24.27 dB uncorrected and 26.77 corrected vs diag 27.93. SSIM 0.938 vs 0.941, LPIPS 0.251 each. SF SPZ 20.7 MB. Routes 1,560 / 1,560 with 0 blocked. Staging checked 40 POIs and 24 path views. No visible exposure jump from p16 to p17.
+- **Conclusion and repeats.** One training run per setting on this floor. Both render and viewer reviews preferred the grid. It became the pipeline default at `207be47`. The held-out frames keep their exposure, which changes the interpretation of PSNR.
+- **Sources.** [STATUS.md, lines 789–812](STATUS.md#L789-L812).
+
+### 18 · 30 Nov, 10:50 · Saved-matches input checks
+
+Does reuse mode reject missing or mismatched inputs and skip matching when it can?
+
+- **Setup.** `5cf9206`, `run.py --redo sfm --reuse-matches`, mapping stubbed.
+- **Result.** Missing database stopped. The matching database went straight to mapping. A database for other frames was refused. A normal run still matched. Unit tests passed.
+- **Conclusion and repeats.** One stubbed test set. The 16:25 entry covers the actual remap.
+- **Sources.** [STATUS.md, lines 775–779](STATUS.md#L775-L779).
+
+### 19 · 30 Nov, 10:10–11:08 · HQ frame-count and schedule trial
+
+Do more frames and a longer, otherwise similar retrain improve diag?
+
+- **Setup.** Diag poses, every 2nd placed frame instead of every 3rd. 2,929 images vs 1,953. `--steps 45000 --schedule-steps 45000 --data-factor 1 --patch-size 0`, no grid. Restarted at cap 1.5M. Undistorted camera agreed to the last digit and 40 sampled images matched byte for byte.
+- **Result.** FF HQ 26.73 dB on 211 views, diag 27.77 on 141. On 71 shared views HQ 26.84 vs diag 27.46. 10th percentile 19.6 vs 22.5 dB. HQ stayed at 37% visible by step 14,300. SF stopped at step 25,300 of 45,000 before the grid comparison.
+- **Conclusion and repeats.** One completed floor. The source found no gain here. Frame count and schedule changed together. The SF run yielded no final metrics. The HQ post gives 1,953 for the earlier input total. The later grid2 table gives 980 / 997 training images by floor. The notes do not reconcile the tallies.
+- **Sources.** [STATUS.md, lines 735–751](STATUS.md#L735-L751), [STATUS.md, lines 762–765](STATUS.md#L762-L765), [STATUS.md, lines 780–792](STATUS.md#L780-L792), [STATUS.md, lines 839–841](STATUS.md#L839-L841), [STATUS.md, lines 879–887](STATUS.md#L879-L887).
+
+### 20 · 30 Nov, 10:10 · HQ cap and opacity tests
+
+Which cap and opacity settings keep the FF training stable?
+
+- **Setup.** First HQ attempt cap 2.5M. Two 8,000-step tests on the same FF frames and 45,000-step schedule. Cap 2.5M with `--opacity-reg 0.0003` versus cap 1.5M with default regularisation.
+- **Result.** Initial 2.5M attempt fell from 42% to 10% visible at steps 4,000–7,500, with rising loss. Diag held 37% at the same point. The lower-regularisation 2.5M test had 28% visible and 16.2 dB. The 1.5M test had 32% visible and 18.3 dB.
+- **Conclusion and repeats.** One run each, scored early. 1.5M was chosen for the restart. The tests changed cap and regularisation together.
+- **Sources.** [STATUS.md, lines 735–751](STATUS.md#L735-L751).
+
+### 21 · 30 Nov, 10:00 · Second-floor p7 clip inspection
+
+Was p7 caused by blur, a passerby or differing exposures?
+
+- **Setup.** 135 R02 frames within 3 m of p7, x −11.6, from 0:18–0:28 and 1:00–1:13. Compared with the whole clip.
+- **Result.** Median blur score 0.335, max 0.411, against clip median 0.330. Nobody walked through those frames. At 0:24–0:26 the outbound view became dark and yellow and the return pass was white.
+- **Conclusion and repeats.** One inspection. Exposure was the suspected cause. The team kept the frames and tested the grid on the same inputs.
+- **Sources.** [STATUS.md, lines 724–733](STATUS.md#L724-L733), [STATUS.md, lines 735–742](STATUS.md#L735-L742).
+
+### 22 · 30 Nov, before 10:00 · Fresh v7 map
+
+Would the race fix and fold guard allow a clean default build?
+
+- **Setup.** `9ebe996`, empty folder, 29 Nov capture, every frame and fresh matches. New database copy per floor.
+- **Result.** 5,858 / 5,920 placed, size check passed at 1.364 / 1.322 m. SF corridor jumped 21.7 m at 0:40 and 64.8 m at 2:16. R04 jumped 15.5 m and R05 jumped 25 m twice. Exit 4 at 08:46 before training.
+- **Conclusion and repeats.** One fresh v7 run. The guard stopped the bad map automatically.
+- **Sources.** [STATUS.md, lines 35–44](STATUS.md#L35-L44), [STATUS.md, lines 735–739](STATUS.md#L735-L739).
+
+### 23 · 30 Nov, 09:05 · Live diag viewer performance
+
+How quickly did the live viewer load and draw on the test laptop?
+
+- **Setup.** RTX 4050 Laptop, Chrome, 1600×900, home Wi-Fi, live diag viewer.
+- **Result.** 140–144 fps at the display cap. First view ready in 11–16 s.
+- **Conclusion and repeats.** Reported range. The sample count was unspecified.
+- **Sources.** [STATUS.md, lines 706–710](STATUS.md#L706-L710), [STATUS.md, lines 724–728](STATUS.md#L724-L728).
+
+### 24 · 30 Nov, 08:45 · Diag deployment smoke checks
+
+Did the staged scene and merged viewer pass?
+
+- **Setup.** Diag with 40 POIs, viewer `fd17e18`, cleanup merge `878d1c2`.
+- **Result.** 1,560 / 1,560 routes, 70/70 browser checks and 33/33 viewer tests. Production showed only diag and the old scene path returned 404.
+- **Conclusion and repeats.** One reported deployment check.
+- **Sources.** [STATUS.md, lines 706–711](STATUS.md#L706-L711).
+
+### 25 · 30 Nov, 07:15 · POI transfer guards
+
+Can names and locations move between compatible camera maps?
+
+- **Setup.** Camera-centre fit followed by snapping to walker-reachable cells. Same-build, transformed-copy and v5 inputs.
+- **Result.** Same-build 40 of 40 identical. A copy rotated by 30° and shifted matched the calculated locations. v5 refused at RMS 1.10 m against 0.15 m. The code also rejects on 95th percentile and outside scale 1 ± 0.01.
+- **Conclusion and repeats.** Three input cases. The source accepted the transfer for matching maps and rejected v5.
+- **Sources.** [STATUS.md, lines 700–704](STATUS.md#L700-L704).
+
+### 26 · 30 Nov, 06:12–06:40 · Diag POI positions and routes
+
+Are the mapped pins in the right order and reachable?
+
+- **Setup.** 40 pins from `floorplan.json`, checked against sketches, visible door numbers and diag. Real route check and viewer spot checks.
+- **Result.** 1,560 of 1,560 ordered routes reached, 800 across floors, 0 blocked. Five pins checked in the viewer. 40 ids and names matched. Nearest-walker moves at most 0.31 m and ended 0.4–0.7 m out. About half the 28 room numbers were too hard to read and used door order.
+- **Conclusion and repeats.** One placement and route suite, followed by a second visual and file check. The signs and order supported 1xx on the first floor.
+- **Sources.** [STATUS.md, lines 35–41](STATUS.md#L35-L41), [STATUS.md, lines 688–693](STATUS.md#L688-L693).
+
+### 27 · 30 Nov, 06:40 · Washroom 11 appearance in diag
+
+Did the source-video passerby remain recognisable in the scene?
+
+- **Setup.** 16 views from the filmed path within 2.5 m of the doorway. Raw R02 checked around 1:51.
+- **Result.** A dark smear appeared near head and shoulder height when looking into the door. The source reviewer could not recognise a person in any tested scene view.
+- **Conclusion and repeats.** One visual review. The raw clip still showed a person from behind.
+- **Sources.** [STATUS.md, line 42](STATUS.md#L42), [STATUS.md, lines 688–692](STATUS.md#L688-L692).
+
+### 28 · 30 Nov, 06:03 · Fresh v6 database race
+
+Could the trimmed build map the floors concurrently?
+
+- **Setup.** Empty work folder, `2795e58`, 29 Nov capture. Both storey mappers initially opened the same database. Fix `9ebe996`.
+- **Result.** Stopped at 06:03 with a database lock. One storey crashed. The fix used a separate copy per floor and stopped other mappers on a storey failure. Both behaviours were tested with the real mapper.
+- **Conclusion and repeats.** One failed v6 run. Earlier runs escaped the race. The source gives no repeat count for the fix tests.
+- **Sources.** [STATUS.md, lines 35–44](STATUS.md#L35-L44), [STATUS.md, lines 66–68](STATUS.md#L66-L68).
+
+### 29 · 30 Nov, 05:55–06:00 · Diag insurance build
+
+Did the clean saved-match poses train and walk through both floors?
+
+- **Setup.** `hostel29-diag`, pipeline `606dae5`, worktree `3b3dcf2`. Copied diagnostic poses, frames and scale. Per floor, 1.5M cap, 30,000 steps, `--data-factor 1`, no exposure grid. First floor 980 training, 141 held out and 169,524 points. Resumed after the WSL disk outage.
+- **Result.** At 1.0 m/s fold check, diag had no jumps vs v4's 3. Placement 5,857 (98.9%) vs 5,643 (95.3%). Per-floor PSNR 27.77 / 27.93 vs 22.32 / 27.01 dB. Diag merged floor-view scores 27.07 → 24.74 and 27.42 → 21.90. Diag reach 65.6 / 64.6 m² out of 100.1 / 105.4, vs v4 reach 83.0 / 71.3. Stuck 2.89 vs 15.84 m², with a 2.2 m² SF patch at (0.14, 3.46). Landing +0.4% vs +1.6%, corridor −4.0 / −1.5% vs −1.5 / −1.5%, stairs width −31.7% vs −10.8%, camera height −9.2% vs −4.8%. Training reported as 52.0 min overlapping v5. A later note reports 23.3 and 22.6 min separately. Independent 24-view path review had 0 failed teleports and local smears at p7, p3/p4 and p15/p20.
+- **Conclusion and repeats.** One completed build with a resume. Two visual checks agreed on the sharp, single corridors and accepted the build over v4. The source attributes the smaller reach area to narrower ground and treats the stairs-width and camera-height numbers as unexplained. No common timing basis is given for the 52.0 min total and the later floor times.
+- **Sources.** [STATUS.md, lines 47–67](STATUS.md#L47-L67), [STATUS.md, lines 76–84](STATUS.md#L76-L84), [STATUS.md, lines 126–129](STATUS.md#L126-L129), [STATUS.md, lines 670–686](STATUS.md#L670-L686), [STATUS.md, line 823](STATUS.md#L823).
+
+### 30 · 30 Nov, 05:55 · Cleanup README sample
+
+Does a single-floor video run to the viewer through the trimmed command?
+
+- **Setup.** `2795e58`, 40 s common-room `test/sample`, on the capture laptop. Earlier `a87d508` attempt interrupted by the WSL disk outage.
+- **Result.** Finished in 4 minutes, exit 0. 241 / 241 placed, 1.450 m camera height, 34.0 dB on 16 held-out views. All Python tests including CUDA and SPZ, and 31 viewer tests passed. The outage attempt had reached training with 241 / 241 and 1.450 m. Two-floor scale through the trimmed command reproduced ×1.308788.
+- **Conclusion and repeats.** One completed checkout run and one interrupted attempt. The public clone run later repeated placement and scale.
+- **Sources.** [STATUS.md, lines 47–68](STATUS.md#L47-L68), [STATUS.md, lines 71–85](STATUS.md#L71-L85).
+
+### 31 · 30 Nov, 05:40 · Fresh v5 map
+
+Does every-frame mapping from raw clips reproduce diag without saved matches?
+
+- **Setup.** `606dae5` in worktree `3b3dcf2`, all eight 29 Nov clips, empty work directory, new matches and every frame.
+- **Result.** 5,857 / 5,920 placed. Camera heights 1.277 / 1.323 m and floors 2.954 m apart. SF jump 5.38 m at 0:40.3 across 4.46 s against diag 0.54 m. SF corridor 48.5 m vs diag 43.3 m. Training reached step 1,500 before the disk outage at 05:23:46. The 1.5 m/s path check passed the 1.2 m/s jump. A later 1.0 m/s check rejected it.
+- **Conclusion and repeats.** One v5 run. It had no in-command fold guard. A manual check rejected the map. Matching from scratch and mapping every frame did not guarantee a clean result.
+- **Sources.** [STATUS.md, lines 71–76](STATUS.md#L71-L76), [STATUS.md, lines 170–189](STATUS.md#L170-L189), [STATUS.md, lines 775–779](STATUS.md#L775-L779).
+
+### 32 · 30 Nov, 05:15 · Scale and exit codes through `run.py`
+
+Does the normal entry point apply the survey and stop before training on bad data?
+
+- **Setup.** `e2079e8`, copies of finished poses, three FF clips, training stubbed. Earlier `6005ec1` tested `scale.py` separately and new floor codes.
+- **Result.** No survey or no camera height each gave exit 2. Clean diag at 145 cm produced height 1.450 m, passed the path check and propagated exit 7 from the stub. v4 refused with exit 4 and `--check` printed RE-FILM with three jumps. Diag FF needed ×1.124 after align. Earlier scale-only checks on v4 gave ×1.1392 with both floors, floors 0 / 3.006 m, and 1.450 m with FF only. Missing height stopped and left the scene unchanged. Floor-code unit tests passed.
+- **Conclusion and repeats.** Multiple input cases. The 03:55 note called single-floor scale done. The 05:15 correction says the original `run.py` did not call it. The later sample is the real end-to-end single-floor check.
+- **Sources.** [STATUS.md, lines 109–125](STATUS.md#L109-L125).
+
+### 33 · 30 Nov, 04:40 · Fold guard calibration
+
+Can the guard reject wrong geometry before training?
+
+- **Setup.** `pipeline/foldcheck.py`, `c90f268` then 1.0 m/s limit at `2795e58`. Checks consecutive placed frames, gaps and travel against the camera heading. Data from v4, diag and later v5, plus synthetic paths.
+- **Result.** At 1.5 m/s the guard rejected all three v4 jumps and passed diag's 8 clips, whose largest gap step was 1.39 m in 4.0 s. A rule limited to over 1 m within 1 s found only one v4 jump. R07 jumped 11.87 m in 1.04 s at 1:18. The 1.0 m/s threshold rejected v4 and v5 and passed diag. Unit tests covered proper turns with 0–10 s gaps, folds with 0–25 s gaps, a 1.2 m jump and a gap just over 1 s.
+- **Conclusion and repeats.** Several real maps and synthetic cases, with the threshold tuned on observed failures. A fold that closes without a detectable jump may still pass.
+- **Sources.** [STATUS.md, lines 73–75](STATUS.md#L73-L75), [STATUS.md, lines 128–137](STATUS.md#L128-L137), [STATUS.md, lines 47–54](STATUS.md#L47-L54).
+
+### 34 · 30 Nov, 04:40 · v4 near-plane and alpha trials
+
+Can clipping close splats fix corridor haze in the viewer?
+
+- **Setup.** 24 filmed-path views from `tour.json`, near 0.05 m vs 0.4 m. On 8 destination views also tried 0.25, 0.6 and 3 m plus Spark `minAlpha` cuts.
+- **Result.** 0.4 m looked the same as 0.05 m at all path points. West-first haze cleared only at 3 m. The east-second off-path view was 2.9 m from the filmed path. FF smeared at p0, p1, p5 and p21, hazy at p2 and p3, and good at p4 and p6–p8. SF p9–p17 looked good.
+- **Conclusion and repeats.** One render comparison across settings and views. The source kept the viewer near plane and called for a registration fix.
+- **Sources.** [STATUS.md, lines 145–158](STATUS.md#L145-L158).
+
+### 35 · 30 Nov, 04:25 · v4 fold and corridor pass alignment
+
+Was the first-floor corridor actually folded, and how far apart were the passes?
+
+- **Setup.** v4 and every-frame diagnostic poses, original video around the turns, wall profiles from separate pass point sets every 4 m. Odd vs even frames as a method check.
+- **Result.** v4 R01 jumped 43.4 m at 0:42.7 and 43.0 m at 2:08.3. Original video showed turns at 0:40–0:48 and 2:06–2:12. Diag had no step over 1 m in either corridor, path 89 m vs 175 m for v4. v4 SF sideways median 14.5 cm, up to 29 cm, FF not measurable. Diag FF median 3 cm and SF median 1 cm, both up to 6 cm. FF drift +2 to −6 cm. Method noise about 1 cm, up to 3 cm.
+- **Conclusion and repeats.** One map per variant. The v4 return pass was placed 180° round. The 29 Nov statements that the paths overlapped within 7 cm and footage/poses were fine were superseded. The timing check missed the fold and the size guard passed it. FF quality and walkability on that map cannot validate the real corridor.
+- **Sources.** [STATUS.md, lines 87–107](STATUS.md#L87-L107), [STATUS.md, lines 128–136](STATUS.md#L128-L136), [STATUS.md, lines 248–251](STATUS.md#L248-L251), [STATUS.md, lines 287–304](STATUS.md#L287-L304), [STATUS.md, line 313](STATUS.md#L313).
+
+### 36 · 30 Nov, 02:50 · Every-frame diagnostic remap
+
+Can denser mapping recover a clean layout from existing matches?
+
+- **Setup.** `--map-every 1`, 29 Nov eight clips, saved `runs/hostel29_cmd` matches, no training.
+- **Result.** 129 min mapping. 5,857 / 5,920 placed (98.9%), FF 2,440 / 2,454, SF 2,496 / 2,545, stairs both 100%. Scale ×1.3088 and surfaces 3.011 m apart. Camera heights 1.322 / 1.312 m (0.8% apart). SF corridor 43.3 m, FF 43.2 m. Stair ends within 0.04 m of the floor camera height and 0.0–0.1 m of the nearest floor frame. Gaps of 3–4 s still triggered RE-FILM.
+- **Conclusion and repeats.** One diagnostic run. The mapped corridor turns and stair joins looked clean despite the gaps. The 16:25 remap later reproduced this layout.
+- **Sources.** [STATUS.md, lines 172–189](STATUS.md#L172-L189), [STATUS.md, lines 910–915](STATUS.md#L910-L915).
+
+### 37 · 30 Nov, 00:30 · Every-2nd-frame one-command rebuild
+
+Would the new survey-scaled command reproduce v4?
+
+- **Setup.** `61ce922` on top of `dd671a3`. Same eight clips, empty work folder, RTX 5090 laptop. Every 2nd frame in storey mapping. Retried with `--reuse-matches`.
+- **Result.** Frames 2.6 min, SfM 61.7 min. 5,639 / 5,920 (95.3%). SF jumps about 20 m at 0:40 and 2:10. Camera heights 1.742 / 1.386 m, floors 3.36 m apart. First training collapsed at step 8,700 with 1.7% visible. Guard rejected at 26%. Remap in 42.9 min gave 1.687 / 1.365 m (24%). Match databases agreed within 0.02%, 10.95M keypoints and 14.14M inlier matches each. Third attempt stopped.
+- **Conclusion and repeats.** Two completed bad maps and one stopped attempt. The plan describes wrong SF joins in 2 of 3 every-2nd-frame maps. Its earlier claim of a good v4 map was corrected once v4's FF fold was found.
+- **Sources.** [STATUS.md, lines 209–246](STATUS.md#L209-L246), [STATUS.md, lines 87–105](STATUS.md#L87-L105), [PLAN_28-30nov.md, lines 218–223](PLAN_28-30nov.md#L218-L223).
+
+### 38 · 29–30 Nov · v4 routes, stairs and destinations
+
+Which parts of v4 could the independent viewer walk?
+
+- **Setup.** `scenes-hostel-v4`, Chrome on RTX 4050 laptop, forward replay using the original viewer. Later six staged destinations checked via renders and route tool.
+- **Result.** Six release checksums, Vite build and 31 tests passed. Replay went upstairs and back without teleporting. Router reached the upper landing and back with 0 blocked samples, but neither upper-floor patch. Walkcheck reproduced 15.84 m² unreachable. All 30 ordered routes between six staged destinations passed, 18 across floors, 0 blocked. Chrome search found the SF corridor and showed the stairs cue.
+- **Conclusion and repeats.** Two checks on the same release. These results describe the existing model. The later fold diagnosis invalidates using the FF corridor routes as physical validation.
+- **Sources.** [STATUS.md, line 168](STATUS.md#L168), [STATUS.md, lines 199–201](STATUS.md#L199-L201), [STATUS.md, lines 100–104](STATUS.md#L100-L104), [FINAL_BUILD.md, line 3](FINAL_BUILD.md#L3).
+
+### 39 · 29 Nov, 21:00 · v4 pruning at cameras
+
+Does removing splats close to cameras clear the v4 haze and retain walking?
+
+- **Setup.** v4, removed Gaussians within 0.35 m of any camera. Inspected bad and good FF renders first.
+- **Result.** Worst PSNR 6.5–10.8 with 9–109 opaque Gaussians within 0.6 m in front of the camera, best 30–34 with 0–1. Pruned 32k / 27k per floor, 5–6k opaque. Merged floor2 PSNR 18.03 → 18.29 and floor3 20.36 → 20.08. Walkcheck lost the SF.
+- **Conclusion and repeats.** One pruning trial, reverted. The association with near-camera splats did not establish the main cause. The corridor fold was confirmed later.
+- **Sources.** [STATUS.md, lines 248–256](STATUS.md#L248-L256), [STATUS.md, lines 87–104](STATUS.md#L87-L104).
+
+### 40 · 29 Nov, 21:00 · Corridor footage and common-room passes
+
+How did clip quality and placement differ between floors and camera heights?
+
+- **Setup.** v4 footage, matches, and held-out frames from both corridors and both common-room angles.
+- **Result.** FF vs SF brightness 129 vs 132, sd 9.0 vs 9.8, brightness jumps over 8 levels 34 vs 35, sharpness 119 vs 115, placed 97.9% vs 97.4%. FF had 4 of 1,000 frames over 0.5 m or 25° off in the neighbour test. Chest R03 876 / 876 and median 30.0 dB, R06 884 / 884 and 27.5. Waist R04 461 / 546 (84%) and 27.0, R07 407 / 549 (74%) and 19.8. Waist gaps R04 1:04–1:18, R07 0:12–0:33 and 1:15–1:19.
+- **Conclusion and repeats.** One inspection with four common-room clips. Chest-height clips passed. Waist passes helped floor coverage but fell short alone. The neighbour check missed v4's major fold.
+- **Sources.** [STATUS.md, lines 248–266](STATUS.md#L248-L266), [STATUS.md, lines 87–104](STATUS.md#L87-L104).
+
+### 41 · 29 Nov, 20:20 · Per-floor v4 build and survey scaling
+
+Did uniform stair-survey scale and per-floor training restore the two-floor walk?
+
+- **Setup.** 29 Nov capture, v2 build published as `scenes-hostel-v4`. Storey mapper every 2nd frame. Undo `stairs_fix.py`, uniformly rescale (×1.139 in the first note, ×1.1392 in the command check). Per storey 1.5M and 30k steps on RTX 5090, then merge for nav and `--storey-splats`.
+- **Result.** 22 min per storey. SPZ 801k (19.1 MB) and 891k (20.8 MB). Floor walkable / body fits / reach 130.5 / 75.6 / 83.0 and 137.4 / 81.0 / 71.3 m². Stuck area 15.8 m², later 15.84 m². Largest patches 8.7 and 6.4 m². FF / SF PSNR 22.32 / 27.01, SSIM 0.888 / 0.934, LPIPS 0.354 / 0.264, corrected PSNR 23.54 / 27.88. Merge PSNR 20.14 / 21.50 on each floor's own views. Floor gap 3.006 m and camera heights 1.385 / 1.378 m. Landing 1.53–1.54 m in the pose note. Later checks recorded 152.5 cm (+1.6%), corridor 195 / 195 cm (−1.5%), stairs width 133.8 cm (−10.8%) and camera height 138 cm (−4.8%).
+- **Conclusion and repeats.** One original build. It reached both floors in the model. The later fold diagnosis rules out v4 as a clean physical baseline, especially on the FF corridor (median 17.2 dB).
+- **Sources.** [STATUS.md, lines 216–233](STATUS.md#L216-L233), [STATUS.md, lines 268–290](STATUS.md#L268-L290), [STATUS.md, lines 302–311](STATUS.md#L302-L311), [STATUS.md, lines 87–105](STATUS.md#L87-L105).
+
+### 42 · 29 Nov, 19:30 · Joint v1 build and stair stretching
+
+Would stretching the stairs to taped height connect the two floors?
+
+- **Setup.** Same 29 Nov poses, `--camera-height 1.45`, then `stairs_fix.py --floor-to-floor 3.00`. One joint model, 1.5M and 30k steps, every-8th hold-out.
+- **Result.** After align, floors 2.63 m apart vs 3.00 m taped. Mirror points 0.45 m under the floor. Joint training 22.6 min, PSNR 20.16 (21.77 colour-corrected), SSIM 0.874, LPIPS 0.389. FF corridor median 16.2 dB with 17 of 42 views under 15, SF 22.2, rooms 23.7 / 23.8, waist passes 19.2 / 19.9, stairs 21.5 / 21.0. Landing was 0.3–0.5 m above the expected foot points. SF reached 0 m².
+- **Conclusion and repeats.** One joint build. Stretching detached the landing from the walk, so v2 started again from the earlier poses and used uniform scale.
+- **Sources.** [STATUS.md, lines 292–315](STATUS.md#L292-L315).
+
+### 43 · 29 Nov · 960 px check versus 1920 px mapping
+
+Did the quick check correctly reflect the full-resolution map?
+
+- **Setup.** 29 Nov clips, `--check` at 960 px versus 1920 px every-2nd-frame storey mapper.
+- **Result.** Check failed at 77% placed. Full map placed 5,643 / 5,920 (95.3%) in one model. All four stair ends within 0.07 m of floor. The original note reported both corridors at 38 m and no folds. Follow-up showed the FF fold. Mean reprojection about 1e148 px, median 1.05 px, 29 of 140k points over 10 px. Rough-scale check later reported 2.36 m vs 3.00 m.
+- **Conclusion and repeats.** One reported comparison. Full resolution retained more frames. Placement and a low typical reprojection error did not guarantee correct geometry.
+- **Sources.** [STATUS.md, line 67](STATUS.md#L67), [STATUS.md, lines 87–105](STATUS.md#L87-L105), [STATUS.md, lines 292–306](STATUS.md#L292-L306).
+
+### 44 · 29 Nov · Tape survey for the video builds
+
+Which real dimensions were available to set or check scale?
+
+- **Setup.** First and second floors of the 29 Nov capture. Exact build survey later restored in `f2ebbe7`.
+- **Result.** Two flights of 10 steps, one 15 cm riser value, 30 cm tread, 150 cm stair width and 300 cm floor-to-floor. Room doors 96.5 × 208.3 cm, common-room doors 127 × 211 cm. Corridor width reported as about 198 cm (196–200). Camera height 145 cm was an estimate. Corridor length and common-room size were not measured.
+- **Conclusion and repeats.** One survey. The stair spacing sets scale and the landing checks stair shape. Door measurements are available as independent references once the model edges are picked.
+- **Sources.** [STATUS.md, lines 17–22](STATUS.md#L17-L22), [STATUS.md, lines 292–301](STATUS.md#L292-L301), [STATUS.md, lines 193–196](STATUS.md#L193-L196), [FINAL_BUILD.md, lines 13–16](FINAL_BUILD.md#L13-L16).
+
+### 45 · 28 Nov, 06:15 · 27 Nov dark stair recheck
+
+Does incremental checking catch the dark landing missed by global mapping?
+
+- **Setup.** Old R03 stair clip, updated `--check` (`8abadb8`) using incremental mapping. Earlier global whole-capture check used as context.
+- **Result.** Incremental clip check took under a minute, 55% placed, flagged 0:53–1:36. Earlier global check gave a 95% pass on a folded model.
+- **Conclusion and repeats.** One new clip check. The datasets differ between the two figures. The team kept the incremental check to flag the failing R03 span.
+- **Sources.** [STATUS.md, lines 324–332](STATUS.md#L324-L332), [STATUS.md, lines 410–413](STATUS.md#L410-L413).
+
+### 46 · 28 Nov, 05:40 · 27 Nov build 3 repairs
+
+Do refined poses, removal of drift, and adjusted floor heights solve the stairs?
+
+- **Setup.** 27 Nov iPhone 13 capture, 9 files and 26.7 minutes, 4K 29.97 fps SDR H.264. Dropped R03 0–33 s, refined poses, `stairs_fix.py` set to estimated 2.62 m, `align.py --levels-from-cameras`.
+- **Result.** Per-storey PSNR 27.30 / 29.53 on the build-1 every-Nth-frame test. GF merge fell 26.91 → 17.89. FF still unreachable. Landing surface 0.5 m high, drops/climbs −0.35 m and +0.41 m exceeded 0.3 m. Without the trimmed 196 s R01 part, 71 s of the route remained, about half the corridor one way.
+- **Conclusion and repeats.** One build after several pose and height fixes. The source concluded the dark stairs needed a lit recapture.
+- **Sources.** [STATUS.md, lines 341–350](STATUS.md#L341-L350), [STATUS.md, lines 500–505](STATUS.md#L500-L505).
+
+### 47 · 28 Nov, 05:00 · 27 Nov stair height sweep
+
+Can the footage determine the floor spacing if floor cameras stay fixed?
+
+- **Setup.** 27 Nov capture, stairs-only re-solve in `stairs_fix.py` (`eac9b51`), tried different imposed separations. `align.py --levels-from-cameras` (`281e869`) addressed the shiny floor.
+- **Result.** First floor 2.2 m above ground floor, whose ceiling was 2.42 m up. Shiny floor put FF level 0.28 m low. At imposed heights 2.2 to 3.4 m, errors stayed 1.04–1.05 px. R03 start had 1.6 m sideways and 0.55 m vertical drift. 132 frames were dropped. GF held-out PSNR fell 26.4 → 15.2 in the merge.
+- **Conclusion and repeats.** Several heights tried. Image error did not distinguish them. The team called for a measured spacing and lit stairs. 2.62 m and 3.0–3.3 m in that note were estimates.
+- **Sources.** [STATUS.md, lines 386–401](STATUS.md#L386-L401).
+
+### 48 · 28 Nov, 05:00 · 27 Nov build 1 and cap fallback
+
+Does the trial map train cleanly and reach both floors?
+
+- **Setup.** `hostel2-storeys`, 27 Nov iPhone 13 capture, 9 files, 26.7 min. Per-storey training on placed frames. First 2.5M cap and 50k schedule, then 1.5M and 30k.
+- **Result.** 7,124 / 7,142 placed (99.7%). 2.5M run collapsed at step 8,000. 1.5M completed with per-floor PSNR 26.89 / 29.69 and SSIM 0.916 / 0.936. FF reached 0 m².
+- **Conclusion and repeats.** One collapsed and one completed training setting. Neither qualifying walk nor a comparable improvement over the photo build was established. Every-Nth video holdout has close training neighbours.
+- **Sources.** [STATUS.md, lines 375–389](STATUS.md#L375-L389), [STATUS.md, lines 410–419](STATUS.md#L410-L419), [STATUS.md, lines 500–505](STATUS.md#L500-L505).
+
+### 49 · 28 Nov, 03:00 · 27 Nov mapping and per-storey scale
+
+Could incremental per-storey mapping recover the 27 Nov video after the global fold?
+
+- **Setup.** 27 Nov iPhone 13 at 05:00, 9 files, 26.7 min. Per-storey incremental mapping joined on stair frames, `sfm.py --mapper storeys`, `storey_scale.py`, `frames.py --dense`, changes in `0652f6a`.
+- **Result.** 7,124 of 7,142 (99.7%) in one model after four tries. Global folded one corridor leg to a quarter of the other. Stair-join scale gave 0.77× for FF. A corridor-width correction used 1.75 / 1.55 m. After it, corridor length ratio 0.97× and common room 1.00 / 1.07×. Model table short side 1.50 m vs 1.485 m reference. Stair spacing about 2.3 m, with the expected 3.0–3.3 m estimated from step count.
+- **Conclusion and repeats.** Four tries reported. Per-storey mapping recovered most frames. Dark landings left unreliable stair scale. The earlier status cited different regulation dimensions for the table, 2.74 × 1.525 m and 0.76 m high. Neither passage gives an on-site table measurement.
+- **Sources.** [STATUS.md, lines 410–419](STATUS.md#L410-L419), [STATUS.md, lines 500–505](STATUS.md#L500-L505).
+
+### 50 · 26 Nov, 13:10 · Folder-name routing on mock video clips
+
+Does naming floors and filtering match pairs break basic video processing?
+
+- **Setup.** Three videos made from hostel photos, pipeline `d07dfdc`, with and without the folder pair rule. Hardware unspecified for this test.
+- **Result.** Placement varied 64-100% with or without the rule. Floor and stair names and pair dropping worked. The same note records WSL GPU decode sometimes ending early while ffmpeg reported success.
+- **Conclusion and repeats.** Repeated runs, count unspecified. The source associates placement spread with the clips. CPU decoding and a check for early clip termination replaced the unreliable decode path.
+- **Sources.** [STATUS.md, lines 507–511](STATUS.md#L507-L511).
+
+### 51 · 25 Nov · Photo-hostel tour smoothing sweep
+
+Which smoothing lets the walker follow the filmed path through doors and turns?
+
+- **Setup.** 640-photo `hostel-storeys`, nav v3, viewer `NavGrid.move`, `436e6bb`. Median photo spacing 0.46 m and p90 0.63 m. Position smoothing at 6, 3, 2 or 1 photos. View direction still smoothed over 9.
+- **Result.** For 6 / 3 / 2 / 1, path lengths 210 / 260 / 279 / 298 m, body fit 75 / 94 / 97 / 98%, max lag 21.2 / 11.1 / 0.79 / 0.79 m and end gaps 16.93 / 0.02 / 0.02 / 0.02 m in the browser report. The prose gives 0.77 m max lag for the 2-photo run and 2 cm end gap. The separate walk trace records 16.94 m for v2 and 0.77 m max lag for v3.
+- **Conclusion and repeats.** One sweep with four settings. The source chose 2 photos for v3. With 6 photos the path cut corners and the walker lost it.
+- **Sources.** [reports/2026-11-hostel/report.md, lines 106–112](../reports/2026-11-hostel/report.md#L106-L112), [reports/2026-11-hostel/browser_check.json, lines 14–21](../reports/2026-11-hostel/browser_check.json#L14-L21), [reports/2026-11-hostel/tourwalk.json, lines 1–17](../reports/2026-11-hostel/tourwalk.json#L1-L17).
+
+### 52 · 25 Nov · Photo-hostel browser and splat swap
+
+Do both scene files load and does the floor label switch only near a floor?
+
+- **Setup.** `hostel-storeys` nav and tour v3, Vite in WSL, browser pane on Intel integrated graphics, auto low, render scale 0.75 at 768×576.
+- **Result.** 49.4 MB across both models. Floor changed twice, up at foot y 1.96 m and down at 0.83 m. One reading 31 fps, 32.8 ms (p95 33.4, max 33.5), 337,157 active splats. Hidden pane about 1 fps.
+- **Conclusion and repeats.** One small-window reading. Both files loaded and the floor transitions worked. 1080p performance was open.
+- **Sources.** [STATUS.md, lines 513–519](STATUS.md#L513-L519), [reports/2026-11-hostel/report.md, lines 110–112](../reports/2026-11-hostel/report.md#L110-L112), [reports/2026-11-hostel/browser_check.json, lines 1–13](../reports/2026-11-hostel/browser_check.json#L1-L13).
+
+### 53 · 25 Nov · PLY reader and writer parity
+
+Did removing the plyfile dependency change the output?
+
+- **Setup.** Local PLY implementation in `f68a2a4` checked against plyfile. Input fixture counts and hardware unspecified.
+- **Result.** Same values and byte-identical files.
+- **Conclusion and repeats.** One reported comparison. The pipeline kept its own PLY reader and writer.
+- **Sources.** [STATUS.md, lines 513–514](STATUS.md#L513-L514).
+
+### 54 · 24–25 Nov · Photo-hostel nav v1, v2 and v3
+
+Do the map fixes remove false floors, stair pits and small obstructions?
+
+- **Setup.** Same photo-hostel splats. `a8d3e87` v2 changed floor seeding and fixed one-cell pits. `436e6bb` v3 opened blocked specks of up to 4 cells. Walkcheck used the viewer's 0.2 m sliding body.
+- **Result.** GF walkable / fits / reach for v1, v2 and v3 was 80.6 / 43.8 / 47.0, 87.4 / 47.2 / 50.9, 87.6 / 49.4 / 53.6 m². FF 84.9 / 47.7 / 51.1, 93.6 / 50.3 / 54.7, 93.8 / 52.5 / 56.5. Stuck on floors 0.13 / 0.15 / 0.72 m², raised patches 12.05 / 1.49 / 0.76 m². Photos where body fits 634 / 637 / 637 of 640, 1 / 3 / 3 more within 15 cm. v2 filled 85 cells and v3 opened 189 cells.
+- **Conclusion and repeats.** Three map variants. Both floors were reachable. v3 gained floor reach and still had stuck patches over the stairwell, outside the filmed walk. v2's 1.49 m² raised area is rounded to 1.5 m² in STATUS.
+- **Sources.** [STATUS.md, lines 515–525](STATUS.md#L515-L525), [reports/2026-11-hostel/report.md, lines 84–104](../reports/2026-11-hostel/report.md#L84-L104).
+
+### 55 · 24 Nov · Photo-hostel viewer stair and route replay
+
+Can the browser walker climb the real staircase and hold its floor label at the landing?
+
+- **Setup.** `scenes-hostel-v1`, viewer `291aac8`, scripted entrance-to-first-floor walk. Stair-foot patch at x 1.90, z −20.71. Tested two-storey preload and hysteresis.
+- **Result.** After the collision fix, 36.7 m in 28 s with no stops. Stair label switched at 1.96 m going up instead of flickering at half-landing 1.39 m. Routes to 40 random first-floor points were walkable, about 120 ms each. A few cells above the stairwell remained unreachable.
+- **Conclusion and repeats.** One replay plus 40 sampled routes. The source kept preloaded per-storey splats and floor hysteresis.
+- **Sources.** [STATUS.md, lines 575–582](STATUS.md#L575-L582), [reports/2026-11-hostel/report.md, lines 19–21](../reports/2026-11-hostel/report.md#L19-L21).
+
+### 56 · 24 Nov · Whole photo-hostel training
+
+How does one larger joint model compare with two per-floor models?
+
+- **Setup.** 640 photos, same globally mapped folder-aware poses, 3M cap, 30k steps, RTX 5090 laptop under WSL2.
+- **Result.** Joint PSNR 21.56 on 80 views. Floor1 20.93 (33 views), floor2 22.00 (37), stairs 21.22 / 22.78. On 25 shared floor-1 held-out views, joint 22.59 vs per-storey 25.23. No shared floor-2 holdout. 10.9 steps/s, peak 4.6 GiB, 46 min in the narrative, 46.4 in the timing table, 2784 s in the raw timings. Nav and export 0.2 min, 10 s in the timing file. Export 41.3 MB, 1,682,815 splats.
+- **Conclusion and repeats.** One joint run. It scored above the height-cut merge and below the separate floor models. A larger joint cap and a joint fine-tune stayed open.
+- **Sources.** [reports/2026-11-hostel/report.md, lines 72–82](../reports/2026-11-hostel/report.md#L72-L82), [reports/2026-11-hostel/report.md, lines 114–126](../reports/2026-11-hostel/report.md#L114-L126), [reports/2026-11-hostel/times.txt, lines 8–10](../reports/2026-11-hostel/times.txt#L8-L10), [reports/2026-11-hostel/joint_vs_storey.json, lines 2–19](../reports/2026-11-hostel/joint_vs_storey.json#L2-L19), [reports/2026-11-hostel/joint_vs_storey.json, lines 47–55](../reports/2026-11-hostel/joint_vs_storey.json#L47-L55), [STATUS.md, lines 527–533](STATUS.md#L527-L533).
+
+### 57 · 24 Nov · Photo-hostel height-cut merge sweep
+
+Can a cut combine the floor splats without losing floor-view quality?
+
+- **Setup.** The same two trained floor models, RTX 5090 laptop. Used seam diagnostics and varied slab cut heights, stairwell margins and flight-only hulls.
+- **Result.** Full separate floor-view PSNR 23.29 / 26.21. Cutting own model alone gave 17.97 / 22.43. Own full plus cut other gave 20.88 / 22.85. Baseline merge 18.57 / 20.93. Sweep included cut-height pairs and stairwell options, with all variant results in the report. A flight-only hull with 0.6 m margin gave floor scores 21.78 / 20.56. Best SF score in the cut-height sweep was 21.50, while STATUS summarised it as about 21.
+- **Conclusion and repeats.** Twenty cut variants. None recovered the separate-storey results. Floor views see beyond the slab. Stairs-only scores can include views used in the other storey's training.
+- **Sources.** [reports/2026-11-hostel/report.md, lines 51–70](../reports/2026-11-hostel/report.md#L51-L70), [reports/2026-11-hostel/merge_tests.txt, lines 1–43](../reports/2026-11-hostel/merge_tests.txt#L1-L43), [STATUS.md, lines 527–533](STATUS.md#L527-L533).
+
+### 58 · 24 Nov · Photo-hostel per-floor training
+
+Does one model per storey recover the quality of the earlier isolated floors?
+
+- **Setup.** 640 `photos-hostel1` poses, split into each floor plus both stairs folders in one frame, `storeys.py` changes `5ed47e9`. 1.5M cap, 30k steps, full resolution, RTX 5090 laptop on WSL2.
+- **Result.** Training / held out 301 / 44 and 332 / 48. PSNR 23.18 / 25.70 on all held-out, 23.29 / 26.21 on floor views (34 / 37). Stairs scores 22.30 (5), 23.37 (5), 23.43 (6), 24.62 (5). 15.8 / 16.7 steps/s, peak 2.7 GiB each. Training 32.0 / 30.4 min (1922 / 1826 s). SPZ 23.9 / 25.5 MB.
+- **Conclusion and repeats.** One run per floor. The source chose separate splats for display. The same floor and stair frame permits swapping models during the walk.
+- **Sources.** [reports/2026-11-hostel/report.md, lines 51–62](../reports/2026-11-hostel/report.md#L51-L62), [reports/2026-11-hostel/report.md, lines 76–82](../reports/2026-11-hostel/report.md#L76-L82), [reports/2026-11-hostel/report.md, lines 114–126](../reports/2026-11-hostel/report.md#L114-L126), [reports/2026-11-hostel/times.txt, lines 1–8](../reports/2026-11-hostel/times.txt#L1-L8), [STATUS.md, lines 527–533](STATUS.md#L527-L533).
+
+### 59 · 24 Nov · Photo-hostel folder pairs and mapper comparison
+
+Do corrected stairs pairs and floor-aware alignment fix the stacked floors?
+
+- **Setup.** 640 photos from `photos-hostel1`, four folders of 260 / 45 / 295 / 40. RTX 5090 WSL2, `9d8440d`. Compared global and incremental with 102,441 corrected pairs, and incremental with the old all-stair-pairs rule. Camera height assumed 1.4 m.
+- **Result.** Old pair rule matched the wrong landings with over 100 inliers. First folded run had floors 0.24 m apart, and the old-pair incremental rerun 1.07 m apart by camera medians. Old align tilted 3.7°. Corrected global / incremental placed 640/640 vs 638/640, points 51,976 vs 64,099, mean error 0.839 vs 0.783 px, floor levels 2.781 vs 2.757 m, camera-median spacing 2.805 vs 2.787 m. Global stage minutes frames 1.9, SfM 6.5, align 0.03. Incremental SfM 10.5 min alongside joint training. Global camera-height std 0.022 m each, 10–90% ranges 0.061 / 0.058 m. The old-pair incremental report also logs 638/640, 0.784 px and 2.7 min.
+- **Conclusion and repeats.** Multiple mapping/align variants. Corrected mappers gave two flat floors and one dog-leg stair. Global placed every photo and was retained. The tape had still to verify metric scale.
+- **Sources.** [STATUS.md, lines 537–545](STATUS.md#L537-L545), [reports/2026-11-hostel/report.md, lines 1–39](../reports/2026-11-hostel/report.md#L1-L39), [reports/2026-11-hostel/report.md, lines 114–133](../reports/2026-11-hostel/report.md#L114-L133), [reports/2026-11-hostel/incremental_old_pairs/sfm_report.json, lines 1–15](../reports/2026-11-hostel/incremental_old_pairs/sfm_report.json#L1-L15).
+
+### 60 · 24 Nov, 05:45 · WSL tooling and classroom smoke run
+
+Can the rebuilt stack process the small photo sample?
+
+- **Setup.** RTX 5090 Laptop 24 GB, Ubuntu 24.04 on WSL2, 24 threads and 31 GB WSL RAM. COLMAP 4.2.1, gsplat 1.5.3. Setup fixes `6283959`, `9b9383f`, `abe4e2c`. 56 classroom photos, 2,000 steps.
+- **Result.** 56/56 placed, 1.15 px, PSNR 21.65 / SSIM 0.888 / LPIPS 0.324, walkable 11.1 m². Minutes frames 0.0, SfM 0.2, align 0.0, train 1.1, nav 0.0, export 0.0. 39.6 steps/s at 7k Gaussians. Folder tests passed. Separate old/new flat-folder comparison still placed 56/56 with PSNR 19.8 to 22.1 across runs at 2,000 steps.
+- **Conclusion and repeats.** One specified WSL smoke run and an old/new comparison with unspecified repeat count. The step rate reflects a small scene.
+- **Sources.** [STATUS.md, lines 537–562](STATUS.md#L537-L562).
+
+### 61 · 24 Nov · Classroom routes on uneven floor cells
+
+Did smoothing real routes still leave them walkable?
+
+- **Setup.** Real classroom scene, route change `e30e88b`, floor height varying by a few mm per cell.
+- **Result.** 200 random routes stayed walkable. 69 browser checks passed.
+- **Conclusion and repeats.** One reported test suite. Small height changes no longer forced a staircase-shaped route line.
+- **Sources.** [STATUS.md, lines 573–577](STATUS.md#L573-L577).
+
+### 62 · 24 Nov · Synthetic house route and search checks
+
+Do route, POI and search features work on the fixture and how fast is a large grid query?
+
+- **Setup.** Synthetic two-floor test house, viewer. Full route search over about 1 million cells. Separate all-pairs fixture check recorded on 29 Nov.
+- **Result.** 30 unit tests and 69 browser checks passed, about 150 ms for the full grid search. Later fixture test passed all 42 ordered routes, 12 across floors, 0 blocked samples.
+- **Conclusion and repeats.** One reported feature suite and one later all-pairs check. The timings and route counts apply to the fixture.
+- **Sources.** [STATUS.md, lines 575–577](STATUS.md#L575-L577), [STATUS.md, lines 199–201](STATUS.md#L199-L201).
+
+### 63 · 11 Nov · Joining separate photo floors
+
+Can the two separately trained floors be put in a shared walkable frame?
+
+- **Setup.** 640-photo capture, RTX 5090, joined the per-floor 30k models on 42 shared stair photos, yaw, scale and shift. Cut below floor B and at the half-landing inside the stairwell. Report added in `50aedf2` on 13 Nov.
+- **Result.** Fit scale 1.044, median error 0.13 m, worst 0.36 m. Stairs height agreement within 0.04 m. Spherical harmonics colour rotation error 3e-7 against gsplat. 2.37 M splats before export (1.01 M A, 1.36 M B), 1.66 M after export and 39.4 MB. Nav 101.8 m² in 3 layers, floors 0 and 2.09 m, stair connection on the map.
+- **Conclusion and repeats.** One join. Scene loaded and the start of the tour looked right. Rooms were about 2.8 m tall and 2.09 m separation cut off the lower ceiling. Real spacing and scale needed tape. Manual stairs and merged image quality were unchecked.
+- **Sources.** [u_instinct11-findings/findings.md, lines 1–7](../u_instinct11-findings/findings.md#L1-L7), [u_instinct11-findings/findings.md, lines 68–89](../u_instinct11-findings/findings.md#L68-L89), [STATUS.md, lines 537–538](STATUS.md#L537-L538), [STATUS.md, lines 568–571](STATUS.md#L568-L571).
+
+### 64 · 11 Nov · Separate photo floors at 7k and 30k
+
+Do separately reconstructed floor photos train better and avoid collapse?
+
+- **Setup.** RTX 5090, floor A 327 photos (1–226 and 540–640), B 355 (206–560), shared stairs. Exhaustive matching, global mapper, 1.4 m assumed camera height. 7k and 30k per floor, every 8th photo held out.
+- **Result.** A 327/327 at 0.805 px, B 355/355 at 0.871 px. A 7k/30k PSNR 20.47 / 23.27, SSIM 0.808 / 0.851, LPIPS 0.568 / 0.428, corrected PSNR 21.45 / 24.66, visible 49.4% / 52.8%. B 22.94 / 25.96, SSIM 0.840 / 0.880, LPIPS 0.529 / 0.394, corrected 23.84 / 27.25, visible 50.6% / 56.5%. Nav A 78.8 / 81.0 m² in 3 / 2 layers, B 68.6 / 73.2 in 3 / 3. Floor B max step 0.79 m. Floor A's 40 m step was across the split between photos 226 and 540.
+- **Conclusion and repeats.** One run per setting and floor. Both floors trained at 30k. The 24 Nov status cites 30.1 / 30.3 min for these earlier runs. Floor A's scale remained unconfirmed.
+- **Sources.** [u_instinct11-findings/findings.md, lines 47–66](../u_instinct11-findings/findings.md#L47-L66), [STATUS.md, lines 537–545](STATUS.md#L537-L545).
+
+### 65 · 11 Nov · Incremental photo retrain and floor-stack diagnosis
+
+Does removing weak-link frames explain or fix the weak whole-building renders?
+
+- **Setup.** Same 640 photos, incremental map from the diagnosis with 638/640 placed, 7,000 steps, RTX 5090. Camera medians compared with the other layouts and a contact sheet of every 20th photo.
+- **Result.** Incremental PSNR/SSIM/LPIPS 16.06 / 0.770 / 0.667, scale 1.768 and nav 77.3 m² in 4 layers. Common-room medians A / B were 1.40 / 1.45 m in global, 0.81 / 2.31 m in sequential, and 1.37 / 1.44 m in incremental.
+- **Conclusion and repeats.** One new train run and cross-check of three layouts. Removing two weak links made the path continuous but did not fix image quality. Global and incremental stacked floors. Sequential separated them by only 1.5 m.
+- **Sources.** [u_instinct11-findings/findings.md, lines 9–45](../u_instinct11-findings/findings.md#L9-L45), [reports/2026-11-home-diagnosis/report.md, lines 53–64](../reports/2026-11-home-diagnosis/report.md#L53-L64).
+
+### 66 · 11 Nov · Three layouts of the 640 photos
+
+How much do matching and pose solver choices change the layout?
+
+- **Setup.** RTX 5090. `home_photos` exhaustive/global, `home_seq` sequential with vocabulary-tree loop closure, `home_inc` incremental on the exhaustive database. First two trained 7,000 steps. Incremental here was poses only.
+- **Result.** Placed 640/640, 640/640 and 638/640, one model each. Points 53,798 / 44,795 / 64,076, mean errors 0.931 / 0.865 / 0.784 px. Aligned scale 1.581 / 0.900. Longest path side about 38 m / about 22 m / about 14 model units. Largest steps 38.9 m / 21.4 m / 2.5 units. Height spreads 0.647 / 0.675 m for the two aligned runs. Training PSNR/SSIM 15.76 / 0.758 vs 19.30 / 0.797 on 80 views. Walkable 93.8 / 40.6 m², four layers each. Minutes exhaustive SfM 16.0, train 5.4, sequential SfM 3.7, train 5.0, incremental mapper 4.1.
+- **Conclusion and repeats.** One run per layout. Incremental dropped weak-link photos 579 and 629 and had the most continuous path. Its overall shape agreed with the exhaustive map on the same matches. True scale still needed tape, and the photo layouts were later recognised as folding two storeys onto one.
+- **Sources.** [reports/2026-11-home-diagnosis/report.md, lines 1–37](../reports/2026-11-home-diagnosis/report.md#L1-L37), [reports/2026-11-home-diagnosis/report.md, lines 39–64](../reports/2026-11-home-diagnosis/report.md#L39-L64), [u_instinct11-findings/findings.md, lines 5–18](../u_instinct11-findings/findings.md#L5-L18).
+
+### 67 · 1 Nov · 7k photo retrain
+
+Can an early stop export a useful scene from the existing photo poses?
+
+- **Setup.** RTX 5090. Same 640 photos, same frame, SfM and alignment outputs. `--redo train --steps 7000 --camera-height 1.4`, fresh training from SfM.
+- **Result.** 640/640 at 0.931 px. About 5 min training, 6 min total, 1,221,255 trained and 655,271 exported. 80-view neutral PSNR/SSIM/LPIPS 15.76 / 0.758 / 0.671, affine-corrected 17.26 / 0.779 / 0.657. 93.8 m² over 4 layers. SPZ 13.3 MB. Report says 39% visible near the end, trace shows 32.3% at step 7,000. Later diagnosis lists train 5.4 min.
+- **Conclusion and repeats.** One run. The short run completed, but low quality and extra nav layers indicated a bad layout.
+- **Sources.** [reports/2026-11-01-photos/retrain_7k/report.md, lines 1–17](../reports/2026-11-01-photos/retrain_7k/report.md#L1-L17), [reports/2026-11-01-photos/retrain_7k/training_visible_trend.txt, lines 1–7](../reports/2026-11-01-photos/retrain_7k/training_visible_trend.txt#L1-L7), [reports/2026-11-home-diagnosis/report.md, lines 15–31](../reports/2026-11-home-diagnosis/report.md#L15-L31).
+
+### 68 · 1 Nov · 640-photo full training collapse
+
+Does the valid-looking sparse model train to the 30k target?
+
+- **Setup.** RTX 5090, `ubuntu` merged with `main` at `b26223d`, 640 iPhone photos at 4032×3024, exhaustive mapping, `--camera-height 1.4`. Cap 1.5M, opacity regularisation 0.001.
+- **Result.** Frames 1.8 min, 640/640. SfM 16.0 min, one model, 53,798 points, 0.931 px, track length 6.15. Align scale 1.5813, up 7.5°, yaw 1.5°, one floor. Training stopped after about 13.5 min at step 13,200, 1.2% visible. Memory rose 2.7 to 6.5 GiB. Report puts the cap at step 7,900 and the trace logs it at 8,000.
+- **Conclusion and repeats.** One stopped full run. The camera metrics passed the then-current gate but the trainer collapsed. Later layout inspection found wrong geometry.
+- **Sources.** [reports/2026-11-01-photos/report.md, lines 1–16](../reports/2026-11-01-photos/report.md#L1-L16), [reports/2026-11-01-photos/training_visible_trend.txt, lines 1–17](../reports/2026-11-01-photos/training_visible_trend.txt#L1-L17), [reports/2026-11-home-diagnosis/report.md, lines 5–31](../reports/2026-11-home-diagnosis/report.md#L5-L31).
+
+### 69 · 1 Nov · Public-house grid on versus off
+
+Does per-image colour correction improve the render the viewer actually shows?
+
+- **Setup.** Deep Blending Dr Johnson, 263 photos at 1332 × 876, RTX 4050 laptop GPU (6 GB). Half-resolution 7,000-step comparison, with another full train using the grid. Default change `c145f8c`.
+- **Result.** At 7,000 steps, held-out PSNR 24.35 with grid and 27.62 without. Full grid run PSNR / SSIM 26.60 / 0.871.
+- **Conclusion and repeats.** One reported comparison per setting. The report turned grid off by default for this dataset. The later hostel grid tests used different images and saw visible gains.
+- **Sources.** `b43a796:reports/2026-11-01-drjohnson/report.md`, lines 1–6, `b43a796:reports/2026-11-01-drjohnson/report.md`, lines 24–30.
+
+### 70 · 1 Nov · Public-house mapper and camera outliers
+
+Can a few misplaced photographs derail training on a public reference scene?
+
+- **Setup.** 263 Dr Johnson photos, RTX 4050 laptop GPU. Compared exhaustive and sequential matches, added isolated-camera removal `4b5e12b`.
+- **Result.** First attempt visible fraction above opacity 0.05 fell from 84% to 2% by step 2,600. Misplaced cameras 80 to 180 units from a house about 8 across. Report estimated position LR about 35 times too high. Both matching paths placed 262. Exhaustive 54k points at 0.58 px, sequential 34k at 0.92 px with six misplaced cameras. Exhaustive training had 72% visible at step 2,700. Incremental mapper crashed on Windows with exit `0xC0000409`.
+- **Conclusion and repeats.** Several setup variants. The source used exhaustive matching and rejected isolated camera placements before training.
+- **Sources.** `b43a796:reports/2026-11-01-drjohnson/report.md`, lines 20–32, [reference/history/5090_next.md, lines 5–8](reference/history/5090_next.md#L5-L8).
+
+### 71 · 1 Nov · Public-house end-to-end reference build
+
+Does the local capture-to-viewer stack run on a known multi-room dataset?
+
+- **Setup.** 263 Deep Blending Dr Johnson photos, RTX 4050 laptop GPU (6 GB), `--cap-max 1000000 --patch-size 0`. Recorded in `40b5e06`, report preserved in `b43a796`.
+- **Result.** 262 of 263 placed, one model. PSNR 28.55 and SSIM 0.884 on 33 every-8th-photo views, published reference 28.77 / 0.899. AlexNet LPIPS 0.189. 52 min training, 21.9 MB SPZ, 946,522 splats, walkable 27.6 m². Browser 144 fps at 1280 × 720, walk, sliding, map, pause, phone layout and tour checks passed.
+- **Conclusion and repeats.** One reported full build. Published reference used another LPIPS backbone. The reference dataset did not test the team's capture or its stairs.
+- **Sources.** `b43a796:reports/2026-11-01-drjohnson/report.md`, lines 1–21, `b43a796:reports/2026-11-01-drjohnson/report.md`, lines 30–32, [reference/history/5090_next.md, lines 5–8](reference/history/5090_next.md#L5-L8).
+
+### 72 · 31 Oct · Visibility penalties and empty export regressions
+
+Do full-frame opacity penalties affect unseen splats, and does empty export fail safely?
+
+- **Setup.** Real gsplat loop with a seen and an unseen cluster, plus real Spark export. Fixes `56ba301` and `77129ef`.
+- **Result.** After 100 steps unseen opacity fell from 0.5 to 0.03557085 before the fix and stayed 0.5 afterwards. Four CUDA cases passed, covering full frames, crops, memory recomputation and an empty view. Empty export failed without replacing the valid SPZ.
+- **Conclusion and repeats.** Reproduced before and after on the regression. Confirms the unwanted gradient and the export failure detection. The report leaves the remaining drift on the building data open.
+- **Sources.** [reports/2026-10-31-refilm/trainer_diagnosis.md, lines 9–25](../reports/2026-10-31-refilm/trainer_diagnosis.md#L9-L25), [reference/history/round1_decision.md, lines 39–43](reference/history/round1_decision.md#L39-L43).
+
+### 73 · 31 Oct · 2k classroom visibility smoke run
+
+Does the updated full-frame trainer still render and export real photos?
+
+- **Setup.** RTX 4050, classroom photos, 2,000 steps of the 30,000-step schedule, full frames at data factor 2, LPIPS disabled.
+- **Result.** 14,985 Gaussians. Neutral PSNR 23.5803 and SSIM 0.9041 over 14 views. Export retained 10,169 splats.
+- **Conclusion and repeats.** One short run. The smoke result confirms local rendering and export after the visibility change. The remote building case needed its own check.
+- **Sources.** [reports/2026-10-31-refilm/trainer_diagnosis.md, lines 18–25](../reports/2026-10-31-refilm/trainer_diagnosis.md#L18-L25).
+
+### 74 · 31 Oct · Saved refilm recovery collapse
+
+Can the largest connected piece be made into a partial scene without remapping?
+
+- **Setup.** `home2_partial`, RTX 5090, saved 960 px `home2_check/sfm/scene`. 1,371 training / 196 held out, 65,975 points, 30,000 steps, cap 1.5M, data factor 1.
+- **Result.** Align scale 1.067, yaw 29.5°, one floor. Train 18.6 min, 10.99 GiB allocated, 12.32 reserved. Neutral PSNR/SSIM/LPIPS 14.07 / 0.785 / 0.570, corrected 15.92 / 0.803 / 0.565. 0.17% opacity above 0.5, 0.48% above 0.05, median 0. Extent 3.3e6 × 1.7e6 × 1.2e7 scene units. Scales 1e-10 to 3,276. Nav 0 Gaussians and 63.3 m² from camera path only. SPZ 31 bytes, 0 splats.
+- **Conclusion and repeats.** One recovery run. A larger connected input reproduced the earlier collapse. A finished training job and small file did not establish a usable scene.
+- **Sources.** [reports/2026-10-31-refilm/recovery_result/result.md, lines 1–27](../reports/2026-10-31-refilm/recovery_result/result.md#L1-L27), [reports/2026-10-31-refilm/trainer_diagnosis.md, lines 3–16](../reports/2026-10-31-refilm/trainer_diagnosis.md#L3-L16).
+
+### 75 · 31 Oct · Refilm placement and piece audit
+
+Did the 22-clip refilm connect, and which frames were in separate pieces?
+
+- **Setup.** RTX 5090, 22 clips, `--check` at 960 px. Follow-up read the saved sparse models without rerunning SfM.
+- **Result.** 4,701 of 8,325 frames in main piece (56%), 11 pieces, 65,975 sparse points, mean error 0.761 px and track length 22.05, SfM 120.3 min. 1,567 undistorted images were saved. Piece 2 had 2409 frames, then 333, 232, 159, 60, 40, 25, 6, 3 and 3 in the others. Corrected summary distinguished separate pieces from frames left unplaced.
+- **Conclusion and repeats.** One SfM run and later audit of the same data. Result RE-FILM. The original check's long unmatched spans included frames placed in a separate model.
+- **Sources.** [reports/2026-10-31-refilm/on_site_check.txt, lines 1–20](../reports/2026-10-31-refilm/on_site_check.txt#L1-L20), [reports/2026-10-31-refilm/recovery.md, lines 5–11](../reports/2026-10-31-refilm/recovery.md#L5-L11), [reports/2026-10-31-refilm/recovery_result/corrected_piece_report.txt, lines 2–29](../reports/2026-10-31-refilm/recovery_result/corrected_piece_report.txt#L2-L29).
+
+### 76 · 31 Oct · Metric MCMC noise check
+
+Can metric-space position noise reproduce the empty export with good poses?
+
+- **Setup.** Clean classroom section. Compare the old position noise with the correction in `9e2048f`; regularisation changes followed in `e0f9ecf`.
+- **Result.** Before the fix, positions spread into the thousands and the export was empty. The same failure disappeared with metric noise compensation. The original building run had ±450 m spread and median opacity 0 as reported in the handoff.
+- **Conclusion and repeats.** A before-and-after check. The report says metric noise caused the classroom failure and contributed alongside the pose problems in the building.
+- **Sources.** [reference/history/5090_refilm.md, lines 9–13](reference/history/5090_refilm.md#L9-L13), [reports/2026-10-30-rtx5090/report.md, lines 23–25](../reports/2026-10-30-rtx5090/report.md#L23-L25).
+
+### 77 · 31 Oct · 40 s frame-rate and matching trials
+
+Does finer sampling improve placement through turns?
+
+- **Setup.** Original video sample from 345 s. Changed sampling rate and matching together, with denser frames and retrieval changes in `13d9512`.
+- **Result.** 3 fps placed 56 of 120. At 5 or 8 fps with the new matching, 97 to 98% placed. A door close-up still broke the walk.
+- **Conclusion and repeats.** Several configurations reported. Additional frames plus the matching changes improved placement on this sample. The test did not isolate either change.
+- **Sources.** [reference/history/5090_refilm.md, lines 7–13](reference/history/5090_refilm.md#L7-L13), [reports/2026-10-30-rtx5090/report.md, lines 25–33](../reports/2026-10-30-rtx5090/report.md#L25-L33).
+
+### 78 · 30–31 Oct · Original-video full RTX 5090 build
+
+Can the first filming of the building make a usable model at default settings?
+
+- **Setup.** `IMG_2462.MOV`, `--id home`, full 609.55 s clip, 3840×2160, H.264 SDR 600/19 fps (31.6). Ubuntu 24.04, RTX 5090 Laptop 24 GB, driver 595.91, torch 2.8.0+cu128, gsplat 1.5.3, COLMAP 4.2.1. `ubuntu` with `main` alignment fix merged.
+- **Result.** 415/1829 registered (0.2269), 38 models, 8,025 points, 0.757 px, track 9.31. Scale 0.684, yaw −4.5°, 1 floor, height spread 0.636 m. 52-view PSNR 13.95 (16.19 corrected), SSIM 0.848 (0.861), LPIPS 0.452 (0.411). Map 13.2 m² in 3 layers. SPZ 20 KB, 415 Gaussians passed the filters. From 1.5 M trained, only 4,075 above 0.01 opacity and positions spread ±450 m. Minutes 1.1 frames, 3.5 SfM, 0.0 align, 38.2 train; under 1 s each nav/export, total 43 min. Peak 17.1 GiB allocated / 20.7 reserved. Viewer unit tests 12/12.
+- **Conclusion and repeats.** One full run. Pose and quality checks failed and the scene was unfit to walk. The original report attributed degeneration to the poses. Later clean classroom reproduction showed a trainer defect as well.
+- **Sources.** [reports/2026-10-30-rtx5090/report.md, lines 1–37](../reports/2026-10-30-rtx5090/report.md#L1-L37), [reference/history/5090_refilm.md, lines 9–13](reference/history/5090_refilm.md#L9-L13), [reports/2026-10-31-refilm/trainer_diagnosis.md, lines 9–16](../reports/2026-10-31-refilm/trainer_diagnosis.md#L9-L16).
+
+### 79 · 30–31 Oct · Original-video 40 s pose trials
+
+Can more matching or the incremental mapper rescue the two short clips?
+
+- **Setup.** Same first capture, 0–40 s and tilted-down start at 345 s. Sequential overlap 30 and 60, denser loop closure, SIFT peak threshold 0.004 or 0.002, and incremental mapper tried on RTX 5090.
+- **Result.** First 57/120 (47.5%), 2 pieces. Second 56/120 (46.7%), 7 pieces. Both refused alignment. Across the changes 46–48% placed.
+- **Conclusion and repeats.** Two sample clips and several settings, repeat count unspecified. The source found breaks in the match graph.
+- **Sources.** [reports/2026-10-30-rtx5090/report.md, lines 25–33](../reports/2026-10-30-rtx5090/report.md#L25-L33).
+
+### 80 · 30–31 Oct · Original-video coarse on-site check
+
+Did the initial 1 fps check detect coverage breaks?
+
+- **Setup.** Full `IMG_2462.MOV`, `--check` at 1 fps and 960 px, RTX 5090 laptop.
+- **Result.** 67/610 placed (11%), 34 pieces. The report flagged areas for blur and placement and printed RE-FILM.
+- **Conclusion and repeats.** One coarse check. The full-resolution run also failed on this input.
+- **Sources.** [reports/2026-10-30-rtx5090/report.md, lines 10–16](../reports/2026-10-30-rtx5090/report.md#L10-L16), [reports/2026-10-30-rtx5090/report.md, lines 30–33](../reports/2026-10-30-rtx5090/report.md#L30-L33), [reports/2026-10-30-rtx5090/full_check/on_site_check.txt, lines 1–16](../reports/2026-10-30-rtx5090/full_check/on_site_check.txt#L1-L16).
+
+### 81 · By 30 Oct · Windows sample-room baseline
+
+Can the original photo pipeline produce a usable viewer scene on a smaller space?
+
+- **Setup.** 209-photo sample room, RTX 4050 Windows laptop.
+- **Result.** Every photo placed. Held-out PSNR 30.3, SSIM 0.924, LPIPS 0.075, viewer 140 fps.
+- **Conclusion and repeats.** One reported full pipeline success. The handoff leaves Linux, a phone walk-through and a multi-floor building for separate tests.
+- **Sources.** [reference/history/5090_handoff.md, lines 1–7](reference/history/5090_handoff.md#L1-L7), [reports/2026-10-30-rtx5090/report.md, lines 30–33](../reports/2026-10-30-rtx5090/report.md#L30-L33).
+
+## Open questions
+
+| Choice | What the evidence leaves open | Experiments |
+|---|---|---|
+| Map every frame or every 2nd | Every-2nd-frame maps folded on the 29 Nov capture. Every-frame maps still folded in fresh runs. There is no controlled set of repeat runs across both settings on the recapture. | [37](#37--30-nov-0030--every-2nd-frame-one-command-rebuild), [36](#36--30-nov-0250--every-frame-diagnostic-remap), [31](#31--30-nov-0540--fresh-v5-map), [22](#22--30-nov-before-1000--fresh-v7-map), [01](#01--6-dec-1130--fresh-cpu-mapping-on-sharanga) |
+| Use `--dense` at tight turns | v8 avoided the folds with 12 fps at four turns, then needed one isolated frame removed. One success leaves the choice of spans, sampling rate and repeatability open. | [15](#15--30-nov-1300--v8-denser-turns-and-isolated-frame-rule), [77](#77--31-oct--40-s-frame-rate-and-matching-trials) |
+| Retry a folded map from saved matches | Diag's own matches produced two clean every-frame maps. The CPU retry from a folded run's matches was still pending. GPU timings and repeatability on the venue machine are open. | [11](#11--30-nov-1625--saved-matches-remap), [37](#37--30-nov-0030--every-2nd-frame-one-command-rebuild), [01](#01--6-dec-1130--fresh-cpu-mapping-on-sharanga) |
+| Training frames, cap and schedule | HQ changed frames and steps together. The 2.5M cap collapsed in some trials, and the short opacity test changed two variables. The 6 Dec default removes the cap on frame count. The matched comparison of about 1,000, 2,000 and all frames per floor remains planned. | [19](#19--30-nov-10101108--hq-frame-count-and-schedule-trial), [20](#20--30-nov-1010--hq-cap-and-opacity-tests), [48](#48--28-nov-0500--27-nov-build-1-and-cap-fallback). [STATUS.md, lines 13–15](STATUS.md#L13-L15), [round3_readiness.md, lines 160–170](round3_readiness.md#L160-L170) |
+| Grid on or off | Grid improved hostel path renders and introduced some wall tints. The public house favoured grid off. A matched, repeatable comparison on the new capture can judge path renders and both corrected and neutral scores. | [17](#17--30-nov-11521215--diag-grid-second-floor-exposure-correction), [16](#16--30-nov-12351255--grid2-first-floor-exposure-correction), [69](#69--1-nov--public-house-grid-on-versus-off) |
+| Held-out split | Video scores use interleaved held-out frames with close training neighbours. A contiguous holdout, with common frames across builds and a record of pose usage, is still missing. | [29](#29--30-nov-05550600--diag-insurance-build), [13](#13--30-nov-14151440--v8-build-versus-grid2), [56](#56--24-nov--whole-photo-hostel-training). [FINAL_BUILD.md, line 16](FINAL_BUILD.md#L16) |
+| Lens, camera and check resolution | A lit stair test across the iPhone 1×, iPhone 0.5× and OnePlus was proposed. The cited notes contain no measured comparison across the three. The quick and full checks already disagreed. | [45](#45--28-nov-0615--27-nov-dark-stair-recheck), [43](#43--29-nov--960-px-check-versus-1920-px-mapping), [40](#40--29-nov-2100--corridor-footage-and-common-room-passes). [PLAN_28-30nov.md, lines 65–79](PLAN_28-30nov.md#L65-L79), [STATUS.md, lines 318–332](STATUS.md#L318-L332) |
+| Independent scale and stair joins | Taped floor spacing anchors the build. The landing row shares the same riser. The corridor tape was approximate, the width detector may see a stair rail, and model door edges have yet to be checked against the survey. | [44](#44--29-nov--tape-survey-for-the-video-builds), [47](#47--28-nov-0500--27-nov-stair-height-sweep), [42](#42--29-nov-1930--joint-v1-build-and-stair-stretching), [41](#41--29-nov-2020--per-floor-v4-build-and-survey-scaling), [29](#29--30-nov-05550600--diag-insurance-build) |
+| Per-floor display and a shared walking map | Per-floor display beat the tested merged and joint images. A higher-budget joint model or a joint fine-tune is open. The remaining false floors and seam geometry need a run that tests realistic body movement and a complete stair traversal. | [57](#57--24-nov--photo-hostel-height-cut-merge-sweep), [56](#56--24-nov--whole-photo-hostel-training), [10](#10--30-nov-1940--walker-traps-and-body-radius) |
+| Masks, ARCore and hand-off | The mask test measures false detections and CPU throughput only. A real capture with people, ARCore pose agreement against tape, a clean Linux ZIP run and a timed two-floor rehearsal remain planned. | [03](#03--6-dec--person-mask-false-detections-and-speed), [12](#12--30-nov-1448--fresh-clone-sample). [round3_readiness.md, lines 149–170](round3_readiness.md#L149-L170) |

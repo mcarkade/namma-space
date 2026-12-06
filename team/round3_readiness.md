@@ -20,7 +20,7 @@ For Round 3, reproduce with short taps and physical key holds in T3 Preview and 
 
 Finalist list published 5 Dec: TM-2B1D2B59B4C is one of 24 teams. The announcement gives the Grand Finale as 16–18 December at IIT Bombay; schedule, accommodation and guidelines will come by email.
 
-- Capture date unconfirmed (6 Dec): the organizer listing says 16 Dec capture, 17 Dec pitch; an organizer reply in the WhatsApp group said 15th capture and 17th presentation. Abhinav has an exam on 15 Dec until 12:30, and Abhinav and Siddhant fly HYD→BOM that night (IndiGo 6E5203, arrives 23:40), so a daytime 15 Dec capture is not possible on the current plan.
+- Capture date unconfirmed (6 Dec): the organizer listing says 16 Dec capture, 17 Dec pitch; an organizer reply in the WhatsApp group said 15th capture and 17th presentation. Abhinav has an exam on 15 Dec until 12:30, and Abhinav and Siddhant fly HYD→BOM that night (IndiGo 6E5203, arrives 23:40), so a daytime 15 Dec capture is not possible on the current plan. Abhinav asked in the group at 11:58 on 6 Dec whether we could capture on 16 Dec instead and train after that; awaiting a reply.
 - 16 Dec: capture a new IIT Bombay venue, reconstruct it, tag POIs and deploy. Expect multiple floors and people; capturing off-peak is allowed. Organizers give rough dimensions and a rough floor plan, and the POI names on site. Human POI labelling is allowed.
 - Compute: no SSH. Finalists hand over one ZIP with a Bash script that unzips and runs the pipeline end to end on the organizers' GPUs. GPU type, time limit, laptop use, venue internet and Day 1 hours are still unconfirmed. The machine may be an IIT Bombay HPC cluster or something else, so the hand-over must run on any Linux GPU box: a container recipe (Apptainer for HPC without root, Docker otherwise) plus one Bash entry point, with no paths or caches from our machines.
 - 17 Dec: 10-minute live pitch and demo, 5-minute technical Q&A. WebXR AR navigation is bonus credit and is tied to the Juspay job mention.
@@ -78,7 +78,7 @@ Viewer, keep it lean:
 - The final SOP is written after the Round 3 instructions arrive: detailed and robust, no filler.
 - AR, viewer UX and new features are planned after the mapping test results.
 - First test: is our camera-pose mapping repeatable? Same hostel footage, fresh runs on Sharanga, fold check on each. Scripts: `setup/namma.def` (Apptainer image, COLMAP 4.2.1 with CUDA) and `setup/sharanga/`.
-- Result (6 Dec, 3 fresh CPU runs of the old capture): 2 clean, 1 folded and stopped by the fold check. The clean runs agree to 1.9 cm median, 11.8 cm worst frame. Consequence for the venue: run mapping more than once and take a run that passes the guard (in parallel if the machine allows, or retry from saved matches if that proves to work; job 483908 tests it). Numbers in `STATUS.md`.
+- Result (6 Dec, 3 fresh CPU runs of the old capture): 2 clean, 1 folded and stopped by the fold check. The clean runs agree to 1.9 cm median, 11.8 cm worst frame. Consequence: `run.py` now matches and maps again by itself when a guard rejects a map (`--map-tries`, default 3). Numbers in `STATUS.md` and [experiments.md](experiments.md). The pipeline is rebuilt from scratch after the Round 3 instructions, using [pipeline_audit.md](pipeline_audit.md) and the experiment log.
 
 ## Finalists (survey of 5 Dec, IDs checked against each repo)
 

@@ -15,8 +15,11 @@ work/runs/<id>) and is skipped next time if its output exists, so an interrupted
 it stopped. Different clips or --fps start again from frames. --redo STAGE reruns that stage and
 everything after it.
 
+A map whose floors come out at different sizes or whose camera path jumps is matched and mapped again,
+up to --map-tries attempts in all (map_attempts.json records them).
+
 Exit codes: 2 wrong arguments or an incomplete survey, 3 floors mapped at different sizes, 4 a camera
-path jumps, otherwise the failing stage's own code.
+path jumps (3 and 4 only after every mapping attempt), otherwise the failing stage's own code.
 
 --check stops after camera poses at low resolution and reports the parts of the capture (clip and time)
 that are blurry, could not be placed or jump, so they can be filmed again before leaving the site.
@@ -75,6 +78,48 @@ def check_paths(w, scene, frames_json):
     """Stop before training if a camera path jumps."""
     run([PY, HERE / "foldcheck.py", "--scene", scene, "--frames-json", frames_json,
          "--out", w / "path_check.json"], w / "pipeline.log")
+
+
+MAP_REJECTED = {3: "the floors came out at different sizes", 4: "a camera path jumps"}   # exit code -> reason
+
+
+def map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, frames_json):
+    """Scale the map and check it; if a guard rejects it, match and map again from the frames.
+
+    Fresh runs on the same frames differ: of three (6 Dec), one folded and the two clean ones agreed within
+    12 cm. Mapping again from the same saved matches has so far repeated the outcome (30 Nov: the same fault
+    twice; diag's matches gave the same good map twice), so a retry matches afresh. Every attempt is recorded
+    in map_attempts.json, and the rejected ones' reports are kept in map_attempts/<n>/."""
+    scene = w / "sfm" / "scene"
+    rematch = [c for c in sfm_cmd if c != "--reuse-matches"]
+    tries = []
+    for attempt in range(1, args.map_tries + 1):
+        if attempt > 1:
+            args.ran = True   # every later stage runs again on the new map
+            stage("sfm", args, w / "sfm" / "sfm_report.json", rematch)
+            stage("align", args, scene / "alignment.json", align_cmd)
+        try:
+            stage("scale", args, scene / "scale.json", scale_cmd)
+            check_paths(w, scene, frames_json)
+        except SystemExit as e:
+            if e.code not in MAP_REJECTED:
+                raise
+            keep = w / "map_attempts" / str(attempt)
+            keep.mkdir(parents=True, exist_ok=True)
+            for f in [w / "sfm" / "sfm_report.json"] + ([w / "path_check.json"] if e.code == 4 else []):
+                if f.exists():
+                    shutil.copy(f, keep / f.name)
+            tries.append({"attempt": attempt, "rejected": MAP_REJECTED[e.code], "exit": e.code})
+            write_json(w / "map_attempts.json", tries)
+            if attempt == args.map_tries:
+                log(f"All {args.map_tries} mapping attempts were rejected. Film the parts named above again, "
+                    f"or raise --map-tries.")
+                raise
+            log(f"Mapping attempt {attempt} rejected: {MAP_REJECTED[e.code]}. Matching and mapping again.")
+            continue
+        tries.append({"attempt": attempt, "rejected": None})
+        write_json(w / "map_attempts.json", tries)
+        return tries
 
 
 def train_floors(args, w, train_args):
@@ -259,6 +304,9 @@ def main():
     ap.add_argument("--grid", action=argparse.BooleanOptionalAction, default=True,
                     help="correct brightness and colour differences between frames during training (default on). "
                          "Without it, a stretch filmed twice at different exposures comes out smeared")
+    ap.add_argument("--map-tries", type=int, default=3, help="mapping attempts: when the floors come out at "
+                    "different sizes or a camera path jumps, match and map again, up to this many times in all "
+                    "(default 3)")
     ap.add_argument("--map-every", type=int, help="map every Nth frame, then place the rest (default 1, and 4 for --check)")
     ap.add_argument("--floor-to-floor", type=float, help="measured height between floors (m); --check compares the model with it")
     ap.add_argument("--measurements", type=Path, help="taped survey (measurements.json): floor-to-floor heights, floor "
@@ -303,8 +351,9 @@ def main():
     stage("sfm", args, w / "sfm" / "sfm_report.json", sfm_cmd)
     scene = w / "sfm" / "scene"
     # Until the survey sets the scale, poses need only be roughly metric.
-    stage("align", args, scene / "alignment.json", ["align", "--scene", scene, "--camera-height", PROVISIONAL_HEIGHT,
-                                                    "--frames-json", old, "--levels-from-cameras"])
+    align_cmd = ["align", "--scene", scene, "--camera-height", PROVISIONAL_HEIGHT, "--frames-json", old,
+                 "--levels-from-cameras"]
+    stage("align", args, scene / "alignment.json", align_cmd)
     if args.check:
         check_report(w, args.floor_to_floor)
         return
@@ -314,9 +363,8 @@ def main():
     if args.grid:
         train_args.append("--grid")
     train = w / "train"
-    stage("scale", args, scene / "scale.json",
-          ["scale", "--scene", scene, "--frames-json", old, "--measurements", args.measurements.resolve()])
-    check_paths(w, scene, old)
+    scale_cmd = ["scale", "--scene", scene, "--frames-json", old, "--measurements", args.measurements.resolve()]
+    attempts = map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, old)
     train_floors(args, w, train_args)
     splats = ["--storey-splats", *[d / "point_cloud.ply" for d in storey_dirs(w, "train")]]
     stage("nav", args, w / "nav" / "nav.json",
@@ -335,6 +383,7 @@ def main():
         "hardware": hardware(),
         "minutes": {k: round(v, 1) for k, v in MINUTES.items()},
         "frames_placed": {"placed": sfm["registered"], "of": sfm["images"]},
+        "map_attempts": attempts,
         "scale": read_json(scene / "scale.json"),
         "scale_error": read_json(w / "checks.json")["checks"],
         "held_out": {d.parent.name: read_json(d / "metrics.json")["neutral"] for d in storey_dirs(w, "train")},

@@ -2,6 +2,11 @@
 
 **Final build:** Follow the [Round 2 build handoff](FINAL_BUILD.md) for the v4 follow-up, the one-command rebuild and the evidence to share.
 
+**6 Dec, 13:00 (Abhinav's side): automatic mapping retry; experiment log; pipeline audit.**
+- `run.py --map-tries N` (default 3): when the scale guard (exit 3) or the fold check (exit 4) rejects a map, the run matches and maps again by itself, and stops only after N rejected attempts. Every attempt goes in `map_attempts.json` (and `report.json`); rejected attempts' reports are kept in `map_attempts/<n>/`. Retries match afresh, not from the saved matches: on 30 Nov a remap from the same matches repeated the same fault, and diag's matches gave the same good map twice, while fresh runs differ (6 Dec: 2 of 3 clean). Job 483908 (cpu1's folded matches mapped again) tests this directly; if it comes out clean, retries can skip matching. Test: `pipeline/test_map_retry.py`.
+- [experiments.md](experiments.md): every measured run since 27 Nov, newest first, with sources and open questions. Add new results there.
+- [pipeline_audit.md](pipeline_audit.md): every flag, constant and workaround with where it came from and a keep / generalize / drop / test verdict, plus a minimal stage list for the rewrite after the Round 3 instructions. Top findings: geometry must pass before training and before publishing; `--check` exits 0 even when it says RE-FILM; the full build doesn't gate on placement, reach or tape error.
+
 **6 Dec, 11:30 (Abhinav's side): mapping repeatability on Sharanga, 3 fresh runs of the 29 Nov hostel frames (CPU COLMAP, every frame, 5,920 frames).**
 - 2 of 3 runs clean, 1 folded. All three placed 5,791 frames (97.8%) in one model. The folded run (cpu1) has jumps of 43.6 m and 43.2 m in R01_FF_Corridor and 7.2 m in R07_FF_CommonRoom; the fold check stopped it before training (exit 4), as designed.
 - The two clean runs (cpu2, cpu3) agree after a similarity fit: median 1.9 cm, 95th percentile 7.7 cm, worst frame 11.8 cm; scale within 0.5%. So when a map passes the guard it is the same map.

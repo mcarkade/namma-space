@@ -49,7 +49,7 @@ A run that stops can be started again with the same command and carries on from 
 | `../work/runs/<id>/walkcheck.json` | how much of each floor the viewer's walker can reach |
 | `../work/runs/<id>/checks.json` | taped lengths against the model (lengths that did not set the scale) |
 
-The command stops before training, and exits with 3 if the floors were reconstructed at different sizes, or 4 if a camera path jumps. Both mean the camera poses are wrong. Run it again in a new `--work` folder, or film the named part again.
+If the floors come out at different sizes or a camera path jumps, the camera poses are wrong. Mapping is not repeatable, so the command matches and maps again, up to `--map-tries` attempts in all (default 3), and records each in `map_attempts.json`. If every attempt is rejected it stops before training and exits with 3 (floor sizes) or 4 (jump): film the named part again.
 
 ## Verify
 
