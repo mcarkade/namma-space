@@ -7,6 +7,7 @@ const MOVE_KEYS = new Set([
 const TOUCH_GAIN = 2.5; // touch drag px count this much more than mouse px (look sensitivity is shared)
 const STICK_RADIUS = 56; // px
 const STICK_DEADZONE = 0.12;
+const TAP_HOLD = 0.12; // s: shortest time a movement key counts as held
 
 export class Input {
   /**
@@ -18,6 +19,8 @@ export class Input {
     this.isActive = isActive;
     this.onLook = onLook;
     this.keys = new Set();
+    this.downAt = new Map(); // key code -> time it went down (ms)
+    this.tapTimers = new Map(); // key code -> pending release of a quick tap
     this.stick = { x: 0, y: 0 };
     this.dragLook = false; // mouse-drag look when pointer lock is unavailable
     this._bind();
@@ -25,6 +28,9 @@ export class Input {
 
   reset() {
     this.keys.clear();
+    this.downAt.clear();
+    for (const t of this.tapTimers.values()) clearTimeout(t);
+    this.tapTimers.clear();
     this.stick.x = this.stick.y = 0;
     this.resetTouch?.();
   }
@@ -46,11 +52,24 @@ export class Input {
     window.addEventListener('keydown', (e) => {
       if (!this.isActive() || e.ctrlKey || e.metaKey || e.altKey) return;
       if (MOVE_KEYS.has(e.code)) {
+        if (!e.repeat || !this.downAt.has(e.code)) this.downAt.set(e.code, performance.now());
         this.keys.add(e.code);
         e.preventDefault();
       }
     });
-    window.addEventListener('keyup', (e) => this.keys.delete(e.code));
+    window.addEventListener('keyup', (e) => {
+      // A quick tap can start and end between two frames, and the walk would never see it. Hold such a key
+      // until it has been down TAP_HOLD s, so every tap takes a short step (about 14 cm).
+      const since = this.downAt.get(e.code);
+      const left = since === undefined ? 0 : since + TAP_HOLD * 1000 - performance.now();
+      this.downAt.delete(e.code);
+      if (left <= 0 || !this.keys.has(e.code)) return this.keys.delete(e.code);
+      clearTimeout(this.tapTimers.get(e.code));
+      this.tapTimers.set(e.code, setTimeout(() => {
+        this.tapTimers.delete(e.code);
+        if (!this.downAt.has(e.code)) this.keys.delete(e.code);
+      }, left));
+    });
     window.addEventListener('blur', () => this.reset());
 
     // Pointer-locked mouse look. Chrome occasionally emits a huge spurious delta; clamp it.

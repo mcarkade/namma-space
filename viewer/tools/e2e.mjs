@@ -148,6 +148,19 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
     await lp.keyboard.up('KeyW');
     const after = await pos(lp);
     check(Math.hypot(after.x - before.x, after.z - before.z) > 0.1, 'WASD moves the player when mouse recapture is denied');
+    // A tap whose key goes down and up before the next frame still takes a short step.
+    for (const code of ['KeyS', 'KeyW']) {
+      await sleep(500);
+      const b = await pos(lp);
+      await V(lp, (c) => {
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: c }));
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: c }));
+      }, code);
+      await sleep(600);
+      const a = await pos(lp);
+      const step = Math.hypot(a.x - b.x, a.z - b.z);
+      check(step > 0.06 && step < 0.3, `a same-frame ${code} tap takes a short step`, `${(step * 100).toFixed(1)} cm`);
+    }
   }
   check(le.length === 0, 'no console errors in the pointer-lock phase', le.slice(0, 2).join(' | '));
   await context.close();
