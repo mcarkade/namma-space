@@ -197,7 +197,9 @@ body.no-mini #route-panel { top: max(16px, env(safe-area-inset-top)); }
 #route-detail { color: var(--muted); }
 #route-cue { color: #8fe6f5; }
 .route-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-#route-ar { display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--text); color: var(--ink); border: 0; }
+#route-ar, #route-guide { display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--text); color: var(--ink); border: 0; }
+#route-guide[aria-pressed="true"] { background: #8fe6f5; }
+#route-ar[hidden] { display: none; }
 
 /* ---------- AR directions (over the camera image) ---------- */
 #ar { position: fixed; inset: 0; z-index: 40; pointer-events: none; font-size: 15px; }

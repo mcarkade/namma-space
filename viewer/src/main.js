@@ -13,6 +13,7 @@ import { PoiStore } from './pois.js';
 import { NavigationUi } from './navigation-ui.js';
 import { Wayfinding } from './wayfinding.js';
 import { ArNavigation, arSupported } from './ar.js';
+import { Guide } from './guide.js';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
@@ -47,6 +48,9 @@ let stuckFor = 0; // seconds of movement input without movement
 let linkedPlace = null; // ?poi=<id>: directions to it start when the visitor enters
 let arNavigation = null;
 let arActive = false; // the 3D view is paused while AR directions run
+let guide = null; // "Guide me": walks the route hands-free until the visitor moves, looks or clears it
+let guideLook = 0; // px of mouse or touch look since the guide started; a deliberate look takes over
+let guideStuck = 0; // s the guided walker has pressed forward without moving
 
 boot().catch(fatal);
 window.addEventListener('unhandledrejection', (e) => state === 'loading' && fatal(e.reason));
@@ -99,7 +103,10 @@ async function boot() {
   player = new Player({ nav, eyeHeight: manifest.eyeHeight, spawn: manifest.spawn });
   input = new Input({
     isActive: () => state === 'playing' && !navigationUi?.open,
-    onLook: (dx, dy) => player.look(dx, dy, BASE_LOOK * sensitivity),
+    onLook: (dx, dy) => {
+      if (guide && (guideLook += Math.abs(dx) + Math.abs(dy)) > 40) stopGuide();
+      if (!guide) player.look(dx, dy, BASE_LOOK * sensitivity);
+    },
   });
   minimap = new Minimap(nav, manifest.floors, { small: $('mini-canvas'), big: $('map-canvas') });
   if (!tour) {
@@ -275,8 +282,11 @@ function frame(now) {
     tourStep(dt);
     updateHud();
   } else if (state === 'playing' && !navigationUi?.open) {
-    const before = player.pos, axes = input.axes();
+    const before = player.pos;
+    let axes = input.axes();
+    if (guide) axes = guideAxes(dt, axes);
     player.update(dt, axes);
+    if (guide) checkGuide(dt, axes, before);
     freeIfBoxedIn(dt, axes, before);
     updateHud();
     wayfinding?.updateRoute(now);
@@ -297,6 +307,54 @@ function frame(now) {
     debugAt = now;
     updateDebug();
   }
+}
+
+/* ------------------------------------------------------------------ Guide me */
+
+function startGuide() {
+  if (guide || state !== 'playing' || !wayfinding?.destination) return;
+  guide = new Guide();
+  guideLook = 0;
+  guideStuck = 0;
+  input.reset();
+  $('route-guide').textContent = 'Stop guide';
+  $('route-guide').setAttribute('aria-pressed', 'true');
+}
+
+function stopGuide(message) {
+  if (!guide) return;
+  guide = null;
+  player.stop();
+  $('route-guide').textContent = 'Guide me';
+  $('route-guide').setAttribute('aria-pressed', 'false');
+  if (message) toast(message);
+}
+
+/** This frame's movement while guided: the guide's, until the visitor moves or the route is gone. */
+function guideAxes(dt, own) {
+  if (Math.abs(own.fwd) + Math.abs(own.right) + Math.abs(own.turn) > 0) {
+    stopGuide();
+    return own;
+  }
+  if (!wayfinding.destination) {
+    stopGuide();
+    return own;
+  }
+  const idle = { fwd: 0, right: 0, turn: 0, fast: false };
+  if (wayfinding.pendingRoute || !wayfinding.route) return idle; // a new route is on its way
+  const axes = guide.steer(dt, player, wayfinding.route);
+  if (!axes) {
+    stopGuide(wayfinding.route.exact ? '' : 'This is as close as the walkable floor goes');
+    return idle;
+  }
+  return axes;
+}
+
+/** A guided walker pressing forward without moving for 2 s hands control back. */
+function checkGuide(dt, axes, before) {
+  const moved = Math.hypot(player.pos.x - before.x, player.pos.z - before.z);
+  guideStuck = axes.fwd > 0.5 && moved < 0.002 ? guideStuck + dt : 0;
+  if (guideStuck > 2) stopGuide('The guide could not get past here. Walk on yourself.');
 }
 
 /** Move along the tour at walking pace, interpolating position and view between path points. */
@@ -430,6 +488,7 @@ function startAr() {
   const destination = wayfinding?.destination;
   if (arActive || state !== 'playing' || !destination?.position) return;
   arNavigation ??= new ArNavigation({ wayfinding, onEnd: endAr });
+  stopGuide();
   arActive = true;
   input.reset();
   player.stop();
@@ -514,6 +573,7 @@ function renderMapTabs() {
 function setupUi() {
   if (wayfinding) {
     $('route-ar').addEventListener('click', startAr);
+  $('route-guide').addEventListener('click', () => (guide ? stopGuide() : startGuide()));
     arSupported().then((ok) => { $('route-ar').hidden = !ok; });
   }
   $('start').addEventListener('click', () => state === 'menu' && enterPlay());
@@ -619,6 +679,10 @@ function setupUi() {
       navigationUi.openSearch();
     } else if (state === 'playing' && e.code === 'KeyX' && wayfinding?.clear()) {
       e.preventDefault();
+    } else if (state === 'playing' && e.code === 'KeyG' && wayfinding?.destination) {
+      e.preventDefault();
+      if (guide) stopGuide();
+      else startGuide();
     } else if (canOpenNavigation && EDIT && e.code === 'KeyT') {
       e.preventDefault();
       navigationUi.openEditor();

@@ -52,7 +52,10 @@ Deployment is a separate approved step. Once approved, run `vercel deploy --prod
   Close the map to follow the blue line, which replaces the dotted filmed path during a route.
 - The cyan line marks the walking route. The panel shows remaining distance, estimated
   walking time at 1.3 m/s and the next floor change. Routes update when you leave the line.
-  **Clear** or **X** removes the route. **Esc** pauses or resumes and keeps active directions.
+  **Guide me** or **G** walks the route for you, up and down stairs, at walking pace. Moving, a deliberate look,
+  **Stop guide** or **G** takes back control; arriving ends it. The guide only turns the view and walks forward
+  through the normal movement rules, aiming at the furthest route point it can reach in a straight line
+  (`src/guide.js`). **Clear** or **X** removes the route. **Esc** pauses or resumes and keeps active directions.
   Reaching the destination within 1 m clears the route automatically. If the destination is
   unreachable, the route ends at the closest reachable grid cell.
 - Place editing is for authors. Open the viewer with `?edit=1`, then press **T** to edit places. **Add POI here** starts at your feet. To place it at the

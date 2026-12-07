@@ -223,6 +223,34 @@ await shot(page, '02-spawn');
   check((await page.textContent('#route-cue')).includes('First floor'), 'moving away from the route recomputes directions');
   await page.click('#route-clear');
   check(await page.isHidden('#route-panel'), 'Clear removes the route panel');
+  {
+    // Guide me: hands-free from here up the stairs to the reading room, then back to where the run was.
+    const home = await pos(page);
+    await V(page, () => __viewer.wayfinding.directions(__viewer.wayfinding.placed.find((p) => p.id === 'reading-room')));
+    await page.waitForFunction(() => Boolean(__viewer.wayfinding.route?.exact));
+    await page.click('#route-guide');
+    const t0 = Date.now();
+    await page.waitForFunction(() => !__viewer.wayfinding.destination, null, { timeout: 60000 }).catch(() => {});
+    const end = await pos(page);
+    check(end.y > 2.5 && await page.isHidden('#route-panel') && (await page.textContent('#route-guide')) === 'Guide me',
+      'Guide me walks up the stairs to the destination and hands back control', `${((Date.now() - t0) / 1000).toFixed(1)} s, y ${end.y.toFixed(2)}`);
+    await V(page, () => __viewer.wayfinding.directions(__viewer.wayfinding.placed.find((p) => p.id === 'entrance')));
+    await page.waitForFunction(() => Boolean(__viewer.wayfinding.route));
+    await page.click('#route-guide');
+    await sleep(1500);
+    const moving = await pos(page);
+    await page.keyboard.down('KeyS');
+    await sleep(200);
+    await page.keyboard.up('KeyS');
+    check((await page.textContent('#route-guide')) === 'Guide me' && Math.hypot(moving.x - end.x, moving.z - end.z) > 0.3,
+      'pressing a movement key takes over from the guide');
+    await page.click('#route-clear');
+    await V(page, ({ x, y, z, yaw }) => {
+      __viewer.player.teleport(x, y, z);
+      __viewer.setLook(yaw, 0);
+      document.getElementById('toast').textContent = ''; // the guided arrival's note must not satisfy a later wait
+    }, home);
+  }
   await page.click('#open-search');
   await page.fill('#place-query', 'reading room');
   await page.click('#search-jump');
