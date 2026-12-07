@@ -29,7 +29,7 @@
         <div id="route-cue"></div>
         <div class="route-buttons">
           <button id="route-guide" type="button" aria-pressed="false" aria-keyshortcuts="G" title="Walk the route for me (G). Move or look to take over.">Guide me</button>
-        <button id="route-ar" type="button" hidden title="Directions on the real floor through the camera">Walk with AR</button>
+          <button id="route-ar" type="button" hidden title="Directions on the real floor through the camera">Walk with AR</button>
           <button id="route-clear" type="button" aria-keyshortcuts="X" title="Clear directions (X)">Clear</button>
         </div>
       </section>
@@ -213,7 +213,7 @@
 
     <!-- AR directions: the only page content shown over the camera (WebXR DOM overlay) -->
     <div id="ar" hidden>
-      <div id="ar-top"><span id="ar-floor"></span><span id="ar-lost" hidden>Tracking lost. Move slowly and point at the floor.</span></div>
+      <div id="ar-top"><span id="ar-floor"></span><span id="ar-lost" hidden>Tracking lost. Move slowly and point at the floor.</span><span id="ar-look" hidden></span></div>
       <section id="ar-card" aria-live="polite">
         <div id="ar-route" hidden>
           <strong id="ar-dest"></strong>

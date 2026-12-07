@@ -89,6 +89,31 @@ const results = await page.evaluate(async () => {
     routeEnd: ar.route.points.at(-1),
   };
 
+  // three's window loop also calls frame() without an XR frame once the session runs: that must not read as lost.
+  ar.lost = false;
+  ar.frame(0, undefined);
+  out.windowLoop = { lost: ar.lost };
+
+  // The hint points out the route when it is out of view. Phone level and facing -Z, or looking down with the
+  // top edge toward -Z.
+  const yaw0 = { x: 0, y: 0, z: 0, w: 1 };
+  const down = { x: Math.sin(-0.7), y: 0, z: 0, w: Math.cos(-0.7) };
+  const lookAt = (q, [dx, dz]) => {
+    ar.orientation = q;
+    ar.showLook(toModel(ar.T, [ar.viewer[0] + dx, ar.viewer[1], ar.viewer[2] + dz]));
+    return $('ar-look').hidden ? '' : $('ar-look').textContent;
+  };
+  out.look = {
+    ahead: lookAt(yaw0, [0, -2]), behind: lookAt(yaw0, [0, 2]), left: lookAt(yaw0, [-2, 0]),
+    right: lookAt(yaw0, [2, 0]), downAhead: lookAt(down, [0, -2]),
+  };
+  ar.orientation = null;
+
+  // Drift into a wall cell (beside the stairs): the route starts from the nearest floor the body fits.
+  ar.route = null;
+  await standAt([5.57, 0, 3.8]);
+  out.wall = { points: ar.route?.points.length ?? 0, detail: $('ar-detail').textContent, start: ar.lastPos };
+
   await standAt(place('stair-entrance').position);
   out.stairs = { cue: $('ar-cue').textContent };
 
@@ -121,6 +146,10 @@ check(r.aligned.phase === 'guide' && r.aligned.yawError < 0.02, 'two marks align
 check(r.start.chevrons >= 5 && r.start.worst < 1e-4, 'chevrons ahead, placed in phone space by the alignment', r.start);
 check(r.start.firstOnRoute !== null && r.start.firstOnRoute < 2, 'the first chevron is on the route', r.start.firstOnRoute);
 check(r.start.floor === 'Ground floor' && /m · about/.test(r.start.detail) && r.start.cue, 'floor, distance, time and cue shown', r.start);
+check(r.windowLoop.lost === false, 'a call without an XR frame leaves tracking as it was', r.windowLoop);
+check(r.look.ahead === '' && r.look.downAhead === '' && /behind/.test(r.look.behind) && /left/.test(r.look.left)
+  && /right/.test(r.look.right), 'the hint points out a route behind or beside the view', r.look);
+check(r.wall.points > 1 && !/No walking route/.test(r.wall.detail), 'a phone inside a wall cell still gets a route', r.wall);
 check(/Stairs up to First floor/.test(r.stairs.cue), 'stairs announced at the stair entrance', r.stairs);
 check(r.realign.phase === 'guide' && /moved (4\d|5\d) cm/.test(r.realign.text), 'realign reports the drift it removed', r.realign);
 check(/arrived/.test(r.arrived.detail) && r.arrived.floor === 'First floor' && r.arrived.chevrons === 0, 'arrival on the upper floor', r.arrived);

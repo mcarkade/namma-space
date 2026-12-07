@@ -186,16 +186,17 @@ export class NavGrid {
   }
 
   /**
-   * Find somewhere to stand near (x, z), ignoring the step limits for the first
-   * surface (teleport or spawn). Nudges outward up to maxNudge metres.
+   * Find somewhere to stand near (x, z), by default ignoring the step limits for the first
+   * surface (teleport or spawn). Nudges outward up to maxNudge metres. `range` limits the
+   * height difference from refY (AR keeps the phone on its own floor).
    */
-  place(x, z, refY, maxNudge = 0.3) {
+  place(x, z, refY, maxNudge = 0.3, range = Infinity) {
     for (let d = 0; d <= maxNudge + EPS; d += this.cell) {
       const dirs = d === 0 ? [[0, 0]] : [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]];
       for (const [ox, oz] of dirs) {
         const px = x + ox * d;
         const pz = z + oz * d;
-        const h = this.stand(px, pz, refY, Infinity, Infinity);
+        const h = this.stand(px, pz, refY, range, range);
         if (h !== null) return { x: px, y: h, z: pz };
       }
     }

@@ -290,6 +290,7 @@ function frame(now) {
     freeIfBoxedIn(dt, axes, before);
     updateHud();
     wayfinding?.updateRoute(now);
+    if (guide && !wayfinding?.destination) stopGuide(); // arrived: hand back in the same frame
   }
   player.applyTo(camera);
   if (wayfinding) {

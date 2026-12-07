@@ -75,10 +75,13 @@ It opens the camera and draws the route as chevrons on the real floor, a few met
    it if you are somewhere else, and tap **I'm here**.
 2. **Point at** suggests a second place: an exact spot (stairs, door, item) in sight on the same floor, about
    6 m away, or the nearest one to walk to if none is in sight. Aim the ring at the floor there and tap **Mark**.
+   The button reads **Find the floor…** until the ring sits on the floor.
    If the two marks are not as far apart as the two places are in the model (12% tolerance), they are refused:
    one of them was at the wrong place.
 3. Walk. The card shows the floor, the next turn or stairs, the distance and the walking time. The route is
-   planned again when you are more than 1.2 m off it.
+   planned again when you are more than 1.2 m off it. When the route is out of view, a hint at the top says
+   whether it is to your left, to your right or behind you. If drift puts the phone inside a wall on the map,
+   the route starts from the nearest walkable spot within 1 m.
 4. If the chevrons drift from the real floor, tap **Realign**: it suggests a place near you to mark again.
    **Exit AR** returns to the 3D view at the phone's position.
 
@@ -86,9 +89,10 @@ The two marks fix the turn and shift between the phone's tracking and the model;
 (from the tape). Code: `src/ar.js` (session and overlay), `src/ar-places.js` (which places to suggest),
 `src/ar-math.js` (alignment), `src/path.js` (cues).
 
-The Android emulator (x86) has ARCore's emulator build but its Chrome reports no WebXR AR, so the AR session
-itself needs a real phone.
-`node tools/ar_check.mjs` runs the whole flow in desktop Chrome with simulated tracking; the real test needs a phone.
+`node tools/ar_check.mjs` runs the whole flow in desktop Chrome with simulated tracking.
+The real WebXR session also runs on an Android 13 x86_64 emulator with ARCore, Emulator 35.6.11 and the
+Chromium 144 x64 snapshot (Graphite off); the virtual room is small, so use two places about 3 m apart
+(Welcome Room and Central Corridor in the test house). The final test needs a phone.
 
 Run `node tools/check_routes.mjs public/scenes/<id>` after exporting the scene's
 `pois.json`. It tests all ordered pairs of placed destinations and checks body

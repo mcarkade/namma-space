@@ -208,6 +208,8 @@ body.no-mini #route-panel { top: max(16px, env(safe-area-inset-top)); }
 #ar-top span { padding: 6px 12px; font-size: 14px; }
 #ar-floor:empty { display: none; }
 #ar-lost { color: #ffd27a; }
+#ar-look { color: #8fe6f5; font-weight: 600; }
+.ar-buttons .ar-primary:disabled { background: rgba(255, 255, 255, 0.35); color: var(--ink); }
 #ar-card {
   position: absolute; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom));
   padding: 14px; pointer-events: auto; max-height: 50dvh; overflow-y: auto;

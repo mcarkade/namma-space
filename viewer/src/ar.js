@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { align, checkMarks, shiftTo, toModel } from './ar-math.js';
+import { align, checkMarks, shiftTo, toModel, toPhone } from './ar-math.js';
 import { POINT_MIN, inSight, nearestPlace, pointTarget } from './ar-places.js';
 import { cumulative, nextCue, pointAt, routeProgress } from './path.js';
 import { nearestFloorIndex } from './nav.js';
@@ -25,6 +25,10 @@ const ARRIVED = 1.0;     // m from the destination
 const REPLAN_MS = 1500;
 const CHEVRONS = Math.ceil(AHEAD / SPACING);
 const HAND = 1.4;        // m; phone height above the floor until a floor has been seen
+const SNAP = 1.0;        // m; furthest the route start moves to reach walkable floor
+const LOOK = 2;          // m along the route: the point the "path is to your left" hint looks for
+const SIDE = 0.8;        // rad off the view before the hint shows (0.6 to hide it again)
+const BEHIND = 2.3;      // rad: behind you
 
 export async function arSupported() {
   try {
@@ -100,6 +104,8 @@ export class ArNavigation {
     this.T = null;
     this.route = null;
     this.lastPos = null;
+    this.viewer = this.orientation = this.hit = null;
+    this.lost = true;
     this.heights = [];
     this.floorY = null;
     const { x, y, z } = this.way.player.pos; // where the 3D view stands: usually the entrance
@@ -174,6 +180,8 @@ export class ArNavigation {
     $('ar-place-row').hidden = $('ar-mark').hidden = phase === 'guide';
     $('ar-place-label').textContent = phase === 'here' ? 'You are at' : 'Point at';
     $('ar-mark').textContent = phase === 'here' ? "I'm here" : 'Mark';
+    $('ar-mark').disabled = false;
+    if (phase !== 'guide') this.showLook(null);
     $('ar-realign').hidden = phase !== 'guide';
     $('ar-restart').hidden = phase !== 'realign';
     $('ar-route').hidden = !this.T;
@@ -272,19 +280,57 @@ export class ArNavigation {
   }
 
   frame(time, frame) {
-    const pose = frame?.getViewerPose(this.space);
+    // setAnimationLoop after setSession also restarts three's window loop, which calls in without an XR frame.
+    if (!frame) return;
+    const pose = frame.getViewerPose(this.space);
     if (pose) {
       const p = pose.transform.position;
       this.viewer = [p.x, p.y, p.z];
       this.viewerY = p.y;
+      this.orientation = pose.transform.orientation;
       this.lost = pose.emulatedPosition;
     } else {
       this.lost = true;
     }
     this.updateHit(frame);
+    if (this.phase !== 'guide') this.markReady();
     if (this.T && !this.lost) this.guide(time);
     $('ar-lost').hidden = !this.lost;
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /** The mark button says what it is waiting for, so a tap never lands before tracking or the ring is ready. */
+  markReady() {
+    const here = this.phase === 'here';
+    const ready = here ? Boolean(this.viewer) && !this.lost : Boolean(this.hit);
+    const label = ready ? (here ? "I'm here" : 'Mark') : here ? 'Starting tracking…' : 'Find the floor…';
+    const button = $('ar-mark');
+    if (button.textContent !== label) button.textContent = label;
+    if (button.disabled === ready) button.disabled = !ready;
+  }
+
+  /**
+   * Points out the route when it is out of view (behind you, or to one side), as just after aligning.
+   * The phone's facing is its forward plus its top edge: level, the forward wins; looking down at the floor,
+   * the top edge points where you are heading.
+   */
+  showLook(model) {
+    let text = '';
+    const q = this.orientation;
+    if (model && q && this.viewer) {
+      const [x, , z] = toPhone(this.T, model);
+      const dx = x - this.viewer[0], dz = z - this.viewer[2];
+      const facing = new THREE.Vector3(0, 0, -1).applyQuaternion(q).add(new THREE.Vector3(0, 1, 0).applyQuaternion(q));
+      if (Math.hypot(dx, dz) > 0.5 && Math.hypot(facing.x, facing.z) > 0.1) {
+        const off = Math.atan2(facing.z * dx - facing.x * dz, facing.x * dx + facing.z * dz); // + is to the left
+        const shown = !$('ar-look').hidden;
+        if (Math.abs(off) > BEHIND) text = 'The path is behind you';
+        else if (Math.abs(off) > (shown ? 0.6 : SIDE)) text = `The path is to your ${off > 0 ? 'left' : 'right'}`;
+      }
+    }
+    const look = $('ar-look');
+    if (look.textContent !== text) look.textContent = text;
+    look.hidden = !text;
   }
 
   /** The floor point under the ring: an upward-facing hit at least 40 cm below the phone. */
@@ -310,8 +356,10 @@ export class ArNavigation {
     const height = this.heights.length ? this.heights.reduce((a, h) => a + h, 0) / this.heights.length : HAND;
     const guess = cam[1] - height;
     const { nav } = this;
-    const foot = nav.probeCell(nav.col(cam[0]), nav.row(cam[2]), guess, 0.6, 0.6) ?? guess;
-    const pos = { x: cam[0], y: foot, z: cam[2] };
+    // Drift or a tight doorway can put the phone inside a wall cell, and a route cannot start there:
+    // plan from the nearest spot on the same floor that the body fits (within SNAP).
+    const pos = nav.place(cam[0], cam[2], guess, SNAP, 0.6) ?? { x: cam[0], y: guess, z: cam[2] };
+    const foot = pos.y;
     this.lastPos = [pos.x, pos.y, pos.z];
     const floor = nearestFloorIndex(this.floors, foot);
     $('ar-floor').textContent = this.way.floorName(floor);
@@ -323,6 +371,7 @@ export class ArNavigation {
     }
     if (!route) {
       for (const c of this.chevrons) c.visible = false;
+      this.showLook(null);
       return;
     }
     const along = this.along;
@@ -330,6 +379,7 @@ export class ArNavigation {
     const remaining = Math.max(0, end - progress.along);
     if (route.exact && remaining < ARRIVED) {
       for (const c of this.chevrons) c.visible = false;
+      this.showLook(null);
       $('ar-detail').textContent = 'You have arrived';
       $('ar-cue').textContent = '';
       return;
@@ -344,6 +394,7 @@ export class ArNavigation {
       c.position.set(x, y + 0.02, z);
       c.rotation.y = Math.atan2(-(b[0] - a[0]), -(b[2] - a[2]));
     }
+    this.showLook(pointAt(route.points, Math.min(end, progress.along + LOOK), along));
     const detail = `${metres(remaining)} · about ${walkTime(remaining)}`;
     const cue = nextCue(route.points, progress.along, (y) => this.floorOf(y), 25, along);
     const here = this.floorOf(foot) ?? floor;
