@@ -97,11 +97,16 @@ def main():
             heights = []
             for f in folders:
                 fr = sorted((by[n]["time"], pose[n][1]) for n in pose if by[n].get("folder") == f)
+                if not fr:
+                    continue
                 t, y = np.array(fr).T
+                # The level walk at either end (on the floors) is flatter than the landing: only stretches
+                # clear of both floors' camera heights count.
+                low, high = level[a] + align["camera_height_m"] + 0.3, level[b] + align["camera_height_m"] - 0.3
                 best = None
                 for i in range(len(t)):
                     j = np.searchsorted(t, t[i] + 4.0)
-                    if j - i > 8 and (best is None or np.ptp(y[i:j]) < best[0]):
+                    if j - i > 8 and low < np.median(y[i:j]) < high and (best is None or np.ptp(y[i:j]) < best[0]):
                         best = (np.ptp(y[i:j]), float(np.median(y[i:j])))
                 if best:
                     heights.append(best[1] - align["camera_height_m"] - level[a])
@@ -112,7 +117,11 @@ def main():
             ws = []
             for f in folders:
                 c = np.array([pose[n] for n in pose if by[n].get("folder") == f])
-                mid = (c[:, 1] > level[a] + align["camera_height_m"] + 0.3) & (c[:, 1] < level[b] + align["camera_height_m"] - 0.3)
+                if not len(c):
+                    continue
+                mid =(c[:, 1] > level[a] + align["camera_height_m"] + 0.3) & (c[:, 1] < level[b] + align["camera_height_m"] - 0.3)
+                if mid.sum() < 20:
+                    continue
                 w, n = walls_apart(points, c[mid], float(np.median(c[mid, 1])) - align["camera_height_m"], step=0.3, reach=1.5)
                 if w:
                     ws.append(w)

@@ -49,14 +49,16 @@ A run that stops can be started again with the same command and carries on from 
 | `../work/runs/<id>/walkcheck.json` | how much of each floor the viewer's walker can reach |
 | `../work/runs/<id>/checks.json` | taped lengths against the model (lengths that did not set the scale) |
 
-If the floors come out at different sizes or a camera path jumps, the camera poses are wrong. Mapping is not repeatable, so the command matches and maps again, up to `--map-tries` attempts in all (default 3), and records each in `map_attempts.json`. If every attempt is rejected it stops before training and exits with 3 (floor sizes) or 4 (jump): film the named part again.
+If the floors come out at different sizes or a camera path jumps, the camera poses are wrong. Mapping is not repeatable, so the command maps again: first from the saved matches (no matching time), then matching afresh, up to `--map-tries` attempts in all (default 3), and records each in `map_attempts.json`. If every attempt is rejected it stops before training and exits with 3 (floor sizes) or 4 (jump): film the named part again.
+
+It also stops before training if fewer than 95% of all frames, or 90% of one video's group, were placed (exit 6). The finished scene is exported into the run folder (`stage/`) and copied into `viewer/public/scenes/<id>/` only if the viewer's walker reaches at least 95% of the filmed path and the landing height is within 10% of the tape; otherwise it exits with 7 and publishes nothing. `--publish-anyway` builds and publishes despite these two gates, and `report.json` lists the problems either way. `--check` exits with 5 when it says RE-FILM.
 
 ## Verify
 
 1. The command prints `Done` and exits with 0.
-2. `report.json`: frames placed at least 95%; every floor reached in `walkcheck`; `scale_error` small for the lengths you taped.
+2. `report.json`: `problems` empty; frames placed at least 95%; `filmed_path_reached` at least 95%; `scale_error` small for the lengths you taped.
 3. Open the scene and walk each corridor both ways and every staircase.
-4. Tests: `for t in folders foldcheck ply nav_seeds; do ../work/env/bin/python pipeline/test_$t.py; done` and `cd viewer && npm test`.
+4. Tests: `for t in folders foldcheck ply nav_seeds map_retry gates; do ../work/env/bin/python pipeline/test_$t.py; done` and `cd viewer && npm test`.
 
 **Sample:** `test/sample/` holds 40 seconds of one room and its survey (a single floor). It checks the installation from video to viewer:
 

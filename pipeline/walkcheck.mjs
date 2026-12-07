@@ -125,9 +125,42 @@ const area = (seen, y) => {
   }
   return +(n * cell * cell).toFixed(1);
 };
+// The filmed path (tour.json) is where people walked, so the walker must reach it: a point counts when a
+// reached cell lies within PATH_REACH m in plan, 0.3-2.0 m below the camera (eye, chest or waist height).
+const PATH_REACH = 0.7;
+function pathReach() {
+  let tour;
+  try {
+    tour = JSON.parse(readFileSync(resolve(dir, "tour.json"), "utf8"));
+  } catch {
+    return null;
+  }
+  const r = Math.ceil(PATH_REACH / cell);
+  const missed = [];
+  for (const [x, y, z] of tour.points) {
+    const c0 = nav.col(x), r0 = nav.row(z);
+    let ok = false;
+    for (let rr = r0 - r; rr <= r0 + r && !ok; rr++) {
+      for (let cc = c0 - r; cc <= c0 + r && !ok; cc++) {
+        if (rr < 0 || rr >= D || cc < 0 || cc >= W) continue;
+        if (Math.hypot(nav.cellX(cc) - x, nav.cellZ(rr) - z) > PATH_REACH) continue;
+        for (let l = 0; l < L && !ok; l++) {
+          const i = rr * W + cc, v = at(l, i);
+          ok = v !== NOT_WALKABLE && walker[l * S + i] && y - v / 1000 >= 0.3 && y - v / 1000 <= 2.0;
+        }
+      }
+    }
+    if (!ok) missed.push([x, y, z].map((v) => +v.toFixed(2)));
+  }
+  const n = tour.points.length;
+  return { points: n, reached: n - missed.length, fraction: n ? +((n - missed.length) / n).toFixed(4) : 0,
+           within_m: PATH_REACH, missed: missed.filter((_, k) => k % Math.max(1, Math.ceil(missed.length / 20)) === 0) };
+}
+
 const report = {
   scene: m.name, body_radius_m: nav.radius, step_up_m: nav.stepUp, step_down_m: nav.stepDown,
   spawn: [start.x, start.y, start.z].map((v) => +v.toFixed(3)),
+  filmed_path: pathReach(),
   floors: m.floors.map((f) => ({ name: f.name, y: f.y, walkable_m2: area(null, f.y),
                                  cells_reach_m2: area(cells, f.y), body_fits_m2: area(fits, f.y),
                                  walker_reach_m2: area(walker, f.y) })),

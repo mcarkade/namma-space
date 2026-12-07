@@ -9,17 +9,23 @@ from the taped camera height. The file also names the floors. Each floor is trai
 walkable map is built over all of them.
 
 Stages: frames -> sfm -> align -> scale -> train -> nav -> export, then the walkcheck, the scale checks
-against taped lengths (checks.py) and report.json in the run folder. The camera paths are checked for
-jumps before training (foldcheck.py). Each stage writes its results under --work (default
-work/runs/<id>) and is skipped next time if its output exists, so an interrupted run carries on where
-it stopped. Different clips or --fps start again from frames. --redo STAGE reruns that stage and
-everything after it.
+against taped lengths (checks.py) and report.json in the run folder. Each stage writes its results under
+--work (default work/runs/<id>) and is skipped next time if its output exists, so an interrupted run
+carries on where it stopped. Different clips or --fps start again from frames. --redo STAGE reruns that
+stage and everything after it.
 
-A map whose floors come out at different sizes or whose camera path jumps is matched and mapped again,
-up to --map-tries attempts in all (map_attempts.json records them).
+Gates. Before training: the floors must come out at the taped spacing, no camera path may jump
+(foldcheck.py), and enough frames must be placed (95% of all, 90% of each video group). A map that fails
+the first two is mapped again, first from the saved matches and then matching afresh, up to --map-tries
+attempts in all (map_attempts.json records them). Before publishing: the export goes to
+<work>/stage/public/scenes/<id>, and is copied into the viewer only if the walker reaches 95% of the filmed
+path and the landing height is within 10% of the tape. --publish-anyway overrides the placement and
+publishing gates; report.json lists every problem either way.
 
 Exit codes: 2 wrong arguments or an incomplete survey, 3 floors mapped at different sizes, 4 a camera
-path jumps (3 and 4 only after every mapping attempt), otherwise the failing stage's own code.
+path jumps (3 and 4 only after every mapping attempt), 5 --check found parts to film again, 6 too few
+frames placed, 7 the finished scene failed its checks and was not published, otherwise the failing
+stage's own code.
 
 --check stops after camera poses at low resolution and reports the parts of the capture (clip and time)
 that are blurry, could not be placed or jump, so they can be filmed again before leaving the site.
@@ -81,22 +87,86 @@ def check_paths(w, scene, frames_json):
 
 
 MAP_REJECTED = {3: "the floors came out at different sizes", 4: "a camera path jumps"}   # exit code -> reason
+PLACED_MIN = 0.95        # of all frames; 97.8% on the hostel map (every CPU run alike), 98.9% with GPU matching
+PLACED_PART_MIN = 0.90   # of each video group's frames; the hostel's weakest, floor3, placed 95.7%
+PATH_REACHED_MIN = 0.95  # of the filmed path within 0.7 m of floor the walker reaches; 100% in every shipped scene
+LANDING_ERROR_MAX = 10   # % against the taped riser x steps; the strong independent check of the scale
+
+
+def how(attempt):
+    return "first mapping" if attempt == 1 else "mapping again from the saved matches" if attempt == 2 \
+        else "matching and mapping again"
+
+
+def placement_problems(w):
+    """Frames left out of the map are parts of the building missing from the scene. The count depends on
+    the capture, not on chance (it was the same in all four CPU runs), so this does not map again."""
+    sfm = read_json(w / "sfm" / "sfm_report.json")
+    frames = read_json(w / "frames.json")
+    lost = set(sfm["unregistered"])
+    problems = []
+    if sfm["registered_fraction"] < PLACED_MIN:
+        problems.append(f"placed {100 * sfm['registered_fraction']:.1f}% of frames (at least {100 * PLACED_MIN:.0f}% needed)")
+    if sfm["models"] > 1:
+        problems.append(f"the map broke into {sfm['models']} pieces")
+    groups = {}
+    for f in frames["frames"]:
+        g = groups.setdefault(f.get("folder") or "?", [0, 0])
+        g[0] += f["name"] not in lost
+        g[1] += 1
+    for folder, (placed, n) in sorted(groups.items()):
+        if placed < PLACED_PART_MIN * n:
+            problems.append(f"{folder}: placed {placed} of {n} frames (at least {100 * PLACED_PART_MIN:.0f}% needed)")
+    return problems
+
+
+def acceptance_problems(walk, checks):
+    """The exported scene must let a visitor walk where the capture walked, at the taped scale."""
+    problems = []
+    path = walk.get("filmed_path")
+    if not path:
+        problems.append("the walkcheck found no filmed path (tour.json) to check")
+    elif path["fraction"] < PATH_REACHED_MIN:
+        problems.append(f"the walker reaches {100 * path['fraction']:.1f}% of the filmed path (at least "
+                        f"{100 * PATH_REACHED_MIN:.0f}% needed); unreached points: {path['missed'][:5]}")
+    for c in checks:
+        if c["what"].startswith("landing above") and abs(c["error_pct"]) > LANDING_ERROR_MAX:
+            problems.append(f"{c['what']}: {c['error_pct']:+.1f}% against the tape (at most {LANDING_ERROR_MAX}%)")
+    return problems
+
+
+def publish(staged, out, scene_id, name):
+    """Copy the checked scene into the viewer. Files the export does not make (pois.json) stay."""
+    out.mkdir(parents=True, exist_ok=True)
+    for f in staged.iterdir():
+        if f.is_file():
+            shutil.copyfile(f, out / f.name)
+    made = {f.name for f in staged.glob("*.spz")}
+    for stale in out.glob("*.spz"):
+        if stale.name not in made:
+            stale.unlink()
+    index_path = out.parent / "index.json"
+    index = read_json(index_path) if index_path.exists() else []
+    write_json(index_path, [{"id": scene_id, "name": name}] + [s for s in index if s["id"] != scene_id])
+    log(f"Published to {out}")
 
 
 def map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, frames_json):
-    """Scale the map and check it; if a guard rejects it, match and map again from the frames.
+    """Scale the map and check it; if a guard rejects it, map again: first from the saved matches, then
+    matching afresh.
 
-    Fresh runs on the same frames differ: of three (6 Dec), one folded and the two clean ones agreed within
-    12 cm. Mapping again from the same saved matches has so far repeated the outcome (30 Nov: the same fault
-    twice; diag's matches gave the same good map twice), so a retry matches afresh. Every attempt is recorded
-    in map_attempts.json, and the rejected ones' reports are kept in map_attempts/<n>/."""
+    The mapper is not repeatable. Remapping cpu1's saved matches turned its 43 m fold into a clean map
+    (6 Dec), and skips matching (40 min on a GPU, 2.5 h on a CPU). On 30 Nov two remaps repeated a fault,
+    so later attempts match again from the frames. Every attempt is recorded in map_attempts.json, and the
+    rejected ones' reports are kept in map_attempts/<n>/."""
     scene = w / "sfm" / "scene"
     rematch = [c for c in sfm_cmd if c != "--reuse-matches"]
+    remap = rematch + ["--reuse-matches"]
     tries = []
     for attempt in range(1, args.map_tries + 1):
         if attempt > 1:
             args.ran = True   # every later stage runs again on the new map
-            stage("sfm", args, w / "sfm" / "sfm_report.json", rematch)
+            stage("sfm", args, w / "sfm" / "sfm_report.json", remap if attempt == 2 else rematch)
             stage("align", args, scene / "alignment.json", align_cmd)
         try:
             stage("scale", args, scene / "scale.json", scale_cmd)
@@ -109,15 +179,15 @@ def map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, frames_json):
             for f in [w / "sfm" / "sfm_report.json"] + ([w / "path_check.json"] if e.code == 4 else []):
                 if f.exists():
                     shutil.copy(f, keep / f.name)
-            tries.append({"attempt": attempt, "rejected": MAP_REJECTED[e.code], "exit": e.code})
+            tries.append({"attempt": attempt, "how": how(attempt), "rejected": MAP_REJECTED[e.code], "exit": e.code})
             write_json(w / "map_attempts.json", tries)
             if attempt == args.map_tries:
                 log(f"All {args.map_tries} mapping attempts were rejected. Film the parts named above again, "
                     f"or raise --map-tries.")
                 raise
-            log(f"Mapping attempt {attempt} rejected: {MAP_REJECTED[e.code]}. Matching and mapping again.")
+            log(f"Mapping attempt {attempt} rejected: {MAP_REJECTED[e.code]}. {how(attempt + 1).capitalize()}.")
             continue
-        tries.append({"attempt": attempt, "rejected": None})
+        tries.append({"attempt": attempt, "how": how(attempt), "rejected": None})
         write_json(w / "map_attempts.json", tries)
         return tries
 
@@ -275,9 +345,10 @@ def check_report(work, floor_to_floor=None):
             print(f"! clip {p['clip']} {fmt(p['from_s'])}-{fmt(p['to_s'])}: the camera path jumps {p['metres']} m, so part of "
                   f"the walk is placed wrongly. Film that area again, with a slow turn and more overlap.")
             problems += 1
-    ok = sfm["registered_fraction"] >= 0.95 and sfm["models"] == 1
-    print("RESULT:", "GOOD - safe to leave." if ok and not problems else "RE-FILM the parts listed above.")
+    good = sfm["registered_fraction"] >= PLACED_MIN and sfm["models"] == 1 and not problems
+    print("RESULT:", "GOOD - safe to leave." if good else "RE-FILM the parts listed above.")
     print("===============================================\n")
+    return good
 
 
 def main():
@@ -307,6 +378,8 @@ def main():
     ap.add_argument("--map-tries", type=int, default=3, help="mapping attempts: when the floors come out at "
                     "different sizes or a camera path jumps, match and map again, up to this many times in all "
                     "(default 3)")
+    ap.add_argument("--publish-anyway", action="store_true", help="train and publish even when too few frames "
+                    "were placed or the finished scene fails its checks (report.json still lists the problems)")
     ap.add_argument("--map-every", type=int, help="map every Nth frame, then place the rest (default 1, and 4 for --check)")
     ap.add_argument("--floor-to-floor", type=float, help="measured height between floors (m); --check compares the model with it")
     ap.add_argument("--measurements", type=Path, help="taped survey (measurements.json): floor-to-floor heights, floor "
@@ -355,7 +428,8 @@ def main():
                  "--levels-from-cameras"]
     stage("align", args, scene / "alignment.json", align_cmd)
     if args.check:
-        check_report(w, args.floor_to_floor)
+        if not check_report(w, args.floor_to_floor):
+            raise SystemExit(5)
         return
     train_args = ["--steps", args.steps, "--cap-max", args.cap_max, "--data-factor", args.data_factor, "--lpips", "download"]
     if args.patch_size is not None:
@@ -365,18 +439,29 @@ def main():
     train = w / "train"
     scale_cmd = ["scale", "--scene", scene, "--frames-json", old, "--measurements", args.measurements.resolve()]
     attempts = map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, old)
+    if problems := placement_problems(w):
+        for p in problems:
+            log(f"! {p}")
+        if not args.publish_anyway:
+            log("Stopping before training. Run with --check to see which parts to film again, or add "
+                "--publish-anyway to build what was placed.")
+            raise SystemExit(6)
     train_floors(args, w, train_args)
     splats = ["--storey-splats", *[d / "point_cloud.ply" for d in storey_dirs(w, "train")]]
     stage("nav", args, w / "nav" / "nav.json",
           ["nav", "--splats", train / "point_cloud.ply", "--scene", scene, "--out", w / "nav"])
-    out = REPO / "viewer" / "public" / "scenes" / args.id
-    stage("export", args, out / "manifest.json",
-          ["export", *splats, "--scene", scene, "--nav", w / "nav", "--id", args.id, "--name", args.name or args.id])
+    # Export into the run folder; the viewer gets the scene only after it passes the checks below.
+    staged = w / "stage" / "public" / "scenes" / args.id
+    stage("export", args, staged / "manifest.json",
+          ["export", *splats, "--scene", scene, "--nav", w / "nav", "--id", args.id, "--name", args.name or args.id,
+           "--viewer", w / "stage"])
 
-    walk = walkcheck(out, w / "walkcheck.json")
+    walk = walkcheck(staged, w / "walkcheck.json")
     # Scale error against the taped lengths that did not set the scale.
     run([PY, HERE / "checks.py", "--run", w, "--measurements", args.measurements.resolve()], w / "pipeline.log")
     sfm = read_json(w / "sfm" / "sfm_report.json")
+    checks = read_json(w / "checks.json")["checks"]
+    rejected = placement_problems(w) + acceptance_problems(walk, checks)
     report = {
         "command": " ".join(sys.argv),
         "inputs": [{"file": Path(p).name, "bytes": n} for p, n in video_inputs(args.videos)],
@@ -385,16 +470,25 @@ def main():
         "frames_placed": {"placed": sfm["registered"], "of": sfm["images"]},
         "map_attempts": attempts,
         "scale": read_json(scene / "scale.json"),
-        "scale_error": read_json(w / "checks.json")["checks"],
+        "scale_error": checks,
         "held_out": {d.parent.name: read_json(d / "metrics.json")["neutral"] for d in storey_dirs(w, "train")},
         "walkcheck": {f["name"]: {k: f[k] for k in ("walkable_m2", "body_fits_m2", "walker_reach_m2")}
                       for f in walk["floors"]},
         "walkcheck_stuck_on_floors_m2": walk.get("stuck_on_floors_m2"),
+        "filmed_path_reached": walk.get("filmed_path"),
+        "problems": rejected,
+        "published": not rejected or args.publish_anyway,
     }
     write_json(w / "report.json", report)
     for f, r in report["walkcheck"].items():
         log(f"walkcheck {f}: walker reaches {r['walker_reach_m2']} m2 of {r['walkable_m2']} m2 walkable")
+    for p in rejected:
+        log(f"! {p}")
     log(f"Report: {w / 'report.json'}")
+    if rejected and not args.publish_anyway:
+        log(f"Not published: the scene failed the checks above. It is in {staged}; --publish-anyway publishes it.")
+        raise SystemExit(7)
+    publish(staged, REPO / "viewer" / "public" / "scenes" / args.id, args.id, args.name or args.id)
     log(f"Done in {(time.time() - t0) / 60:.0f} min. Open the viewer with ?scene={args.id}")
 
 if __name__ == "__main__":

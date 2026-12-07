@@ -2,6 +2,10 @@
 
 **Final build:** Follow the [Round 2 build handoff](FINAL_BUILD.md) for the v4 follow-up, the one-command rebuild and the evidence to share.
 
+**7 Dec, 15:30 (Abhinav's side): first real WebXR AR session (emulator), and gates in the build.**
+- AR ran for real on an Android 13 emulator with ARCore and Chromium 144 (recipe: `Deliverables/WebXR emulator probe/README.md`). Marked Welcome Room and Central Corridor, aligned within 0–6 cm, and the chevrons drew on the floor along the route. Two bugs found and fixed (`ef242d2`): tracking read as lost on two frames in three, so **I'm here** and **Mark** were mostly refused; and a phone inside a wall cell got "No walking route". Both now have `ar_check` cases. Also: the Mark button says what it waits for, and a hint says when the route is to your left, right or behind you. The phone test on Sunday still decides shiny floors, drift and the stairs.
+- `run.py`: a rejected map is mapped again from the saved matches first, then matched afresh (experiment 01). It stops before training below 95% of frames placed or 90% of one video group (exit 6); the hostel placed 97.8%, floor3 95.7%. The scene is exported into the run folder and copied into the viewer only if the walker reaches 95% of the filmed path (100% in every shipped scene) and the landing height is within 10% of the tape; otherwise exit 7 and nothing is published. `--check` exits 5 on RE-FILM. `--publish-anyway` overrides the placement and publish gates. Checked on the sample (publishes, and refuses a doctored path with exit 7) and `test_gates.py`.
+
 **7 Dec, 03:30 (Abhinav's side): the first GPU map folded in the same place as cpu1.**
 - H100 job 483811 (`fresh1`) folded with jumps of 43.7 m and 43.1 m in R01_FF_Corridor and 7.5 m in R07, nearly the same as cpu1 (43.6 m, 43.2 m, 7.2 m). Fresh maps now stand at 2 clean and 2 folded, always at the same spots. Details: [experiments.md](experiments.md), entry 00.
 - Time on one H100 with 12 CPU cores: matching 39 min against about 152 min on 32 CPU cores, and mapping 3 h 40 min (still CPU-bound). Whole job 4 h 20 min, against 6.2 h on the CPU.
