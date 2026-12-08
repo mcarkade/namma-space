@@ -117,7 +117,7 @@ def check_memory(root, reconstruction, factor, share=0.7):
 class Scene:
     """Read an undistorted model once; retain resized uint8 RGB on the CPU."""
 
-    def __init__(self, root, factor):
+    def __init__(self, root, factor, holdout_gap=0, train_stride=1):
         sparse = root / "sparse"
         if not any((sparse / f"cameras.{ext}").is_file() for ext in ("bin", "txt")):
             sparse = sparse / "0"
@@ -173,8 +173,11 @@ class Scene:
                 signature.update(value)
         if len(self.views) < 2:
             raise ValueError("At least two registered images are required for train/test splitting")
-        self.train_ids = [i for i in range(len(self.views)) if i % 8 != 0]
-        self.test_ids = list(range(0, len(self.views), 8))
+        # With a gap, the views within `holdout_gap` of a held-out view are left out of training too,
+        # so the score is for a place the model was not trained right next to.
+        self.test_ids = list(range(0, len(self.views), 8 * (holdout_gap + 1)))
+        near = {j for t in self.test_ids for j in range(t - holdout_gap, t + holdout_gap + 1)}
+        self.train_ids = [i for i in range(len(self.views)) if i not in near][::train_stride]
         points = list(reconstruction.points3D.values())
         self.xyz = np.array([p.xyz for p in points], dtype=np.float32).reshape(-1, 3)
         self.rgb = np.array([p.color for p in points], dtype=np.uint8).reshape(-1, 3)
@@ -343,7 +346,8 @@ def evaluate(scene, splats, args, step, device):
         if (ordinal + 1) % 8 == 0:
             log(f"Evaluated {ordinal + 1}/{len(scene.test_ids)} held-out views")
     metrics = dict(step=step, num_gaussians=len(splats["means"]), data_factor=args.data_factor,
-                   split="name-sorted indices 0,8,16,... held out", lpips_status=lpips_status,
+                   split=f"name-sorted indices 0,{8 * (args.holdout_gap + 1)},... held out; {args.holdout_gap} views each side left out of training; "
+                         f"every {args.train_stride} remaining view trained", lpips_status=lpips_status,
                    colour_correction="global 3x4 affine RGB least squares per held-out view, up to 65536 valid unsaturated pixels; evaluation only",
                    metric_method="mean of per-view scores; PSNR on [0,1] sRGB RGB MSE; SSIM Gaussian 11 sigma1.5 valid windows; LPIPS AlexNet",
                    masks="L1/MSE exclude ignored pixels; SSIM excludes entire windows touching them; LPIPS skipped for masked views",
@@ -528,6 +532,9 @@ def parse_args():
     parser.add_argument("--eval-only", action="store_true", help="Requires --resume; render held-out views without training")
     parser.add_argument("--lpips", choices=("auto", "download", "off"), default="auto", help="auto uses cached AlexNet weights only; download allows torchmetrics to fetch them")
     parser.add_argument("--save-comparisons", type=int, default=4)
+    parser.add_argument("--holdout-gap", type=int, default=0,
+                        help="also leave the N views on each side of a held-out view out of training (held out: every 8(N+1)th)")
+    parser.add_argument("--train-stride", type=int, default=1, help="train on every Nth of the remaining views")
     args = parser.parse_args()
     for key in ("steps", "schedule_steps", "cap_max", "data_factor", "sh_interval", "checkpoint_every", "log_every"):
         if getattr(args, key) < 1:
@@ -560,7 +567,7 @@ def main():
         raise RuntimeError(f"Insufficient output disk space: need 10 GiB free plus {projected_bytes / 2**30:.2f} GiB export/checkpoint headroom; lower --cap-max or free space")
     if not args.eval_only and not args.resume and (args.out / "checkpoint.pt").exists():
         raise FileExistsError("Output has a checkpoint; use --resume or a new --out")
-    scene = Scene(args.scene, args.data_factor)
+    scene = Scene(args.scene, args.data_factor, args.holdout_gap, args.train_stride)
     saved = None
     if args.resume:
         saved = torch.load(args.resume, map_location="cpu", weights_only=True)
@@ -569,6 +576,9 @@ def main():
         if not args.eval_only:
             for key in ("data_factor", "schedule_steps", "sh_interval", "patch_size", "memory_efficient", "seed"):
                 if saved["config"][key] != getattr(args, key):
+                    raise ValueError(f"Resume setting differs: --{key.replace('_', '-')}")
+            for key, default in (("holdout_gap", 0), ("train_stride", 1)):
+                if saved["config"].get(key, default) != getattr(args, key):
                     raise ValueError(f"Resume setting differs: --{key.replace('_', '-')}")
             if saved["step"] >= args.steps:
                 raise ValueError("--steps must exceed checkpoint step; use --eval-only to evaluate it")
