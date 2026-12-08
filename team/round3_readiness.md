@@ -16,17 +16,19 @@ For Round 3, reproduce with short taps and physical key holds in T3 Preview and 
 2. Prepare the proposed organizer handoff as a clean Linux GPU ZIP with one Bash entry point. Verify setup, stage timings, logs, resume, and rebuilding without the hostel's saved matches or developer paths. The organizers ruled out SSH and have yet to specify the final packaging and GPU limits.
 3. Rehearse checking coverage and the stairs before leaving the venue, then tagging the supplied POIs, publishing the viewer, and walking real cross-floor routes in a clean browser. Time the complete loop through the live demo.
 
-## What Round 3 is (known on 3 Dec)
+## Round 3 schedule and compute
 
 Finalist list published 5 Dec: TM-2B1D2B59B4C is one of 24 teams. The announcement gives the Grand Finale as 16–18 December at IIT Bombay; schedule, accommodation and guidelines will come by email.
 
-- Capture date unconfirmed (6 Dec): the organizer listing says 16 Dec capture, 17 Dec pitch; an organizer reply in the WhatsApp group said 15th capture and 17th presentation. Abhinav has an exam on 15 Dec until 12:30, and Abhinav and Siddhant fly HYD→BOM that night (IndiGo 6E5203, arrives 23:40), so a daytime 15 Dec capture is not possible on the current plan. Abhinav asked in the group at 11:58 on 6 Dec whether we could capture on 16 Dec instead and train after that; awaiting a reply.
+- The coordinator confirmed by phone on 8 Dec that we can capture on 16 Dec and start training after capture. The build and demo need to be ready for the 17 Dec presentation. The exact capture slot, compute availability, and presentation time are still open.
 - 16 Dec: capture a new IIT Bombay venue, reconstruct it, tag POIs and deploy. Expect multiple floors and people; capturing off-peak is allowed. Organizers give rough dimensions and a rough floor plan, and the POI names on site. Human POI labelling is allowed.
 - Compute: no SSH. Finalists hand over one ZIP with a Bash script that unzips and runs the pipeline end to end on the organizers' GPUs. GPU type, time limit, laptop use, venue internet and Day 1 hours are still unconfirmed. The machine may be an IIT Bombay HPC cluster or something else, so the hand-over must run on any Linux GPU box: a container recipe (Apptainer for HPC without root, Docker otherwise) plus one Bash entry point, with no paths or caches from our machines.
 - 17 Dec: 10-minute live pitch and demo, 5-minute technical Q&A. WebXR AR navigation is bonus credit and is tied to the Juspay job mention.
 - Judging so far ranked reconstruction quality first, then SOP and pipeline soundness, viewer performance, and documentation. Organizers asked for large spaces with multiple floors and rooms, and give more weight to good results without LiDAR.
 
 We send no questions to the organizers. Plan for the unknowns and adapt when their instructions arrive.
+
+**Build window.** Start capture as early as the venue permits and transfer clips as they become available. Start the build once the capture and tape measurements are ready. Aim to have a checked, playable two-floor build on 16 Dec, with time left for POI tagging and a live walkthrough before the pitch. A completed hostel build took about 4 h 20 min on the RTX 5090 setup. A separate H100 run took 4 h 20 min just to build the camera map before the fold check stopped it, and one saved-match retry took nearly 4 h. These are hostel measurements. Time the rehearsal from the end of capture through a playable viewer, including transfer and setup, and reserve enough time for a remap. [Experiment timings](experiments.md#experiments)
 
 ## Learnings from other teams' Round 2 builds (survey of 3 Dec)
 
@@ -148,7 +150,7 @@ AR navigation (Android Chrome WebXR, the OnePlus 15R):
 
 Viewer features from the survey: we already have POI aliases in search, map-click waypoints, the minimap, the controls bar and distance on the place card. Add only: Guide me (auto-walk along the route, across floors), walking time next to distance, and the walking-data fixes.
 
-Training is not urgent; Sharanga runs go slowly in the background. Siddhant's RTX 5090 laptop remains available for training. On 16 Dec the pipeline settings may be adjusted to the venue after capture, before submitting.
+Pre-finale experiments can run in the background. Siddhant's RTX 5090 laptop remains available for training. Choose the venue settings after capture on 16 Dec and start the build promptly.
 
 Before travelling: a reference PDF like the Round 2 abstract with every feature, the pipeline, results and the Q&A bank, for the review and the pitch.
 
