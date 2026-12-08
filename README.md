@@ -7,8 +7,8 @@ One person films the space with a phone, following a short procedure, and tapes 
 ## One command on any Linux GPU machine
 
 ```bash
-./namma.sh VIDEOS_DIR measurements.json --id venue --name "Venue"     # or put them in input/ and run ./namma.sh
-./namma.sh --serve                                                    # the finished viewer on port 8080
+bash namma.sh VIDEOS_DIR measurements.json --id venue --name "Venue"  # or put them in input/ and run bash namma.sh
+bash namma.sh --serve                                                 # the finished viewer on port 8080
 ```
 
 `namma.sh` checks the machine (GPU, driver, disk), runs the whole pipeline in a container, and leaves the viewer and its scene in `output/site`, the run in `output/work/<id>` and the log in `output/namma.log`. The machine needs only the NVIDIA driver (570 or newer, a GPU of compute capability 7.5 or later) and Apptainer, Singularity or Docker with the NVIDIA toolkit. It uses `namma.sif` beside the script if present. Otherwise it builds the image from `setup/namma.def` (Apptainer) or `setup/Dockerfile` (Docker): about an hour, with internet. Both recipes run `setup/image.sh`. Running the same command again resumes. On a GPU with less than 20 GB, it lowers `--cap-max`. Any other `run.py` option can follow the two paths. `bash setup/make_handover.sh` builds the hand-over ZIP from the committed code.
