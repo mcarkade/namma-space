@@ -4,7 +4,16 @@ Phone video in, photoreal walkable 3D building out. Team mcarkade, Techfest IIT 
 
 One person films the space with a phone, following a short procedure, and tapes a few lengths. One command turns the videos and the tape measurements into 3D Gaussian-splat models and a walkable map. Visitors explore it in first person in any desktop browser: no install, WASD and mouse, with walls, stairs, floors and a minimap. They can search for a room or item and follow a walking route to it around obstacles and up stairs.
 
-## Prerequisites
+## One command on any Linux GPU machine
+
+```bash
+./namma.sh VIDEOS_DIR measurements.json --id venue --name "Venue"     # or put them in input/ and run ./namma.sh
+./namma.sh --serve                                                    # the finished viewer on port 8080
+```
+
+`namma.sh` checks the machine (GPU, driver, disk), runs the whole pipeline in a container, and leaves the viewer and its scene in `output/site`, the run in `output/work/<id>` and the log in `output/namma.log`. The machine needs only the NVIDIA driver (570 or newer, a GPU of compute capability 7.5 or later) and Apptainer, Singularity or Docker with the NVIDIA toolkit. It uses `namma.sif` beside the script if present. Otherwise it builds the image from `setup/namma.def` (Apptainer) or `setup/Dockerfile` (Docker): about an hour, with internet. Both recipes run `setup/image.sh`. Running the same command again resumes. On a GPU with less than 20 GB, it lowers `--cap-max`. Any other `run.py` option can follow the two paths. `bash setup/make_handover.sh` builds the hand-over ZIP from the committed code.
+
+## Prerequisites (without a container)
 
 - Linux (Ubuntu 22.04 or 24.04, also inside WSL2) with an NVIDIA GPU. 24 GB of GPU memory is what we use; with less, lower `--cap-max` (for example 400000 on 6 GB). Windows works too: [setup/windows.md](setup/windows.md).
 - `bash setup/ubuntu.sh`, once. It builds COLMAP 4.2.1 and gsplat 1.5.3, makes the Python 3.12 environment in `../work/env` and installs the viewer (Node 20 or newer).
@@ -21,6 +30,8 @@ One person films the space with a phone, following a short procedure, and tapes 
    - `stairs`: for each pair of floors, `riser_cm` (several risers) and `steps`. Mean riser x steps is the floor-to-floor height, and it sets the scale. Optional `flights` and `width_cm` are used as checks;
    - `camera_height_cm`: floor to lens with the phone held as when filming. **A single floor needs it, because its scale comes from nothing else.** With several floors it is only a check;
    - `lengths`: other taped lengths. An entry whose `what` contains "corridor width" is compared with the model.
+
+3. **Phone tracking** (optional): the capture app (`capture_app/`) writes `<video>_poses.csv` beside each video. The pipeline then checks the map against the phone's own motion, and matches the frames the phone saw at the same place.
 
 How to film: [docs/capture_sop.html](docs/capture_sop.html).
 
@@ -58,7 +69,7 @@ It also stops before training if fewer than 95% of all frames, or 90% of one vid
 1. The command prints `Done` and exits with 0.
 2. `report.json`: `problems` empty; frames placed at least 95%; `filmed_path_reached` at least 95%; `scale_error` small for the lengths you taped.
 3. Open the scene and walk each corridor both ways and every staircase.
-4. Tests: `for t in folders foldcheck ply nav_seeds map_retry gates; do ../work/env/bin/python pipeline/test_$t.py; done` and `cd viewer && npm test`.
+4. Tests: `for t in folders foldcheck arcore ply nav_seeds map_retry gates; do ../work/env/bin/python pipeline/test_$t.py; done` and `cd viewer && npm test`.
 
 **Sample:** `test/sample/` holds 40 seconds of one room and its survey (a single floor). It checks the installation from video to viewer:
 
@@ -85,6 +96,7 @@ It also stops before training if fewer than 95% of all frames, or 90% of one vid
 | align | `align.py` | +Y up, walls along the axes, floor levels from the camera planes, a rough scale. |
 | scale | `scale.py` | One uniform scale from the survey. y = 0 is the real floor surface, not its reflection. The floors' camera heights must agree within 10%. |
 | (guard) | `foldcheck.py` | Stops before training if a camera path jumps. |
+| (guard) | `arcore.py` | Where the capture app recorded the phone's tracking: stops before training if, over any 2, 5 or 15 s, the mapped camera moves differently from the phone (0.3 m plus 6% of the distance walked), or the map's scale is more than 5% off the phone's. The phone's heading is re-fitted around each window, so its slow drift does not count. |
 | train | `train.py`, `storeys.py` | gsplat 3D Gaussian splatting, one model per floor: MCMC densification, anti-aliased rasterisation, SH degree 3. A per-frame colour correction (bilateral grid, used only in training; `--no-grid` turns it off) absorbs exposure changes between frames, so a stretch filmed twice comes out clean, not smeared. Every 8th frame is held out and scored. |
 | nav | `nav.py` | The walkable map: per-storey 5 cm height grids grown from the walked path over floor splats, stopping at walls and furniture. |
 | export | `export.py` | One `.spz` per floor, clipped to a box around the walkable map, plus the map and the manifest. |

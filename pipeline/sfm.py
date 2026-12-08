@@ -186,6 +186,13 @@ def match(c, db, args, names, w, logf):
         + (["--ImageReader.mask_path", args.masks] if args.masks else []), logf)
 
     sequential(c, db, args, names, w, logf)
+    from arcore import loop_pairs
+    revisits = [p for p in loop_pairs(read_json(args.frames_json)) if p[0] in set(names) and p[1] in set(names)]
+    if revisits:
+        (w / "arcore_pairs.txt").write_text("".join(f"{a} {b}\n" for a, b in revisits), encoding="utf-8")
+        log(f"Matching {len(revisits)} pairs of frames the phone saw at the same place and facing the same way")
+        run([c, "matches_importer", "--database_path", db, "--match_list_path", w / "arcore_pairs.txt",
+             "--match_type", "pairs"] + MATCH_CPU, logf)
     from folders import STAIR_WINDOW, keeper
     frames = read_json(args.frames_json)
     folder_of = {f["name"]: f["folder"] for f in frames["frames"]}

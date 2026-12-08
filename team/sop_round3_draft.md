@@ -55,17 +55,17 @@ Stairs: a separate recording that starts at the bottom marker on the lower floor
 ## Before leaving the venue
 
 1. Copy the recordings to the laptop and check each one plays to the end.
-2. Plot each recording's phone path (from the ARCore poses): look for tracking loss, jumps, or a floor with an obviously wrong shape.
+2. Run `python pipeline/takecheck.py capture/` (tape lengths with `--tape TAKE=METRES`). It flags short or broken videos, tracking loss, tracking jumps and pose logs that do not cover the video. It also draws each take's phone path from above, so a floor with an obviously wrong shape shows.
 3. Check coverage on the sketch: every corridor done in both directions, every room, both stair directions.
 4. Refilm any gap now.
 
 ## Hand-over layout
 
 ```
-capture/
-  FF_main.mp4   FF_main_poses.csv     one recording per floor
-  SF_main.mp4   SF_main_poses.csv
-  ST_FF-SF.mp4  ST_FF-SF_poses.csv    stairs
+capture/                              names as the pipeline reads them (README.md, "Input")
+  R01_FF_Main.mp4   R01_FF_Main_poses.csv          one recording per floor
+  R02_SF_Main.mp4   R02_SF_Main_poses.csv
+  R03_Stairs_FF-SF.mp4  R03_Stairs_FF-SF_poses.csv stairs, one per direction
   measurements.json                   tape readings, camera height
   markers.json                        marker id, floor, position on the sketch, marker-to-marker lengths
   capture_log.csv                     take, floor, start and end marker, notes

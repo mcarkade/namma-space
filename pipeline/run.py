@@ -15,9 +15,10 @@ carries on where it stopped. Different clips or --fps start again from frames. -
 stage and everything after it.
 
 Gates. Before training: the floors must come out at the taped spacing, no camera path may jump
-(foldcheck.py), and enough frames must be placed (95% of all, 90% of each video group). A map that fails
-the first two is mapped again, first from the saved matches and then matching afresh, up to --map-tries
-attempts in all (map_attempts.json records them). Before publishing: the export goes to
+(foldcheck.py) or move differently from the phone's own tracking where the capture app recorded it
+(arcore.py), and enough frames must be placed (95% of all, 90% of each video group). A map that fails
+the first two is matched and mapped again, up to --map-tries attempts in all (map_attempts.json records
+them). Before publishing: the export goes to
 <work>/stage/public/scenes/<id>, and is copied into the viewer only if the walker reaches 95% of the filmed
 path and the landing height is within 10% of the tape. --publish-anyway overrides the placement and
 publishing gates; report.json lists every problem either way.
@@ -81,12 +82,14 @@ def check_survey(ap, args):
 
 
 def check_paths(w, scene, frames_json):
-    """Stop before training if a camera path jumps."""
+    """Stop before training if a camera path jumps or disagrees with the phone's tracking."""
     run([PY, HERE / "foldcheck.py", "--scene", scene, "--frames-json", frames_json,
          "--out", w / "path_check.json"], w / "pipeline.log")
+    run([PY, HERE / "arcore.py", "--scene", scene, "--frames-json", frames_json,
+         "--out", w / "arcore_check.json"], w / "pipeline.log")
 
 
-MAP_REJECTED = {3: "the floors came out at different sizes", 4: "a camera path jumps"}   # exit code -> reason
+MAP_REJECTED = {3: "the floors came out at different sizes", 4: "a camera path jumps or disagrees with the phone"}
 PLACED_MIN = 0.95        # of all frames; 97.8% on the hostel map (every CPU run alike), 98.9% with GPU matching
 PLACED_PART_MIN = 0.90   # of each video group's frames; the hostel's weakest, floor3, placed 95.7%
 PATH_REACHED_MIN = 0.95  # of the filmed path within 0.7 m of floor the walker reaches; 100% in every shipped scene
@@ -174,7 +177,7 @@ def map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, frames_json):
                 raise
             keep = w / "map_attempts" / str(attempt)
             keep.mkdir(parents=True, exist_ok=True)
-            for f in [w / "sfm" / "sfm_report.json"] + ([w / "path_check.json"] if e.code == 4 else []):
+            for f in [w / "sfm" / "sfm_report.json"] + ([w / "path_check.json", w / "arcore_check.json"] if e.code == 4 else []):
                 if f.exists():
                     shutil.copy(f, keep / f.name)
             tries.append({"attempt": attempt, "how": how(attempt), "rejected": MAP_REJECTED[e.code], "exit": e.code})
