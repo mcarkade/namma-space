@@ -38,6 +38,12 @@ Per corridor, in this order:
 
 At turns and junctions: slow down, turn smoothly, look back over the last 3–4 m for 2–3 s, then carry on.
 
+**Never let a plain wall fill the frame, above all while turning.** Every fold in the 6 Dec hostel maps came from 1–3 s where the camera swept past a blank wall from close up. This happened in four places: R01 at 43 s and 128 s, turning between the lobby and the long corridor; R07 at 86 s, going through the common-room door; and R05 at 38 s, on a stair landing. With nothing to match there, the mapper loses its place, and because both ends of a corridor look alike, it can attach the next stretch turned 180°. The same footage mapped clean on other runs, so these turns were borderline. Frames: `Deliverables/fold_spots/`.
+- Turn wide, from the middle of the corridor or doorway and at least 1 m off the wall. Never hug the inside corner.
+- Turn slowly: about 3–4 s for a quarter turn, 6–8 s for a U-turn.
+- Keep something with detail in view throughout: a doorway, a sign, the floor tiles or the far end of the corridor. If a blank wall is unavoidable, angle the phone down so the floor edge stays in frame.
+- The same applies to doorways, stair landings and corridor ends. The gimbal removes the blur, but not the blank wall.
+
 Rooms:
 1. Enter, walk the perimeter facing inward, about 1 m from the walls.
 2. In the middle, turn slowly through 360° at chest height, then again tilted down.
