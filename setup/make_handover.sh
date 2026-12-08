@@ -37,7 +37,7 @@ chmod +x "$D/namma.sh" "$D/setup/"*.sh
 
 mkdir -p "$(dirname "$OUT")"; rm -f "$OUT"
 # Python's zipfile rather than zip: it is on every machine, and it marks the scripts executable even on Windows.
-PYTHON=$(command -v python3 || command -v python)
+PYTHON=$(for p in python3 python; do "$p" -c "" 2>/dev/null && { echo "$p"; break; }; done)   # not the Windows Store stub
 "$PYTHON" - "$STAGE" "$OUT" <<'EOF'
 import os, shutil, sys, zipfile
 root, out = sys.argv[1:]
