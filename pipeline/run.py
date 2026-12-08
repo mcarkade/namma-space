@@ -94,8 +94,7 @@ LANDING_ERROR_MAX = 10   # % against the taped riser x steps; the strong indepen
 
 
 def how(attempt):
-    return "first mapping" if attempt == 1 else "mapping again from the saved matches" if attempt == 2 \
-        else "matching and mapping again"
+    return "first mapping" if attempt == 1 else "matching and mapping again"
 
 
 def placement_problems(w):
@@ -152,21 +151,20 @@ def publish(staged, out, scene_id, name):
 
 
 def map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, frames_json):
-    """Scale the map and check it; if a guard rejects it, map again: first from the saved matches, then
-    matching afresh.
+    """Scale the map and check it; if a guard rejects it, match and map again from the frames.
 
-    The mapper is not repeatable. Remapping cpu1's saved matches turned its 43 m fold into a clean map
-    (6 Dec), and skips matching (40 min on a GPU, 2.5 h on a CPU). On 30 Nov two remaps repeated a fault,
-    so later attempts match again from the frames. Every attempt is recorded in map_attempts.json, and the
-    rejected ones' reports are kept in map_attempts/<n>/."""
+    Mapping is not repeatable, but a fold mostly lives in the matches. On the hostel capture, fresh
+    matching gave a clean map in 3 of 6 runs; remapping a folded run's saved matches gave one in 1 of 4
+    (three remaps of fresh1's matches repeated its folds exactly, 8 Dec). Matching is about 35 min of a
+    5 h attempt on a GPU, so reusing it saves little. Every attempt is recorded in map_attempts.json,
+    and the rejected ones' reports are kept in map_attempts/<n>/."""
     scene = w / "sfm" / "scene"
     rematch = [c for c in sfm_cmd if c != "--reuse-matches"]
-    remap = rematch + ["--reuse-matches"]
     tries = []
     for attempt in range(1, args.map_tries + 1):
         if attempt > 1:
             args.ran = True   # every later stage runs again on the new map
-            stage("sfm", args, w / "sfm" / "sfm_report.json", remap if attempt == 2 else rematch)
+            stage("sfm", args, w / "sfm" / "sfm_report.json", rematch)
             stage("align", args, scene / "alignment.json", align_cmd)
         try:
             stage("scale", args, scene / "scale.json", scale_cmd)
