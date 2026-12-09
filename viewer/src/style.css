@@ -85,7 +85,13 @@ h2 { margin: 0 0 18px; font-size: 22px; font-weight: 650; letter-spacing: -0.01e
 .controls > div { display: grid; grid-template-columns: 140px 1fr; align-items: center; }
 .controls .keys { display: flex; gap: 4px; }
 .touch-note { display: none; margin: 14px 0 0; font-size: 13px; color: var(--muted); }
-@media (pointer: coarse) { .touch-note { display: block; } .controls { display: none; } }
+@media (pointer: coarse) {
+  .touch-note { display: block; }
+  .controls { display: none; }
+  button kbd { display: none; }
+  button:not(.poi-pin) { min-height: 44px; }
+  #map-canvas { touch-action: none; }
+}
 
 /* ---------- menu ---------- */
 #pause-wayfinding { margin-top: 12px; }

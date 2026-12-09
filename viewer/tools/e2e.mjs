@@ -621,6 +621,30 @@ await page.context().close();
     return __viewer.player.yaw - y0;
   });
   check(Math.abs(yawChange) > 0.1, 'drag-to-look turns the camera', `${yawChange.toFixed(2)} rad`);
+  check(await V(t, () => getComputedStyle(document.querySelector('#open-search kbd')).display === 'none'
+    && document.getElementById('open-search').getBoundingClientRect().height >= 44),
+  'touch: no keyboard badges, buttons at least 44 px tall');
+  await t.tap('#touch-map');
+  await t.waitForSelector('#map-canvas', { state: 'visible' });
+  const pinch = await V(t, () => {
+    const c = document.getElementById('map-canvas');
+    const r = c.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const ev = (type, id, x) => new PointerEvent(type, { pointerId: id, pointerType: 'touch', isPrimary: id === 1, clientX: x, clientY: cy, buttons: 1, bubbles: true });
+    const z0 = __viewer.minimap.zoom ?? 1;
+    c.dispatchEvent(ev('pointerdown', 1, cx - 20));
+    c.dispatchEvent(ev('pointerdown', 2, cx + 20));
+    c.dispatchEvent(ev('pointermove', 1, cx - 60));
+    c.dispatchEvent(ev('pointermove', 2, cx + 60));
+    c.dispatchEvent(ev('pointerup', 1, cx - 60));
+    c.dispatchEvent(ev('pointerup', 2, cx + 60));
+    const routed = Boolean(__viewer.wayfinding.route);
+    c.dispatchEvent(new MouseEvent('click', { clientX: cx + 60, clientY: cy, bubbles: true }));
+    return { ratio: (__viewer.minimap.zoom ?? 1) / z0, waypoint: !routed && Boolean(__viewer.wayfinding.route), help: document.getElementById('map-help').textContent };
+  });
+  check(pinch.ratio > 2 && !pinch.waypoint && /Pinch/.test(pinch.help),
+    'touch: two-finger pinch zooms the map and sets no waypoint', JSON.stringify(pinch));
+  await t.tap('#map-close');
   await shot(t, '13-touch');
   check(te.length === 0, 'no console errors on touch', te.slice(0, 2).join(' | '));
   await context.close();
