@@ -6,6 +6,23 @@
 - Clean up: drop experiment-only options and scripts that did not earn a place, retire dated plans and handoffs in `team/` (keep `experiments.md`), and empty the Sharanga folder (`runs/speed*`, `runs/trainab_*`, `tmp/`, `handover_test/`) and local scratch.
 - Rebuild from an empty cache with the final settings: the hostel scene, the viewer build, and the hand-over ZIP (`setup/make_handover.sh`), then run the ZIP end to end once more from an empty folder.
 
+**Before the weekend (team checklist, 12–13 Dec).**
+- [ ] Gimbal arrives Fri 11 Dec: send its model.
+- [ ] Everyone reads the revised [SOP draft](sop_round3_draft.md) and marks what will not work in practice. New on 9 Dec: lanes across the corridor width, a floor pass for shiny floors, stairs as two takes (up and down).
+- [ ] OnePlus charged, at least 20 GB free, USB debugging on; tape measure, floor tape and a marker pen.
+- [ ] Decide who films and who keeps the capture log.
+- [ ] Sat 12 and Sun 13: hostel recapture to the SOP; tape the stair risers and step counts. Run `pipeline/takecheck.py` on the takes before leaving.
+- [ ] Copy the videos and `_poses.csv` files to the laptop the same day.
+- [ ] Sun 13: [phone session](phone_session_13dec.md), about 2.5 h, with 2–3 screen recordings of AR working (backup for the stage).
+- [x] Presenter roles and pitch rehearsals: agreed (Abhinav, 9 Dec).
+
+**9 Dec, 21:00 (Abhinav's side): live site updated; final adjustment stays at 30 iterations; stairs rule now checked by code.**
+- **Live site** (namma-space-mcarkade.vercel.app) now runs the current viewer: AR directions (Walk with AR on ARCore phones), Guide me, short-tap fix, and phone fixes from today (`ae92f96`): pinch-zoom on the map, no keyboard badges on touch, 44 px touch targets, touch wording. Same grid2 hostel scene and 40 places. Checks: 44 unit tests, 83 browser checks, all AR checks, 1,560/1,560 routes; phone-size walk-through on the live URL with no console errors.
+- **Round 2 snapshot repo** (`namma-space_round2_mcarkade_TM-2B1D2B59B4C`) is private until the Round 3 instructions arrive. One command makes it public again. The live site stays public.
+- **Final adjustment:** 10 and 15 iterations give the same mean error as 30 but leave cameras up to 33 and 20 cm from where 30 puts them, so 30 stays (experiments 00). The training-score test of one refinement (jobs 488760–488763) is still queued; if it scores lower, `sfm.py` goes to 2 or 3 refinements, not straight back to 5.
+- **Stairs takes:** the 6 Dec SOP draft said to film the stairs up and back down in one take. The pipeline gives the first half of a stairs take to its start floor and the second half to its end floor, so that would tie one floor's frames to the other. The same rule had been found on 26 Nov and got lost. Now `takecheck.py` refuses names the pipeline cannot place and stairs takes that do not go one way (`test_takecheck.py`, in CI), and the SOP and Q&A are corrected.
+- **For Siddhant:** [WORKLOG_since_round2.md](WORKLOG_since_round2.md) lists everything Abhinav built and tested since the Round 2 submission, with commits and numbers. [open_items_9dec.md](open_items_9dec.md) is a review of every to-do in our notes: 40 open, 25 dropped, 52 done.
+
 **9 Dec, 09:30 (Abhinav's side): phone-tracking check, one-command hand-over, faster mapping, training frames.** Details: [experiments.md](experiments.md), entries 00–03.
 - **Phone tracking (ARCore).** The capture app writes `<video>_poses.csv`. `pipeline/arcore.py` stops a map before training if the mapped camera moves differently from the phone over any 2, 5 or 15 s. On simulated tracking it passed all 8 sound hostel maps and stopped all 11 bent or folded ones, one of them a 75 cm bend the fold check missed. The pipeline also matches frames the phone saw at the same place. `pipeline/takecheck.py` checks each take before leaving the venue (SOP draft updated). The real-phone test is Sunday: [phone_session_13dec.md](phone_session_13dec.md).
 - **Hand-over.** `bash namma.sh VIDEOS measurements.json` checks the machine, runs everything in a container (Apptainer or Docker, one recipe: `setup/image.sh`) and leaves the site in `output/site`. `setup/make_handover.sh` builds the ZIP. The ZIP ran the sample from an empty folder on Sharanga in 7 min. CI now runs the unit and viewer tests on every push.

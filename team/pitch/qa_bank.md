@@ -34,7 +34,7 @@ Turn wide and keep a door, sign or floor edge visible throughout the turn. The f
 Source: `team/experiments.md`, 00; `team/sop_round3_draft.md`, Filming.
 
 ### How do stairs go into the capture?
-We give each stair link its own clip, walking up and back down. We also film a few metres of corridor at both ends so the stair clip shares recognisable views with both floors.
+We give each stair link two clips, one going up and one going down, because the pipeline gives the first half of a stairs clip to the floor it starts on and the second half to the floor it ends on. We also film a few metres of corridor at both ends so the stair clip shares recognisable views with both floors.
 
 Source: `team/sop_round3_draft.md`, Filming and Hand-over layout; `pipeline/folders.py`, stair and floor grouping.
 

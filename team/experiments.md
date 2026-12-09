@@ -4,6 +4,14 @@ Evidence through 9 December 2026 on `round2`. Entries are ordered by result date
 
 For the 29 Nov hostel builds, FF and SF mean the first and second floors. The common input was eight iPhone 13 clips, 4K at 29.97 fps, SDR, with lights on and exposure unlocked. Each floor has a corridor clip, a chest-height common-room clip and a 30° waist pass. Two stair clips join the floors. The build scale used 20 rises and one taped 15 cm riser, giving 3.00 m. The corridor width of 196–200 cm was approximate. 145 cm was an estimated camera height. The door measurements were 96.5 × 208.3 cm and 127 × 211 cm. The capture laptop used an RTX 5090. Viewer checks list the test machine when the source identifies it. The headline video PSNR split held out every 8th frame with neighbours in training. Individual entries give exceptions, paired splits, and colour correction. [STATUS.md, lines 17–22](STATUS.md#L17-L22), [55–66](STATUS.md#L55-L66), [187–189](STATUS.md#L187-L189), [234–240](STATUS.md#L234-L240), [292–301](STATUS.md#L292-L301)
 
+## How we decide
+
+- Write the decision rule before the run: the setting to choose, the measure that decides it, and what result changes it.
+- Decide on what the visitor sees: camera positions against a clean map, held-out picture scores, walking checks. A mean solver error is not enough: on 9 Dec it was flat while cameras still moved 33 cm.
+- A setting is a range, not two ends. Test the ends first; if the cheap end loses, test the middle before going back to the default.
+- A default changes only after the quality test passes, or the commit says which test is still running and what reverts it.
+- Simulated or emulator results are labelled as such wherever they are quoted, and are not quoted as accuracy.
+
 ## Experiments
 
 ### 00 · 9 Dec, 07:51 · Faster mapping: fewer refinements, sparser global adjustment, GPU bundle adjustment (Caspar)
@@ -30,6 +38,15 @@ Mapping takes 4 to 4.5 h of a 5 h build, nearly all of it global bundle adjustme
 
   Clean maps of this capture differ from cpu2 by 2 to 4 cm median and 8 to 11 cm at the 95th percentile (experiments 04, 06, 07). speedA is a little further off but well inside what the viewer shows. speedB and speedC are bent, worst on the second-floor clips (c02 to c05).
 - **Conclusion and repeats.** One global refinement in place of five nearly halves mapping and stayed clean; sparser global adjustment and Caspar bent the map, and both checks stopped them. Caspar bent the map 3 times in 3, worse each time (24 cm, 70 cm, then 2.3 m median off cpu2), always folding at cpu1's R01 turns, so it is not used. The camera model is not to blame: SIMPLE_RADIAL with the usual CPU solver (speedF) gave a clean map, and in 166 min against 237–242 for OPENCV, with the same reprojection error (0.86 px median). One refinement held on its repeat (speedG: clean, 118 min, 5.4 cm median off cpu2, 18 cm worst), so `sfm.py` now passes `--Mapper.ba_global_max_refinements 1`: mapping in about half the time. On an H100 node with 12 cores, the machine a venue build would use, it was clean again (speedH: 100 min, 3.2 cm median, 10 cm worst): 3 clean maps in 3. In speedH the two floors mapped in parallel in 60 min, placing the other frames took 10 min, and the final adjustment of the merged model took 29 min, now the next biggest step. The two changes together (speedI) mapped in 61 min but bent mildly at the usual blank-wall turns (R01 at 128 s, R02 at 40 s): 9 cm median, 75 cm worst. The fold check passed it; only the ARCore check stopped it. So the camera stays OPENCV. A bend this small is what the fold check alone misses, which is why the venue capture needs the phone's tracking log.
+- **Follow-up, final adjustment iterations (job 488752, 12 CPU cores on node2).** speedH's merged model adjusted again with 10, 15 and 30 solver iterations (`jobs/final_ba.sbatch`):
+
+  | Iterations | Time | Mean error after | Against cpu2: median, 95th pct, worst |
+  |---|---|---|---|
+  | 10 | 8.6 min | 0.67596 px | 5.6 cm, 16.9 cm, 32.7 cm |
+  | 15 | 13.9 min | 0.67587 px | 4.6 cm, 13.0 cm, 20.0 cm |
+  | 30 | 34.2 min | 0.67578 px | 3.2 cm, 7.3 cm, 10.3 cm (same as speedH) |
+
+  The mean error is flat after 10 iterations, but the cameras keep moving: 10 iterations leave cameras up to 33 cm from where 30 put them. The mean error is the wrong stopping signal; positions are the right one. The setting stays at 30.
 - **Sources.** Sharanga `runs/speed{A..F}/info.txt` and `path_check.json`, `namma_cmp.4885{46,57,62}.out`, `namma_cmp.488656.out`, `namma_cmp.4887{06,51,59}.out`, `tmp/arcore_test/speed{A..I}.json`, `namma_speed.48852{1,4,5}.out`, `namma_speed.4885{47,48,49,51,63}.out`, `namma_speed.488657.out`.
 
 ### 01 · 9 Dec, 06:11 · Training frames: every frame, every second, every fourth

@@ -1,4 +1,4 @@
-# Round 3 capture SOP (draft, 6 Dec)
+# Round 3 capture SOP (draft, 6 Dec; revised 9 Dec)
 
 Draft for the hostel rehearsal recapture. It is finalised after the Round 3 instructions arrive, then adjusted on 16 Dec to the venue and the rough floor plan the organizers give.
 
@@ -6,7 +6,7 @@ Goal: every walkable metre seen from both directions, every wall, floor edge and
 
 ## Kit
 
-- OnePlus 15R on the gimbal (DJI Osmo Mobile 7, phone without its case), at least 60 GB free, charged, plus a power bank. Gimbal in Follow mode with slow follow speed; tilt set by hand for the low and high passes.
+- OnePlus 15R on the gimbal (DJI Osmo Mobile 7, phone without its case), at least 60 GB free at the venue (20 GB is enough for the 13 Dec tests, which measure MB per minute), charged, plus a power bank. Gimbal in Follow mode with slow follow speed; tilt set by hand for the low and high passes.
 - ARCore recorder app (see "Phone motion data" below): video and per-frame phone pose in one recording.
 - Tape measure (5 m) and a long tape or laser measure for corridors.
 - Masking tape and a marker pen for numbered floor markers.
@@ -27,14 +27,16 @@ Goal: every walkable metre seen from both directions, every wall, floor edge and
 
 ## Filming
 
-One ARCore recording per floor. Start and end at the same marker, standing still for 3 s at the start and end so the tracking settles. Walk slowly (about 0.5 m/s), never stop mid-take. If someone walks through, keep going.
+One recording per corridor and per room, with all its passes in that one recording; several recordings per floor are fine. Start and end at a marker, standing still for 3 s at each end so the tracking settles. Walk slowly (about 0.5 m/s), never stop mid-take and never walk backwards: turn round instead. If someone walks through, keep going.
 
-Per corridor, in this order:
-1. **Centre pass out**: centre line, camera level at chest height, facing forward.
-2. **Centre pass back**: the same corridor in the other direction.
-3. **Wall passes** (corridors wider than about 2.5 m, and halls): one pass along each side, about 1 m from the wall, camera angled 30–45° across to the opposite wall.
-4. **Low pass**: camera tilted down about 30°, covering the floor and skirting, both directions if time allows.
-5. **High pass**: camera tilted up about 20°, covering the ceiling and the tops of the walls.
+Per corridor, back and forth in lanes, side-stepping to the next lane at each end so the whole width is covered:
+- **Lanes.** Corridor under about 2.2 m wide: two lanes, each about 0.5 m either side of the centre line. Wider corridors and halls: three or more lanes about 0.7 m apart, the outer ones about 1 m from the wall.
+- **Pass 1 and 2, level.** Out on one lane facing forward, camera level at chest height; back on the next lane.
+- **Pass 3 and 4, angled.** Out and back on the outer lanes, the camera turned 30–45° across the corridor towards the opposite wall, so each wall, door frame and skirting is seen at an angle from the far side (not from 30 cm away).
+- **Pass 5, floor.** Camera tilted down about 35°, both directions if the floor is shiny or plain. This is what keeps the floor flat in the model: a shiny floor seen only at a shallow angle reflects the ceiling, and the reflection turns into dips and holes.
+- **Pass 6, ceiling.** Camera tilted up about 20°, one direction.
+
+The ends of the corridor, where each pass turns round, are where Round 2 maps folded. Make every turn-round wide and slow, as described below. More passes means more frames and a longer build; the weekend recapture measures how much longer.
 
 At turns and junctions: slow down, turn smoothly, look back over the last 3–4 m for 2–3 s, then carry on.
 
@@ -50,22 +52,24 @@ Rooms:
 3. Walk 1–2 m from each POI object so it comes out sharp.
 4. Leave through the same door looking back into the corridor, so the room ties to the corridor.
 
-Stairs: a separate recording that starts at the bottom marker on the lower floor and ends at the top marker on the upper floor, then comes back down. Slow on the steps, look ahead, pause 2 s on each landing. Overlap a few metres of each floor's corridor at both ends.
+Stairs: one recording per direction. Going up starts at the bottom marker on the lower floor and ends at the top marker on the upper floor (`R03_Stairs_FF-SF`); going down is a second recording the other way (`R04_Stairs_SF-FF`). Never go up and come back down in one recording: the pipeline gives the first half of a stairs take to the first floor in its name and the second half to the other, so a round trip would tie one floor's frames to the other floor. `takecheck.py` refuses such a take. Slow on the steps, look ahead, pause 2 s on each landing. Overlap a few metres of each floor's corridor at both ends.
 
 ## Before leaving the venue
 
 1. Copy the recordings to the laptop and check each one plays to the end.
-2. Run `python pipeline/takecheck.py capture/` (tape lengths with `--tape TAKE=METRES`). It flags short or broken videos, tracking loss, tracking jumps and pose logs that do not cover the video. It also draws each take's phone path from above, so a floor with an obviously wrong shape shows.
-3. Check coverage on the sketch: every corridor done in both directions, every room, both stair directions.
+2. Run `python pipeline/takecheck.py capture/` (tape lengths with `--tape TAKE=METRES`). It flags names the pipeline cannot place, stairs takes that do not go one way, short or broken videos, tracking loss, tracking jumps and pose logs that do not cover the video. It also draws each take's phone path from above, so a floor with an obviously wrong shape shows.
+3. Check coverage on the sketch: every corridor done in every lane and both directions, every room, both stair directions as separate takes.
 4. Refilm any gap now.
 
 ## Hand-over layout
 
 ```
 capture/                              names as the pipeline reads them (README.md, "Input")
-  R01_FF_Main.mp4   R01_FF_Main_poses.csv          one recording per floor
-  R02_SF_Main.mp4   R02_SF_Main_poses.csv
-  R03_Stairs_FF-SF.mp4  R03_Stairs_FF-SF_poses.csv stairs, one per direction
+  R01_FF_Corridor.mp4    R01_FF_Corridor_poses.csv    one recording per corridor or room
+  R02_FF_CommonRoom.mp4  R02_FF_CommonRoom_poses.csv
+  R03_Stairs_FF-SF.mp4   R03_Stairs_FF-SF_poses.csv   stairs going up
+  R04_Stairs_SF-FF.mp4   R04_Stairs_SF-FF_poses.csv   stairs going down
+  R05_SF_Corridor.mp4    R05_SF_Corridor_poses.csv
   measurements.json                   tape readings, camera height
   markers.json                        marker id, floor, position on the sketch, marker-to-marker lengths
   capture_log.csv                     take, floor, start and end marker, notes

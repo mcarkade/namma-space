@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
+import folders
 from arcore import poses_csv
 from common import VIDEO_EXT, ffprobe, natural_key
 
@@ -21,6 +22,8 @@ MIN_TRACKED = 0.90   # of the take's pose rows
 MAX_SPAN_GAP = 1.0   # s between the pose log's span and the video's duration
 MAX_SPEED = 3.0      # m/s between tracked rows: faster is a tracking jump, not walking
 TAPE_TOLERANCE = 0.03
+MIN_STAIRS_RISE = 1.5       # m: one flight between floors is about 3 m
+MAX_STAIRS_OVERSHOOT = 1.0  # m past the end height: more is going up and coming back
 
 
 def probe(video):
@@ -69,9 +72,37 @@ def draw(path_png, c, ok):
     im.save(path_png)
 
 
+def name_problem(stem):
+    """The pipeline places a take by its name alone; a name it cannot place would be left out of the build."""
+    if folders.video_folder(stem) is None:
+        return (f"the pipeline cannot place '{stem}': name floors R<nn>_<floor>_<Room> (R01_FF_Corridor) and "
+                "stairs R<nn>_Stairs_<from>-<to> (R03_Stairs_FF-SF), floor codes GF FF SF TF <n>F B<n>")
+    return None
+
+
+def stairs_problems(stem, heights):
+    """A stairs take must climb (or descend) once, from the first floor in its name to the second: the pipeline
+    gives its first half to the first floor and its second half to the second, so a take that goes up and comes
+    back down would tie the lower floor's frames to the upper floor."""
+    folder = folders.video_folder(stem)
+    if not folder or not folder.startswith("stairs") or len(heights) < 2:
+        return []
+    _, a, b = folders.parse(folder)
+    rise = float(heights[-1] - heights[0])
+    up = b > a
+    if abs(rise) < MIN_STAIRS_RISE:
+        return [f"starts and ends {abs(rise):.1f} m apart in height: film each direction of the stairs as its own take"]
+    if (rise > 0) != up:
+        return [f"goes {'down' if rise < 0 else 'up'} {abs(rise):.1f} m but the name says {'up' if up else 'down'}: swap the floor codes"]
+    overshoot = float((heights.max() - heights[-1]) if up else (heights[-1] - heights.min()))
+    if overshoot > MAX_STAIRS_OVERSHOOT:
+        return [f"turns back {overshoot:.1f} m before the end: film each direction of the stairs as its own take"]
+    return []
+
+
 def check(video, tape=None):
     take = {"take": video.stem}
-    problems = []
+    problems = [p for p in [name_problem(video.stem)] if p]
     info = probe(video)
     take["video"] = info
     if not info or info["duration_s"] <= 0:
@@ -99,6 +130,7 @@ def check(video, tape=None):
         problems.append(f"{jumps} tracking jumps faster than {MAX_SPEED} m/s")
     if info and abs(info["duration_s"] - t[-1]) > MAX_SPAN_GAP:
         problems.append(f"the pose log spans {t[-1]:.1f} s but the video is {info['duration_s']:.1f} s")
+    problems += stairs_problems(video.stem, tc[:, 1])
     if tape and abs(walked / tape - 1) > TAPE_TOLERANCE:
         problems.append(f"the phone walked {walked:.2f} m against {tape:.2f} m on the tape ({100 * (walked / tape - 1):+.1f}%)")
     if len(tc) > 1:
