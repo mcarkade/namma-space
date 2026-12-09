@@ -239,7 +239,8 @@ def storey_mapping(c, db, args, names, w, logf, sparse):
         raise SystemExit("No frames in a floor folder. Name the videos R<nn>_<floor>_<Room>.")
     fast = ["--Mapper.min_num_matches", MIN_NEIGHBOUR_MATCHES, "--Mapper.ba_global_ignore_redundant_points3D", 1,
             "--Mapper.ba_global_frames_ratio", 1.3, "--Mapper.ba_global_points_ratio", 1.3,
-            "--Mapper.ba_global_max_num_iterations", 30, "--Mapper.abs_pose_min_num_inliers", 15,
+            "--Mapper.ba_global_max_num_iterations", 30, "--Mapper.ba_global_max_refinements", 1,
+            "--Mapper.abs_pose_min_num_inliers", 15,
             "--Mapper.abs_pose_min_inlier_ratio", 0.15]
 
     def one(k):
