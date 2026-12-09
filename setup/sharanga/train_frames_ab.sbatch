@@ -11,7 +11,7 @@
 # second placed frame (the 3 fps training rate, no cap), split the floors, and train floor $STOREY
 # (default 2) once per stride in $STRIDES (default "1 2 4"): every frame, every second, every fourth.
 # All runs hold out the same views, with 4 views on each side kept out of training, so each score is for
-# a place about 1.3 s of walking from the nearest training view and the scores compare.
+# a place about 1.7 s of walking from the nearest training view of the same walk, and the scores compare.
 #   SIF=namma2.sif sbatch repo2/setup/sharanga/train_frames_ab.sbatch
 set -uo pipefail
 N=/scratch/abhisheks/abhinavpullelascratch/namma

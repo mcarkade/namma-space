@@ -79,7 +79,7 @@ It also stops before training if fewer than 95% of all frames, or 90% of one vid
 
 ## Known limits
 
-- Held-out quality scores every 8th frame. Its neighbours are in training, so the PSNR is optimistic; say so when quoting it.
+- Held-out quality scores every 8th frame. Its neighbours are in training, so the PSNR is optimistic; say so when quoting it. `train.py --holdout-gap 4` keeps the four views on each side out of training too, which gives a fairer score.
 - A fold whose two ends happen to meet after a long stretch without poses leaves no jump and is not found.
 - Camera poses are not repeatable bit for bit: two runs on the same videos can differ.
 - `--check` uses a rough scale, so on shiny floors its floor-to-floor figure can read low.

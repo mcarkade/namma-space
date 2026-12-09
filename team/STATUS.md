@@ -2,6 +2,17 @@
 
 **Final build:** Follow the [Round 2 build handoff](FINAL_BUILD.md) for the v4 follow-up, the one-command rebuild and the evidence to share.
 
+**At the end, before the finals: clean up and rebuild.** Once the experiments and the recapture are done:
+- Clean up: drop experiment-only options and scripts that did not earn a place, retire dated plans and handoffs in `team/` (keep `experiments.md`), and empty the Sharanga folder (`runs/speed*`, `runs/trainab_*`, `tmp/`, `handover_test/`) and local scratch.
+- Rebuild from an empty cache with the final settings: the hostel scene, the viewer build, and the hand-over ZIP (`setup/make_handover.sh`), then run the ZIP end to end once more from an empty folder.
+
+**9 Dec, 09:30 (Abhinav's side): phone-tracking check, one-command hand-over, faster mapping, training frames.** Details: [experiments.md](experiments.md), entries 00–03.
+- **Phone tracking (ARCore).** The capture app writes `<video>_poses.csv`. `pipeline/arcore.py` stops a map before training if the mapped camera moves differently from the phone over any 2, 5 or 15 s. On simulated tracking it passed all 5 sound hostel maps and stopped all 8 bent or folded ones. The pipeline also matches frames the phone saw at the same place. `pipeline/takecheck.py` checks each take before leaving the venue (SOP draft updated). The real-phone test is Sunday: [phone_session_13dec.md](phone_session_13dec.md).
+- **Hand-over.** `bash namma.sh VIDEOS measurements.json` checks the machine, runs everything in a container (Apptainer or Docker, one recipe: `setup/image.sh`) and leaves the site in `output/site`. `setup/make_handover.sh` builds the ZIP. The ZIP ran the sample from an empty folder on Sharanga in 7 min. CI now runs the unit and viewer tests on every push.
+- **Mapping speed.** One global refinement in place of five (`speedA`) mapped the hostel in 132 min against 237–242 min, as accurate as other clean maps. Caspar GPU adjustment took 32 min but bent the second floor, as did sparser global adjustment; both checks stopped them. Repeats of each are running before anything changes in `sfm.py`.
+- **Training frames.** Same 42 held-out views, none trained next to: every fourth frame 22.10 dB, every second 23.05, all 23.21, same 6.4 min per floor on an H100. Keep every frame (the default since 6 Dec). New `train.py --holdout-gap` scores views away from training views.
+- **Pitch drafts:** [pitch/pitch_outline.md](pitch/pitch_outline.md), [pitch/qa_bank.md](pitch/qa_bank.md).
+
 **8 Dec, 20:30 (Abhinav's side): all mapping repeats are in; a retry now matches afresh.**
 - Fresh GPU maps: `fresh2` was clean (3.7 cm median from cpu2). `fresh3` was rejected for a 1.27 m jump at the R01 turn and came out bent by up to 1 m. Fresh maps of this capture now stand at 3 clean in 6, every failure at the same blank-wall turns (R01 43 s and 128 s, R07 86 s).
 - Remapping fresh1's saved matches three times (H100, A100 and 32 CPU cores) repeated its 43 m folds every time. Remaps overall: 1 clean in 4. On a GPU, matching is about 35 min of a 5 h attempt, so `run.py` now matches afresh on every retry (`test_map_retry.py` updated).
