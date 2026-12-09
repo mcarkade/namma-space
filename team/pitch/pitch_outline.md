@@ -29,7 +29,7 @@ Q&A answers: [qa_bank.md](qa_bank.md).
    - Two independent checks stop such a map before training:
      - the camera path must not jump;
      - the mapped camera must move as the phone's own motion tracking (ARCore) did, over every few seconds.
-   - On all 13 of our hostel maps, the second check passed the 5 sound ones and stopped all 8 bad ones. That ran on simulated phone tracking; on the venue it runs on the real log.
+   - On all 19 of our hostel maps, the second check passed the 8 sound ones and stopped all 11 bad ones, including a 75 cm bend with no jump that the first check missed. That ran on simulated phone tracking; on the venue it runs on the real log.
    - A rejected map is rebuilt automatically, and the capture SOP removes the cause: turn wide, never face a blank wall.
 3. **Metres you can trust.** Scale comes from the tape (the stair risers), not from a guess, and is checked against other taped lengths and against the phone's metres. The venue's error table goes here: [lengths, error %].
 

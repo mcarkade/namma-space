@@ -63,9 +63,9 @@ Does the organizers' ZIP run from an empty folder with one command?
 Does comparing the map with the phone's own tracking separate sound maps from folded or bent ones?
 
 - **Setup.** `pipeline/arcore.py` (`c206f1e`). No phone log exists yet, so per-take pose files were made from the clean map cpu2 (`tmp/arcore_test/mk.py` on Sharanga): 30 Hz, each take with its own random heading and origin, heading drift of 1.5° per 10 m walked, scale 1% off, 1 cm jitter and three tracking dropouts. Every hostel map was checked against them.
-- **Result.** Passed the 5 maps that the fold check and the comparison with cpu2 call sound: cpu2, cpu3, fresh2, cpureuse1 and speedA. Stopped all 8 others: cpu1 (3 problems), fresh1 (8), fresh3 (4), reuse1 (3), reuse2 (3), cpureuse2 (8), speedB (5) and speedC (10). The folded maps disagree with the phone by 13.5 to 19.3 m over 15 s in R01. fresh3's bend shows as 1.13 m over 5 s at R01 28 to 58 s. About 6 s per map.
-- **Conclusion and repeats.** On these 13 maps it agrees with the fold check and the comparison every time. The simulated tracking was made from cpu2 itself, so sound maps fit it more closely than they will fit a real phone. Real drift, scale and timing are tested on the OnePlus on 13 Dec.
-- **Sources.** Sharanga `tmp/arcore_test/*.json`, `namma_arc.488552.out`; `pipeline/test_arcore.py`.
+- **Result.** Passed the 8 maps that the comparison with cpu2 calls sound: cpu2, cpu3, fresh2, cpureuse1, speedA, speedF, speedG and speedH. Stopped all 11 others: cpu1 (3 problems), fresh1 (8), fresh3 (4), reuse1 (3), reuse2 (3), cpureuse2 (8), speedB (5), speedC (10), speedD (16), speedE (16) and speedI (2). The folded maps disagree with the phone by 13.5 to 19.3 m over 15 s in R01. fresh3's bend shows as 1.13 m over 5 s at R01 28 to 58 s. About 6 s per map.
+- **Conclusion and repeats.** On these 19 maps it agrees with the comparison every time. Once it caught a bend the fold check missed: speedI (9 cm median, 75 cm worst off cpu2, no jump) disagreed with the phone by 1.08 m over 5.1 m walked in R02. The simulated tracking was made from cpu2 itself, so sound maps fit it more closely than they will fit a real phone. Real drift, scale and timing are tested on the OnePlus on 13 Dec.
+- **Sources.** Sharanga `tmp/arcore_test/*.json`, `namma_arc.488552.out`, the `namma_cmp` outputs of experiment 00; `pipeline/test_arcore.py`.
 
 ### 04 · 8 Dec, 17:27 · Repeat GPU mapping, and remapping a folded run's matches three times
 
