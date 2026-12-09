@@ -22,10 +22,11 @@ Mapping takes 4 to 4.5 h of a 5 h build, nearly all of it global bundle adjustme
   | speedB | 59 min | 5.0 m jump in R02 at 40 s, 2.2 m in R05 at 39 s | stopped (5 problems, scale off) | 0.962, 41 cm, 2.03 m, 3.27 m, 1,904 |
   | speedC | 32 min | 1.65 m jump in R02 at 137 s, 1.52 m in R04 at 35 s | stopped (10 problems) | 0.981, 24 cm, 1.15 m, 1.48 m, 1,135 |
   | speedD (Caspar again, job 488547) | 25 min | 11 jumps: 6.2 m and 5.9 m in R01 at 43 s and 128 s (cpu1's fold spots), 4.5 m and 5.7 m in R02, 1–2 m in R04, R06, R07 | stopped (16 problems) | 0.933, 70 cm, 3.44 m, 5.37 m, 4,045 |
+  | speedE (Caspar a third time, 488548) | 29 min | 9.5 m and 10.4 m in R01 at 43 s and 129 s, 2.0 m in R02, 1.5 m in R06 | stopped (16 problems) | 0.832, 2.28 m, 15.5 m, 27.0 m, all 5,787 |
 
   Clean maps of this capture differ from cpu2 by 2 to 4 cm median and 8 to 11 cm at the 95th percentile (experiments 04, 06, 07). speedA is a little further off but well inside what the viewer shows. speedB and speedC are bent, worst on the second-floor clips (c02 to c05).
-- **Conclusion and repeats.** One global refinement in place of five nearly halves mapping and stayed clean; sparser global adjustment and Caspar bent the map, and both checks stopped them. Caspar has now bent the map 2 times in 2, the second time far worse (70 cm median, 5.4 m worst), so it is not used. Running: `speedE` (Caspar a third time), `speedF` (SIMPLE_RADIAL with the usual CPU solver, to tell the camera model from Caspar) and `speedG` (speedA again).
-- **Sources.** Sharanga `runs/speed{A,B,C,D}/info.txt` and `path_check.json`, `namma_cmp.488546.out`, `namma_cmp.488557.out`, `tmp/arcore_test/speed{A,B,C,D}.json`, `namma_speed.48852{1,4,5}.out`, `namma_speed.488547.out`.
+- **Conclusion and repeats.** One global refinement in place of five nearly halves mapping and stayed clean; sparser global adjustment and Caspar bent the map, and both checks stopped them. Caspar bent the map 3 times in 3, worse each time (24 cm, 70 cm, then 2.3 m median off cpu2), always folding at cpu1's R01 turns, so it is not used. Running: `speedF` (SIMPLE_RADIAL with the usual CPU solver, to tell the camera model from Caspar) and `speedG` (speedA again).
+- **Sources.** Sharanga `runs/speed{A,B,C,D,E}/info.txt` and `path_check.json`, `namma_cmp.4885{46,57,62}.out`, `tmp/arcore_test/speed{A,B,C,D,E}.json`, `namma_speed.48852{1,4,5}.out`, `namma_speed.48854{7,8}.out`.
 
 ### 01 · 9 Dec, 06:11 · Training frames: every frame, every second, every fourth
 
