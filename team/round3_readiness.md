@@ -1,5 +1,7 @@
 # Namma Space Round 3 readiness
 
+Background and decisions up to 6 Dec. The current plan, facts and schedule are in [MASTER.md](MASTER.md); where the two differ, MASTER.md is right.
+
 The original hostel tape survey is in `setup/sharanga/hostel_measurements.json` (Siddhant, f2ebbe7) and is the file the Sharanga mapping test uses.
 
 ## Desktop keyboard follow-up

@@ -1,5 +1,7 @@
 # Namma Space action review
 
+Snapshot of 9 Dec. The current plan is [MASTER.md](MASTER.md), which carries every item below that is still open.
+
 Reviewed 9 Dec 2026 against private `round2` at `9d2386c`. The audit covers 52 tracked Markdown files and the requested parent-folder notes. Repeated requests count once per outcome. Dated results take precedence over old checklists. Code evidence establishes what is wired. Phone, venue, GPU and portal outcomes require a recorded result. This was a read-only source review. S means up to an hour of active work, M means several hours, and L means a substantial session or build. Waits and compute may add time. Owner and priority are suggestions.
 
 ## Open items

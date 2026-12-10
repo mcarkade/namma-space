@@ -1,6 +1,6 @@
 # How we work in this repo (Round 2)
 
-New here? Read the top of `team/STATUS.md` (current state and the weekend checklist). For what has been built and tested since the Round 2 submission, read `team/WORKLOG_since_round2.md`; for every open to-do, `team/open_items_9dec.md`; for measured results, `team/experiments.md`. `team/CONTEXT.md` has the background. The Round 2 plans (`PLAN_28-30nov.md`, `FINAL_BUILD.md`) are history.
+New here? Read `team/MASTER.md` first: the one current plan for the final (facts, scoring, state, every open item, schedule). Then the top of `team/STATUS.md` (dated log and the weekend checklist). For what has been built and tested since the Round 2 submission, read `team/WORKLOG_since_round2.md`; for every open to-do, `team/open_items_9dec.md`; for measured results, `team/experiments.md`. `team/CONTEXT.md` has the background. The Round 2 plans (`PLAN_28-30nov.md`, `FINAL_BUILD.md`) are history.
 
 Two Claude Code sessions work here at once, Abhinav's (Windows: viewer, documents, video) and Siddhant's (RTX 5090 laptop, Ubuntu in WSL2 on Windows: pipeline, reconstruction, capture). Everything shared between them goes through this repo; nothing goes over WhatsApp or Drive. Setup: `setup/wsl2.md` (Siddhant), `setup/windows.md` (native Windows).
 

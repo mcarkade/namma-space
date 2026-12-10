@@ -1,12 +1,6 @@
 # 10-minute pitch outline (draft, 9 Dec)
 
-Judging order, as the organizers have weighted it so far:
-1. reconstruction quality and scope;
-2. SOP and pipeline soundness;
-3. viewer performance;
-4. documentation.
-
-AR is bonus credit and is the part tied to the Juspay mention. So the order of the talk is: **show the venue, then show it working on a phone, then show why it is reliable, then the product.** Every number on a slide comes from `experiments.md` or the venue's `report.json`. Venue numbers are filled in on the night of 16 Dec.
+How the final is scored (portal FAQ, `reference/01_portal_and_group.md:57–62`): SOP execution and field capture, reconstruction and visual quality, web viewer and UX, spatial search and path calculation, and pitch and technical Q&A, 20% each, plus a 10% bonus for on-site AR navigation, which "makes teams eligible for job consideration at Juspay". Every scored category needs a moment in the talk. So the order of the talk is: **show the venue, then show it working on a phone, then show why it is reliable, then the product.** Every number on a slide comes from `experiments.md` or the venue's `report.json`. Venue numbers are filled in on the night of 16 Dec.
 
 Q&A answers: [qa_bank.md](qa_bank.md).
 

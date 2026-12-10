@@ -16,6 +16,14 @@
 - [ ] Sun 13: [phone session](phone_session_13dec.md), about 2.5 h, with 2–3 screen recordings of AR working (backup for the stage).
 - [x] Presenter roles and pitch rehearsals: agreed (Abhinav, 9 Dec).
 
+**10 Dec, 13:00 (Abhinav's side): one master plan; finals scoring corrected; full ZIP run queued.**
+- **[MASTER.md](MASTER.md)** is now the single plan for the final: facts with sources, how the final is scored, where everything stands, every open item by priority (P0/P1/P2) and owner, the schedule to 17 Dec, risks and fallbacks. It replaces the open-items review and the plan sections of the older files. Read it first.
+- **Scoring:** the finals are scored on SOP execution, reconstruction, viewer and UX, search and paths, and pitch and Q&A, 20% each, plus a 10% bonus for on-site AR, which is what makes a team eligible for Juspay's job consideration (portal FAQ, `reference/01_portal_and_group.md:57–62`). The pitch outline used an older Round 1 list; it is corrected.
+- **New gaps on the plan:** a second staircase between the same floors would land in one folder (fix: a staircase letter in the name); a map in pieces stops the build (exit 6) and needs a venue-day rule; a frame budget for a bigger venue; licences for the weights baked into the image; floor-plan input, lifts and an iPhone mode for AR (P1).
+- **Full hand-over run:** fresh ZIP from `305b6b5`, full hostel capture from an empty folder on an H100 (job 489585, queued; all Sharanga GPUs are booked).
+- **Training-score test:** 2 of 4 in. One refinement scores 23.09 and 23.18 dB against 23.21 dB for five (cpu2), same 42 views. cpu3 and speedA still queued; the rule is applied when they finish.
+- **Weekend order changed:** phone tests 1–3 (recorder vs stock video) on Friday evening, because they decide how Saturday is filmed; Sunday is a timed rehearsal in a building we have not filmed. Details in MASTER.md section 7.
+
 **9 Dec, 21:00 (Abhinav's side): live site updated; final adjustment stays at 30 iterations; stairs rule now checked by code.**
 - **Live site** (namma-space-mcarkade.vercel.app) now runs the current viewer: AR directions (Walk with AR on ARCore phones), Guide me, short-tap fix, and phone fixes from today (`ae92f96`): pinch-zoom on the map, no keyboard badges on touch, 44 px touch targets, touch wording. Same grid2 hostel scene and 40 places. Checks: 44 unit tests, 83 browser checks, all AR checks, 1,560/1,560 routes; phone-size walk-through on the live URL with no console errors.
 - **Round 2 snapshot repo** (`namma-space_round2_mcarkade_TM-2B1D2B59B4C`) is private until the Round 3 instructions arrive. One command makes it public again. The live site stays public.
