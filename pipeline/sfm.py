@@ -280,18 +280,36 @@ def storey_mapping(c, db, args, names, w, logf, sparse):
         if any(j.exception() for j in done):
             stop_running()   # the other storeys' work is of no use
         models = [j.result() for j in jobs]
-    merged = models[0]
-    for i, other in enumerate(models[1:], 2):
-        out = w / f"sparse_merged{i}"
+    # Stairs join only adjacent floors, so merging in floor order joins every storey that is connected.
+    # model_merger exits 0 even when it cannot merge and then writes one input only; a storey that did
+    # not join starts a new piece, and the build reports the map as broken into pieces (exit 6).
+    def frames_in(m):
+        if not (m / "images.bin").exists() and not (m / "images.txt").exists():
+            return set()
+        return {im.name for im in pycolmap.Reconstruction(m).images.values()}
+
+    chains, merged = [], models[0]
+    for k, other in zip(floors[1:], models[1:]):
+        out = w / f"sparse_merged{k}"
         remove(out)
         out.mkdir()
-        log(f"Merging storey {i} into the model through the shared stairs frames")
+        log(f"Merging storey {k} into the model through the shared stairs frames")
         run([c, "model_merger", "--input_path1", merged, "--input_path2", other, "--output_path", out], logf)
-        merged = out
+        got, a, b = frames_in(out), frames_in(merged), frames_in(other)
+        if len(got & a) >= 0.9 * len(a) and len(got & b) >= 0.9 * len(b):
+            merged = out
+        else:
+            log(f"WARNING: storey {k} did not join the floors below it through the stairs")
+            chains.append(merged)
+            merged = other
+    chains.append(merged)
+    chains.sort(key=lambda m: -len(frames_in(m)))
     (sparse / "0").mkdir()
     log("Adjusting the merged model")
-    run([c, "bundle_adjuster", "--input_path", merged, "--output_path", sparse / "0",
+    run([c, "bundle_adjuster", "--input_path", chains[0], "--output_path", sparse / "0",
          "--BundleAdjustmentCeres.max_num_iterations", 30], logf)
+    for i, m in enumerate(chains[1:], 1):
+        shutil.copytree(m, sparse / str(i))
 
 
 def mapping(c, db, args, names, w, logf, t0):

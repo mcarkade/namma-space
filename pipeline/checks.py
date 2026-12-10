@@ -81,13 +81,13 @@ def main():
     pose = {im.name: im.projection_center() for im in rec.images.values() if im.has_pose and im.name in by}
     checks = []
 
-    def add(what, taped_cm, model_m, note):
+    def add(what, taped_cm, model_m, note, gate=True):
         if model_m is None:
             log(f"{what}: could not be measured in the model ({note})")
             return
         err = 100 * (model_m * 100 / taped_cm - 1)
         checks.append({"what": what, "taped_cm": taped_cm, "model_cm": round(model_m * 100, 1),
-                       "error_pct": round(err, 1), "how": note})
+                       "error_pct": round(err, 1), "how": note, "gate": gate})
         log(f"{what}: {model_m * 100:.1f} cm in the model, {taped_cm} cm taped ({err:+.1f}%)")
 
     for s in meas.get("stairs", []):
@@ -114,9 +114,13 @@ def main():
                         best = (np.ptp(y[i:j]), float(np.median(y[i:j])))
                 if best:
                     heights.append(best[1] - align["camera_height_m"] - level[a])
-            add(f"landing above {name[a]}", riser * s["flights"][0],
-                float(np.median(heights)) if heights else None,
-                "camera height above the level stretch of the stairs videos, minus the camera height")
+            # The flattest stretch is the landing unless the walker paused on a tread. The two directions
+            # pausing at the same height is unlikely, so only an estimate both agree on stops the build.
+            taped = riser * s["flights"][0]
+            agree = len(heights) == 2 and abs(heights[0] - heights[1]) * 100 < 0.1 * taped
+            add(f"landing above {name[a]}", taped, float(np.median(heights)) if heights else None,
+                "camera height above the level stretch of the stairs videos, minus the camera height"
+                + ("" if agree else "; the two directions disagree or one is missing, so it is reported only"), gate=agree)
         if s.get("width_cm"):
             ws = []
             for f in folders:

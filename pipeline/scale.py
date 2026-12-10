@@ -83,7 +83,8 @@ def main():
     rec = pycolmap.Reconstruction(args.scene / "sparse")
     folder = {f["name"]: f.get("folder") for f in read_json(args.frames_json)["frames"]}
     floor_of = {n: parse(f)[1] for n, f in folder.items() if f and parse(f)[0] == "floor"}
-    floors = sorted(set(floor_of.values()))
+    # Only the floors in this model: a storey that did not join through the stairs is in another piece.
+    floors = sorted({floor_of[im.name] for im in rec.images.values() if im.has_pose and im.name in floor_of})
     missing = [f"floor{n}" for n in floors if n not in names]
     if missing:
         raise SystemExit(f"floor_names in {args.measurements} has no name for {', '.join(missing)}")

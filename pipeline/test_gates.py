@@ -43,6 +43,8 @@ def main():
     assert len(p) == 1 and "90.0%" in p[0], p
     p = R.acceptance_problems({"filmed_path": path}, [{**landing, "error_pct": -12.5}])
     assert len(p) == 1 and "-12.5%" in p[0], p
+    # Directions that disagree (a pause on a tread) are reported, not a gate.
+    assert R.acceptance_problems({"filmed_path": path}, [{**landing, "error_pct": 64.3, "gate": False}]) == []
     assert R.acceptance_problems({}, []) == ["the walkcheck found no filmed path (tour.json) to check"]
 
     # Publishing replaces the export's files, drops storeys that no longer exist and keeps pois.json.

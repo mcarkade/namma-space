@@ -34,8 +34,21 @@ def to_spz(ply, out, max_sh, clip):
 
 def tour(scene, step=0.1, turn=0.5):
     """The filmed camera path, smoothed and resampled every `step` metres for the viewer's ?tour=1
-    playback. A radian of turning counts as `turn` metres, so the playback turns at walking pace."""
-    ims = sorted(pycolmap.Reconstruction(scene / "sparse").images.values(), key=lambda im: im.name)
+    playback. A radian of turning counts as `turn` metres, so the playback turns at walking pace.
+    Each take is resampled on its own: nobody filmed the gap from one take's end to the next one's
+    start, and a straight line across it can run through walls."""
+    takes = {}
+    for im in pycolmap.Reconstruction(scene / "sparse").images.values():
+        takes.setdefault(int(im.name.split("_")[0][1:]), []).append(im)
+    points = []
+    for clip in sorted(takes):
+        ims = sorted(takes[clip], key=lambda im: im.name)
+        if len(ims) > 1:
+            points += take_path(ims, step, turn)
+    return {"step": step, "points": points}
+
+
+def take_path(ims, step, turn):
     pos = np.array([im.projection_center() for im in ims])
     fwd = np.array([im.cam_from_world().rotation.matrix()[2] for im in ims])   # camera +Z in the world
     # Positions only lightly smoothed: heavier smoothing cuts the corners of doorways and turns, and the
@@ -48,7 +61,7 @@ def tour(scene, step=0.1, turn=0.5):
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pos[:, [0, 2]], axis=0), axis=1) + turn * np.abs(np.diff(yaw)))]
     at = np.arange(0, s[-1], step)
     cols = [np.interp(at, s, v) for v in (pos[:, 0], pos[:, 1], pos[:, 2], yaw, pitch)]
-    return {"step": step, "points": np.round(np.stack(cols, 1), 3).tolist()}
+    return np.round(np.stack(cols, 1), 3).tolist()
 
 
 def main():

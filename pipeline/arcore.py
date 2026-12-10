@@ -164,7 +164,7 @@ def check(scene, frames_json):
     report = {"takes": [], "problems": []}
     for clip, p in sorted(phone_frames(meta).items()):
         video = Path(meta["videos"][clip - 1][0]).name
-        idx = [i for i, n in enumerate(p["names"]) if n in centre]
+        idx = [i for i, n in enumerate(p["names"]) if n in centre and not np.isnan(p["centres"][i]).any()]
         tracked = float((~np.isnan(p["centres"]).any(1)).mean()) if len(p["names"]) else 0.0
         entry = {"video": video, "poses": p["poses"], "frames": len(p["names"]), "placed": len(idx),
                  "phone_tracked": round(tracked, 3)}
