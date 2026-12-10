@@ -52,6 +52,10 @@ def main():
     p = R.acceptance_problems({"filmed_path": path, "stairs_takes": stairs}, [])
     assert len(p) == 1 and p[0].startswith("take 7"), p
 
+    # A floor whose training fails is trained once more with half the Gaussians and half-size images.
+    assert R.lighter(["--steps", 30000, "--cap-max", 1500000, "--data-factor", 1, "--grid"]) == \
+        ["--steps", 30000, "--cap-max", 750000, "--data-factor", 2, "--grid"]
+
     # Publishing replaces the export's files, drops storeys that no longer exist and keeps pois.json.
     root = Path(tempfile.mkdtemp())
     staged, out = root / "stage" / "home", root / "scenes" / "home"

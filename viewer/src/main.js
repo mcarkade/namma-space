@@ -364,6 +364,16 @@ function tourStep(dt) {
   const pts = tour.points;
   tourAt = Math.min(tourAt + (TOUR_SPEED * Math.min(dt, 0.1)) / tour.step, pts.length - 1);
   const i = Math.min(Math.floor(tourAt), pts.length - 2);
+  if (Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][2] - pts[i][2]) > 1) {
+    // The next take starts elsewhere and nobody filmed the way between: cut to it, not through the walls.
+    tourAt = i + 1;
+    const p = nav.place(pts[i + 1][0], pts[i + 1][2], pts[i + 1][1] - player.eyeHeight);
+    if (p) {
+      player.pos = { x: p.x, y: p.y, z: p.z };
+      player.eyeY = p.y + player.eyeHeight;
+    }
+    return;
+  }
   const f = tourAt - i;
   const [x, , z, yaw, pitch] = pts[i].map((v, k) => v + (pts[i + 1][k] - v) * f);
   const dx = x - player.pos.x, dz = z - player.pos.z;

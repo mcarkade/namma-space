@@ -21,7 +21,9 @@ the first two is matched and mapped again, up to --map-tries attempts in all (ma
 them). Before publishing: the export goes to
 <work>/stage/public/scenes/<id>, and is copied into the viewer only if the walker reaches 95% of the filmed
 path and the landing height is within 10% of the tape. --publish-anyway overrides the placement and
-publishing gates; report.json lists every problem either way.
+publishing gates, builds the last map when every mapping attempt was rejected, and trains a failed floor
+once more with lighter settings, so a final build always ends with a scene; report.json lists every
+problem either way.
 
 Exit codes: 2 wrong arguments or an incomplete survey, 3 floors mapped at different sizes, 4 a camera
 path jumps (3 and 4 only after every mapping attempt), 5 --check found parts to film again, 6 too few
@@ -205,10 +207,17 @@ def map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, frames_json):
             tries.append({"attempt": attempt, "how": how(attempt), "rejected": MAP_REJECTED[e.code], "exit": e.code})
             write_json(w / "map_attempts.json", tries)
             if attempt == args.map_tries:
-                # A jump in the path (4) leaves a scaled map that is mostly right; floors at different
-                # sizes (3) leave none in metres.
-                if e.code == 4 and args.publish_anyway:
+                # The final build cannot film again, so it always goes on with the last map. Floors at
+                # different sizes (3) are scaled anyway from the taped floor heights; report.json says so.
+                if args.publish_anyway:
                     log(f"All {args.map_tries} mapping attempts were rejected; --publish-anyway: building the last one.")
+                    if e.code == 3:
+                        stage("scale", args, scene / "scale.json", [*scale_cmd, "--keep-anyway"])
+                        try:
+                            check_paths(w, scene, frames_json)
+                        except SystemExit as e2:
+                            if e2.code != 4:
+                                raise
                     return tries
                 log(f"All {args.map_tries} mapping attempts were rejected. Film the parts named above again, "
                     f"or raise --map-tries.")
@@ -241,12 +250,32 @@ def train_floors(args, w, train_args):
         if (out / "checkpoint.pt").exists():
             cmd += ["--resume", out / "checkpoint.pt"]
         s = time.time()
-        run(cmd, w / "pipeline.log")
+        try:
+            run(cmd, w / "pipeline.log")
+        except SystemExit:
+            if not args.publish_anyway:
+                raise
+            # The final build must end with a scene. Out of GPU memory or RAM on an unknown machine, or a
+            # collapsed run: once more with half the Gaussians and half-size images.
+            log(f"Training {scene.parent.name} failed; trying once more with half the Gaussians and half-size images.")
+            remove(out)
+            run([PY, HERE / "train.py", "--scene", scene, "--out", out, *lighter(train_args)], w / "pipeline.log")
+            LIGHTER.append(scene.parent.name)
         MINUTES[f"train {scene.parent.name}"] = (time.time() - s) / 60
     run([PY, HERE / "storeys.py", "merge", "--run", w], w / "pipeline.log")
     run([PY, HERE / "storeys.py", "eval", "--run", w], w / "pipeline.log")
     MINUTES["train"] = (time.time() - t) / 60
     log(f"train took {MINUTES['train']:.1f} min")
+
+
+LIGHTER = []   # storeys trained again with lighter settings, for report.json
+
+
+def lighter(train_args):
+    a = list(train_args)
+    i, j = a.index("--cap-max") + 1, a.index("--data-factor") + 1
+    a[i], a[j] = a[i] // 2, a[j] * 2
+    return a
 
 
 def storey_dirs(w, sub):
@@ -495,6 +524,10 @@ def main():
     sfm = read_json(w / "sfm" / "sfm_report.json")
     checks = read_json(w / "checks.json")["checks"]
     rejected = placement_problems(w) + acceptance_problems(walk, checks)
+    if spread := read_json(scene / "scale.json").get("floors_disagree_pct"):
+        rejected.append(f"the floors came out at different sizes (camera heights differ by {spread}%); "
+                        "built from the last mapping attempt")
+    rejected += [f"{s}: training failed and ran again with half the Gaussians and half-size images" for s in LIGHTER]
     report = {
         "command": " ".join(sys.argv),
         "inputs": [{"file": Path(p).name, "bytes": n} for p, n in video_inputs(args.videos)],

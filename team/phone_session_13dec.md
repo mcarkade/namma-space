@@ -1,4 +1,6 @@
-# Phone session, Sun 13 Dec (OnePlus 15R, at the hostel)
+# Phone session (OnePlus 15R, at the hostel)
+
+When: tests 1–3 on Fri 11 Dec evening, because they decide how Saturday's recapture is filmed; the AR walk after Saturday's recapture is built (`MASTER.md` A and E). The file name keeps the old date.
 
 Goal: settle the four things only the real phone can settle before the 16 Dec capture.
 1. Does the capture app's video match the stock camera closely enough to film with it?
@@ -12,9 +14,9 @@ What the emulator already showed (9 Dec):
 - The app's pose CSV has the format the pipeline reads.
 - WebXR AR runs with marks, chevrons, a realign and arrival upstairs.
 
-The emulator cannot record ARCore video: its software encoder times out. So everything about the MP4 is untested until Sunday.
+The emulator cannot record ARCore video: its software encoder times out. So everything about the MP4 is untested until test 1 on the real phone.
 
-## Before Sunday (Claude)
+## Before the session (Claude)
 
 - APK: `capture_app/app/build/outputs/apk/debug/app-debug.apk` (built 6 Dec from the current source).
 - Hostel scene with all 40 POIs: `viewer/public/scenes/hostel29-diag` (from the `scenes-hostel-diag` release, checksums verified). It is git-ignored.

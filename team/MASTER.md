@@ -70,7 +70,7 @@ P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time
 - P0 · Hostel recapture to the SOP, Sat 12 Dec; `takecheck.py` before leaving. · team
 - P0 · Timed rehearsal in a building we have not filmed, ideally with rooms and two staircases, Sun 13 Dec (`round3_readiness.md:176`). · team
 - P0 · Frame budget by venue size so one attempt plus a retry fits the night of 16 Dec: frames per metre, `--fps`, `--map-every` and `--map-tries` chosen from the recapture timings (three attempts are ~14 h at hostel size). Waits on the recapture build. · me
-- P0 · Final SOP from the weekend: rooms joined to the corridor within the same take, floors joined by stairs (not lifts), marker protocol, crowd handling, capture time per 100 m², printed one-page card and capture log as visible artefacts on 16 Dec. · me
+- P0 · Final SOP from the weekend: rooms joined to the corridor within the same take, floors joined by stairs (not lifts), marker protocol, crowd handling, capture time per 100 m², printed one-page card and capture log as visible artefacts on 16 Dec. The card is a sequence of steps with the rules built in, clear to us and to the judges, so nobody juggles rules while filming (Abhinav, 10 Dec). Tuned from the weekend tests, and again on 16 Dec from what the organizers say. · me
 - P0 · Crew drill: each member can run the SOP alone. · team
 
 ### B. Reconstruction quality
@@ -83,8 +83,9 @@ P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time
 ### C. Floor plan, markers, lifts and separate rooms
 - P0 · Marker positions from the takes: each take starts and ends standing still on a numbered marker (`capture_log.csv`); the camera at rest, corrected by the measured gimbal hold offset (camera ahead of the feet), gives the marker's position. Used as AR alignment points and as marker-to-marker length checks in the build report. · me
 - P0 · Runbook rule for exit 6 (map in pieces): refilm the joining stretch if still on site, else build what was placed with `--publish-anyway` and show the rest as its own scene. · me
+- P0, small (Abhinav asked 10 Dec) · Place names as an input: typed per floor from the venue's plan and the sign photos, in the survey file; the viewer lists the ones not yet tagged, so tagging on 16 Dec is quick and none is missed. Today the sign photos are only for us to spell names right; the pipeline does not read them. If the instructions require places put on the model automatically from the plan, that is `plan.json` below. Sun–Mon, before the freeze. · me
 - P1 · `plan.json`, the floor plan our model accepts: taped markers, rooms, doors, stairs and lifts, POIs with names; POIs placed on the plan and projected into the model, then checked reachable; plan overlay on the floor map.
-- P1, wanted by Abhinav · Lift as a choice in routes and AR: lift places tagged on each floor form one connector; directions offer stairs or lift, re-mark on exit. A floor joined only by a lift placed by its markers and the taped floor height. After the P0s. UX bar (Abhinav, 10 Dec): the choice is one clear tap, not a settings screen; directions in plain words with the survey's floor names ("Take the lift to the Second floor"), never codes like SF.
+- P1, wanted by Abhinav · Lift as a choice in routes and AR: lift places tagged on each floor form one connector; directions offer stairs or lift, re-mark on exit. A floor joined only by a lift placed by its markers and the taped floor height. After the P0s. UX bar (Abhinav, 10 Dec): the choice is one clear tap, not a settings screen; directions in plain words with the survey's floor names ("Take the lift to the Second floor"), never codes like SF. A scene without a lift shows no lift choice anywhere.
 - P2 · Parts filmed apart on purpose (another wing or building): each built as its own scene in the same viewer, picked from the scene list.
 - P1, Abhinav asked not to drop it · Place those separate scenes relative to each other (markers or the floor plan), so one site map and routes can span them.
 - P2 · Keep every mapped piece and place each by its markers; plan editor in the viewer.
@@ -107,7 +108,8 @@ P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time
 - P0 · Runs without internet: `make_handover.sh --image` packs `namma.sif` or `namma-image.tar.gz` (`docker save namma-space | gzip`); the image already holds the index and model weights. Left: make the Docker tar on the 5090, copy both to the USB SSD. · me + Siddhant
 - P0 · Docker test on the 5090 from an empty folder. · me + Siddhant
 - Done 10 Dec · Expected build time printed after frames (scaled from the hostel H100 build: 5.7 h for the hostel, 13.9 h if all three mapping attempts run). Update the constants from job 489585.
-- Done 10 Dec · `namma.sh` full builds always end with a scene (`--publish-anyway` by default, `NAMMA_STRICT=1` to stop at the checks); a last mapping attempt with a path jump is still built. Mapping is still retried; `--check` still stops.
+- Done 10 Dec · `namma.sh` full builds end with a scene (`--publish-anyway` by default, `NAMMA_STRICT=1` to stop at the checks). Mapping is still retried; `--check` still stops. When every attempt is rejected, the last map is built, including one whose floors came out at different sizes (scaled from the tape anyway; tested on a real hostel map on Sharanga). A floor whose training fails (GPU memory, RAM, collapse) is trained once more with half the Gaussians and half-size images. `report.json` lists each. A full build still stops only for: no NVIDIA GPU or compute capability below 7.5, under 40 GB free disk, no container runtime (all checked in the first minute), a video that will not decode, or COLMAP placing nothing / no floor under the cameras. The on-site `--check` and `takecheck.py` catch the last two while we can still film.
+- P0 · Our build alongside theirs: same ZIP and footage on the 5090 from the moment the hand-over is done, so a failure on their machine never leaves us with nothing. · Siddhant + me
 - P1 · Dry run on another GPU type if one is free (A100, H200).
 
 ### G. Viewer and UX
@@ -119,13 +121,14 @@ P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time
 ### H. Venue day (16 Dec)
 - Runbook rule (Abhinav, 10 Dec): on site, the videos go to Siddhant's 5090 and his Claude session runs the check and says what to refilm. So the runbook, constants and commands live in the repo, complete enough that a fresh session can follow them with no chat history.
 - P0 · Runbook, hour by hour, with roles for all four: survey and markers, capture per floor, takecheck, copy, ZIP to the organizers, our 5090 build alongside, POIs, acceptance report, deploy, AR slot, venue numbers into the deck, recorded walkthrough as the last fallback. · me
-- P0 · Connectivity: my session needs internet; phone hotspots with data for both laptops; SSH from Abhinav's laptop to the 5090 (Tailscale) set up before travel. · Abhinav + Siddhant
+- P0 · Connectivity: my session needs internet; phone hotspots with data for both laptops; SSH from Abhinav's laptop to the 5090 (Tailscale) set up before travel; Sharanga reached from outside campus over a phone hotspot, tested before travel (backup only: its GPUs often wait 6–8 h, so queue early). · Abhinav + Siddhant
 - P0 · Kit: gimbal, OnePlus, 5090 laptop and charger, power banks, tape and laser measure, floor tape, marker pen, USB SSD with the image, HDMI and USB-C cables, printed SOP cards.
 
 ### I. Pitch and preparation
 - P0 · Deck, built by the team. I supply the content: architecture slide; how places and routes are found (POIs tagged on the model in metres, walkable grid from the filmed path and the floor, A* across floors through the stairs, Guide me and AR on the same route); the three reliability slides with numbers; search and path evidence; AR; the product. On the night of 16 Dec, update it with the venue: area, floors, frames, build time, scale error, route counts, what went wrong and how it was handled, so the Q&A answers match the venue build. · team + me
 - P0 · Q&A bank updated to the final build; two timed rehearsals. · team + me
 - Format for the deck and every prep PDF (Abhinav, 10 Dec): clean and learnable like the Round 2 abstract PDF, figures and short lines, no walls of text; real implementation detail (for example the A* grid: cell size, cells across a corridor, the wall-distance cost). Strengths up front; we don't volunteer limitations. Abhinav reads and approves everything before it goes out. Every mechanism also gets a plain-language line a non-technical judge would follow (for example why mapping is retried: the matcher samples at random, so a second attempt can succeed where the first did not). Ready on the night of 16 Dec.
+- If the finale asks for a written submission, it uses the Round 2 abstract's format and covers everything we built, without clutter. · me, Abhinav approves
 - P0 · Architecture explainer for the team: every stage, why it was chosen, the algorithm behind it, trade-offs, with interview fundamentals woven in (A*, priority queues, flood fill, least squares and Levenberg–Marquardt, RANSAC, rotations and similarity transforms, matching complexity, idempotent and resumable pipelines, containers, CI, web rendering). Written after the code freeze; read on 15 Dec. · me
 
 ### J. Cleanup, licences and final rebuild
@@ -134,16 +137,27 @@ P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time
 
 ## 7. Schedule
 
-| Day | What |
-|---|---|
-| Thu 10 | Done: this plan, licences, staircase fixes, generality fixes, offline image in the ZIP, expected-time print, final-night publish policy, corridor-centred routes, per-staircase walk check. |
-| Fri 11 | Gimbal. Phone tests 1–3 in the evening. Runbook draft; AR test plan. |
-| Sat 12 | Hostel recapture and AR walk. Builds overnight on the 5090 and Sharanga. |
-| Sun 13 | Timed rehearsal in an unfamiliar building. Build overnight. Quality comparison on the hostel build. Marker positions (needs Friday's gimbal offset and Saturday's marker takes) and the frame budget (needs the recapture timings). |
-| Mon 14 | Morning: POIs, acceptance report, deploy and AR at the rehearsal building. Code freeze at noon. Afternoon: final ZIP run, deck content, two rehearsals, explainer. |
-| Tue 15 | Exam and flight. Read the explainer. |
-| Wed 16 | Venue: capture, hand-over, build, POIs, deploy, AR slot, deck numbers. |
-| Thu 17 | Pitch and Q&A. |
+Done on Thu 10: this plan, licences, staircase fixes, generality fixes, offline image in the ZIP, expected-time print, final builds that always end with a scene, corridor-centred routes, per-staircase walk check.
+
+| When | What | Who |
+|---|---|---|
+| Fri 11 | Gimbal; phone tests 1–3 in the evening on the OnePlus (`phone_session_13dec.md`): app or stock camera, pose logs, gimbal hold offset | team |
+| Fri 11 | Runbook draft, complete for a fresh session; AR test plan | me |
+| Sat 12 | Hostel recapture to the SOP, `takecheck.py` before leaving, copy everything the same day | team |
+| Sat 12 | AR walk on the OnePlus (test 5), screen recordings | team, my plan |
+| Sat 12 night | Recapture builds on the 5090 and Sharanga | Siddhant + me |
+| Sat–Sun | Docker image on the 5090; both images on the USB SSD; Docker run from an empty folder | Siddhant + me |
+| Sun 13 | Timed rehearsal in a building we have not filmed (rooms, two staircases if possible); crew drill | team |
+| Sun 13 | Marker positions (needs Friday's offset and Saturday's marker takes), frame budget (needs recapture timings), quality comparison, people masked vs unmasked, stair checks, final SOP card, place-name list input | me |
+| Mon 14 morning | Places, acceptance report, deploy and AR at the rehearsal building | team + me |
+| Mon 14 noon | Code freeze | all |
+| Mon 14 afternoon | Final ZIP from an empty folder, cleanup, notices (Abhinav approves), deck content, Q&A bank, two timed rehearsals, architecture explainer | me + team |
+| Before travel | Tailscale SSH from Abhinav's laptop to the 5090; Sharanga from a hotspot; kit packed | Abhinav + Siddhant |
+| Tue 15 | Exam and flight; read the explainer | all |
+| Wed 16 | Venue: survey and markers, capture, `--check` per floor, hand-over ZIP, our 5090 build alongside, places, deploy, AR slot, deck numbers, prep PDFs that night | all |
+| Thu 17 | Pitch and Q&A | all |
+| After the P0s | Lift choice, `plan.json`, placing separate scenes, typed connectors | me |
+| Daily 09:00 | Sharanga check: job 489585 stage timings against the time constants | me (scheduled) |
 
 ## 8. Risks and fallbacks
 
@@ -167,6 +181,7 @@ GPU type and time limit, ZIP format and size, which build is judged, capture slo
 - Defaults changed before their quality test (one refinement). Fix: "How we decide" in `experiments.md`.
 - Claims stretched past the evidence (simulated ARCore check; "finale-ready ZIP" from one sample room). Fix: every claim names its denominator and source.
 - Plans made from memory instead of the record: the finals rubric (5 × 20% + 10% AR) was replaced by the Round 1 list; organizer questions already answered were asked again; the organizers' ZIP run was forgotten. Fix: read sections 2 and 9 before planning; one outside review of this file after each major revision.
+- Gates designed for our own tests were left on for the organizers' run: a failed check would have stopped the venue build with nothing to show, when the footage can no longer be filmed again (caught by Abhinav, 10 Dec; floors at different sizes still stopped it until the second fix the same day). Fix: on site `--check` finds what to refilm; after the hand-over a full build degrades and never stops (`run.py`, `test_map_retry.py`, `AGENTS.md` rule 1).
 - Experiments on old footage beyond their value. Fix: P0 work first; experiments only when a decision depends on them.
 
 ## 11. Done

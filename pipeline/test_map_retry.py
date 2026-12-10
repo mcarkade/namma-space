@@ -18,10 +18,10 @@ def trial(codes, tries=3, anyway=False):
     calls, codes = [], list(codes)
 
     def stage(name, args, done, cmd):
-        calls.append((name, "--reuse-matches" in cmd))
+        calls.append((name, "--reuse-matches" in cmd) if "--keep-anyway" not in cmd else ("scale anyway", False))
 
     def check(*_):
-        code = codes.pop(0)
+        code = codes.pop(0) if codes else 0
         if code:
             raise SystemExit(code)
 
@@ -53,10 +53,14 @@ def main():
     code, calls, _ = trial([4], tries=1)
     assert code == 4 and len(calls) == 1
 
-    # --publish-anyway (the final build): a last map whose path jumps is still built; one never scaled is not.
+    # --publish-anyway (the final build) always goes on with the last map. One whose floors disagree is
+    # scaled again with --keep-anyway.
     tries, calls, _ = trial([4, 4, 4], anyway=True)
     assert [t["exit"] for t in tries] == [4, 4, 4], tries
-    code, _, _ = trial([4, 4, 3], anyway=True)
+    tries, calls, _ = trial([4, 4, 3], anyway=True)
+    assert [t["exit"] for t in tries] == [4, 4, 3], tries
+    assert calls[-1] == ("scale anyway", False), calls
+    code, _, _ = trial([4, 4, 3])   # without it (NAMMA_STRICT=1) the build stops
     assert code == 3, code
     print("map retry: all checks passed")
 

@@ -11,7 +11,9 @@ too high and the model too small. The taped height between floors does not have 
   3. Each floor surface is the densest band of points 0.9-1.9 m under that floor's cameras. The model is
      shifted so the lowest floor is at y = 0, and the camera height is the plane-to-surface distance.
   4. The camera heights of all floors must agree within 10%. If they do not, the floors were mapped at
-     different sizes; the scene is left unchanged and the script exits with code 3.
+     different sizes; the scene is left unchanged and the script exits with code 3. With --keep-anyway
+     (the last mapping attempt of a final build, which cannot be filmed again) the scene is scaled
+     anyway and scale.json records the spread.
 
 A single floor has no stairs, so there is no floor-to-floor height. Its scale comes from the taped camera
 height (camera_height_cm, floor to lens with the phone held as when filming): one uniform scale makes the
@@ -74,6 +76,7 @@ def main():
     ap.add_argument("--scene", type=Path, required=True, help="aligned scene folder (sparse/ and alignment.json)")
     ap.add_argument("--frames-json", type=Path, required=True)
     ap.add_argument("--measurements", type=Path, required=True)
+    ap.add_argument("--keep-anyway", action="store_true", help="scale the scene even when the floors disagree")
     args = ap.parse_args()
 
     meas = read_json(args.measurements)
@@ -132,7 +135,8 @@ def main():
         # joined floors reconstructed at different sizes (or bent one), so the model is not usable.
         log("Camera height per floor: " + ", ".join(f"{names[f]} {h:.3f} m" for f, h in cam_h.items())
             + f". They differ by {100 * (spread - 1):.0f}%: the floors were reconstructed at different sizes.")
-        sys.exit(FLOORS_DISAGREE)
+        if not args.keep_anyway:
+            sys.exit(FLOORS_DISAGREE)
     rec.write(args.scene / "sparse")
     checks = [{"what": f"{names[a]} to {names[b]}, floor surfaces", "taped_m": round(spacing[(a, b)], 3),
                "model_m": round(level[b] - level[a], 3)} for a, b in pairs]
@@ -158,6 +162,7 @@ def main():
         "scale_factor": k,
         "camera_height_m": {names[f]: round(h, 3) for f, h in cam_h.items()},
         "floor_levels_m": {names[f]: round(level[f], 3) for f in floors},
+        "floors_disagree_pct": round(100 * (spread - 1), 1) if spread > 1 + MAX_HEIGHT_SPREAD else None,
         "checks": checks})
     log(f"Scaled x{k:.4f}; floors at {[round(level[f], 3) for f in floors]} m; camera height "
         + ", ".join(f"{h:.3f}" for h in cam_h.values()) + " m")
