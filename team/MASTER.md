@@ -69,7 +69,7 @@ P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time
 - P0 · Phone tests 1–3 (recorder vs stock video, pose log, gimbal) on Fri 11 Dec evening, before the recapture, because they decide how Saturday is filmed (`phone_session_13dec.md:39–89`). · team, my checks
 - P0 · Hostel recapture to the SOP, Sat 12 Dec; `takecheck.py` before leaving. · team
 - P0 · Timed rehearsal in a building we have not filmed, ideally with rooms and two staircases, Sun 13 Dec (`round3_readiness.md:176`). · team
-- P0 · Frame budget by venue size so one attempt plus a retry fits the night of 16 Dec: frames per metre and `--map-every`/fps chosen from the recapture timings. · me
+- P0 · Frame budget by venue size so one attempt plus a retry fits the night of 16 Dec: frames per metre, `--fps`, `--map-every` and `--map-tries` chosen from the recapture timings (three attempts are ~14 h at hostel size). Waits on the recapture build. · me
 - P0 · Final SOP from the weekend: rooms joined to the corridor within the same take, floors joined by stairs (not lifts), marker protocol, crowd handling, capture time per 100 m², printed one-page card and capture log as visible artefacts on 16 Dec. · me
 - P0 · Crew drill: each member can run the SOP alone. · team
 
@@ -84,7 +84,8 @@ P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time
 - P0 · Marker positions from the takes: each take starts and ends standing still on a numbered marker (`capture_log.csv`); the camera at rest, corrected by the measured gimbal hold offset (camera ahead of the feet), gives the marker's position. Used as AR alignment points and as marker-to-marker length checks in the build report. · me
 - P0 · Runbook rule for exit 6 (map in pieces): refilm the joining stretch if still on site, else build what was placed with `--publish-anyway` and show the rest as its own scene. · me
 - P1 · `plan.json`, the floor plan our model accepts: taped markers, rooms, doors, stairs and lifts, POIs with names; POIs placed on the plan and projected into the model, then checked reachable; plan overlay on the floor map.
-- P1 · Lift as a connector in routes and AR ("take the lift to SF", re-mark on exit); a floor joined only by a lift placed by its markers and the taped floor height.
+- P1, wanted by Abhinav · Lift as a choice in routes and AR: lift places tagged on each floor form one connector; directions offer stairs or lift ("take the lift to SF", re-mark on exit). A floor joined only by a lift placed by its markers and the taped floor height. After the P0s.
+- P2 · Parts filmed apart on purpose (another wing or building): each built as its own scene in the same viewer, picked from the scene list.
 - P2 · Keep every mapped piece and place each by its markers; plan editor in the viewer.
 
 ### D. Search and paths
@@ -101,9 +102,10 @@ P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time
 
 ### F. Hand-over ZIP and the organizers' run
 - P0 · Full hostel build from the ZIP, timed (job 489585). · me
-- P0 · Runs without internet: built image beside the ZIP (Apptainer SIF; Docker image tar), also on a USB SSD. · me
+- P0 · Runs without internet: `make_handover.sh --image` packs `namma.sif` or `namma-image.tar.gz` (`docker save namma-space | gzip`); the image already holds the index and model weights. Left: make the Docker tar on the 5090, copy both to the USB SSD. · me + Siddhant
 - P0 · Docker test on the 5090 from an empty folder. · me + Siddhant
-- P0 · Expected build time printed at the start, from frames and cores. · me
+- Done 10 Dec · Expected build time printed after frames (scaled from the hostel H100 build: 5.7 h for the hostel, 13.9 h if all three mapping attempts run). Update the constants from job 489585.
+- Done 10 Dec · `namma.sh` full builds always end with a scene (`--publish-anyway` by default, `NAMMA_STRICT=1` to stop at the checks); a last mapping attempt with a path jump is still built. Mapping is still retried; `--check` still stops.
 - P1 · Dry run on another GPU type if one is free (A100, H200).
 
 ### G. Viewer and UX
@@ -120,6 +122,7 @@ P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time
 ### I. Pitch and preparation
 - P0 · Deck, built by the team. I supply the content: architecture slide; how places and routes are found (POIs tagged on the model in metres, walkable grid from the filmed path and the floor, A* across floors through the stairs, Guide me and AR on the same route); the three reliability slides with numbers; search and path evidence; AR; the product. On the night of 16 Dec, update it with the venue: area, floors, frames, build time, scale error, route counts, what went wrong and how it was handled, so the Q&A answers match the venue build. · team + me
 - P0 · Q&A bank updated to the final build; two timed rehearsals. · team + me
+- Format for the deck and every prep PDF (Abhinav, 10 Dec): clean and learnable like the Round 2 abstract PDF, figures and short lines, no walls of text; real implementation detail (for example the A* grid: cell size, cells across a corridor, the wall-distance cost). Strengths up front; we don't volunteer limitations. Abhinav reads and approves everything before it goes out.
 - P0 · Architecture explainer for the team: every stage, why it was chosen, the algorithm behind it, trade-offs, with interview fundamentals woven in (A*, priority queues, flood fill, least squares and Levenberg–Marquardt, RANSAC, rotations and similarity transforms, matching complexity, idempotent and resumable pipelines, containers, CI, web rendering). Written after the code freeze; read on 15 Dec. · me
 
 ### J. Cleanup, licences and final rebuild

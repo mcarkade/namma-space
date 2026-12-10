@@ -2,12 +2,20 @@
 # Builds the hand-over ZIP for the organizers' machine: the committed pipeline, the image recipe, the built
 # viewer and the two viewer packages the export needs, and namma.sh as the one entry point. Nothing from
 # this machine (paths, caches, scenes, team notes) goes in. Needs git, node 20+ and python 3 (Linux or Git Bash).
-#   bash setup/make_handover.sh [OUT.zip] [--sif namma.sif]   # --sif also packs the built image beside it
+#   bash setup/make_handover.sh [OUT.zip] [--image namma.sif|namma-image.tar.gz]
+# --image packs a built image so the organizers' machine needs no internet: an Apptainer .sif (used as is), or a
+# Docker image saved with `docker save namma-space | gzip > namma-image.tar.gz` (namma.sh loads it). Repeatable.
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$(realpath -m "${1:-$REPO/../handover/namma_space.zip}")"
-SIF=""
-[ "${2:-}" = "--sif" ] && SIF="$(realpath "$3")"
+IMAGES=()
+shift || true
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --image|--sif) IMAGES+=("$(realpath "$2")"); shift 2 ;;
+    *) echo "unknown option $1" >&2; exit 2 ;;
+  esac
+done
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 D="$STAGE/namma_space"
@@ -33,7 +41,14 @@ Video names give the floor: R01_FF_Corridor.mp4, R02_Stairs_FF-SF.mp4 (README.md
 Phone-tracking files from the capture app (R01_FF_Corridor_poses.csv) go beside their videos.
 EOF
 chmod +x "$D/namma.sh" "$D/setup/"*.sh
-[ -n "$SIF" ] && cp "$SIF" "$D/namma.sif"
+for img in "${IMAGES[@]:-}"; do
+  case "$img" in
+    "") ;;
+    *.sif) cp "$img" "$D/namma.sif" ;;
+    *.tar.gz) cp "$img" "$D/namma-image.tar.gz" ;;
+    *) echo "--image takes a .sif or a .tar.gz: $img" >&2; exit 2 ;;
+  esac
+done
 
 mkdir -p "$(dirname "$OUT")"; rm -f "$OUT"
 # Python's zipfile rather than zip: it is on every machine, and it marks the scripts executable even on Windows.

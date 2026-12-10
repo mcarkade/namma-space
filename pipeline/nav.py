@@ -34,7 +34,6 @@ BLOCKED = -32768
 STEP = 0.06          # floor height change allowed between neighbouring cells off the camera path (m)
 ANKLE, HEAD = 0.25, 1.70
 SAME_SURFACE = 0.5   # heights closer than this in one cell are the same surface (m)
-MAX_LAYERS = 8
 BODY = 0.25          # half-width of the space a walking person occupies (m)
 FLOOR_OPACITY = 0.3  # summed opacity near a height that counts as floor
 MAX_HOLE = 2.0       # enclosed gaps up to this area with nothing standing in them are floor (m2)
@@ -233,18 +232,22 @@ def main():
     path_img[fc[:, 1], fc[:, 0]] = 1
     dist = cv2.distanceTransform(1 - path_img, cv2.DIST_L2, 5) * cell
 
-    layers = np.full((MAX_LAYERS, d, w), np.nan, np.float32)
+    layers = np.full((2, d, w), np.nan, np.float32)
 
     def place(r, c, h):
-        """Store height h in the first layer that is free or already holds this surface. False if already there."""
-        for L in range(MAX_LAYERS):
+        """Store height h in the first layer that is free or already holds this surface, adding a layer when
+        every one is taken (each storey and stair landing stacked above a spot needs its own). False if already there."""
+        nonlocal layers
+        for L in range(len(layers)):
             cur = layers[L, r, c]
             if np.isnan(cur):
                 layers[L, r, c] = h
                 return True
             if abs(cur - h) < SAME_SURFACE:
                 return False
-        return False
+        layers = np.concatenate([layers, np.full((1, d, w), np.nan, np.float32)])
+        layers[-1, r, c] = h
+        return True
 
     def clear_above(r, c, h):
         return idx.opacity(r, c, h + ANKLE, h + HEAD) < args.obstacle_opacity
@@ -297,7 +300,7 @@ def main():
     # gap would act as an invisible wall. A gap is filled cell by cell where nothing stands
     # between ankle and head height, unless it is large or has a walked surface far below it
     # (a stairwell opening).
-    for L in range(MAX_LAYERS):
+    for L in range(len(layers)):
         m = ~np.isnan(layers[L])
         if not m.any():
             continue
@@ -321,7 +324,7 @@ def main():
         layers[np.abs(layers - y0) < LEVEL_SNAP] = y0
     log(f"Filled {fill_pits(layers, floor_ys)} one-cell pits on stairs, {fill_specks(layers)} cells of blocked specks in open floor")
 
-    used = [L for L in range(MAX_LAYERS) if (~np.isnan(layers[L])).any()]
+    used = [L for L in range(len(layers)) if (~np.isnan(layers[L])).any()]
     layers = layers[used]
     out = np.where(np.isnan(layers), BLOCKED, np.clip(np.round(layers * 1000), -32767, 32767)).astype("<i2")
     args.out.mkdir(parents=True, exist_ok=True)

@@ -96,6 +96,24 @@ PATH_REACHED_MIN = 0.95  # of the filmed path within 0.7 m of floor the walker r
 LANDING_ERROR_MAX = 10   # % against the taped riser x steps; the strong independent check of the scale
 
 
+def expected_minutes(frames_json, map_tries):
+    """Rough build time, scaled from the hostel build on one H100 with 12 CPU cores (`STATUS.md`): 5,920
+    frames on two floors, matching 39 min, mapping 220 min with both storeys at once (CPU-bound, so it
+    follows the largest storey), training about 40 min a floor, one floor after another."""
+    from folders import parse
+    frames = read_json(frames_json)["frames"]
+    storey = {}
+    for f in frames:
+        k = parse(f["folder"])
+        for n in ([k[1]] if k[0] == "floor" else k[1:]):
+            storey[n] = storey.get(n, 0) + 1
+    floors = {parse(f["folder"])[1] for f in frames if f["folder"].startswith("floor")}
+    match = 39 * len(frames) / 5920
+    mapping = 220 * max(storey.values()) / 3300
+    once = 5 + match + mapping + 40 * len(floors) + 10
+    return once, once + (map_tries - 1) * (match + mapping)
+
+
 def how(attempt):
     return "first mapping" if attempt == 1 else "matching and mapping again"
 
@@ -183,6 +201,11 @@ def map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, frames_json):
             tries.append({"attempt": attempt, "how": how(attempt), "rejected": MAP_REJECTED[e.code], "exit": e.code})
             write_json(w / "map_attempts.json", tries)
             if attempt == args.map_tries:
+                # A jump in the path (4) leaves a scaled map that is mostly right; floors at different
+                # sizes (3) leave none in metres.
+                if e.code == 4 and args.publish_anyway:
+                    log(f"All {args.map_tries} mapping attempts were rejected; --publish-anyway: building the last one.")
+                    return tries
                 log(f"All {args.map_tries} mapping attempts were rejected. Film the parts named above again, "
                     f"or raise --map-tries.")
                 raise
@@ -413,6 +436,10 @@ def main():
     dense = [x for d in args.dense or [] for x in ("--dense", d)]
     stage("frames", args, old, ["frames", *args.videos, "--out", images, "--fps", args.fps, "--width", width, *dense])
     args.map_every = args.map_every or (4 if args.check else 1)
+    if not args.check:
+        once, worst = expected_minutes(old, args.map_tries)
+        log(f"Expected time: about {once / 60:.1f} h on an H100-class GPU with 12 or more CPU cores, up to "
+            f"{worst / 60:.1f} h if every mapping attempt is needed (scaled from the hostel build).")
     sfm_cmd = ["sfm", "--images", images, "--work", w / "sfm", "--map-every", args.map_every, "--frames-json", old]
     sfm_cmd += (["--max-features", 4096] if args.check else
                 ["--train-every", max(1, round(args.fps / TRAIN_FPS)), "--train-max", args.train_max])

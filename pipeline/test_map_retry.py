@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run as R
 
 
-def trial(codes, tries=3):
+def trial(codes, tries=3, anyway=False):
     """codes: the guard's exit code on each attempt (0 = clean). Returns (result or exit code, calls, w)."""
     w = Path(tempfile.mkdtemp())
     (w / "sfm").mkdir()
@@ -26,7 +26,7 @@ def trial(codes, tries=3):
             raise SystemExit(code)
 
     R.stage, R.check_paths = stage, check
-    args = SimpleNamespace(map_tries=tries, ran=False)
+    args = SimpleNamespace(map_tries=tries, ran=False, publish_anyway=anyway)
     try:
         return R.map_until_clean(args, w, ["sfm", "--reuse-matches"], ["align"], ["scale"], w / "frames.json"), calls, w
     except SystemExit as e:
@@ -52,6 +52,12 @@ def main():
 
     code, calls, _ = trial([4], tries=1)
     assert code == 4 and len(calls) == 1
+
+    # --publish-anyway (the final build): a last map whose path jumps is still built; one never scaled is not.
+    tries, calls, _ = trial([4, 4, 4], anyway=True)
+    assert [t["exit"] for t in tries] == [4, 4, 4], tries
+    code, _, _ = trial([4, 4, 3], anyway=True)
+    assert code == 3, code
     print("map retry: all checks passed")
 
 

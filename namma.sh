@@ -41,6 +41,11 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$NAME" ] || NAME="$ID"
+# The capture cannot be filmed again once the build runs, so a full build always ends with a scene: mapping
+# is still retried, and report.json lists any check that failed. NAMMA_STRICT=1 stops at the checks instead.
+if [ "$CHECK" -eq 0 ] && [ "${NAMMA_STRICT:-0}" != 1 ] && ! printf '%s\n' "${PASS[@]:-}" | grep -q -- '--publish-anyway'; then
+  PASS+=(--publish-anyway)
+fi
 [ -d "$VIDEOS" ] || die "no videos folder at $VIDEOS" 2
 [ -f "$MEAS" ] || die "no survey at $MEAS" 2
 VIDEOS="$(cd "$VIDEOS" && pwd)"; MEAS="$(cd "$(dirname "$MEAS")" && pwd)/$(basename "$MEAS")"
