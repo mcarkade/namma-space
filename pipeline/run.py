@@ -32,6 +32,9 @@ stage's own code.
 
 --check stops after camera poses at low resolution and reports the parts of the capture (clip and time)
 that are blurry, could not be placed or jump, so they can be filmed again before leaving the site.
+
+--plan plan.json places the named destinations after export, in the published scene. Fit problems
+are listed in report.json, and the scene stays available for hand tagging.
 """
 import argparse
 import json
@@ -175,6 +178,18 @@ def publish(staged, out, scene_id, name):
     index = read_json(index_path) if index_path.exists() else []
     write_json(index_path, [{"id": scene_id, "name": name}] + [s for s in index if s["id"] != scene_id])
     log(f"Published to {out}")
+
+
+def place_from_plan(scene, plan, measurements):
+    try:
+        from places import place_scene
+
+        # Resumed exports may predate the manifest's floor codes.
+        names = read_json(measurements).get("floor_names", {})
+        return [f"Plan places: {p}" for p in place_scene(scene, plan, floor_names=names)["problems"]]
+    except (Exception, SystemExit) as exc:
+        log(f"! places: {exc}")
+        return [f"Plan places: {exc}"]
 
 
 def map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, frames_json):
@@ -441,6 +456,7 @@ def main():
     ap.add_argument("--floor-to-floor", type=float, help="measured height between floors (m); --check compares the model with it")
     ap.add_argument("--measurements", type=Path, help="taped survey (measurements.json): floor-to-floor heights, floor "
                                                       "names and, for a single floor, the camera height")
+    ap.add_argument("--plan", type=Path, help="optional floor plan used to place named destinations after export")
     ap.add_argument("--people", action="store_true", help="mask people out of feature matching and training "
                     "(people.py; needs torch and torchvision). After changing it, rerun with --redo sfm")
     args = ap.parse_args()
@@ -554,7 +570,14 @@ def main():
     if rejected and not args.publish_anyway:
         log(f"Not published: the scene failed the checks above. It is in {staged}; --publish-anyway publishes it.")
         raise SystemExit(7)
-    publish(staged, REPO / "viewer" / "public" / "scenes" / args.id, args.id, args.name or args.id)
+    published = REPO / "viewer" / "public" / "scenes" / args.id
+    publish(staged, published, args.id, args.name or args.id)
+    if args.plan:
+        report["problems"].extend(place_from_plan(published, args.plan, args.measurements))
+        try:
+            write_json(w / "report.json", report)
+        except OSError as exc:
+            log(f"! places: could not update report.json: {exc}")
     log(f"Done in {(time.time() - t0) / 60:.0f} min. Open the viewer with ?scene={args.id}")
 
 if __name__ == "__main__":

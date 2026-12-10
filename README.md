@@ -50,6 +50,8 @@ Run `--check` before leaving the site. It stops after low-resolution camera pose
 
 A run that stops can be started again with the same command and carries on from the last finished stage. `--redo STAGE` repeats a stage and everything after it. **After changing `measurements.json`, use `--redo align`.** `--redo sfm --reuse-matches` maps again from the saved features and matches, which skips most of the time; mapping is not repeatable, so the result can differ.
 
+Add `--plan plan.json` to either build command to place destinations from a [traced floor plan](team/plan_places.md). For an existing scene, run `python pipeline/places.py --scene viewer/public/scenes/office --plan plan.json`. The fit keeps existing places with different IDs and records its checks in `plan_fit.json`. A build still publishes if the plan cannot be fitted.
+
 ## Outputs
 
 | Where | What |

@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "about": "The sketch has stretched the corridor sideways. Use 3.5 m for a typical 100 px repeating room bay (an estimate, since the corridor length was not taped). Move the door marks across to the walls using the taped corridor width of 1.98 m. Keep their stations along the sketch and the traced depth and frontage of the filmed common rooms. The raw door marks are kept as source_door. The original drawing is not an overlay image for the redrawn plan.",
+  "floors": [
+    {
+      "floor": "FF",
+      "source_sketch": "../../team/floorplan_1xx.png",
+      "metres_per_unit": 0.035,
+      "walkable": [
+        {"kind": "corridor", "points": [[500, 49], [500, 1184]], "width_m": 1.98},
+        {"kind": "area", "points": [[253.71, 553], [471.71, 553], [471.71, 820], [253.71, 820]]}
+      ],
+      "stairs": [
+        {"id": "A", "at": [549.72, 676], "to": ["SF"]}
+      ],
+      "places": [
+        {"id": "vk165", "name": "VK 165", "category": "room", "aliases": ["165", "room 165"], "at": [446.71, 99], "door": [471.71, 99], "source_door": [395, 99]},
+        {"id": "vk166", "name": "VK 166", "category": "room", "aliases": ["166", "room 166"], "at": [446.71, 197], "door": [471.71, 197], "source_door": [396, 197]},
+        {"id": "vk167", "name": "VK 167", "category": "room", "aliases": ["167", "room 167"], "at": [446.71, 299], "door": [471.71, 299], "source_door": [396, 299]},
+        {"id": "vk169", "name": "VK 169", "category": "room", "aliases": ["169", "room 169"], "at": [446.71, 394], "door": [471.71, 394], "source_door": [396, 394]},
+        {"id": "vk171", "name": "VK 171", "category": "room", "aliases": ["171", "room 171"], "at": [446.71, 493], "door": [471.71, 493], "source_door": [396, 493]},
+        {"id": "common-room-07", "name": "Common room 07", "category": "room", "aliases": ["common room", "lounge", "07"], "at": [446.71, 765], "door": [471.71, 765], "source_door": [340, 765]},
+        {"id": "vk175", "name": "VK 175", "category": "room", "aliases": ["175", "room 175"], "at": [446.71, 867], "door": [471.71, 867], "source_door": [395, 867]},
+        {"id": "vk177", "name": "VK 177", "category": "room", "aliases": ["177", "room 177"], "at": [446.71, 965], "door": [471.71, 965], "source_door": [395, 965]},
+        {"id": "vk178", "name": "VK 178", "category": "room", "aliases": ["178", "room 178"], "at": [446.71, 1065], "door": [471.71, 1065], "source_door": [394, 1065]},
+        {"id": "washroom-6", "name": "Washroom 6", "category": "facility", "aliases": ["toilet", "bathroom", "restroom"], "at": [553.29, 293], "door": [528.29, 293], "source_door": [607, 293]},
+        {"id": "water-cooler-6", "name": "Water cooler (Washroom 6)", "category": "item", "aliases": ["water", "drinking water"], "at": [553.29, 283], "door": [528.29, 283]},
+        {"id": "vk168", "name": "VK 168", "category": "room", "aliases": ["168", "room 168"], "at": [553.29, 387], "door": [528.29, 387], "source_door": [607, 387]},
+        {"id": "vk170", "name": "VK 170", "category": "room", "aliases": ["170", "room 170"], "at": [553.29, 492], "door": [528.29, 492], "source_door": [607, 492]},
+        {"id": "vk172", "name": "VK 172", "category": "room", "aliases": ["172", "room 172"], "at": [553.29, 593], "door": [528.29, 593], "source_door": [607, 593]},
+        {"id": "stairs-1", "name": "Stairs", "category": "facility", "aliases": ["staircase", "steps", "upstairs/downstairs"], "at": [553.29, 676], "door": [528.29, 676], "source_door": [607, 676]},
+        {"id": "vk173", "name": "VK 173", "category": "room", "aliases": ["173", "room 173"], "at": [553.29, 763], "door": [528.29, 763], "source_door": [607, 763]},
+        {"id": "vk174", "name": "VK 174", "category": "room", "aliases": ["174", "room 174"], "at": [553.29, 871], "door": [528.29, 871], "source_door": [606, 871]},
+        {"id": "vk176", "name": "VK 176", "category": "room", "aliases": ["176", "room 176"], "at": [553.29, 967], "door": [528.29, 967], "source_door": [607, 967]},
+        {"id": "washroom-10", "name": "Washroom 10", "category": "facility", "aliases": ["toilet", "bathroom", "restroom"], "at": [553.29, 1074], "door": [528.29, 1074], "source_door": [606, 1074]},
+        {"id": "water-cooler-10", "name": "Water cooler (Washroom 10)", "category": "item", "aliases": ["water", "drinking water"], "at": [553.29, 1084], "door": [528.29, 1084]}
+      ]
+    },
+    {
+      "floor": "SF",
+      "source_sketch": "../../team/floorplan_2xx.png",
+      "metres_per_unit": 0.035,
+      "walkable": [
+        {"kind": "corridor", "points": [[500, 42], [500, 1235]], "width_m": 1.98},
+        {"kind": "area", "points": [[241.71, 573], [471.71, 573], [471.71, 853], [241.71, 853]]}
+      ],
+      "stairs": [
+        {"id": "A", "at": [549.72, 701], "to": ["FF"]}
+      ],
+      "places": [
+        {"id": "vk265", "name": "VK 265", "category": "room", "aliases": ["265", "room 265"], "at": [446.71, 96], "door": [471.71, 96], "source_door": [390, 96]},
+        {"id": "vk266", "name": "VK 266", "category": "room", "aliases": ["266", "room 266"], "at": [446.71, 200], "door": [471.71, 200], "source_door": [390, 200]},
+        {"id": "vk267", "name": "VK 267", "category": "room", "aliases": ["267", "room 267"], "at": [446.71, 305], "door": [471.71, 305], "source_door": [390, 305]},
+        {"id": "vk269", "name": "VK 269", "category": "room", "aliases": ["269", "room 269"], "at": [446.71, 407], "door": [471.71, 407], "source_door": [390, 407]},
+        {"id": "vk271", "name": "VK 271", "category": "room", "aliases": ["271", "room 271"], "at": [446.71, 510], "door": [471.71, 510], "source_door": [390, 510]},
+        {"id": "common-room-06", "name": "Common room 06", "category": "room", "aliases": ["common room", "lounge", "06"], "at": [446.71, 793], "door": [471.71, 793], "source_door": [331, 793]},
+        {"id": "vk275", "name": "VK 275", "category": "room", "aliases": ["275", "room 275"], "at": [446.71, 901], "door": [471.71, 901], "source_door": [390, 901]},
+        {"id": "vk277", "name": "VK 277", "category": "room", "aliases": ["277", "room 277"], "at": [446.71, 1007], "door": [471.71, 1007], "source_door": [390, 1007]},
+        {"id": "vk278", "name": "VK 278", "category": "room", "aliases": ["278", "room 278"], "at": [446.71, 1110], "door": [471.71, 1110], "source_door": [389, 1110]},
+        {"id": "washroom-11", "name": "Washroom 11", "category": "facility", "aliases": ["toilet", "bathroom", "restroom"], "at": [553.29, 300], "door": [528.29, 300], "source_door": [611, 300]},
+        {"id": "water-cooler-11", "name": "Water cooler (Washroom 11)", "category": "item", "aliases": ["water", "drinking water"], "at": [553.29, 290], "door": [528.29, 290]},
+        {"id": "vk268", "name": "VK 268", "category": "room", "aliases": ["268", "room 268"], "at": [553.29, 398], "door": [528.29, 398], "source_door": [611, 398]},
+        {"id": "vk270", "name": "VK 270", "category": "room", "aliases": ["270", "room 270"], "at": [553.29, 509], "door": [528.29, 509], "source_door": [611, 509]},
+        {"id": "vk272", "name": "VK 272", "category": "room", "aliases": ["272", "room 272"], "at": [553.29, 614], "door": [528.29, 614], "source_door": [611, 614]},
+        {"id": "stairs-2", "name": "Stairs", "category": "facility", "aliases": ["staircase", "steps", "upstairs/downstairs"], "at": [553.29, 701], "door": [528.29, 701], "source_door": [611, 701]},
+        {"id": "vk273", "name": "VK 273", "category": "room", "aliases": ["273", "room 273"], "at": [553.29, 794], "door": [528.29, 794], "source_door": [611, 794]},
+        {"id": "vk274", "name": "VK 274", "category": "room", "aliases": ["274", "room 274"], "at": [553.29, 907], "door": [528.29, 907], "source_door": [611, 907]},
+        {"id": "vk276", "name": "VK 276", "category": "room", "aliases": ["276", "room 276"], "at": [553.29, 1007], "door": [528.29, 1007], "source_door": [611, 1007]},
+        {"id": "washroom-15", "name": "Washroom 15", "category": "facility", "aliases": ["toilet", "bathroom", "restroom"], "at": [553.29, 1120], "door": [528.29, 1120], "source_door": [611, 1120]},
+        {"id": "water-cooler-15", "name": "Water cooler (Washroom 15)", "category": "item", "aliases": ["water", "drinking water"], "at": [553.29, 1130], "door": [528.29, 1130]}
+      ]
+    }
+  ]
+}

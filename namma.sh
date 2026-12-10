@@ -3,6 +3,7 @@
 #
 #   bash namma.sh                                # input/videos + input/measurements.json, scene id "venue"
 #   bash namma.sh VIDEOS_DIR MEASUREMENTS.json --id techfest --name "Techfest venue"
+#   bash namma.sh VIDEOS_DIR MEASUREMENTS.json --plan plan.json
 #   bash namma.sh VIDEOS_DIR MEASUREMENTS.json --check   # 10-20 min: which parts to film again
 #
 # Anything after the two paths goes to pipeline/run.py (see README.md). Running the same command again
@@ -31,11 +32,13 @@ fi
 
 VIDEOS="$ROOT/input/videos"; MEAS="$ROOT/input/measurements.json"
 if [ $# -ge 2 ] && [ "${1#--}" = "$1" ] && [ "${2#--}" = "$2" ]; then VIDEOS="$1"; MEAS="$2"; shift 2; fi
-ID=venue; NAME=""; CHECK=0; PASS=()
+ID=venue; NAME=""; CHECK=0; PLAN=""; PASS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --id) ID="$2"; shift 2 ;;
     --name) NAME="$2"; shift 2 ;;
+    --plan) [ $# -ge 2 ] || die "--plan needs a path" 2; PLAN="$2"; shift 2 ;;
+    --plan=*) PLAN="${1#--plan=}"; shift ;;
     --check) CHECK=1; PASS+=("$1"); shift ;;
     *) PASS+=("$1"); shift ;;
   esac
@@ -80,7 +83,17 @@ if [ -z "$RUNTIME" ]; then
   elif command -v docker >/dev/null && docker info >/dev/null 2>&1; then RUNTIME=docker
   else die "neither Apptainer/Singularity nor a working Docker found; install one (see README.md, Machine)"; fi
 fi
-binds=$(printf '%s\n' "$ROOT" "$VIDEOS" "$(dirname "$MEAS")" | sort -u)
+bind_dirs=("$ROOT" "$VIDEOS" "$(dirname "$MEAS")")
+if [ -n "$PLAN" ]; then
+  case "$PLAN" in /*) ;; *) PLAN="$PWD/$PLAN" ;; esac
+  if [ -f "$PLAN" ]; then
+    plan_dir="$(cd "$(dirname "$PLAN")" && pwd)"
+    PLAN="$plan_dir/$(basename "$PLAN")"
+    bind_dirs+=("$plan_dir")
+  fi
+  PASS+=(--plan "$PLAN")
+fi
+mapfile -t binds < <(printf '%s\n' "${bind_dirs[@]}" | sort -u)
 if [ "$RUNTIME" = apptainer ]; then
   [ -n "$APPT" ] || die "NAMMA_RUNTIME=apptainer but apptainer is not installed"
   if [ ! -f "$SIF" ]; then
@@ -90,7 +103,7 @@ if [ "$RUNTIME" = apptainer ]; then
       || die "image build failed; see $LOG"
   fi
   X=("$APPT" exec --nv --cleanenv --env "NAMMA_WORK=$OUT/cache")
-  for b in $binds; do X+=(--bind "$b"); done
+  for b in "${binds[@]}"; do X+=(--bind "$b"); done
   X+=("$SIF")
 else
   if ! docker image inspect namma-space >/dev/null 2>&1; then
@@ -98,7 +111,7 @@ else
     else say "Building the Docker image (about an hour, needs internet)"; docker build -f "$ROOT/setup/Dockerfile" -t namma-space "$ROOT" >>"$LOG" 2>&1 || die "docker build failed; see $LOG"; fi
   fi
   X=(docker run --rm --gpus all --shm-size=16g -u "$(id -u):$(id -g)" -e HOME=/tmp -e "NAMMA_WORK=$OUT/cache" -w "$ROOT")
-  for b in $binds; do X+=(-v "$b:$b"); done
+  for b in "${binds[@]}"; do X+=(-v "$b:$b"); done
   X+=(namma-space)
 fi
 "${X[@]}" python -c "import torch, gsplat, pycolmap; assert torch.cuda.is_available(), 'no GPU inside the container'; print('container ok:', torch.cuda.get_device_name(0))" 2>&1 | tee -a "$LOG" \

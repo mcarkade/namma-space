@@ -108,6 +108,9 @@ def main():
 
     shutil.copyfile(args.nav / "nav.bin", out / "nav.bin")
     floors = [{"name": f.get("name") or f"Floor {i}", "y": f["y"]} for i, f in enumerate(align["floors"], 1)]
+    for floor, aligned in zip(floors, align["floors"]):
+        if "code" in aligned:
+            floor["code"] = aligned["code"]
     manifest = {
         "name": args.name,
         "splat": next(iter(files)),

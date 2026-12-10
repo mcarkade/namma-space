@@ -80,7 +80,9 @@ def main():
     args = ap.parse_args()
 
     meas = read_json(args.measurements)
-    names = {floor_number(k): v for k, v in (meas.get("floor_names") or {}).items()}
+    floor_names = meas.get("floor_names") or {}
+    names = {floor_number(k): v for k, v in floor_names.items()}
+    codes = {floor_number(k): k.strip().upper() for k in floor_names}
     spacing = taped_spacing(meas)
     align = read_json(args.scene / "alignment.json")
     rec = pycolmap.Reconstruction(args.scene / "sparse")
@@ -150,7 +152,8 @@ def main():
     c = np.array([im.projection_center() for im in rec.images.values() if im.has_pose])
     align["scale_to_metres"] *= k
     align["camera_height_m"] = round(float(np.mean(list(cam_h.values()))), 3)
-    align["floors"] = [{"y": round(level[f], 3), "cameras": int(len(cams(f))), "folder": f"floor{f}", "name": names[f]}
+    align["floors"] = [{"y": round(level[f], 3), "cameras": int(len(cams(f))), "folder": f"floor{f}",
+                        "name": names[f], "code": codes[f]}
                        for f in floors]
     spawn = k * np.array(align["spawn"]["position"], dtype=float) - [0.0, base, 0.0]
     spawn[1] = 0.0

@@ -39,6 +39,7 @@ Plan coordinates are in plan units (image pixels), x to the right and y down, as
 - `image` is optional, relative to `plan.json`, and only used for the overlay.
 - `door` is where the place opens onto a walkable area; without it `at` is used.
 - `category` is one of the viewer's: room, zone, item, facility.
+- If two pins share an entrance and need finer placement, measure a marker at that entrance. Set `role: "door"` on its plan marker and set each pin's `door_marker` to the marker ID. The pipeline shifts those pins together by the marker's offset after the floor fit. The marker does not enter the floor fit.
 
 ## The model side
 
@@ -61,3 +62,19 @@ Plan coordinates are in plan units (image pixels), x to the right and y down, as
 ## Proof on the hostel
 
 The hostel has a rough plan already: Siddhant's hand sketches (`team/floorplan_1xx.png`, `team/floorplan_2xx.png`; names and sides in `team/floorplan.json`), drawn not to scale, much like a rough plan. The hostel scene `hostel29-diag` has 40 places tagged by hand, the ground truth. Measures: the share of places at the right door (nearest hand-tagged place has the same id), median and 90th percentile error in metres; with the area fit alone, with two markers, and with the scale given 20% off.
+
+Run `python pipeline/eval_places.py` with the ignored `hostel29-diag` scene in `viewer/public/scenes/`. The script reads the scene and prints the results. `test/plan/hostel_plan.json` uses an estimated 3.5 m per typical room bay to set the scale along the corridor. It restores the taped 1.98 m corridor width across the sketch and includes the two common rooms visible in the nav grid.
+
+| Prior / fit | Right door | Median error, m | P90 error, m |
+|---|---:|---:|---:|
+| Area alone | 35/40 (87.5%) | 0.916 | 1.453 |
+| Two end markers per floor | 36/40 (90.0%) | 0.306 | 0.758 |
+| Two end markers per floor (anchors excluded) | 32/36 (88.9%) | 0.341 | 0.788 |
+| Area, scale +20% | 35/40 (87.5%) | 1.005 | 1.517 |
+| Area, scale -20% | 21/40 (52.5%) | 1.511 | 3.152 |
+| Area + shared-entrance markers | 38/40 (95.0%) | 0.819 | 1.453 |
+| Area + shared-entrance markers (anchors excluded) | 34/36 (94.4%) | 0.916 | 1.453 |
+| Two end markers + shared-entrance markers | 40/40 (100.0%) | 0.215 | 0.685 |
+| Two end markers + shared-entrance markers (anchors excluded) | 32/32 (100.0%) | 0.260 | 0.717 |
+
+Both floors were ambiguous with the nominal area fit. All four misses with two end markers were washroom pins landing closer to their water-cooler tags, about 0.25–0.35 m away at the same entrance. The refinement uses one extra marker at each washroom door to shift the two pins together. The evaluation simulates all markers with hand-tagged locations. The rows that exclude anchors still score the water-cooler pins and all other locations that supplied no marker.
