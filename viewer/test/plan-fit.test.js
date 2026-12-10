@@ -1,5 +1,6 @@
-import { expect, test } from 'vitest';
-import { readPlanFit } from '../../src/plan-fit.js';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readPlanFit } from '../src/plan-fit.js';
 
 const floors = [{ name: 'First floor' }, { name: 'Second floor' }];
 const row = {
@@ -9,7 +10,7 @@ const row = {
 
 test('matches a partial report by name and asks about all places on an ambiguous floor', () => {
   const result = readPlanFit({ floors: [null, { ...row, floor: 'B2' }, { ...row, ambiguous: true }] }, floors);
-  expect([...result.entries()]).toEqual([[1, { overlay: { image: row.image, ...row.transform }, checks: ['vitamin', 'study'] }]]);
+  assert.deepEqual([...result.entries()], [[1, { overlay: { image: row.image, ...row.transform }, checks: ['vitamin', 'study'] }]]);
 });
 
 test('uses the supplied floor index and keeps place checks when the image cannot be drawn', () => {
@@ -18,16 +19,16 @@ test('uses the supplied floor index and keeps place checks when the image cannot
     { ...row, floor_index: 0, transform: { ...row.transform, scale: 0 } },
     { ...row, floor_index: 1, image: '../file.png' },
   ] };
-  expect([...readPlanFit(report, floors).values()]).toEqual([
+  assert.deepEqual([...readPlanFit(report, floors).values()], [
     { overlay: null, checks: ['vitamin'] }, { overlay: null, checks: ['vitamin'] },
   ]);
-  expect(readPlanFit({}, floors).size).toBe(0);
+  assert.equal(readPlanFit({}, floors).size, 0);
 });
 
 test('legacy reports match known floors and never substitute an explicitly named different floor', () => {
   const report = { floors: [{ ...row, floor: 'FF' }, row] };
   const named = [{ name: 'Ground floor' }, { name: 'Second floor' }];
-  expect([...readPlanFit(report, named).keys()]).toEqual([1]);
+  assert.deepEqual([...readPlanFit(report, named).keys()], [1]);
   const custom = [{ name: 'Reading rooms' }, { name: 'Study hall' }];
-  expect([...readPlanFit(report, custom).keys()]).toEqual([0, 1]);
+  assert.deepEqual([...readPlanFit(report, custom).keys()], [0, 1]);
 });

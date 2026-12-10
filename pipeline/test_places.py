@@ -9,7 +9,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from common import read_json, write_json
-from places import Similarity, area_fit, fit_plan, make_poi, rasterize, umeyama
+from places import Similarity, area_fit, fit_plan, make_poi, rasterize, umeyama, unique_id
 from run import place_from_plan
 
 
@@ -52,7 +52,9 @@ def main():
     tree = cKDTree([[0., 0.], [2., 3.]])
     place = {"name": "VK 165", "category": "room"}
     poi, check = make_poi(place, 1, 3., [1.8, 3.], tree, 2.5)
-    assert poi == {"id": "vk165", "name": "VK 165", "category": "room", "aliases": ["165"],
+    taken = set()
+    assert [unique_id("stairs", c, taken) for c in ("FF", "SF", "SF")] == ["stairs", "stairs-sf", "stairs-sf-2"], taken
+    assert poi == {"id": "vk-165", "name": "VK 165", "category": "room", "aliases": ["165"],
                    "floor": 1, "position": [2., 3., 3.]}, poi
     assert math.isclose(check["snapped_m"], 0.2) and not check["flagged"], check
     poi, check = make_poi(place, 1, 3., [9., 3.], tree, 2.5)
@@ -72,7 +74,7 @@ def main():
         nav.tofile(scene / "nav.bin")
         hand = {"id": "desk", "name": "Desk", "category": "item", "aliases": [],
                 "floor": 0, "position": [0, 0, 0]}
-        write_json(scene / "pois.json", [hand, {**hand, "id": "vk165"}])
+        write_json(scene / "pois.json", [hand, {**hand, "id": "vk-165"}])
         write_json(scene / "markers.json", {"A": {"floor": 0, "position": [1, 0, 1]},
                                             "B": {"floor": 0, "position": [2, 0, 1]}})
         image = root / "sketch.png"

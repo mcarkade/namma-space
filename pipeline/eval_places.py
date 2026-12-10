@@ -54,6 +54,11 @@ def main():
     args = ap.parse_args()
     plan, model = read_json(args.plan), read_scene(args.scene)
     truth = {p["id"]: p for p in read_json(args.scene / "pois.json")}
+    # Score by name: a plan from the editor has names only; label its places with the hand-tag ids.
+    by_name = {(p["floor"], p["name"].casefold()): p["id"] for p in truth.values()}
+    for i, floor in enumerate(plan["floors"]):
+        for place in floor["places"]:
+            place.setdefault("id", by_name[(i, place["name"].casefold())])
     print("| Prior / fit | Right door | Median error, m | P90 error, m |", flush=True)
     print("|---|---:|---:|---:|", flush=True)
     cases = [("Area alone", 1, {}, False), ("Two end markers per floor", 1, ANCHORS, False),

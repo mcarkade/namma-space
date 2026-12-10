@@ -25,6 +25,7 @@ STAIR_WEIGHT = 0.2
 STAIR_RADIUS = 1.25  # m
 DISTINCT_M = 2.5  # two solutions that move a destination this far merit comparison
 AMBIGUITY_MARGIN = 0.03
+WALL_CLEARANCE = 0.4  # m; doors and markers are moved onto the walkable shape at least this far from its edge
 CATEGORIES = {"room", "zone", "item", "facility"}
 
 
@@ -93,6 +94,45 @@ def walkable_shapes(floor, scale):
             continue
         raise ValueError("walkable shapes need a polygon or a polyline with positive width")
     return shapes
+
+
+def inside(p, poly):
+    x, y = p
+    hit = False
+    for (x1, y1), (x2, y2) in zip(poly, np.roll(poly, -1, axis=0)):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            hit = not hit
+    return hit
+
+
+def onto_walkable(p, shapes, inset):
+    """A door or marker drawn beside a corridor or area stands on its floor. Rough plans draw corridors
+    wider than their taped width, so a door on the drawn wall is moved onto the corridor it opens onto,
+    keeping its place along it and its side. A point inside a traced area stays; any other goes to the
+    nearest corridor (doors open onto corridors), or to the nearest area if the plan has no corridor.
+    `inset` (plan units) keeps it clear of the walls."""
+    if any(radius == 0 and inside(p, pts) for pts, radius in shapes):
+        return p
+    if any(radius for _, radius in shapes):
+        shapes = [s for s in shapes if s[1]]
+    best, best_d = p, math.inf
+    for pts, radius in shapes:
+        edges = zip(pts[:-1], pts[1:]) if radius else zip(pts, np.roll(pts, -1, axis=0))
+        for a, b in edges:
+            ab = b - a
+            t = np.clip(np.dot(p - a, ab) / max(np.dot(ab, ab), 1e-12), 0, 1)
+            c = a + t * ab
+            d = float(np.linalg.norm(p - c))
+            if radius:
+                reach = max(radius - inset, 0)
+                q = p if d <= reach else c + (p - c) * (reach / d)
+                gap = max(d - reach, 0)
+            else:
+                q = c + (c - p) * (inset / d) if d > 0 else c
+                gap = d
+            if gap < best_d:
+                best, best_d = q, gap
+    return best
 
 
 def rasterize(shapes, transform, cell, grid_origin=(0, 0)):
@@ -271,22 +311,30 @@ def floor_indices(floors):
     return by_number
 
 
-def place_id(place, floor_index):
+def place_id(place):
     if place.get("id"):
         return str(place["id"])
     name = unicodedata.normalize("NFKD", place["name"].casefold())
     name = "".join(ch for ch in name if not unicodedata.combining(ch))
-    if match := re.fullmatch(r"vk\s*(\d+)", name.strip()):
-        return "vk" + match[1]
-    if name.strip() == "stairs":
-        return f"stairs-{floor_index + 1}"
     value = re.sub(r"[\W_]+", "-", name).strip("-")
     if not value:
         raise ValueError("give the place a name with letters or numbers, or an id")
     return value
 
 
-def make_poi(place, floor_index, height, xy, tree, snap_max):
+def unique_id(base, code, taken):
+    """Names repeat across floors ("Stairs", "Washroom"); the floor code, then a count, keeps ids apart."""
+    pid, n = base, 1
+    if pid in taken:
+        pid = f"{base}-{str(code).lower()}"
+    while pid in taken:
+        n += 1
+        pid = f"{base}-{str(code).lower()}-{n}"
+    taken.add(pid)
+    return pid
+
+
+def make_poi(place, floor_index, height, xy, tree, snap_max, pid=None):
     name = place["name"].strip()
     category = place["category"]
     if not name or category not in CATEGORIES:
@@ -299,13 +347,13 @@ def make_poi(place, floor_index, height, xy, tree, snap_max):
     distance, index = tree.query(xy)
     flagged = distance > snap_max
     x, z = xy if flagged else tree.data[index]
-    poi = {"id": place_id(place, floor_index), "name": name, "category": category, "aliases": aliases,
+    poi = {"id": pid or place_id(place), "name": name, "category": category, "aliases": aliases,
            "position": [float(x), height, float(z)], "floor": floor_index}
     return poi, {"id": poi["id"], "snapped_m": None if flagged else float(distance),
                  "nearest_m": float(distance), "flagged": bool(flagged)}
 
 
-def fit_floor(floor, idx, floors, by_number, nav, origin, cell, markers, snap_max):
+def fit_floor(floor, idx, floors, by_number, nav, origin, cell, markers, snap_max, taken):
     height = float(floors[idx]["y"])
     mask = (np.abs(nav - height * 1000) <= LEVEL_TOLERANCE * 1000).any(axis=0)
     rows, cols = np.where(mask)
@@ -326,15 +374,16 @@ def fit_floor(floor, idx, floors, by_number, nav, origin, cell, markers, snap_ma
                 stairs |= ((nav > (lo + LEVEL_TOLERANCE) * 1000) &
                            (nav < (hi - LEVEL_TOLERANCE) * 1000)).any(axis=0)
 
+    inset = WALL_CLEARANCE / nominal
     pairs, entrances = {}, {}
     for marker in floor.get("markers", []):
         model = markers.get(marker["id"])
         if model and model.get("floor") == idx:
             x, _, z = model["position"]
             matches = entrances if marker.get("role") == "door" else pairs
-            matches[marker["id"]] = (point(marker["at"]), point([x, z]))
+            matches[marker["id"]] = (onto_walkable(point(marker["at"]), shapes, inset), point([x, z]))
     places = floor.get("places", [])
-    doors = [point(p["door"] if "door" in p else p["at"]) for p in places]
+    doors = [onto_walkable(point(p["door"] if "door" in p else p["at"]), shapes, inset) for p in places]
     report = {"floor": floor["floor"], "floor_index": idx, "method": "markers" if len(pairs) >= 2 else "area",
               "image": None, "markers": [], "places": [], "runner_up": None, "ambiguous": False}
     if len(pairs) >= 2:
@@ -361,7 +410,7 @@ def fit_floor(floor, idx, floors, by_number, nav, origin, cell, markers, snap_ma
         marker = place.get("door_marker")
         if marker in offsets:
             xy += offsets[marker]
-        poi, check = make_poi(place, idx, height, xy, tree, snap_max)
+        poi, check = make_poi(place, idx, height, xy, tree, snap_max, unique_id(place_id(place), floor["floor"], taken))
         if marker:
             check["door_marker"] = marker
             check["door_correction_m"] = float(np.linalg.norm(offsets[marker])) if marker in offsets else None
@@ -405,10 +454,7 @@ def fit_plan(plan, scene, markers, snap_max=2.5):
             if number in seen:
                 raise ValueError("the plan lists this floor twice")
             generated, report = fit_floor(floor, by_number[number], floors, by_number, nav, origin, cell,
-                                          markers, snap_max)
-            ids = {p["id"] for p in generated}
-            if len(ids) != len(generated) or ids.intersection(pois):
-                raise ValueError("duplicate place ids in the plan. Give repeated names distinct ids")
+                                          markers, snap_max, set(pois))
             seen.add(number)
             reports.append(report)
             pois.update((p["id"], p) for p in generated)

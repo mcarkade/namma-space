@@ -52,7 +52,7 @@ Plan coordinates are in plan units (image pixels), x to the right and y down, as
 - **Markers** (two or more matched): least-squares similarity (Umeyama). Residual per marker in the report.
 - **Area fit** (no markers): the plan's walkable shapes against the model's walkable cells on that floor. Rotation, scale (from `metres_per_unit`, searched over ×0.75–1.33) and shift by cross-correlation; scored by overlap (IoU). Stairs break symmetry: a plan's stairs must land near the model's stairs. Best and runner-up are reported; if they score nearly the same but put places metres apart, the floor is flagged ambiguous.
 - **Both:** markers set the transform; the area overlap is reported as a check.
-- **Placing:** each place's `door` (or `at`) goes through the transform and snaps to the nearest walkable cell on that floor within `--snap-max` (default 2.5 m); the place sits on the floor there, as hand-tagged places do. Farther than that it is placed unsnapped and flagged.
+- **Placing:** each place's `door` (or `at`) is first moved onto the corridor it opens onto (rough plans draw corridors wider than they are), then goes through the transform and snaps to the nearest walkable cell on that floor within `--snap-max` (default 2.5 m); the place sits on the floor there, as hand-tagged places do. Farther than that it is placed unsnapped and flagged.
 
 ## Outputs
 
@@ -63,18 +63,17 @@ Plan coordinates are in plan units (image pixels), x to the right and y down, as
 
 The hostel has a rough plan already: Siddhant's hand sketches (`team/floorplan_1xx.png`, `team/floorplan_2xx.png`; names and sides in `team/floorplan.json`), drawn not to scale, much like a rough plan. The hostel scene `hostel29-diag` has 40 places tagged by hand, the ground truth. Measures: the share of places at the right door (nearest hand-tagged place has the same id), median and 90th percentile error in metres; with the area fit alone, with two markers, and with the scale given 20% off.
 
-Run `python pipeline/eval_places.py` with the ignored `hostel29-diag` scene in `viewer/public/scenes/`. The script reads the scene and prints the results. `test/plan/hostel_plan.json` uses an estimated 3.5 m per typical room bay to set the scale along the corridor. It restores the taped 1.98 m corridor width across the sketch and includes the two common rooms visible in the nav grid.
+Run `python pipeline/eval_places.py` with the ignored `hostel29-diag` scene in `viewer/public/scenes/`. `test/plan/hostel_plan.json` was made in the plan editor from the two sketches, as a person would on site: doors clicked where the sketch draws them, the corridor traced with its taped 1.98 m width, the common rooms as areas, scale from an estimated 3.5 m room bay. The sketch draws the corridor about 7 m wide; the fit moves each door onto the corridor it opens onto (`onto_walkable`), keeping its place along the corridor and its side.
 
-| Prior / fit | Right door | Median error, m | P90 error, m |
+Measured 10 Dec (markers simulated from the hand tags; real ones need the marker-position work):
+
+| Fit | Right door | Median error, m | P90 error, m |
 |---|---:|---:|---:|
-| Area alone | 35/40 (87.5%) | 0.916 | 1.453 |
-| Two end markers per floor | 36/40 (90.0%) | 0.306 | 0.758 |
-| Two end markers per floor (anchors excluded) | 32/36 (88.9%) | 0.341 | 0.788 |
-| Area, scale +20% | 35/40 (87.5%) | 1.005 | 1.517 |
-| Area, scale -20% | 21/40 (52.5%) | 1.511 | 3.152 |
-| Area + shared-entrance markers | 38/40 (95.0%) | 0.819 | 1.453 |
-| Area + shared-entrance markers (anchors excluded) | 34/36 (94.4%) | 0.916 | 1.453 |
-| Two end markers + shared-entrance markers | 40/40 (100.0%) | 0.215 | 0.685 |
-| Two end markers + shared-entrance markers (anchors excluded) | 32/32 (100.0%) | 0.260 | 0.717 |
+| Plan shape alone (no markers) | 13/40 | 2.33 | 3.91 |
+| Two markers per floor, at the corridor ends | 36/40 | 0.31 | 0.64 |
+| The same, scoring only places without a marker | 32/36 | 0.34 | 0.68 |
+| End markers plus one at each washroom door | 40/40 | 0.22 | 0.52 |
 
-Both floors were ambiguous with the nominal area fit. All four misses with two end markers were washroom pins landing closer to their water-cooler tags, about 0.25–0.35 m away at the same entrance. The refinement uses one extra marker at each washroom door to shift the two pins together. The evaluation simulates all markers with hand-tagged locations. The rows that exclude anchors still score the water-cooler pins and all other locations that supplied no marker.
+With markers the scale comes from the markers, so a wrong plan scale only changes how wide the corridor is taken to be. With markers, all four misses are a washroom and its water cooler swapped at the same doorway, 0.25–0.35 m apart; the right entrance either way. The plan shape alone fails on this sketch: its common rooms are drawn detached from the corridor and the corridor is symmetric, so both floors are flagged "two plausible alignments" rather than trusted. On a to-scale plan the shape fit should do better; untested.
+
+**So on 16 Dec:** tape at least two markers per floor at spots that are easy to find on the plan (corridor ends, junctions, the foot of each staircase), log them, and click the same spots in the plan editor. The scale comes from a dimension the organizers give, never a guess.
