@@ -31,6 +31,7 @@ Win first place (₹75,000) on 17 Dec and qualify for Juspay's job consideration
 - POI names are given on site; human labelling of POIs is allowed. WebXR AR is acceptable, no native app needed. Hosting the viewer "would be good".
 - Reconstruction must resemble reality as closely as possible and be automatic (no manual 3D modelling). Results without LiDAR carry more weight. A simpler SOP gains only at equal quality. "Focus on large spaces, multiple floors and rooms."
 - Rules: own capture only; original work; no commercial or non-open-source reconstruction platforms; only tools and APIs that allow commercial use, all credited (Round 2: "non-compliance = elimination", `reference/round2_submission_guidelines.md:46–51`); queries only through the portal Doubt section.
+- Finalist notice, 10 Dec (WhatsApp and email): every member fills the details form by Sun 13 Dec EOD with the Team ID exactly as on the portal (TM-2B1D2B59B4C). Presentation Thu 17 Dec: 10 min plus 5 min Q&A with the jury; time and "joining details" to follow, so it may be a video call. "A live demo of your reconstructed area is expected." The jury wants each of these explained in detail: (1) the capture SOP, step by step, and how difficult areas are handled; (2) 3D reconstruction: the full pipeline, the choices made and the quality of the result; (3) POIs: how they are detected, labelled and placed; (4) navigation: how the walkable map is built and routes planned; (5) scalability: how it works for a full building, campus or larger space, and what real-world deployment would take.
 - Not known yet: the organizers' GPU type, CPU cores and time limit; ZIP format and size limit; whether their build or ours is judged; venue internet; capture slot length; presentation slot; the venue. Unknowns are the same for every team; rehearsed any-venue handling turns them into an advantage.
 
 ## 3. Our constraints
@@ -126,6 +127,11 @@ P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time
 
 ### I. Pitch and preparation
 - P0 · Deck, built by the team. I supply the content: architecture slide; how places and routes are found (POIs tagged on the model in metres, walkable grid from the filmed path and the floor, A* across floors through the stairs, Guide me and AR on the same route); the three reliability slides with numbers; search and path evidence; AR; the product. On the night of 16 Dec, update it with the venue: area, floors, frames, build time, scale error, route counts, what went wrong and how it was handled, so the Q&A answers match the venue build. · team + me
+- P0 · The deck follows the jury's five topics in their order (section 2, notice of 10 Dec): SOP, reconstruction, POIs, navigation, scalability, each in depth, with the live demo of the venue build woven through rather than left to the end. 10 minutes, so each topic gets about 2. · team + me
+- P0 · POIs "detected": today a person tags them on the model from the organizers' names (allowed). The answer must cover detection too: the place-name list from the plan and signs (C), tags checked reachable by the acceptance report, and, if built in time, sign text read from the frames and placed in 3D as suggestions the tagger confirms (below). · me
+- P1, decide Sun 13 · Sign detection: text detection and OCR (an Apache-2.0 model) on the training frames; each sign seen from two or more cameras is placed in 3D from the mapped poses and offered as a suggested place with its read name. Only if it works on the recapture; otherwise the slide says how detection is done today.
+- P0 · Scalability content: per-floor mapping joined through the stairs, floors trained in parallel, frame budget per 100 m², separate wings or buildings as scenes placed by markers (C), static hosting so any phone opens it, re-filming one floor without rebuilding the rest; what a campus deployment would take (crew-hours per floor, GPU-hours per floor, storage per floor, upkeep when rooms change). Numbers from the recapture and the venue. · me
+- P0 · If the pitch is a video call: demo by screen share from the laptop with the local site, AR shown by mirroring the phone or by the recordings; test screen share of the viewer for frame rate before 17 Dec. · team + me
 - P0 · Q&A bank updated to the final build; two timed rehearsals. · team + me
 - Format for the deck and every prep PDF (Abhinav, 10 Dec): clean and learnable like the Round 2 abstract PDF, figures and short lines, no walls of text; real implementation detail (for example the A* grid: cell size, cells across a corridor, the wall-distance cost). Strengths up front; we don't volunteer limitations. Abhinav reads and approves everything before it goes out. Every mechanism also gets a plain-language line a non-technical judge would follow (for example why mapping is retried: the matcher samples at random, so a second attempt can succeed where the first did not). Ready on the night of 16 Dec.
 - If the finale asks for a written submission, it uses the Round 2 abstract's format and covers everything we built, without clutter. · me, Abhinav approves
@@ -141,6 +147,7 @@ Done on Thu 10: this plan, licences, staircase fixes, generality fixes, offline 
 
 | When | What | Who |
 |---|---|---|
+| By Sun 13 EOD | Finalist details form, every member, Team ID TM-2B1D2B59B4C (Abhinav done 10 Dec) | Siddhant, Naman, Yarnav |
 | Fri 11 | Gimbal; phone tests 1–3 in the evening on the OnePlus (`phone_session_13dec.md`): app or stock camera, pose logs, gimbal hold offset | team |
 | Fri 11 | Runbook draft, complete for a fresh session; AR test plan | me |
 | Sat 12 | Hostel recapture to the SOP, `takecheck.py` before leaving, copy everything the same day | team |
@@ -173,7 +180,7 @@ Done on Thu 10: this plan, licences, staircase fixes, generality fixes, offline 
 
 ## 9. Waiting on the finale instructions
 
-GPU type and time limit, ZIP format and size, which build is judged, capture slot, presentation slot, repo visibility, any new deliverables. When they arrive: update section 2, then re-plan F and H.
+GPU type and time limit, ZIP format and size, which build is judged, capture slot, presentation time and whether it is in person or a video call, repo visibility, any new deliverables. The 10 Dec notice settled the format (10 + 5 min, live demo, five topics) but none of these. When they arrive: update section 2, then re-plan F and H.
 
 ## 10. Lessons (each with the structural fix)
 
