@@ -48,7 +48,7 @@ Win first place (₹75,000) on 17 Dec and qualify for Juspay's job consideration
 - **AR** (`viewer/src/ar.js`, `ar-math.js`, `ar-places.js`): WebXR in Chrome on ARCore Android phones. Align on two named places, chevrons on the floor, off-route replanning, realign. Emulator only (0–6 cm at the marks); never walked on a real phone. iOS Safari has no WebXR AR mode, so iPhones get nothing yet. No finalist was seen with AR working on a phone; Ply, Tron and NoGrass ship Android WebXR code, Epic Stars a compass heading arrow (`round3_readiness.md:117`).
 - **Hand-over:** `setup/make_handover.sh` builds a 31 MB ZIP; `namma.sh` checks the machine (prints GPU, cores, disk), runs in Apptainer or Docker and resumes on rerun. Passed only the 40 s sample on Sharanga with a ready image. Full hostel run from the ZIP queued (job 489585, ZIP from `305b6b5`).
 - **Capture:** SOP draft revised 9 Dec (`sop_round3_draft.md`); `takecheck.py` checks takes before leaving. ARCore recorder app built, untested on the OnePlus.
-- **Known gaps:** no floor-plan input; lifts unsupported; a frame budget for a larger venue is undecided. Licences decided 10 Dec (`docs/licences.md`, Decisions).
+- **Known gaps:** no floor-plan input; lifts not yet in routes (P1); a frame budget for a larger venue is undecided. Licences decided 10 Dec (`docs/licences.md`, Decisions).
 
 ## 5. What first place needs, by scored category
 
@@ -84,14 +84,16 @@ P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time
 - P0 · Marker positions from the takes: each take starts and ends standing still on a numbered marker (`capture_log.csv`); the camera at rest, corrected by the measured gimbal hold offset (camera ahead of the feet), gives the marker's position. Used as AR alignment points and as marker-to-marker length checks in the build report. · me
 - P0 · Runbook rule for exit 6 (map in pieces): refilm the joining stretch if still on site, else build what was placed with `--publish-anyway` and show the rest as its own scene. · me
 - P1 · `plan.json`, the floor plan our model accepts: taped markers, rooms, doors, stairs and lifts, POIs with names; POIs placed on the plan and projected into the model, then checked reachable; plan overlay on the floor map.
-- P1, wanted by Abhinav · Lift as a choice in routes and AR: lift places tagged on each floor form one connector; directions offer stairs or lift ("take the lift to SF", re-mark on exit). A floor joined only by a lift placed by its markers and the taped floor height. After the P0s.
+- P1, wanted by Abhinav · Lift as a choice in routes and AR: lift places tagged on each floor form one connector; directions offer stairs or lift, re-mark on exit. A floor joined only by a lift placed by its markers and the taped floor height. After the P0s. UX bar (Abhinav, 10 Dec): the choice is one clear tap, not a settings screen; directions in plain words with the survey's floor names ("Take the lift to the Second floor"), never codes like SF.
 - P2 · Parts filmed apart on purpose (another wing or building): each built as its own scene in the same viewer, picked from the scene list.
+- P1, Abhinav asked not to drop it · Place those separate scenes relative to each other (markers or the floor plan), so one site map and routes can span them.
 - P2 · Keep every mapped piece and place each by its markers; plan editor in the viewer.
 
 ### D. Search and paths
 - P0 · Venue acceptance report: all ordered POI pairs, cross-floor count, blocked samples, kept with the export; one obstacle detour and one cross-floor route ready for the pitch. · me
 - P0 · Stair seams, stuck spots and return reach on the recapture. · me
 - P1 · Typed connectors (stairs, lift) in directions and on the map.
+- Done 10 Dec · Routes keep to the middle of corridors up to 2 m wide (wall cost reaches 1 m, was 0.5 m; 2 m L-corridor: mean distance from the wall 0.95 m, was 0.59 m); 1,560 hostel routes still all reach, same speed. Walkcheck walks each stairs take on its own stairs, so a break in one of two staircases is a build problem instead of hidden.
 
 ### E. AR (bonus and Juspay)
 - P0 · Hostel walk on the OnePlus at the weekend (`phone_session_13dec.md` test 5): align at taped marks, walk to a POI on the other floor, drift at the far end < 0.5 m, restart and recover, shiny floor, stairs. Screen recordings as stage backup. · team, my test plan
@@ -115,6 +117,7 @@ P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time
 - P2 · Measurement tool; building hierarchy across scenes.
 
 ### H. Venue day (16 Dec)
+- Runbook rule (Abhinav, 10 Dec): on site, the videos go to Siddhant's 5090 and his Claude session runs the check and says what to refilm. So the runbook, constants and commands live in the repo, complete enough that a fresh session can follow them with no chat history.
 - P0 · Runbook, hour by hour, with roles for all four: survey and markers, capture per floor, takecheck, copy, ZIP to the organizers, our 5090 build alongside, POIs, acceptance report, deploy, AR slot, venue numbers into the deck, recorded walkthrough as the last fallback. · me
 - P0 · Connectivity: my session needs internet; phone hotspots with data for both laptops; SSH from Abhinav's laptop to the 5090 (Tailscale) set up before travel. · Abhinav + Siddhant
 - P0 · Kit: gimbal, OnePlus, 5090 laptop and charger, power banks, tape and laser measure, floor tape, marker pen, USB SSD with the image, HDMI and USB-C cables, printed SOP cards.
@@ -122,7 +125,7 @@ P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time
 ### I. Pitch and preparation
 - P0 · Deck, built by the team. I supply the content: architecture slide; how places and routes are found (POIs tagged on the model in metres, walkable grid from the filmed path and the floor, A* across floors through the stairs, Guide me and AR on the same route); the three reliability slides with numbers; search and path evidence; AR; the product. On the night of 16 Dec, update it with the venue: area, floors, frames, build time, scale error, route counts, what went wrong and how it was handled, so the Q&A answers match the venue build. · team + me
 - P0 · Q&A bank updated to the final build; two timed rehearsals. · team + me
-- Format for the deck and every prep PDF (Abhinav, 10 Dec): clean and learnable like the Round 2 abstract PDF, figures and short lines, no walls of text; real implementation detail (for example the A* grid: cell size, cells across a corridor, the wall-distance cost). Strengths up front; we don't volunteer limitations. Abhinav reads and approves everything before it goes out.
+- Format for the deck and every prep PDF (Abhinav, 10 Dec): clean and learnable like the Round 2 abstract PDF, figures and short lines, no walls of text; real implementation detail (for example the A* grid: cell size, cells across a corridor, the wall-distance cost). Strengths up front; we don't volunteer limitations. Abhinav reads and approves everything before it goes out. Every mechanism also gets a plain-language line a non-technical judge would follow (for example why mapping is retried: the matcher samples at random, so a second attempt can succeed where the first did not). Ready on the night of 16 Dec.
 - P0 · Architecture explainer for the team: every stage, why it was chosen, the algorithm behind it, trade-offs, with interview fundamentals woven in (A*, priority queues, flood fill, least squares and Levenberg–Marquardt, RANSAC, rotations and similarity transforms, matching complexity, idempotent and resumable pipelines, containers, CI, web rendering). Written after the code freeze; read on 15 Dec. · me
 
 ### J. Cleanup, licences and final rebuild
@@ -133,10 +136,10 @@ P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time
 
 | Day | What |
 |---|---|
-| Thu 10 | This plan. Staircase letter; ZIP offline image; marker positions; frame-budget levers; licences. |
-| Fri 11 | Gimbal. Phone tests 1–3 in the evening. Expected-time print; runbook draft; AR test plan. |
+| Thu 10 | Done: this plan, licences, staircase fixes, generality fixes, offline image in the ZIP, expected-time print, final-night publish policy, corridor-centred routes, per-staircase walk check. |
+| Fri 11 | Gimbal. Phone tests 1–3 in the evening. Runbook draft; AR test plan. |
 | Sat 12 | Hostel recapture and AR walk. Builds overnight on the 5090 and Sharanga. |
-| Sun 13 | Timed rehearsal in an unfamiliar building. Build overnight. Quality comparison on the hostel build. |
+| Sun 13 | Timed rehearsal in an unfamiliar building. Build overnight. Quality comparison on the hostel build. Marker positions (needs Friday's gimbal offset and Saturday's marker takes) and the frame budget (needs the recapture timings). |
 | Mon 14 | Morning: POIs, acceptance report, deploy and AR at the rehearsal building. Code freeze at noon. Afternoon: final ZIP run, deck content, two rehearsals, explainer. |
 | Tue 15 | Exam and flight. Read the explainer. |
 | Wed 16 | Venue: capture, hand-over, build, POIs, deploy, AR slot, deck numbers. |

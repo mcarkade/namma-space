@@ -11,6 +11,8 @@
 // visitor cannot get to; between floors it is usually a raised false-floor patch that the cell
 // fill climbs onto in small steps (and so the router may use) but a body cannot.
 // Per floor: walkable, reached by the cell fill, of those where the body fits, reached by the walker.
+// With tour.json: how much of the filmed path the walker reaches, and whether each stairs take can be
+// walked end to end on its own stairs.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -41,16 +43,17 @@ if (!start) throw new Error("No place to stand at the spawn point");
 const i0 = nav.row(start.z) * W + nav.col(start.x);
 const l0 = layerOf(i0, start.y);
 
-function fill(step) {
+// lane: if given, the fill stays on plan cells marked in it.
+function fill(step, seed = l0 * S + i0, lane = null) {
   const seen = new Uint8Array(L * S);
-  const queue = [l0 * S + i0];
+  const queue = [seed];
   seen[queue[0]] = 1;
   for (let q = 0; q < queue.length; q++) {
     const k = queue[q], l = Math.floor(k / S), i = k % S, r = Math.floor(i / W), c = i % W;
     const y = at(l, i) / 1000;
     for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const rr = r + dr, cc = c + dc;
-      if (rr < 0 || rr >= D || cc < 0 || cc >= W) continue;
+      if (rr < 0 || rr >= D || cc < 0 || cc >= W || (lane && !lane[rr * W + cc])) continue;
       for (const l2 of step(r, c, y, rr, cc)) {
         const k2 = l2 * S + rr * W + cc;
         if (!seen[k2]) { seen[k2] = 1; queue.push(k2); }
@@ -71,13 +74,14 @@ const cells = fill((r, c, y, rr, cc) => {
   }
   return out;
 });
-const walker = fill((r, c, y, rr, cc) => {
+const walkStep = (r, c, y, rr, cc) => {
   const x = nav.cellX(c), z = nav.cellZ(r);
   const p = nav.move(x, y, z, (cc - c) * cell, (rr - r) * cell);
   if (nav.col(p.x) !== cc || nav.row(p.z) !== rr) return [];
   const l = layerOf(rr * W + cc, p.y);
   return l < 0 ? [] : [l];
-});
+};
+const walker = fill(walkStep);
 const seconds = (Date.now() - t0) / 1000;
 
 // Stuck spots: body fits, the cell fill reaches it, the walker does not. Grouped 8-connected in plan.
@@ -128,39 +132,74 @@ const area = (seen, y) => {
 // The filmed path (tour.json) is where people walked, so the walker must reach it: a point counts when a
 // reached cell lies within PATH_REACH m in plan, 0.3-2.0 m below the camera (eye, chest or waist height).
 const PATH_REACH = 0.7;
-function pathReach() {
-  let tour;
-  try {
-    tour = JSON.parse(readFileSync(resolve(dir, "tour.json"), "utf8"));
-  } catch {
-    return null;
-  }
-  const r = Math.ceil(PATH_REACH / cell);
-  const missed = [];
-  for (const [x, y, z] of tour.points) {
-    const c0 = nav.col(x), r0 = nav.row(z);
-    let ok = false;
-    for (let rr = r0 - r; rr <= r0 + r && !ok; rr++) {
-      for (let cc = c0 - r; cc <= c0 + r && !ok; cc++) {
-        if (rr < 0 || rr >= D || cc < 0 || cc >= W) continue;
-        if (Math.hypot(nav.cellX(cc) - x, nav.cellZ(rr) - z) > PATH_REACH) continue;
-        for (let l = 0; l < L && !ok; l++) {
-          const i = rr * W + cc, v = at(l, i);
-          ok = v !== NOT_WALKABLE && walker[l * S + i] && y - v / 1000 >= 0.3 && y - v / 1000 <= 2.0;
-        }
+let tour = null;
+try {
+  tour = JSON.parse(readFileSync(resolve(dir, "tour.json"), "utf8"));
+} catch {}
+
+// A reached cell under a camera point (see above), or -1.
+function under([x, y, z], seen) {
+  const r = Math.ceil(PATH_REACH / cell), c0 = nav.col(x), r0 = nav.row(z);
+  for (let rr = r0 - r; rr <= r0 + r; rr++) {
+    for (let cc = c0 - r; cc <= c0 + r; cc++) {
+      if (rr < 0 || rr >= D || cc < 0 || cc >= W) continue;
+      if (Math.hypot(nav.cellX(cc) - x, nav.cellZ(rr) - z) > PATH_REACH) continue;
+      for (let l = 0; l < L; l++) {
+        const i = rr * W + cc, v = at(l, i);
+        if (v !== NOT_WALKABLE && seen[l * S + i] && y - v / 1000 >= 0.3 && y - v / 1000 <= 2.0) return l * S + i;
       }
     }
-    if (!ok) missed.push([x, y, z].map((v) => +v.toFixed(2)));
+  }
+  return -1;
+}
+
+function pathReach() {
+  if (!tour) return null;
+  const missed = [];
+  for (const [x, y, z] of tour.points) {
+    if (under([x, y, z], walker) < 0) missed.push([x, y, z].map((v) => +v.toFixed(2)));
   }
   const n = tour.points.length;
   return { points: n, reached: n - missed.length, fraction: n ? +((n - missed.length) / n).toFixed(4) : 0,
            within_m: PATH_REACH, missed: missed.filter((_, k) => k % Math.max(1, Math.ceil(missed.length / 20)) === 0) };
 }
 
+// Each take that changes floor, walked on its own from its first point to its last, keeping within
+// STAIRS_LANE m in plan of that take's path. The fill from the spawn cannot see a break in one of two
+// staircases between the same floors: it reaches both ends of the broken one through the other.
+const STAIRS_LANE = 1.5, STAIRS_RISE = 1.0;
+function stairsTakes() {
+  if (!tour?.takes) return null;
+  const floorAt = (y) => m.floors.reduce((a, f) => (Math.abs(f.y - (y - m.eyeHeight)) < Math.abs(a.y - (y - m.eyeHeight)) ? f : a)).name;
+  const out = [];
+  tour.takes.forEach(([a, b], take) => {
+    const pts = tour.points.slice(a, b + 1);
+    const ys = pts.map((p) => p[1]);
+    if (Math.max(...ys) - Math.min(...ys) < STAIRS_RISE) return;
+    const lane = new Uint8Array(S);
+    const r = Math.ceil(STAIRS_LANE / cell);
+    for (const [x, , z] of pts) {
+      const c0 = nav.col(x), r0 = nav.row(z);
+      for (let rr = Math.max(0, r0 - r); rr <= Math.min(D - 1, r0 + r); rr++) {
+        for (let cc = Math.max(0, c0 - r); cc <= Math.min(W - 1, c0 + r); cc++) {
+          if (Math.hypot(nav.cellX(cc) - x, nav.cellZ(rr) - z) <= STAIRS_LANE) lane[rr * W + cc] = 1;
+        }
+      }
+    }
+    const seed = under(pts[0], walker);
+    const walked = seed < 0 ? null : fill(walkStep, seed, lane);
+    out.push({ take: take + 1, from: floorAt(pts[0][1]), to: floorAt(pts.at(-1)[1]),
+               start: pts[0].slice(0, 3).map((v) => +v.toFixed(2)), end: pts.at(-1).slice(0, 3).map((v) => +v.toFixed(2)),
+               connected: Boolean(walked) && under(pts.at(-1), walked) >= 0 });
+  });
+  return out;
+}
+
 const report = {
   scene: m.name, body_radius_m: nav.radius, step_up_m: nav.stepUp, step_down_m: nav.stepDown,
   spawn: [start.x, start.y, start.z].map((v) => +v.toFixed(3)),
   filmed_path: pathReach(),
+  stairs_takes: stairsTakes(),
   floors: m.floors.map((f) => ({ name: f.name, y: f.y, walkable_m2: area(null, f.y),
                                  cells_reach_m2: area(cells, f.y), body_fits_m2: area(fits, f.y),
                                  walker_reach_m2: area(walker, f.y) })),

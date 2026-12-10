@@ -46,6 +46,11 @@ def main():
     # Directions that disagree (a pause on a tread) are reported, not a gate.
     assert R.acceptance_problems({"filmed_path": path}, [{**landing, "error_pct": 64.3, "gate": False}]) == []
     assert R.acceptance_problems({}, []) == ["the walkcheck found no filmed path (tour.json) to check"]
+    # A broken second staircase is a problem even when the floors connect through the first.
+    stairs = [{"take": 3, "from": "Ground", "to": "First", "start": [0, 1.5, 0], "end": [4, 4.5, 2], "connected": True},
+              {"take": 7, "from": "Ground", "to": "First", "start": [20, 1.5, 0], "end": [24, 4.5, 2], "connected": False}]
+    p = R.acceptance_problems({"filmed_path": path, "stairs_takes": stairs}, [])
+    assert len(p) == 1 and p[0].startswith("take 7"), p
 
     # Publishing replaces the export's files, drops storeys that no longer exist and keeps pois.json.
     root = Path(tempfile.mkdtemp())

@@ -11,6 +11,9 @@ const EPS = 1e-8;
 // 150 mm) still breaks it, so routes keep their stair points.
 const FLAT_STEP = 30; // mm
 const FLAT_SPAN = 80; // mm
+// Walking costs more the closer it gets to a wall, up to this distance. Corridors up to twice this wide
+// therefore route down their middle rather than along the inside of the next turn.
+const WALL_RANGE = 1.0; // m
 
 class Heap {
   constructor(size) {
@@ -122,7 +125,7 @@ export class Router {
     this.flat = flatDistance(nav, this.stride);
     this.sweepClear = Math.ceil(nav.radius / nav.cell);
     this.safe = Math.ceil(nav.radius / nav.cell) + 1;
-    this.wallRange = Math.ceil(0.5 / nav.cell);
+    this.wallRange = Math.ceil(WALL_RANGE / nav.cell);
     this.weights = new Float32Array(nav.data.length);
     this.checked = new Uint8Array(nav.data.length);
     this.edges = new Uint8Array(nav.data.length);

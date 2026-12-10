@@ -149,6 +149,10 @@ def acceptance_problems(walk, checks):
     elif path["fraction"] < PATH_REACHED_MIN:
         problems.append(f"the walker reaches {100 * path['fraction']:.1f}% of the filmed path (at least "
                         f"{100 * PATH_REACHED_MIN:.0f}% needed); unreached points: {path['missed'][:5]}")
+    for s in walk.get("stairs_takes") or []:
+        if not s["connected"]:
+            problems.append(f"take {s['take']} ({s['from']} to {s['to']}): a walker cannot follow these stairs from "
+                            f"{s['start']} to {s['end']}, so routes go by other stairs")
     for c in checks:
         if c["what"].startswith("landing above") and c.get("gate", True) and abs(c["error_pct"]) > LANDING_ERROR_MAX:
             problems.append(f"{c['what']}: {c['error_pct']:+.1f}% against the tape (at most {LANDING_ERROR_MAX}%)")

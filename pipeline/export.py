@@ -40,12 +40,16 @@ def tour(scene, step=0.1, turn=0.5):
     takes = {}
     for im in pycolmap.Reconstruction(scene / "sparse").images.values():
         takes.setdefault(int(im.name.split("_")[0][1:]), []).append(im)
-    points = []
+    points, spans = [], []
     for clip in sorted(takes):
         ims = sorted(takes[clip], key=lambda im: im.name)
         if len(ims) > 1:
-            points += take_path(ims, step, turn)
-    return {"step": step, "points": points}
+            path = take_path(ims, step, turn)
+            if path:
+                spans.append([len(points), len(points) + len(path) - 1])
+                points += path
+    # takes: first and last index of each take in points, so the walkcheck can walk each staircase on its own.
+    return {"step": step, "points": points, "takes": spans}
 
 
 def take_path(ims, step, turn):
