@@ -117,7 +117,14 @@ The submission instructions list Vercel among the suggested hosts and also requi
 
 The inspected local debug APK contains ARCore native SDK libraries for four ABIs. It has no files named as licence or notice documents. Include distribution notices with any APK hand-over and check the actual release build and resolved runtime dependencies.
 
-## Release actions
+## Decisions, 10 December
+
+- **COLMAP stays as built, with GPU SIFT.** COLMAP is BSD-licensed, and the team treats it as one open-source tool. Its vendored SiftGPU component carries UNC's educational, research and non-profit grant, which we state here rather than hide. The CPU SIFT path (VLFeat, BSD-2-Clause) produces the same maps and is the fallback if a ruling ever requires it: set `NAMMA_COLMAP_CPU=1`.
+- **LPIPS is off in the full pipeline** (`run.py` passes `--lpips off`). PSNR and SSIM are still reported. The image still caches the AlexNet backbone for team experiments.
+- **Kept with their stated terms:** torchvision Mask R-CNN weights for people masks, the COLMAP Flickr100K retrieval index, the NVIDIA CUDA base image, Vercel for the public demo, and ARCore in our own capture app (not part of the hand-over).
+- **Before the final ZIP:** third-party notices in the ZIP and the viewer, and the image digest with its package list.
+
+## Audit recommendations
 
 1. **Remove the restricted GPU SIFT component.** The image build enables CUDA and COLMAP builds SiftGPU under `GPU_ENABLED`. Passing CPU flags alone does not remove it from a compiled image. Build COLMAP with `CUDA_ENABLED=OFF`, `OPENGL_ENABLED=OFF`, `CASPAR_ENABLED=OFF` and `LSD_ENABLED=OFF`. The last flag removes the unused AGPL line detector. Then run the existing CPU SIFT and matcher path with VLFeat and Ceres. Keep CUDA gsplat for splat training. A build that keeps Caspar would need an independently verified configuration or patch that excludes SiftGPU. Check the CLI and pycolmap build contents and time the CPU path on the venue captures. [SiftGPU licence](https://github.com/colmap/colmap/blob/4.2.1/src/thirdparty/SiftGPU/LICENSE) · [COLMAP build options](https://github.com/colmap/colmap/blob/4.2.1/CMakeLists.txt)
 2. **Remove or clear the three uncertain downloaded files.** Use the existing PSNR and SSIM metrics, omit the cached AlexNet checkpoint, and change the full pipeline to pass `--lpips off` to `train.py` so it cannot redownload it. Drop Mask R-CNN from the image and disable the download path. Capture empty corridors or use manually drawn exclusion masks when needed. Drop the downloaded vocabulary tree and its automatic downloads. Use the existing sequential matcher and explicit SIFT loop pairs, using phone-pose pairs when available, or fit a new tree with `vocab_tree_builder` from images cleared for that use. Re-run mapping and held-out evaluation. Score reports should say which metrics were computed. If LPIPS is disabled, drop the unused image extra after checking runtime dependencies. [TorchVision pretrained-model policy](https://github.com/pytorch/vision/tree/v0.23.0#pre-trained-model-license) · [COLMAP vocabulary-tree commands](https://colmap.github.io/cli.html)
