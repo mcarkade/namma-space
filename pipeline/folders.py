@@ -68,9 +68,11 @@ def stairs_folder(a, b, letter):
 
 def video_folder(stem):
     """Folder for a video named like the submission's files, or None: R01_GF_Corridor -> floor1,
-    R05_Stairs_GF-FF -> stairs1-2, R06_StairsB_GF-FF -> stairsB1-2."""
+    R05_Stairs_GF-FF -> stairs1-2, R06_StairsB_GF-FF -> stairsB1-2. A stairs video joins adjacent floors:
+    one that skips a floor or names the same floor twice gets None."""
     if m := VIDEO_STAIRS.fullmatch(stem):
-        return stairs_folder(floor_number(m[2]), floor_number(m[3]), m[1])
+        a, b = floor_number(m[2]), floor_number(m[3])
+        return stairs_folder(a, b, m[1]) if abs(a - b) == 1 else None
     if m := VIDEO_FLOOR.fullmatch(stem):
         return f"floor{floor_number(m[1])}"
     return None

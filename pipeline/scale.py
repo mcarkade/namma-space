@@ -42,15 +42,19 @@ FLOORS_DISAGREE = 3        # exit code: run.py maps again from the same matches
 
 
 def taped_spacing(meas):
-    """{(lower floor number, upper floor number): metres} from the stairs entries (mean riser x steps)."""
+    """{(lower floor number, upper floor number): metres} from the stairs entries (mean riser x steps).
+    Two staircases between the same floors climb the same height, so their readings are averaged."""
     out = {}
     for s in meas.get("stairs", []):
         a, b = floor_pair(s["between"])
         risers = [r for r in s.get("riser_cm") or [] if r]
         if not risers or not s.get("steps"):
             raise SystemExit(f"stairs {s['between']}: the measurements file needs riser_cm and steps")
-        out[tuple(sorted((a, b)))] = float(np.mean(risers)) * s["steps"] / 100
-    return out
+        out.setdefault(tuple(sorted((a, b))), []).append(float(np.mean(risers)) * s["steps"] / 100)
+    for pair, hs in out.items():
+        if max(hs) > 1.05 * min(hs):
+            log(f"Taped heights between floors {pair[0]} and {pair[1]} differ: {', '.join(f'{h:.2f}' for h in hs)} m; using the mean")
+    return {pair: float(np.mean(hs)) for pair, hs in out.items()}
 
 
 def floor_surface(points, cams):

@@ -10,7 +10,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import frames
 from ingest import room_and_floor
-from takecheck import name_problem, stairs_problems
+from takecheck import duplicate_stairs, name_problem, stairs_problems
 
 ramp = lambda a, b, n=200: np.linspace(a, b, n)
 
@@ -22,6 +22,9 @@ assert name_problem("R06_Stairsb_SF-FF_2") is None
 assert name_problem("R07_StairsC_B2-B1") is None
 assert name_problem("corridor_take2") and name_problem("R03_Stairs_FF")
 assert name_problem("R06_StairsBC_FF-SF")
+assert name_problem("R08_Stairs_GF-SF") and name_problem("R09_StairsB_FF-1F")  # skips a floor; same floor twice
+assert duplicate_stairs(["R05_StairsB_FF-SF", "R06_Stairsb_1F-SF_retake", "R07_StairsB_SF-FF"]) == {
+    "R06_Stairsb_1F-SF_retake": "same staircase and direction as R05_StairsB_FF-SF: keep one of the two takes"}
 
 assert stairs_problems("R03_Stairs_FF-SF", ramp(0, 3.0)) == []
 assert stairs_problems("R04_Stairs_SF-FF", ramp(0, -3.0)) == []

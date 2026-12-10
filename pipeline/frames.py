@@ -174,7 +174,8 @@ def main():
         raise SystemExit("No videos found.")
     named = {f: video_folder(f.stem) for f in files}
     if not all(named.values()):
-        raise SystemExit("Name every video R<nn>_<floor>_<Room> or R<nn>_Stairs[letter]_<from>-<to>: "
+        raise SystemExit("Name every video R<nn>_<floor>_<Room> or R<nn>_Stairs[letter]_<from>-<to>, "
+                         "with <from> and <to> adjacent floors: "
                          + ", ".join(f.name for f, v in named.items() if not v))
     stairs = [named[f] for f in files if named[f].startswith("stairs")]
     if len(stairs) != len(set(stairs)):

@@ -76,9 +76,21 @@ def name_problem(stem):
     """The pipeline places a take by its name alone; a name it cannot place would be left out of the build."""
     if folders.video_folder(stem) is None:
         return (f"the pipeline cannot place '{stem}': name floors R<nn>_<floor>_<Room> (R01_FF_Corridor) and "
-                "stairs R<nn>_Stairs[letter]_<from>-<to> (R03_Stairs_FF-SF or R05_StairsB_FF-SF), "
-                "floor codes GF FF SF TF <n>F B<n>")
+                "stairs R<nn>_Stairs[letter]_<from>-<to> between adjacent floors (R03_Stairs_FF-SF or "
+                "R05_StairsB_FF-SF), floor codes GF FF SF TF <n>F B<n>")
     return None
+
+
+def duplicate_stairs(stems):
+    """{stem: problem} for each later take of a staircase direction already filmed; the build keeps one."""
+    first, out = {}, {}
+    for s in stems:
+        f = folders.video_folder(s)
+        if f and f.startswith("stairs"):
+            if f in first:
+                out[s] = f"same staircase and direction as {first[f]}: keep one of the two takes"
+            first.setdefault(f, s)
+    return out
 
 
 def stairs_problems(stem, heights):
@@ -153,6 +165,10 @@ def main():
     if not videos:
         sys.exit(f"No videos in {args.folder}")
     takes = [check(v, tape.get(v.stem)) for v in videos]
+    dup = duplicate_stairs([v.stem for v in videos])
+    for k in takes:
+        if k["take"] in dup:
+            k["problems"].append(dup[k["take"]])
     (args.folder / "takecheck.json").write_text(json.dumps(takes, indent=1), encoding="utf-8")
     bad = 0
     for k in takes:

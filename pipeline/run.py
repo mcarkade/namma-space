@@ -391,7 +391,8 @@ def main():
     from folders import video_folder
     named = {Path(p): video_folder(Path(p).stem) for p, _ in video_inputs(args.videos)}
     if unnamed := [p.name for p, f in named.items() if not f]:
-        ap.error(f"name every video R<nn>_<floor>_<Room> or R<nn>_Stairs[letter]_<from>-<to>: {', '.join(unnamed)}")
+        ap.error("name every video R<nn>_<floor>_<Room> or R<nn>_Stairs[letter]_<from>-<to>, with <from> and <to> "
+                 f"adjacent floors: {', '.join(unnamed)}")
     args.floors = sorted({f for f in named.values() if f.startswith("floor")})
     if not args.check:
         check_survey(ap, args)

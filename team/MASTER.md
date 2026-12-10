@@ -48,7 +48,7 @@ Win first place (₹75,000) on 17 Dec and qualify for Juspay's job consideration
 - **AR** (`viewer/src/ar.js`, `ar-math.js`, `ar-places.js`): WebXR in Chrome on ARCore Android phones. Align on two named places, chevrons on the floor, off-route replanning, realign. Emulator only (0–6 cm at the marks); never walked on a real phone. iOS Safari has no WebXR AR mode, so iPhones get nothing yet. No finalist was seen with AR working on a phone; Ply, Tron and NoGrass ship Android WebXR code, Epic Stars a compass heading arrow (`round3_readiness.md:117`).
 - **Hand-over:** `setup/make_handover.sh` builds a 31 MB ZIP; `namma.sh` checks the machine (prints GPU, cores, disk), runs in Apptainer or Docker and resumes on rerun. Passed only the 40 s sample on Sharanga with a ready image. Full hostel run from the ZIP queued (job 489585, ZIP from `305b6b5`).
 - **Capture:** SOP draft revised 9 Dec (`sop_round3_draft.md`); `takecheck.py` checks takes before leaving. ARCore recorder app built, untested on the OnePlus.
-- **Known gaps:** no floor-plan input; lifts unsupported; a frame budget for a larger venue is undecided. Licences (audit 10 Dec, in progress): COLMAP's vendored SiftGPU allows only "educational, research and non-profit purposes" (`colmap/src/thirdparty/SiftGPU/LICENSE`, verified) and is compiled into our CUDA COLMAP build and used by default for SIFT extraction and matching; the baked AlexNet (LPIPS) and Mask R-CNN weights and the Flickr100K retrieval index have no verified commercial-use grant.
+- **Known gaps:** no floor-plan input; lifts unsupported; a frame budget for a larger venue is undecided. Licences decided 10 Dec (`docs/licences.md`, Decisions).
 
 ## 5. What first place needs, by scored category
 
