@@ -40,8 +40,7 @@ def measure(pois, truth, excluded=()):
             continue
         target = truth[poi["id"]]
         position = np.array(poi["position"])
-        same_floor = [p for p in truth.values() if p["floor"] == poi["floor"]]
-        nearest = min(same_floor, key=lambda p: np.linalg.norm(position - p["position"]))
+        nearest = min(truth.values(), key=lambda p: np.linalg.norm(position - p["position"]))
         correct += nearest["id"] == target["id"]
         distances.append(np.linalg.norm(position - target["position"]))
     median, p90 = np.percentile(distances, [50, 90])
