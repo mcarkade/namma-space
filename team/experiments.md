@@ -47,7 +47,18 @@ Mapping takes 4 to 4.5 h of a 5 h build, nearly all of it global bundle adjustme
   | 30 | 34.2 min | 0.67578 px | 3.2 cm, 7.3 cm, 10.3 cm (same as speedH) |
 
   The mean error is flat after 10 iterations, but the cameras keep moving: 10 iterations leave cameras up to 33 cm from where 30 put them. The mean error is the wrong stopping signal; positions are the right one. The setting stays at 30.
-- **Sources.** Sharanga `runs/speed{A..F}/info.txt` and `path_check.json`, `namma_cmp.4885{46,57,62}.out`, `namma_cmp.488656.out`, `namma_cmp.4887{06,51,59}.out`, `tmp/arcore_test/speed{A..I}.json`, `namma_speed.48852{1,4,5}.out`, `namma_speed.4885{47,48,49,51,63}.out`, `namma_speed.488657.out`.
+- **Follow-up, picture quality of one refinement (jobs 488760–488763, 10 Dec).** Storey 2 trained as in experiment 01 (all frames, same 42 held-out views, seed 42) on the poses of each clean map:
+
+  | Map | Global refinements | PSNR | PSNR, colour-corrected | SSIM | LPIPS |
+  |---|---|---|---|---|---|
+  | cpu2 | 5 | 23.21 | 25.31 | 0.909 | 0.218 |
+  | cpu3 | 5 | 23.17 | 25.32 | 0.908 | 0.223 |
+  | speedA | 1 | 23.09 | 24.91 | 0.909 | 0.223 |
+  | speedG | 1 | 23.18 | 25.17 | 0.910 | 0.222 |
+  | speedH (H100 node, as at the venue) | 1 | 23.09 | 25.15 | 0.908 | 0.220 |
+
+  SSIM and LPIPS are within the five-refinement pair's own spread. PSNR is 0.07 dB lower on average (0.24 dB colour-corrected; speedH 0.17). That is less than training on every second frame costs (0.37 dB corrected, experiment 01), and one seed each. Decision: one refinement stays. It saves about 2 h per mapping attempt, which is what lets a retry fit the night of 16 Dec; a retry that saves a venue is worth more than 0.2 dB.
+- **Sources.** Sharanga `runs/trainab_{cpu2,cpu3,speedA,speedG,speedH}/storey2/train_stride1/metrics.json`, `runs/speed{A..F}/info.txt` and `path_check.json`, `namma_cmp.4885{46,57,62}.out`, `namma_cmp.488656.out`, `namma_cmp.4887{06,51,59}.out`, `tmp/arcore_test/speed{A..I}.json`, `namma_speed.48852{1,4,5}.out`, `namma_speed.4885{47,48,49,51,63}.out`, `namma_speed.488657.out`.
 
 ### 01 · 9 Dec, 06:11 · Training frames: every frame, every second, every fourth
 

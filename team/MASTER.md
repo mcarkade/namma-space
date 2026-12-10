@@ -79,13 +79,13 @@ P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time
 - P0 · Overnight quality settings from two arms only (grid on/off or Gaussian budget), held-out views plus side-by-side renders. · me
 - P0 · Path check as a warning in the build report: blocked cells and floor dips within 1 m of the filmed path. · me
 - P0 · People: masked vs unmasked on a crowded take. · me
-- P1 · Finish the one-refinement decision (jobs 488762–3, daily task).
+- Done 10 Dec · One refinement stays: held-out scores within 0.07 dB (0.24 corrected) of five, for about 2 h less per mapping attempt (`experiments.md` 00).
 
 ### C. Floor plan, markers, lifts and separate rooms
 - P0 · Marker positions from the takes: each take starts and ends standing still on a numbered marker (`capture_log.csv`); the camera at rest, corrected by the measured gimbal hold offset (camera ahead of the feet), gives the marker's position. Used as AR alignment points and as marker-to-marker length checks in the build report. · me
 - P0 · Runbook rule for exit 6 (map in pieces): refilm the joining stretch if still on site, else build what was placed with `--publish-anyway` and show the rest as its own scene. · me
 - P0, small (Abhinav asked 10 Dec) · Place names as an input: typed per floor from the venue's plan and the sign photos, in the survey file; the viewer lists the ones not yet tagged, so tagging on 16 Dec is quick and none is missed. Today the sign photos are only for us to spell names right; the pipeline does not read them. If the instructions require places put on the model automatically from the plan, that is `plan.json` below. Sun–Mon, before the freeze. · me
-- P1 · `plan.json`, the floor plan our model accepts: taped markers, rooms, doors, stairs and lifts, POIs with names; POIs placed on the plan and projected into the model, then checked reachable; plan overlay on the floor map.
+- P0 (Abhinav, 10 Dec: places are meant to come from the organizers' plan) · `plan.json`, the floor plan our model accepts, built in a plan editor from their plan; `pipeline/places.py` fits it to the model per floor (markers, else walkable-area fit) and places every named place, snapped to the walkable floor and checked reachable; plan overlay on the floor map. Spec and hostel proof: `plan_places.md`. Built 10–11 Dec by GPT subagents, reviewed by me. · me
 - P1, wanted by Abhinav · Lift as a choice in routes and AR: lift places tagged on each floor form one connector; directions offer stairs or lift, re-mark on exit. A floor joined only by a lift placed by its markers and the taped floor height. After the P0s. UX bar (Abhinav, 10 Dec): the choice is one clear tap, not a settings screen; directions in plain words with the survey's floor names ("Take the lift to the Second floor"), never codes like SF. A scene without a lift shows no lift choice anywhere.
 - P2 · Parts filmed apart on purpose (another wing or building): each built as its own scene in the same viewer, picked from the scene list.
 - P1, Abhinav asked not to drop it · Place those separate scenes relative to each other (markers or the floor plan), so one site map and routes can span them.
