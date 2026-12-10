@@ -76,7 +76,8 @@ def name_problem(stem):
     """The pipeline places a take by its name alone; a name it cannot place would be left out of the build."""
     if folders.video_folder(stem) is None:
         return (f"the pipeline cannot place '{stem}': name floors R<nn>_<floor>_<Room> (R01_FF_Corridor) and "
-                "stairs R<nn>_Stairs_<from>-<to> (R03_Stairs_FF-SF), floor codes GF FF SF TF <n>F B<n>")
+                "stairs R<nn>_Stairs[letter]_<from>-<to> (R03_Stairs_FF-SF or R05_StairsB_FF-SF), "
+                "floor codes GF FF SF TF <n>F B<n>")
     return None
 
 
@@ -85,9 +86,12 @@ def stairs_problems(stem, heights):
     gives its first half to the first floor and its second half to the second, so a take that goes up and comes
     back down would tie the lower floor's frames to the upper floor."""
     folder = folders.video_folder(stem)
-    if not folder or not folder.startswith("stairs") or len(heights) < 2:
+    if not folder or len(heights) < 2:
         return []
-    _, a, b = folders.parse(folder)
+    kind = folders.parse(folder)
+    if kind[0] != "stairs":
+        return []
+    _, a, b = kind
     rise = float(heights[-1] - heights[0])
     up = b > a
     if abs(rise) < MIN_STAIRS_RISE:

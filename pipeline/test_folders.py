@@ -71,6 +71,33 @@ def test_video_names():
     assert video_folder("IMG_4412") is None
 
 
+def test_staircases_between_the_same_floors_split_independently():
+    assert video_folder("R03_Stairs_FF-SF") == "stairs2-3"
+    assert video_folder("R03_StairsA_FF-SF") == "stairs2-3"
+    clips = {
+        "R03_Stairs_FF-SF": "stairs2-3",
+        "R04_Stairs_SF-FF": "stairs3-2",
+        "R05_StairsB_FF-SF": "stairsB2-3",
+        "R06_Stairsb_SF-FF_retake": "stairsB3-2",
+    }
+    folder_of = {"ff": "floor2", "sf": "floor3"}
+    for stem, expected in clips.items():
+        folder = video_folder(stem)
+        assert folder == expected
+        for i in range(N_STAIRS):
+            folder_of[f"{stem}_{i:02d}"] = folder
+    keep = keeper(list(folder_of), folder_of)
+
+    for stem, (start, end) in zip(clips, (("ff", "sf"), ("sf", "ff")) * 2):
+        for i in range(N_STAIRS):
+            name = f"{stem}_{i:02d}"
+            assert keep(name, start) == (i < N_STAIRS // 2)
+            assert keep(name, end) == (i >= N_STAIRS // 2)
+    half = N_STAIRS // 2
+    assert keep(f"R05_StairsB_FF-SF_{half - 1:02d}", f"R05_StairsB_FF-SF_{half:02d}")
+    assert not keep(f"R03_Stairs_FF-SF_{half - 1:02d}", f"R05_StairsB_FF-SF_{half:02d}")
+
+
 def test_any_floor_code():
     assert [floor_number(c) for c in ("GF", "ff", "SF", "TF", "4F", "12F", "1F", "B1", "b2")] == \
         [1, 2, 3, 4, 5, 13, 2, 0, -1]
@@ -81,6 +108,8 @@ def test_any_floor_code():
     assert parse("floor-1") == ("floor", -1)
     assert parse("stairs-1-0") == ("stairs", -1, 0)
     assert parse("stairs0--1") == ("stairs", 0, -1)
+    assert video_folder("R04_StairsC_B1-B2") == "stairsC0--1"
+    assert parse("stairsC0--1") == ("stairs", 0, -1)
     assert floor_pair("B1-GF") == (0, 1)
     for bad in ("0F", "B0", "XF", "G"):
         try:

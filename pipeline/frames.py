@@ -17,6 +17,7 @@ import cv2
 import numpy as np
 
 from common import ffmpeg, ffprobe, log, video_inputs, write_json
+from folders import video_folder
 
 HDR_TRANSFERS = {"arib-std-b67", "smpte2084"}
 CANDIDATES_PER_WINDOW = 4
@@ -171,24 +172,21 @@ def main():
     files = [Path(p) for p, _ in inputs]
     if not files:
         raise SystemExit("No videos found.")
-    args.out.mkdir(parents=True, exist_ok=True)
-    for old in list(args.out.glob("c*_*.jpg")):
-        old.unlink()
-
-    # Videos named like R01_GF_Corridor.mp4 / R05_Stairs_GF-FF.mp4 take floor1 / stairs1-2 (folders.py).
-    from folders import video_folder
     named = {f: video_folder(f.stem) for f in files}
     if not all(named.values()):
-        raise SystemExit("Name every video R<nn>_<floor>_<Room> or R<nn>_Stairs_<from>-<to>: "
+        raise SystemExit("Name every video R<nn>_<floor>_<Room> or R<nn>_Stairs[letter]_<from>-<to>: "
                          + ", ".join(f.name for f, v in named.items() if not v))
-    stairs = [v for v in named.values() if v.startswith("stairs")]
+    stairs = [named[f] for f in files if named[f].startswith("stairs")]
     if len(stairs) != len(set(stairs)):
-        raise SystemExit("Two videos of the same stairs in the same direction; keep one per direction.")
+        raise SystemExit("Two videos of the same stairs in the same direction. Keep one per staircase per direction.")
     for f, v in named.items():
         log(f"{f.name}: {v}")
     unknown = set(dense) - {f.stem for f in files}
     if unknown:
         raise SystemExit(f"--dense names no input video: {', '.join(sorted(unknown))}")
+    args.out.mkdir(parents=True, exist_ok=True)
+    for old in args.out.glob("c*_*.jpg"):
+        old.unlink()
     frames = []
     for clip, video in enumerate(files, 1):
         frames += extract_clip(video, clip, args.out, args.fps, args.width, dense.get(video.stem, ()))

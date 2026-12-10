@@ -52,7 +52,7 @@ Rooms:
 3. Walk 1–2 m from each POI object so it comes out sharp.
 4. Leave through the same door looking back into the corridor, so the room ties to the corridor.
 
-Stairs: one recording per direction. Going up starts at the bottom marker on the lower floor and ends at the top marker on the upper floor (`R03_Stairs_FF-SF`); going down is a second recording the other way (`R04_Stairs_SF-FF`). Never go up and come back down in one recording: the pipeline gives the first half of a stairs take to the first floor in its name and the second half to the other, so a round trip would tie one floor's frames to the other floor. `takecheck.py` refuses such a take. Slow on the steps, look ahead, pause 2 s on each landing. Overlap a few metres of each floor's corridor at both ends.
+Stairs: one recording per direction per staircase. Going up starts at the bottom marker on the lower floor and ends at the top marker on the upper floor (`R03_Stairs_FF-SF`); going down is a second recording the other way (`R04_Stairs_SF-FF`). Use `Stairs` or `StairsA` for the first staircase and `StairsB` for both directions on the second. Never go up and come back down in one recording: the pipeline gives the first half of a stairs take to the first floor in its name and the second half to the other, so a round trip would tie one floor's frames to the other floor. `takecheck.py` refuses such a take. Slow on the steps, look ahead, pause 2 s on each landing. Overlap a few metres of each floor's corridor at both ends.
 
 ## Before leaving the venue
 
@@ -63,6 +63,8 @@ Stairs: one recording per direction. Going up starts at the bottom marker on the
 
 ## Hand-over layout
 
+Include the staircase letter in both the video and pose log names for a second staircase.
+
 ```
 capture/                              names as the pipeline reads them (README.md, "Input")
   R01_FF_Corridor.mp4    R01_FF_Corridor_poses.csv    one recording per corridor or room
@@ -70,6 +72,8 @@ capture/                              names as the pipeline reads them (README.m
   R03_Stairs_FF-SF.mp4   R03_Stairs_FF-SF_poses.csv   stairs going up
   R04_Stairs_SF-FF.mp4   R04_Stairs_SF-FF_poses.csv   stairs going down
   R05_SF_Corridor.mp4    R05_SF_Corridor_poses.csv
+  R06_StairsB_FF-SF.mp4  R06_StairsB_FF-SF_poses.csv  second staircase going up
+  R07_StairsB_SF-FF.mp4  R07_StairsB_SF-FF_poses.csv  second staircase going down
   measurements.json                   tape readings, camera height
   markers.json                        marker id, floor, position on the sketch, marker-to-marker lengths
   capture_log.csv                     take, floor, start and end marker, notes

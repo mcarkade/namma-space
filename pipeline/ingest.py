@@ -25,7 +25,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from common import ffprobe, log
-from folders import FLOOR_CODES
+from folders import FLOOR_CODES, VIDEO_STAIRS
 
 FLOORS = {"GF": "Ground", "FF": "First", "SF": "Second", "TF": "Third"}
 
@@ -59,13 +59,15 @@ def words(camel):
 
 
 def room_and_floor(stem):
-    if m := re.fullmatch(rf"R\d+_Stairs_{FLOOR_CODES}-{FLOOR_CODES}(?:_.*)?", stem, re.I):
-        return "Staircase", f"{floor_label(m[1])} to {floor_label(m[2])}"
+    if m := VIDEO_STAIRS.fullmatch(stem):
+        letter = m[1].upper()
+        room = "Staircase" if letter in ("", "A") else f"Staircase {letter}"
+        return room, f"{floor_label(m[2])} to {floor_label(m[3])}"
     if m := re.fullmatch(rf"R\d+_{FLOOR_CODES}_(.+)", stem, re.I):
         return words(m[2]), floor_label(m[1])
     if m := re.fullmatch(rf"FloorPlan_{FLOOR_CODES}", stem, re.I):
         return "Floor plan", floor_label(m[1])
-    raise SystemExit(f"'{stem}' is not named R<nn>_<floor>_<Room>, R<nn>_Stairs_<from>-<to> or FloorPlan_<floor> "
+    raise SystemExit(f"'{stem}' is not named R<nn>_<floor>_<Room>, R<nn>_Stairs[letter]_<from>-<to> or FloorPlan_<floor> "
                      "(floor codes GF, FF, SF, TF, <n>F such as 4F, or B<n> such as B1).")
 
 

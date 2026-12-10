@@ -3,7 +3,7 @@
     python pipeline/run.py raw_capture/R*.MOV --measurements measurements.json --id office --name "Office"
     python pipeline/run.py raw_capture/R*.MOV --id office --check     # quick on-site check, camera poses only
 
-Videos are named by floor: R<nn>_<floor>_<Room> and R<nn>_Stairs_<from>-<to> (see folders.py). The
+Videos are named by floor: R<nn>_<floor>_<Room> and R<nn>_Stairs[letter]_<from>-<to> (see folders.py). The
 measurements file is the taped survey. The floor-to-floor height sets the scale; a single floor takes it
 from the taped camera height. The file also names the floors. Each floor is trained on its own and the
 walkable map is built over all of them.
@@ -298,7 +298,7 @@ def shape_report(work, folders, floor_to_floor):
             bad = abs(got / floor_to_floor - 1) > 0.10
             print(f"{'!' if bad else ' '} floor{a} to floor{b}: {got:.2f} m in the model against {floor_to_floor:.2f} m "
                   f"measured ({100 * (got / floor_to_floor - 1):+.0f}%)"
-                  + (". The stairs are not tied down: film both stairs videos again, lit." if bad else ""))
+                  + (". Refilm the stair takes between these floors with better lighting." if bad else ""))
             problems += bad
     return problems
 
@@ -391,7 +391,7 @@ def main():
     from folders import video_folder
     named = {Path(p): video_folder(Path(p).stem) for p, _ in video_inputs(args.videos)}
     if unnamed := [p.name for p, f in named.items() if not f]:
-        ap.error(f"name every video R<nn>_<floor>_<Room> or R<nn>_Stairs_<from>-<to>: {', '.join(unnamed)}")
+        ap.error(f"name every video R<nn>_<floor>_<Room> or R<nn>_Stairs[letter]_<from>-<to>: {', '.join(unnamed)}")
     args.floors = sorted({f for f in named.values() if f.startswith("floor")})
     if not args.check:
         check_survey(ap, args)

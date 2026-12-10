@@ -48,7 +48,7 @@ Win first place (₹75,000) on 17 Dec and qualify for Juspay's job consideration
 - **AR** (`viewer/src/ar.js`, `ar-math.js`, `ar-places.js`): WebXR in Chrome on ARCore Android phones. Align on two named places, chevrons on the floor, off-route replanning, realign. Emulator only (0–6 cm at the marks); never walked on a real phone. iOS Safari has no WebXR AR mode, so iPhones get nothing yet. No finalist was seen with AR working on a phone; Ply, Tron and NoGrass ship Android WebXR code, Epic Stars a compass heading arrow (`round3_readiness.md:117`).
 - **Hand-over:** `setup/make_handover.sh` builds a 31 MB ZIP; `namma.sh` checks the machine (prints GPU, cores, disk), runs in Apptainer or Docker and resumes on rerun. Passed only the 40 s sample on Sharanga with a ready image. Full hostel run from the ZIP queued (job 489585, ZIP from `305b6b5`).
 - **Capture:** SOP draft revised 9 Dec (`sop_round3_draft.md`); `takecheck.py` checks takes before leaving. ARCore recorder app built, untested on the OnePlus.
-- **Known gaps:** no floor-plan input; lifts unsupported; two staircases between the same pair of floors collide (both up-takes go to one `stairsA-B` folder, `pipeline/folders.py:64–65,83`); a frame budget for a larger venue is undecided; `docs/licences.md` predates the shipped image (LPIPS and Mask R-CNN weights are baked in, `setup/image.sh:45`; recorder app not listed).
+- **Known gaps:** no floor-plan input; lifts unsupported; a frame budget for a larger venue is undecided. Licences (audit 10 Dec, in progress): COLMAP's vendored SiftGPU allows only "educational, research and non-profit purposes" (`colmap/src/thirdparty/SiftGPU/LICENSE`, verified) and is compiled into our CUDA COLMAP build and used by default for SIFT extraction and matching; the baked AlexNet (LPIPS) and Mask R-CNN weights and the Flickr100K retrieval index have no verified commercial-use grant.
 
 ## 5. What first place needs, by scored category
 
@@ -69,7 +69,6 @@ P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time
 - P0 · Phone tests 1–3 (recorder vs stock video, pose log, gimbal) on Fri 11 Dec evening, before the recapture, because they decide how Saturday is filmed (`phone_session_13dec.md:39–89`). · team, my checks
 - P0 · Hostel recapture to the SOP, Sat 12 Dec; `takecheck.py` before leaving. · team
 - P0 · Timed rehearsal in a building we have not filmed, ideally with rooms and two staircases, Sun 13 Dec (`round3_readiness.md:176`). · team
-- P0 · Second staircase between the same floors: a staircase letter in the name (`R05_StairsB_FF-SF`) with its own folder, plus a takecheck rule and test. · me
 - P0 · Frame budget by venue size so one attempt plus a retry fits the night of 16 Dec: frames per metre and `--map-every`/fps chosen from the recapture timings. · me
 - P0 · Final SOP from the weekend: rooms joined to the corridor within the same take, floors joined by stairs (not lifts), marker protocol, crowd handling, capture time per 100 m², printed one-page card and capture log as visible artefacts on 16 Dec. · me
 - P0 · Crew drill: each member can run the SOP alone. · team
@@ -124,7 +123,7 @@ P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time
 - P0 · Architecture explainer for the team: every stage, why it was chosen, the algorithm behind it, trade-offs, with interview fundamentals woven in (A*, priority queues, flood fill, least squares and Levenberg–Marquardt, RANSAC, rotations and similarity transforms, matching complexity, idempotent and resumable pipelines, containers, CI, web rendering). Written after the code freeze; read on 15 Dec. · me
 
 ### J. Cleanup, licences and final rebuild
-- P0 · Licences and credits against the shipped image and app: every tool and weight allows commercial use, or is replaced (Mask R-CNN weights' licence unverified). · me
+- P0 · Licences and credits against the shipped image and app: every tool and weight allows commercial use, or is replaced. SiftGPU: time COLMAP with CPU SIFT extraction and matching on the hostel footage (Sharanga CPU node) against the GPU run; if the night budget holds, build COLMAP with `CUDA_ENABLED=OFF` (gsplat keeps CUDA). Drop LPIPS (AlexNet) from the image and `run.py`; replace Mask R-CNN with a commercially licensed person segmenter; drop the Flickr100K index if retrieval-free matching keeps the map whole. · me
 - P0 · Before the final rebuild: remove only experiment options and scripts that tests cover; retire old plans (this file replaces them); clean Sharanga `runs/speed*`, `runs/trainab_*`, `tmp/`, `handover_test/` and local `work/` (17.5 GB). Code freeze Mon 14 Dec noon, then the final ZIP from an empty folder. Deeper refactoring after 17 Dec. · me
 
 ## 7. Schedule
@@ -166,7 +165,7 @@ GPU type and time limit, ZIP format and size, which build is judged, capture slo
 
 ## 11. Done
 
-The full record with commits and numbers is `WORKLOG_since_round2.md`. Since the Round 2 submission, mostly Abhinav's side: ARCore capture app and pose check; fold, landing and scale gates; automatic retry with fresh matching; one-command hand-over and container; CI; mapping speed study (237 → 100–132 min); training-frame study; WebXR AR directions verified in an emulator; Guide me; phone UX; people masking pipeline; takecheck with naming and stairs rules; finalist survey of 17 teams; live site updates; pitch and Q&A drafts.
+The full record with commits and numbers is `WORKLOG_since_round2.md`. Since the Round 2 submission, mostly Abhinav's side: ARCore capture app and pose check; fold, landing and scale gates; automatic retry with fresh matching; one-command hand-over and container; CI; mapping speed study (237 → 100–132 min); training-frame study; WebXR AR directions verified in an emulator; Guide me; phone UX; people masking pipeline; takecheck with naming and stairs rules; second staircase between the same floors (`StairsB` names, own folders, duplicate-take refusal, capture app and guide); finalist survey of 17 teams; live site updates; pitch and Q&A drafts.
 
 ## 12. Other documents
 

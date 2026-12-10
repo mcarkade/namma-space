@@ -75,7 +75,7 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
     private static final String FLOOR_CODE = "(?:GF|FF|SF|TF|0*[1-9][0-9]*F|B0*[1-9][0-9]*)";
     private static final String LABEL = "[A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)*";
     private static final Pattern TAKE_NAME = Pattern.compile(
-            "R[0-9]+_(?:Stairs_" + FLOOR_CODE + "-" + FLOOR_CODE + "(?:_" + LABEL + ")?|"
+            "R[0-9]+_(?:Stairs[A-Z]?_" + FLOOR_CODE + "-" + FLOOR_CODE + "(?:_" + LABEL + ")?|"
                     + FLOOR_CODE + "_" + LABEL + ")", Pattern.CASE_INSENSITIVE);
 
     // GL updates, frame writes and recording/configuration changes share this lock.

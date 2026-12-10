@@ -14,6 +14,7 @@ can be found without picking points by hand, and writes checks.json next to repo
     python pipeline/checks.py --run work/runs/office --measurements capture/measurements.json
 """
 import argparse
+import re
 from pathlib import Path
 
 import numpy as np
@@ -21,7 +22,7 @@ import pycolmap
 from scipy.spatial import cKDTree
 
 from common import log, read_json, write_json
-from folders import floor_pair, parse, video_folder
+from folders import floor_pair, stairs_folder, video_folder
 
 
 def walls_apart(points, cams, floor_y, step=0.5, band=(0.5, 2.0), reach=2.5):
@@ -76,6 +77,7 @@ def main():
     rec = pycolmap.Reconstruction(scene / "sparse")
     points = np.array([p.xyz for p in rec.points3D.values()])
     by = {f["name"]: f for f in frames["frames"]}
+    capture_folders = {f.get("folder") for f in frames["frames"]}
     pose = {im.name: im.projection_center() for im in rec.images.values() if im.has_pose and im.name in by}
     checks = []
 
@@ -91,8 +93,10 @@ def main():
     for s in meas.get("stairs", []):
         a, b = sorted(floor_pair(s["between"]))
         riser = float(np.mean([r for r in s["riser_cm"] if r]))
-        folders = [f for f in {x.get("folder") for x in by.values()} if f and parse(f)[0] == "stairs"
-                   and sorted(parse(f)[1:]) == [a, b]]
+        letter = s.get("staircase", "A")
+        if not isinstance(letter, str) or not re.fullmatch(r"[A-Za-z]", letter):
+            raise SystemExit(f"stairs {s['between']}: staircase must be one letter A-Z")
+        folders = [f for f in (stairs_folder(a, b, letter), stairs_folder(b, a, letter)) if f in capture_folders]
         if s.get("flights") and len(s["flights"]) == 2:
             heights = []
             for f in folders:

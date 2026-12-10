@@ -23,11 +23,11 @@ bash namma.sh --serve                                                 # the fini
 
 1. **Videos**, landscape, one lens, one file per walk, in one folder:
    - `R<nn>_<floor>_<Room>`, for example `R01_GF_Corridor.mov`;
-   - `R<nn>_Stairs_<from>-<to>`, one per direction, for example `R05_Stairs_GF-FF.mov`. Start and end it on the floors it joins.
+   - `R<nn>_Stairs_<from>-<to>`, one per direction per staircase, for example `R05_Stairs_GF-FF.mov`. Start and end it on the floors it joins. Use `Stairs` or `StairsA` for the first staircase and `StairsB`, `StairsC`, and so on for others.
    - Floor codes: `GF`, `FF`, `SF`, `TF`, then `4F`, `5F`, ...; basements `B1`, `B2`, .... Floors are joined only through stairs videos. Lift rides cannot join them.
 2. **`measurements.json`**, the tape survey in centimetres. Start from [team/measurements_template.json](team/measurements_template.json):
    - `floor_names`: the name shown for each floor code used;
-   - `stairs`: for each pair of floors, `riser_cm` (several risers) and `steps`. Mean riser x steps is the floor-to-floor height, and it sets the scale. Optional `flights` and `width_cm` are used as checks;
+   - `stairs`: for each pair of floors, `riser_cm` (several risers) and `steps`. Mean riser x steps is the floor-to-floor height, and it sets the scale. For the optional `flights` and `width_cm` checks, give the measured `staircase` letter if it is B or later;
    - `camera_height_cm`: floor to lens with the phone held as when filming. **A single floor needs it, because its scale comes from nothing else.** With several floors it is only a check;
    - `lengths`: other taped lengths. An entry whose `what` contains "corridor width" is compared with the model.
 

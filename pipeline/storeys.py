@@ -1,6 +1,6 @@
 """Train a multi-storey building one storey at a time in its shared, aligned frame, then merge.
 
-Frames in floorN/ and stairsA-B/ folders (see folders.py) are solved as one model by sfm.py
+Frames in floor and stairs folders (see folders.py) are solved as one model by sfm.py
 and put in metres by align.py. Training the whole building at once spends the Gaussian budget on
 both floors and lets look-alike floors pull at each other, so instead:
 
@@ -37,7 +37,7 @@ def walk(run):
     frames = read_json(run / "frames.json")["frames"]
     folder_of = {f["name"]: f.get("folder") for f in frames}
     if not any(folder_of.values()):
-        raise SystemExit("This run's frames are not sorted into floorN/ and stairsA-B/ folders.")
+        raise SystemExit("This run's frames are not sorted into floor and stairs folders.")
     storeys, stairs = {}, {}
     for name, folder in sorted(folder_of.items()):
         kind = parse(folder)

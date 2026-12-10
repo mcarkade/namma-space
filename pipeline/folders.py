@@ -1,13 +1,14 @@
 """One folder per part of the walk: floor1, stairs1-2, floor2, stairs2-1, ...
 
 Identical floors fold onto each other when frames of one are matched with frames of another, so matching
-only crosses floors through the stairs. A stairs folder stairsA-B starts on floor A and ends on floor B,
-so its first half (in time) belongs to floor A and its second half to floor B. Frames may be matched if
+only crosses floors through the stairs. Each staircase has a folder per direction. Its first half
+(in time) belongs to the starting floor and its second half to the destination. Frames may be matched if
 they are on the same floor, or within a few stair steps of each other in one stairs folder (around the
 half-landing). The two ends of one flight are on different floors and their landings look alike.
 
 Videos take their folder from the file name (R<nn>_<floor>_<Room>.mp4): R01_GF_Corridor.mp4 is floor1,
-R05_Stairs_GF-FF.mp4 is stairs1-2. Floor codes: GF, FF, SF, TF are floors 1 to 4; <n>F is floor n + 1
+R05_Stairs_GF-FF.mp4 is stairs1-2, as is StairsA. StairsB uses stairsB1-2.
+Floor codes: GF, FF, SF, TF are floors 1 to 4; <n>F is floor n + 1
 (4F is floor 5, so 1F is FF); B<n> is a basement, floor 1 - n (B1 is floor0, B2 is floor-1). Stairs are
 the only link between floors: a lift ride has no view that ties two floors together. Frames are matched
 along the walk and by image retrieval, and `keeper` then drops the pairs this rule does not allow.
@@ -16,13 +17,13 @@ import re
 from collections import defaultdict
 
 FLOOR = re.compile(r"floor(-?\d+)$")
-STAIRS = re.compile(r"stairs(-?\d+)-(-?\d+)$")
+STAIRS = re.compile(r"stairs[B-Z]?(-?\d+)-(-?\d+)$")
 STAIR_WINDOW = 8
 NAMED_FLOORS = {"GF": 1, "FF": 2, "SF": 3, "TF": 4}
 FLOOR_CODES = r"(GF|FF|SF|TF|\d+F|B\d+)"
 FLOOR_CODE = re.compile(FLOOR_CODES, re.I)
 VIDEO_FLOOR = re.compile(rf"R\d+_{FLOOR_CODES}_.+", re.I)
-VIDEO_STAIRS = re.compile(rf"R\d+_Stairs_{FLOOR_CODES}-{FLOOR_CODES}(_.*)?", re.I)
+VIDEO_STAIRS = re.compile(rf"R\d+_Stairs((?a:[A-Z])?)_{FLOOR_CODES}-{FLOOR_CODES}(?:_.*)?", re.I)
 
 
 def floor_number(code):
@@ -55,23 +56,29 @@ def parse(folder):
         return ("floor", int(m[1]))
     if m := STAIRS.fullmatch(folder):
         return ("stairs", int(m[1]), int(m[2]))
-    raise SystemExit(f"Folder '{folder}' is not named floorN or stairsA-B (for example floor1, stairs1-2).")
+    raise SystemExit(f"Folder '{folder}' is not a floor or stairs folder (for example floor1, stairs1-2, stairsB1-2).")
+
+
+def stairs_folder(a, b, letter):
+    """Canonical folder for one direction of a staircase."""
+    letter = letter.upper()
+    suffix = "" if letter in ("", "A") else letter
+    return f"stairs{suffix}{a}-{b}"
 
 
 def video_folder(stem):
     """Folder for a video named like the submission's files, or None: R01_GF_Corridor -> floor1,
-    R05_Stairs_GF-FF -> stairs1-2."""
+    R05_Stairs_GF-FF -> stairs1-2, R06_StairsB_GF-FF -> stairsB1-2."""
     if m := VIDEO_STAIRS.fullmatch(stem):
-        return f"stairs{floor_number(m[1])}-{floor_number(m[2])}"
+        return stairs_folder(floor_number(m[2]), floor_number(m[3]), m[1])
     if m := VIDEO_FLOOR.fullmatch(stem):
         return f"floor{floor_number(m[1])}"
     return None
 
 
 def keeper(names, folder_of, window=STAIR_WINDOW):
-    """keep(a, b): whether the rule above lets frames a and b be matched. Each frame belongs to one
-    floor (a stairs half to the floor it is on); frames meet if they are on the same floor, or within
-    `window` frames of each other in one stairs folder (STAIR_WINDOW steps of frames)."""
+    """keep(a, b): whether frames a and b can match. Split each stairs folder independently by
+    frame count. Frames match on the same floor or within `window` frames in the same stairs folder."""
     by = defaultdict(list)
     for n in names:
         by[folder_of[n]].append(n)
