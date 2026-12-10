@@ -432,7 +432,7 @@ def main():
         if not check_report(w, args.floor_to_floor):
             raise SystemExit(5)
         return
-    train_args = ["--steps", args.steps, "--cap-max", args.cap_max, "--data-factor", args.data_factor, "--lpips", "download"]
+    train_args = ["--steps", args.steps, "--cap-max", args.cap_max, "--data-factor", args.data_factor, "--lpips", "off"]
     if args.patch_size is not None:
         train_args += ["--patch-size", args.patch_size]
     if args.grid:
