@@ -66,6 +66,20 @@ Deployment is a separate approved step. Once approved, run `vercel deploy --prod
   list as `pois.json`. Import replaces that scene's local list. If browser storage is
   blocked, edits last for the current visit and can still be exported.
 
+## Trace a floor plan
+
+Open `http://127.0.0.1:5173/plan.html` while the local viewer is running. The editor
+works without internet and keeps the draft and its images in the current browser.
+Add each floor using its survey code, choose a plan photo or screenshot, then mark
+both ends of a measured distance to set the scale. Trace the walkable areas and
+mark stairs, lifts and any taped markers. Paste the place names once, then select
+each name and click its door on the correct floor.
+
+**Download plan.json** saves the marks. Put the source images alongside it with the
+filenames shown in the editor. **Open plan** restores the marks and asks for any
+images the browser needs. Once a scene has a fitted plan image, its map shows the
+**Show floor plan** switch. **Edit places** lists any placements flagged for review.
+
 ## AR directions (Android Chrome)
 
 On a phone that supports WebXR AR (Chrome on an ARCore phone), the directions panel shows **Walk with AR**.

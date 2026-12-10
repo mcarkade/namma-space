@@ -130,6 +130,7 @@ input[role="switch"]:checked::after { transform: translateX(16px); }
 #map-canvas.pick { cursor: pointer; }
 .map-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; }
 .map-footer p { margin: 0; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
+#map-plan-toggle { display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; }
 .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 0; padding: 0; list-style: none; color: var(--muted); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
 .legend li { display: flex; align-items: center; gap: 6px; }
 .legend li::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 1.5px rgba(14, 17, 23, 0.9); }
@@ -278,6 +279,14 @@ button.poi-pin { touch-action: manipulation; }
 #place-status { margin: 12px 0 0; color: #b7deff; }
 #poi-form { margin-top: 10px; }
 #poi-form .wayfinding-actions, #poi-location, #poi-paste button { margin-top: 8px; }
+#poi-plan-checks {
+  display: grid; gap: 3px; list-style: none; margin: 8px 0; padding: 6px 8px;
+  max-height: 120px; overflow: auto; border-left: 2px solid #f2c46d;
+}
+#poi-plan-checks button {
+  border: 0; background: transparent; color: #f2c46d; padding: 2px 4px; text-align: left;
+}
+#poi-plan-checks button:hover { text-decoration: underline; }
 #poi-paste { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
 #poi-paste summary { cursor: pointer; }
 @media (max-width: 720px) { #route-panel { top: 186px; width: min(213px, calc(100% - 32px)); } }

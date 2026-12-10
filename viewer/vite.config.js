@@ -34,6 +34,9 @@ export default defineConfig({
     target: 'es2022',
     chunkSizeWarningLimit: 4000, // Spark embeds its WASM + workers
     copyPublicDir: false,
+    rollupOptions: {
+      input: Object.fromEntries(['index', 'plan'].map((name) => [name, fileURLToPath(new URL(`./${name}.html`, import.meta.url))])),
+    },
   },
   server: { host: '127.0.0.1' },
   preview: { host: '127.0.0.1' },

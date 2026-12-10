@@ -4,6 +4,7 @@ import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark';
 import { Player } from './player.js';
 import { Input } from './input.js';
 import { Minimap } from './minimap.js';
+import { loadPlanFit, loadPlanImage } from './plan-fit.js';
 import { FrameStats } from './stats.js';
 import { PRESETS, ORDER, detectPreset, describeGpu, pixelRatio } from './quality.js';
 import { loadSettings, saveSettings } from './settings.js';
@@ -79,6 +80,7 @@ async function boot() {
     .then((r) => r.ok ? r.json() : [])
     .then((data) => Array.isArray(data) ? data : [])
     .catch(() => []);
+  const planRequest = loadPlanFit(manifest);
   setLoading({ name: manifest.name, text: 'Downloading…', fraction: 0 });
 
   const progress = manifest.splats.map(() => [0, 0]);
@@ -134,6 +136,20 @@ async function boot() {
   }
   buildMapTabs();
   setupUi();
+  planRequest.then((fit) => {
+    navigationUi?.setPlanChecks([...fit.values()].flatMap(({ checks }) => checks));
+    for (const [index, { overlay }] of fit) {
+      if (!overlay) continue;
+      loadPlanImage(manifest.base, overlay).then((image) => {
+        if (!image) return;
+        minimap.planImages.set(index, image);
+        if (state === 'map' && mapLevel === index) {
+          updatePlanToggle();
+          minimap.drawBig(player, mapLevel);
+        }
+      });
+    }
+  });
   applyQuality(qualityMode === 'auto' ? detectPreset(renderer.getContext()) : qualityMode);
 
   player.applyTo(camera);
@@ -565,9 +581,20 @@ function buildMapTabs() {
     renderMapTabs();
     minimap.drawBig(player, mapLevel);
   });
+  $('map-plan').addEventListener('change', (e) => {
+    minimap.showPlan = e.target.checked;
+    minimap.resetZoom();
+    minimap.drawBig(player, mapLevel);
+  });
+}
+
+function updatePlanToggle() {
+  $('map-plan-toggle').hidden = !minimap.planImages.has(mapLevel);
+  $('map-plan').checked = minimap.showPlan;
 }
 
 function renderMapTabs() {
+  updatePlanToggle();
   if (minimap.levels.length < 2) return;
   const buttons = minimap.levels.map((l, i) => {
     const b = document.createElement('button');

@@ -50,6 +50,8 @@ export class Minimap {
     this.bigView = null; // makeView() result, for click mapping
     this.axis = undefined; // angle of the building's long axis, found on first use
     this.labels = true; // place names beside the map pins
+    this.planImages = new Map();
+    this.showPlan = true;
     this.lastKey = '';
     this.pois = [];
     this.routes = [];
@@ -228,7 +230,18 @@ export class Minimap {
     // the angle, so switching tabs never spins the map.
     const axis = this.longAxis();
     const angle = cv.width >= cv.height ? -axis : Math.PI / 2 - axis;
-    const [u0, v0, u1, v1] = this.rotatedExtent(li, angle);
+    const plan = this.showPlan ? this.planImages.get(li) : null;
+    let [u0, v0, u1, v1] = this.rotatedExtent(li, angle);
+    if (plan) {
+      const cos = Math.cos(angle), sin = Math.sin(angle);
+      for (const [x, z] of plan.corners) {
+        const u = cos * x - sin * z, v = sin * x + cos * z;
+        u0 = Math.min(u0, u - BIG_PAD);
+        v0 = Math.min(v0, v - BIG_PAD);
+        u1 = Math.max(u1, u + BIG_PAD);
+        v1 = Math.max(v1, v + BIG_PAD);
+      }
+    }
     const fit = Math.min(cv.width / (u1 - u0), cv.height / (v1 - v0));
     // The extent's centre in rotated coordinates, turned back into world (x, z).
     const cu = (u0 + u1) / 2, cv0 = (v0 + v1) / 2;
@@ -238,8 +251,10 @@ export class Minimap {
     const zoom = this.zoom ?? 1;
     if (zoom > 1 && this.center) {
       const { nav } = this;
-      wx = Math.max(nav.x0, Math.min(nav.x0 + nav.width * nav.cell, this.center[0]));
-      wz = Math.max(nav.z0, Math.min(nav.z0 + nav.depth * nav.cell, this.center[1]));
+      const xs = plan?.corners.map(([x]) => x) ?? [];
+      const zs = plan?.corners.map(([, z]) => z) ?? [];
+      wx = Math.max(Math.min(nav.x0, ...xs), Math.min(Math.max(nav.x0 + nav.width * nav.cell, ...xs), this.center[0]));
+      wz = Math.max(Math.min(nav.z0, ...zs), Math.min(Math.max(nav.z0 + nav.depth * nav.cell, ...zs), this.center[1]));
     }
     this.center = [wx, wz];
     const scale = fit * zoom;
@@ -249,7 +264,18 @@ export class Minimap {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.setTransform(v.a, v.b, v.c, v.d, v.e, v.f);
+    if (plan) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.globalAlpha = 0.64;
+      ctx.transform(plan.a, plan.b, -plan.b, plan.a, plan.tx, plan.tz);
+      ctx.drawImage(plan.picture, 0, 0);
+      ctx.restore();
+      ctx.globalAlpha = 0.7;
+    }
     this._drawLevel(ctx, li);
+    ctx.globalAlpha = 1;
     this._drawRoute(ctx, li, (4 * dpr) / scale);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     this._drawPois(ctx, v, dpr, false);

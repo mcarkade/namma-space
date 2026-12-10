@@ -28,6 +28,7 @@ export class NavigationUi {
     this.query = $('place-query');
     this.resultsEl = $('place-results');
     this.select = $('poi-select');
+    this.planChecks = new Set();
 
     this.dialog.addEventListener('cancel', (e) => {
       e.preventDefault();
@@ -213,6 +214,29 @@ export class NavigationUi {
       `${p.name} (${p.position ? this.wayfinding.floorName(p.floor) : 'Unplaced'})`, p.id));
     this.select.replaceChildren(new Option('Select a place', ''), ...options);
     this.editPoi(items.find((p) => p.id === id));
+    this.renderPlanChecks(items);
+  }
+
+  setPlanChecks(ids) {
+    this.planChecks = new Set(ids);
+    if (this.open && this.mode === 'edit') this.renderPlanChecks(this.store.list());
+  }
+
+  renderPlanChecks(items) {
+    const list = $('poi-plan-checks');
+    list.replaceChildren(...items.filter((poi) => this.planChecks.has(poi.id)).map((poi) => {
+      const row = document.createElement('li');
+      const check = document.createElement('button');
+      check.type = 'button';
+      check.textContent = `Check: ${poi.name} may be off`;
+      check.addEventListener('click', () => {
+        this.editPoi(poi);
+        this.select.focus();
+      });
+      row.append(check);
+      return row;
+    }));
+    list.hidden = !list.childElementCount;
   }
 
   editPoi(poi, isNew = false) {

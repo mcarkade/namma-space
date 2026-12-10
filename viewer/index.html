@@ -133,6 +133,9 @@
             <li style="--dot: #6fdc9f">Items</li>
             <li style="--dot: #f2c46d">Shared spaces</li>
           </ul>
+          <label id="map-plan-toggle" class="toggle" hidden>
+            <input id="map-plan" type="checkbox" role="switch" checked /> Show floor plan
+          </label>
           <p id="map-help">Click or tap the floor to set a waypoint. Close the map to follow the blue line. Select pins for details. Scroll to zoom and drag to pan.</p>
         </footer>
       </div>
@@ -177,6 +180,7 @@
           <button id="poi-export" type="button">Export</button>
           <input id="poi-file" type="file" accept=".json,application/json" hidden />
         </div>
+        <ul id="poi-plan-checks" aria-label="Places to check" hidden></ul>
         <label for="poi-select">Existing places and unplaced names</label>
         <select id="poi-select"></select>
         <form id="poi-form" hidden>
