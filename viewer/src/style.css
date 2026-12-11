@@ -287,6 +287,17 @@ button.poi-pin { touch-action: manipulation; }
   border: 0; background: transparent; color: #f2c46d; padding: 2px 4px; text-align: left;
 }
 #poi-plan-checks button:hover { text-decoration: underline; }
+#poi-suggestions h3 { margin: 10px 0 4px; font-size: 13px; }
+#poi-suggestion-list {
+  display: grid; gap: 4px; list-style: none; margin: 0 0 10px; padding: 0;
+  max-height: 144px; overflow: auto;
+}
+#poi-suggestion-list li { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+#poi-suggestion-list button { padding: 3px 7px; }
+#poi-suggestion-list .suggestion-location {
+  flex: 1 1 135px; font-size: 13px; text-align: left; background: transparent; border: 0;
+}
+#poi-suggestion-list .suggestion-location:hover { text-decoration: underline; }
 #poi-paste { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
 #poi-paste summary { cursor: pointer; }
 @media (max-width: 720px) { #route-panel { top: 186px; width: min(213px, calc(100% - 32px)); } }

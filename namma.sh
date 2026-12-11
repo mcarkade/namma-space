@@ -32,13 +32,15 @@ fi
 
 VIDEOS="$ROOT/input/videos"; MEAS="$ROOT/input/measurements.json"
 if [ $# -ge 2 ] && [ "${1#--}" = "$1" ] && [ "${2#--}" = "$2" ]; then VIDEOS="$1"; MEAS="$2"; shift 2; fi
-ID=venue; NAME=""; CHECK=0; PLAN=""; PASS=()
+ID=venue; NAME=""; CHECK=0; PLAN=""; NAMES=""; PASS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --id) ID="$2"; shift 2 ;;
     --name) NAME="$2"; shift 2 ;;
     --plan) [ $# -ge 2 ] || die "--plan needs a path" 2; PLAN="$2"; shift 2 ;;
     --plan=*) PLAN="${1#--plan=}"; shift ;;
+    --names) [ $# -ge 2 ] || die "--names needs a path" 2; NAMES="$2"; shift 2 ;;
+    --names=*) NAMES="${1#--names=}"; shift ;;
     --check) CHECK=1; PASS+=("$1"); shift ;;
     *) PASS+=("$1"); shift ;;
   esac
@@ -92,6 +94,15 @@ if [ -n "$PLAN" ]; then
     bind_dirs+=("$plan_dir")
   fi
   PASS+=(--plan "$PLAN")
+fi
+if [ -n "$NAMES" ]; then
+  case "$NAMES" in /*) ;; *) NAMES="$PWD/$NAMES" ;; esac
+  if [ -f "$NAMES" ]; then
+    names_dir="$(cd "$(dirname "$NAMES")" && pwd)"
+    NAMES="$names_dir/$(basename "$NAMES")"
+    bind_dirs+=("$names_dir")
+  fi
+  PASS+=(--names "$NAMES")
 fi
 mapfile -t binds < <(printf '%s\n' "${bind_dirs[@]}" | sort -u)
 if [ "$RUNTIME" = apptainer ]; then

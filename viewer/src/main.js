@@ -81,6 +81,9 @@ async function boot() {
     .then((data) => Array.isArray(data) ? data : [])
     .catch(() => []);
   const planRequest = loadPlanFit(manifest);
+  const suggestionsRequest = EDIT && fetch(`${manifest.base}/suggestions.json`)
+    .then((r) => r.ok ? r.json() : [])
+    .catch(() => []);
   setLoading({ name: manifest.name, text: 'Downloading…', fraction: 0 });
 
   const progress = manifest.splats.map(() => [0, 0]);
@@ -131,6 +134,7 @@ async function boot() {
       resume: enterPlay,
       dismiss: () => state === 'playing' && enterPlay(),
     });
+    if (suggestionsRequest) suggestionsRequest.then((items) => navigationUi.setSuggestions(items));
   } else {
     $('wayfinding-hint').hidden = $('wayfinding-hint-e').hidden = $('wayfinding-start-hint').hidden = true;
   }

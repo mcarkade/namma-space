@@ -35,6 +35,7 @@ that are blurry, could not be placed or jump, so they can be filmed again before
 
 --plan plan.json places the named destinations after export, in the published scene. Fit problems
 are listed in report.json, and the scene stays available for hand tagging.
+Mapped frames can also suggest places. --names names.txt supplies organizer names, one per line.
 """
 import argparse
 import json
@@ -168,7 +169,7 @@ def publish(staged, out, scene_id, name):
     """Copy the checked scene into the viewer. Files the export does not make (pois.json) stay."""
     out.mkdir(parents=True, exist_ok=True)
     for f in staged.iterdir():
-        if f.is_file():
+        if f.is_file() and f.name != "suggestions.json":
             shutil.copyfile(f, out / f.name)
     made = {f.name for f in staged.glob("*.spz")}
     for stale in out.glob("*.spz"):
@@ -190,6 +191,40 @@ def place_from_plan(scene, plan, measurements):
     except (Exception, SystemExit) as exc:
         log(f"! places: {exc}")
         return [f"Plan places: {exc}"]
+
+
+def suggest_places(args, work, poses, scene):
+    result_path = work / "detection_report.json"
+    try:
+        (scene / "suggestions.json").unlink(missing_ok=True)
+        if args.skip_place_detection:
+            return {"problems": []}
+        result_path.unlink(missing_ok=True)
+        cmd = [PY, HERE / "detect_places.py", "--scene", scene, "--poses", poses,
+               "--frames-json", work / "frames.json", "--report", result_path]
+        if args.names:
+            cmd += ["--names", args.names]
+        run(cmd, work / "pipeline.log")
+        return read_json(result_path)
+    except (Exception, SystemExit) as exc:
+        problem = f"Place detection could not finish ({exc}). See pipeline.log."
+        log(f"! {problem}")
+        return {"problems": [problem]}
+
+
+def publish_suggestions(staged, published):
+    try:
+        source = staged / "suggestions.json"
+        target = published / source.name
+        if source.exists():
+            shutil.copyfile(source, target)
+        else:
+            target.unlink(missing_ok=True)
+    except OSError as exc:
+        problem = f"Could not publish place suggestions: {exc}"
+        log(f"! {problem}")
+        return [problem]
+    return []
 
 
 def map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, frames_json):
@@ -457,6 +492,8 @@ def main():
     ap.add_argument("--measurements", type=Path, help="taped survey (measurements.json): floor-to-floor heights, floor "
                                                       "names and, for a single floor, the camera height")
     ap.add_argument("--plan", type=Path, help="optional floor plan used to place named destinations after export")
+    ap.add_argument("--names", type=Path, help="organizer place names for video detection, one per line")
+    ap.add_argument("--skip-place-detection", action="store_true", help="skip video-based place suggestions")
     ap.add_argument("--people", action="store_true", help="mask people out of feature matching and training "
                     "(people.py; needs torch and torchvision). After changing it, rerun with --redo sfm")
     args = ap.parse_args()
@@ -544,6 +581,7 @@ def main():
         rejected.append(f"the floors came out at different sizes (camera heights differ by {spread}%); "
                         "built from the last mapping attempt")
     rejected += [f"{s}: training failed and ran again with half the Gaussians and half-size images" for s in LIGHTER]
+    detection = suggest_places(args, w, scene, staged)
     report = {
         "command": " ".join(sys.argv),
         "inputs": [{"file": Path(p).name, "bytes": n} for p, n in video_inputs(args.videos)],
@@ -558,7 +596,8 @@ def main():
                       for f in walk["floors"]},
         "walkcheck_stuck_on_floors_m2": walk.get("stuck_on_floors_m2"),
         "filmed_path_reached": walk.get("filmed_path"),
-        "problems": rejected,
+        "place_detection": detection,
+        "problems": [*rejected, *detection["problems"]],
         "published": not rejected or args.publish_anyway,
     }
     write_json(w / "report.json", report)
@@ -572,12 +611,15 @@ def main():
         raise SystemExit(7)
     published = REPO / "viewer" / "public" / "scenes" / args.id
     publish(staged, published, args.id, args.name or args.id)
+    extra_problems = publish_suggestions(staged, published)
     if args.plan:
-        report["problems"].extend(place_from_plan(published, args.plan, args.measurements))
+        extra_problems.extend(place_from_plan(published, args.plan, args.measurements))
+    if extra_problems:
+        report["problems"].extend(extra_problems)
         try:
             write_json(w / "report.json", report)
         except OSError as exc:
-            log(f"! places: could not update report.json: {exc}")
+            log(f"! Could not update report.json: {exc}")
     log(f"Done in {(time.time() - t0) / 60:.0f} min. Open the viewer with ?scene={args.id}")
 
 if __name__ == "__main__":

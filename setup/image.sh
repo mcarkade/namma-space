@@ -49,5 +49,17 @@ tv.models.detection.maskrcnn_resnet50_fpn_v2(weights='DEFAULT')"   # LPIPS score
 curl -fsSL -o /opt/cache/vocab_tree_faiss_flickr100K_words256K.bin \
     https://github.com/colmap/colmap/releases/download/3.11.1/vocab_tree_faiss_flickr100K_words256K.bin
 
+/opt/venv/bin/pip install --no-cache-dir transformers==4.57.6
+OWL=/opt/cache/owlv2
+mkdir -p "$OWL"
+OWL_URL=https://huggingface.co/google/owlv2-base-patch16-ensemble/resolve/cfd3195ba4ea9592eec887ded089f4c08eff231d
+for file in README.md config.json model.safetensors preprocessor_config.json merges.txt vocab.json \
+    added_tokens.json special_tokens_map.json tokenizer_config.json; do
+    curl -fsSL --retry 3 "$OWL_URL/$file?download=true" -o "$OWL/$file"
+done
+echo "e1e130b9e404cf91a75ad45644c1da9d7fa5284085eecc864266a6923efb99e7  $OWL/model.safetensors" | sha256sum -c -
+curl -fsSL https://www.apache.org/licenses/LICENSE-2.0.txt -o "$OWL/LICENSE"
+du -sh "$OWL"
+
 apt-get clean
 rm -rf /var/lib/apt/lists/* /root/.cache

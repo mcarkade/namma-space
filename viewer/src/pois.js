@@ -1,6 +1,6 @@
 export const CATEGORIES = ['room', 'zone', 'item', 'facility'];
 
-function validPoi(value) {
+export function validPoi(value) {
   const p = value?.position;
   const placed = Array.isArray(p) && p.length === 3 && p.every(Number.isFinite) &&
     Number.isInteger(value.floor) && value.floor >= 0;

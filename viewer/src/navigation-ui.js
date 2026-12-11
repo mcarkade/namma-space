@@ -1,4 +1,4 @@
-﻿import { searchPois } from './pois.js';
+﻿import { searchPois, validPoi } from './pois.js';
 import { $ } from './ui.js';
 
 export function metres(distance) {
@@ -29,6 +29,13 @@ export class NavigationUi {
     this.resultsEl = $('place-results');
     this.select = $('poi-select');
     this.planChecks = new Set();
+    this.suggestions = [];
+    this.suggestionKey = `${this.store.key}:reviewed-suggestions`;
+    this.reviewed = new Set();
+    try {
+      const saved = JSON.parse(this.store.storage()?.getItem(this.suggestionKey) ?? '[]');
+      if (Array.isArray(saved)) this.reviewed = new Set(saved);
+    } catch { /* Review still works for this visit. */ }
 
     this.dialog.addEventListener('cancel', (e) => {
       e.preventDefault();
@@ -215,6 +222,63 @@ export class NavigationUi {
     this.select.replaceChildren(new Option('Select a place', ''), ...options);
     this.editPoi(items.find((p) => p.id === id));
     this.renderPlanChecks(items);
+    this.renderSuggestions(items);
+  }
+
+  setSuggestions(items) {
+    this.suggestions = Array.isArray(items)
+      ? items.filter((p) => validPoi(p) && p.position && this.wayfinding.floors[p.floor])
+      : [];
+    if (this.open && this.mode === 'edit') this.renderSuggestions(this.store.list());
+  }
+
+  renderSuggestions(items) {
+    const section = $('poi-suggestions');
+    const list = $('poi-suggestion-list');
+    const ready = this.suggestions.filter((p) => !this.reviewed.has(p.id) && !items.some((existing) =>
+      existing.id === p.id || (existing.position && existing.floor === p.floor &&
+      existing.name.toLowerCase() === p.name.toLowerCase() &&
+      Math.hypot(existing.position[0] - p.position[0], existing.position[2] - p.position[2]) < 1)));
+    list.replaceChildren(...ready.map(({ id, name, category, aliases, position, floor }) => {
+      const row = document.createElement('li');
+      const label = document.createElement('button');
+      label.type = 'button';
+      label.className = 'suggestion-location';
+      label.textContent = `${name} · ${this.wayfinding.floorName(floor)}`;
+      label.title = 'Visit this spot';
+      label.addEventListener('click', () => this.go({ position, floor }, true));
+      const accept = document.createElement('button');
+      const dismiss = document.createElement('button');
+      accept.type = dismiss.type = 'button';
+      accept.textContent = 'Accept';
+      dismiss.textContent = 'Dismiss';
+      accept.setAttribute('aria-label', `Accept ${name}`);
+      dismiss.setAttribute('aria-label', `Dismiss ${name}`);
+      accept.addEventListener('click', () => {
+        const matching = this.store.list().filter((p) => !p.position && p.name.toLowerCase() === name.toLowerCase());
+        const placeId = matching.length === 1 ? matching[0].id : id;
+        this.store.put({ id: placeId, name, category, aliases, position, floor });
+        this.reviewSuggestion(id);
+        this.refreshEditor(placeId);
+        this.select.focus();
+        this.status(`Added ${name}.`);
+      });
+      dismiss.addEventListener('click', () => {
+        this.reviewSuggestion(id);
+        this.renderSuggestions(this.store.list());
+        (list.querySelector('button') ?? this.select).focus();
+      });
+      row.append(label, accept, dismiss);
+      return row;
+    }));
+    section.hidden = ready.length === 0;
+  }
+
+  reviewSuggestion(id) {
+    this.reviewed.add(id);
+    try {
+      this.store.storage()?.setItem(this.suggestionKey, JSON.stringify([...this.reviewed]));
+    } catch { /* Keep the review for this visit. */ }
   }
 
   setPlanChecks(ids) {
