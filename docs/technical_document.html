@@ -90,7 +90,7 @@ li::marker { color: var(--blue); font-weight: 700; }
   </header>
   <p class="intro">One command turns phone video and a tape survey into a 3D site. Visitors can walk through it in a browser, find a named room, and follow a route around obstacles and up stairs. The floor plan places destinations in the same model used for walking and directions.</p>
   <table class="facts" aria-label="Round 2 hostel results">
-    <tr><td><b>2 floors</b>in the hostel model</td><td><b>40 places</b>hand-tagged and checked</td><td><b>1,560 / 1,560</b>scripted hostel routes</td></tr>
+    <tr><td><b>2 floors</b>in the hostel model</td><td><b>40 places</b>hand-tagged and checked</td><td><b>Every route</b>between those places reached, 1,560 pairs</td></tr>
   </table>
   <h2 id="capture">1. Capture procedure</h2>
   <ol>
@@ -148,7 +148,7 @@ li::marker { color: var(--blue); font-weight: 700; }
       <p>The optional Mask R-CNN pass keeps person detections at confidence 0.5 or higher and grows each mask by 1% of frame width. Feature matching and training both ignore those pixels, so the build can learn the wall from a clear pass.</p>
     </div>
   </div>
-  <p class="callout"><strong>Visual check.</strong> Review the route views as well as the image scores. On the hostel build, per-frame exposure correction cleared a visible smear where two passes overlapped at different brightnesses. A one-floor test also found that 1,304 training views scored 23.21 dB, versus 22.10 dB for 326 views, on the same 42 spaced holdouts.</p>
+  <p class="callout"><strong>Visual check.</strong> Review the route views as well as the image scores. On the hostel build, per-frame exposure correction cleared a visible smear where two passes overlapped at different brightnesses. On one floor, training on four times as many views (1,304 against 326) made unseen views measurably sharper: 23.21 against 22.10 dB PSNR on the same held-out photos, where higher means closer to the real photo.</p>
   <p class="refs">Source record. <code>pipeline/run.py</code> · <code>sfm.py</code> · <code>train.py</code> · <code>team/experiments.md</code> (01, 22, 23)</p>
 </section>
 
@@ -211,7 +211,7 @@ li::marker { color: var(--blue); font-weight: 700; }
       <p><code>plan.json</code> holds the traced floor plan. The fit writes <code>pois.json</code> with names, categories and aliases, and <code>plan_fit.json</code> with marker residuals, snap distances and review flags. An extra measured marker at a shared entrance can shift just the pins at that door.</p>
     </div>
   </div>
-  <p class="callout"><strong>Hostel check.</strong> With two simulated markers per floor, hand-clicked plan doors put 36 of 40 destinations at the right door (0.31 m median error), and 40 of 40 with extra markers at the washroom doors. Plan reading alone put 28 of 40 at the right door. On our test plans it matched 49 of 78 names with no wrong matches.</p>
+  <p class="callout"><strong>Hostel check.</strong> With two simulated markers per floor, hand-clicked plan doors put 36 of 40 destinations at the right door, typically 0.31 m from the hand-tagged spot, and all 40 with extra markers at the washroom doors. With no hand placement at all, plan reading put 28 of 40 at the right door. On our test plans it read 49 of 78 names and never matched a wrong one; a person places the rest.</p>
   <p class="refs">Source record. <code>team/plan_places.md</code> · <code>pipeline/places.py</code> · <code>plan_read.py</code> · <code>detect_places.py</code> · <code>eval_places.py</code></p>
 </section>
 
@@ -286,7 +286,7 @@ li::marker { color: var(--blue); font-weight: 700; }
       <tr><th scope="row">Crew-hours</th><td>Log survey, filming, field checks and refilming per floor. Add each person's time, including parallel work. Compare by floor area and record separate stair and room counts.</td></tr>
       <tr><th scope="row">Frame budget</th><td>Record selected frames and registered frames per 100 m². Use a timed floor of each layout type to choose <code>--fps</code>, <code>--map-every</code> and a retry budget. Keep denser sampling at turns and stair joins where the matches need it.</td></tr>
       <tr><th scope="row">GPU-hours</th><td>Log feature/match and training times, GPU type and peak memory. Sum allocated GPU-hours across jobs. Track CPU mapping time and queue time separately so the delivery schedule includes both.</td></tr>
-      <tr><th scope="row">Storage per floor</th><td>Record bytes for video, extracted frames, checkpoints and exported splats. Budget working storage for parallel floors. The two hostel SPZ files were 20.5 MB and 20.7 MB. Log the shared map and viewer files separately.</td></tr>
+      <tr><th scope="row">Storage per floor</th><td>Record bytes for video, extracted frames, checkpoints and exported splats. Budget working storage for parallel floors. Each hostel floor downloads as about 21 MB of compressed splats. Log the shared map and viewer files separately.</td></tr>
     </tbody>
   </table>
 
@@ -338,13 +338,13 @@ li::marker { color: var(--blue); font-weight: 700; }
     <thead><tr><th scope="col">Measure</th><th scope="col">Result</th><th scope="col">How we measured it</th></tr></thead>
     <tbody>
       <tr><th scope="row">Hostel capture</th><td>2 floors, 205 m² mapped. 5,857 of 5,920 frames placed, or 98.9%.</td><td>29 November iPhone 13 capture. Eight clips, 16 min 27 s. Area from the walking grid and frame counts from the reconstruction report.</td></tr>
-      <tr><th scope="row">Image quality</th><td>27.06 and 26.77 dB colour-corrected PSNR. SSIM 0.942 and 0.938.</td><td>Round 2 grid2, first and second floors. Renders compared with 141 and 143 held-out images. Every eighth frame was held out, with nearby views used in training.</td></tr>
-      <tr><th scope="row">Dimensions</th><td>Corridor width errors of −4.0% and −1.5%. Stair landing height error of +0.4%.</td><td>Model compared with approximate taped corridor widths. The landing check shares the stair riser used for scale, so it checks stair shape.</td></tr>
-      <tr><th scope="row">Routes</th><td>1,560 of 1,560 reached. 800 cross-floor, zero blocked routes.</td><td><code>check_routes.mjs</code> tested all ordered pairs of the 40 hand-tagged hostel places and sampled the paths.</td></tr>
-      <tr><th scope="row">Mapping time</th><td>100–132 min on three clean remaps with one global refinement.</td><td>Experiment 00 reused clean hostel matches on Sharanga. Time covers mapping, merging and undistortion after matching. The one-floor picture check used 42 spaced held-out views.</td></tr>
-      <tr><th scope="row">Motion check</th><td>8 sound maps passed and 11 bent or folded maps were flagged.</td><td>Experiment 03 used simulated pose logs derived from the clean hostel reference. Map judgements used comparison against that same reference.</td></tr>
-      <tr><th scope="row">Hand-over run</th><td>31 MB ZIP. The 40-second sample built a viewer in 7 min 10 s.</td><td>Experiment 02 unpacked into an empty folder on a Sharanga H100 node with 12 CPU cores and used a prebuilt Apptainer image.</td></tr>
-      <tr><th scope="row">Web viewer</th><td>140–144 fps at the display cap. First view in 11–16 s. 52 unit tests and 83 browser checks pass.</td><td>Live Round 2 site in Chrome on an RTX 4050 laptop over Wi-Fi. Unit tests from the 11 December revision, browser checks from 9 December, same hostel scene.</td></tr>
+      <tr><th scope="row">Image quality</th><td>Renders of views the model never trained on match the real photos closely: PSNR 27.06 and 26.77 dB, SSIM 0.942 and 0.938, where 1 means identical.</td><td>Round 2 hostel build, first and second floors. Every eighth frame, 141 and 143 photos, was held out of training and compared with the render from its pose.</td></tr>
+      <tr><th scope="row">Dimensions</th><td>Corridor widths within 4% of the tape. Landing height within 0.4%.</td><td>Model compared with taped corridor widths. The landing check shares the stair riser used for scale, so it checks stair shape.</td></tr>
+      <tr><th scope="row">Routes</th><td>Every route between the 40 places was reached, including 800 that change floor, with no blocked point.</td><td>All 1,560 ordered pairs of hand-tagged places, each path sampled.</td></tr>
+      <tr><th scope="row">Mapping time</th><td>100–132 min, down from 237 min, for the hostel camera map.</td><td>Three remaps on Sharanga reusing the hostel matches: mapping, merging and undistortion.</td></tr>
+      <tr><th scope="row">Motion check</th><td>Flagged all 11 bent or folded maps and passed all 8 sound ones.</td><td>Phone pose logs simulated from the clean hostel map, which also judged each map.</td></tr>
+      <tr><th scope="row">Hand-over run</th><td>The 31 MB package built a working viewer from a 40-second sample in 7 min 10 s.</td><td>Unpacked into an empty folder on a Sharanga H100 node with 12 CPU cores, using the prebuilt container image.</td></tr>
+      <tr><th scope="row">Web viewer</th><td>Runs at the screen's refresh limit, 140–144 fps. First view in 11–16 s. Automated checks cover walking, collisions, routes, search and AR maths.</td><td>Live Round 2 site in Chrome on an RTX 4050 laptop over Wi-Fi, hostel scene.</td></tr>
     </tbody>
   </table>
 
@@ -363,7 +363,7 @@ li::marker { color: var(--blue); font-weight: 700; }
       <tr><th scope="row">Places</th><td class="slot">Enter confirmed / requested</td><td>Official list, <code>pois.json</code>, and confirmed pins</td></tr>
     </tbody>
   </table>
-  <p class="refs">Source record. <code>docs/abstract.html</code> · <code>team/experiments.md</code> (00, 02, 03, 19, 22, 23, 29, 32) · <code>team/STATUS.md</code> (9 Dec)</p>
+  <p class="refs">Source record. <code>docs/abstract.html</code> · <code>team/experiments.md</code> · <code>team/STATUS.md</code></p>
 </section>
 
 <section aria-labelledby="viewer">
