@@ -124,7 +124,7 @@ P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time
 
 ### H. Venue day (16 Dec)
 - Runbook rule (Abhinav, 10 Dec): on site, the videos go to Siddhant's 5090 and his Claude session runs the check and says what to refilm. So the runbook, constants and commands live in the repo, complete enough that a fresh session can follow them with no chat history.
-- P0 · Runbook, hour by hour, with roles for the two of us: survey and markers, capture per floor, takecheck, copy, ZIP to the organizers, our 5090 build alongside, POIs, acceptance report, deploy, AR slot, venue numbers into the deck, recorded walkthrough as the last fallback. · me
+- Done 11 Dec · Runbook for two (`team/runbook_16dec.md`, `b69c367`): survey and markers, capture per floor, both checks, plan tracing, hand-over, our 5090 build, overnight recovery, places and routes, AR, Thursday stage. Re-read it after Sunday's rehearsal and put in the timings, camera settings and marker method that passed. · me
 - P0 · Connectivity: my session needs internet; phone hotspots with data for both laptops; SSH from Abhinav's laptop to the 5090 (Tailscale) set up before travel; Sharanga reached from outside campus over a phone hotspot, tested before travel (backup only: its GPUs often wait 6–8 h, so queue early). · Abhinav + Siddhant
 - P0 · Kit: gimbal, OnePlus, 5090 laptop and charger, power banks, tape and laser measure, floor tape, marker pen, printed marker sheets M1–M12 (`python setup/make_markers.py`, print at 100%), USB SSD with the image, HDMI and USB-C cables, printed SOP cards.
 
@@ -207,6 +207,6 @@ The full record with commits and numbers is `WORKLOG_since_round2.md`. Since the
 
 ## 12. Other documents
 
-`docs/technical_document.html` is the formal technical document for the final: the Round 2 abstract brought up to date, structured by the jury's five topics, with a venue-results table filled on 16 Dec. Keep it current: update it whenever a feature lands or a result is measured; the PDF goes to `../Deliverables/Namma Space Technical Document.pdf`; Abhinav approves before it goes anywhere. `team/runbook_16dec.md` is the venue-day runbook (being written 11 Dec).
+`docs/technical_document.html` is the formal technical document for the final: the Round 2 abstract brought up to date, structured by the jury's five topics, with a venue-results table filled on 16 Dec. Keep it current: update it whenever a feature lands or a result is measured; the PDF goes to `../Deliverables/Namma Space Technical Document.pdf`; Abhinav approves before it goes anywhere. `team/runbook_16dec.md` is the venue-day runbook.
 
 `STATUS.md` (dated log), `experiments.md` (measured results), `WORKLOG_since_round2.md` (what was built), `sop_round3_draft.md`, `phone_session_13dec.md`, `pitch/`, `pipeline_audit.md`. Snapshots replaced by this file: `open_items_9dec.md`, `round3_readiness.md` (plans), `PRODUCT_SCOPE.md` (gaps), `PLAN_28-30nov.md`, `FINAL_BUILD.md`.
