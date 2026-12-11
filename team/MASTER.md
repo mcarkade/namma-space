@@ -69,9 +69,9 @@ Win first place (₹75,000) on 17 Dec and qualify for Juspay's job consideration
 P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time. "Me" means Abhinav's Claude session (GPT subagents for well-scoped pieces).
 
 ### A. Capture and SOP
-- P0 · Phone tests 1–3 (recorder vs stock video, pose log, gimbal) on Fri 11 Dec evening, before the recapture, because they decide how Saturday is filmed (`phone_session_13dec.md:39–89`). · team, my checks
-- P0 · Hostel recapture to the SOP, Sat 12 Dec; `takecheck.py` before leaving. · team
-- P0 · Timed rehearsal in a building we have not filmed, ideally with rooms and two staircases, Sun 13 Dec (`round3_readiness.md:176`). · team
+- P0 · Phone tests 1–3 (recorder vs stock video, pose log, gimbal) on Sun 13 Dec, first, because they decide how the recapture is filmed (`phone_session_13dec.md:39–89`). · team, my checks
+- P0 · Hostel recapture to the SOP, Sun 13 Dec; `takecheck.py` before leaving. · team
+- P0 · Timed rehearsal in a building we have not filmed, ideally with rooms and two staircases, day to be decided (`round3_readiness.md:176`). · team
 - P0 · Frame budget by venue size so one attempt plus a retry fits the night of 16 Dec: frames per metre, `--fps`, `--map-every` and `--map-tries` chosen from the recapture timings (three attempts are ~14 h at hostel size). Waits on the recapture build. · me
 - P0 · Final SOP from the weekend: rooms joined to the corridor within the same take, floors joined by stairs (not lifts), marker protocol, crowd handling, capture time per 100 m², printed one-page card and capture log as visible artefacts on 16 Dec. The card is a sequence of steps with the rules built in, clear to us and to the judges, so nobody juggles rules while filming (Abhinav, 10 Dec). Tuned from the weekend tests, and again on 16 Dec from what the organizers say. · me
 - P0 · Crew drill: each member can run the SOP alone. · team
@@ -154,12 +154,17 @@ Done on Thu 10: this plan, licences, staircase fixes, generality fixes, offline 
 - Abhinav + Siddhant, evening: print the marker sheets (`python setup/make_markers.py markers.pdf`, at 100%; check one square measures 16.9 cm). Phone tests 1–3 on the OnePlus with the gimbal (`phone_session_13dec.md`): app against stock camera, pose log against the tape, time sync. In test 2 tape sheet M1 at cross A and M2 at cross B (10.00 m apart), so tonight's footage also tests marker detection. Measure the gimbal hold offset: stand on a cross holding the gimbal as when filming and tape the distance from the cross to the point under the phone. Copy the takes to Abhinav's laptop and tell Claude.
 - Claude: three GPT helpers running (technical document; places read from the plan; places detected in the frames), each reviewed before it is relied on. Check tonight's takes as they come in and give the verdicts. Venue runbook for two people (`team/runbook_16dec.md`). Sharanga: hand-over test (job 489585) on an H200.
 
+*Changed 11 Dec evening: the gimbal came and Siddhant has it. Sat 12 is reading the SOP; the kit, phone tests, hostel recapture, copying and phone session all move to Sun 13. Where the new-building rehearsal goes is not decided yet.*
+
 **Sat 12**
-- Abhinav + Siddhant: hostel recapture to the SOP, with the camera choice from test 1 and a marker sheet at each marker; `takecheck.py` before leaving; copy everything the same day. AR walk on the OnePlus (`phone_session_13dec.md` test 5), screen recordings.
+- Abhinav + Siddhant: read the SOP draft and mark what will not work. Siddhant pushes the gimbal model to `STATUS.md`.
+
+**Sun 13 (moved from Sat 12 and Fri 11)**
+- Abhinav + Siddhant: phone tests 1–3 first (they decide how the recapture is filmed), then hostel recapture to the SOP, with the camera choice from test 1 and a marker sheet at each marker; `takecheck.py` before leaving; copy everything the same day. AR walk on the OnePlus (`phone_session_13dec.md` test 5), screen recordings.
 - Siddhant, night: recapture build on the 5090; Docker image saved to the USB SSD.
 - Claude: recapture build on Sharanga; marker positions from the sheets and from standing still, against the tape; frame budget from the timings; review the helpers' work.
 
-**Sun 13**
+**Rehearsal (was Sun 13; day to be decided)**
 - Abhinav + Siddhant: timed rehearsal in a building we have not filmed (rooms, two staircases if possible). Photograph its fire-exit plan before filming; one films while the other tapes markers (two or more per floor, at spots on the plan) and builds `plan.json` in the plan editor. Each of us runs the SOP alone once.
 - Claude: build the rehearsal footage; places from its plan, read and fitted; quality comparison against grid2; people masked against unmasked; stairs checks; final SOP card; place-name list input.
 

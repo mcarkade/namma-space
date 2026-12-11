@@ -7,8 +7,9 @@
 - Rebuild from an empty cache with the final settings: the hostel scene, the viewer build, and the hand-over ZIP (`setup/make_handover.sh`), then run the ZIP end to end once more from an empty folder.
 
 **Before the weekend (team checklist, 12–13 Dec).**
-- [ ] Gimbal arrives Fri 11 Dec: send its model.
-- [ ] Everyone reads the revised [SOP draft](sop_round3_draft.md) and marks what will not work in practice. New on 9 Dec: lanes across the corridor width, a floor pass for shiny floors, stairs as two takes (up and down).
+*11 Dec evening: the gimbal has come and Siddhant has it. The SOP read is on Sat 12; everything below it is on Sun 13.*
+- [ ] Gimbal: Siddhant pushes its exact model to this file (Siddhant / laptop section), and whether its shutter button counts as a volume key in the capture app.
+- [ ] Sat 12: everyone reads the revised [SOP draft](sop_round3_draft.md) and marks what will not work in practice. New on 9 Dec: lanes across the corridor width, a floor pass for shiny floors, stairs as two takes (up and down).
 - [ ] OnePlus charged, at least 20 GB free, USB debugging on; tape measure, floor tape and a marker pen.
 - [ ] Decide who films and who keeps the capture log.
 - [ ] Sat 12 and Sun 13: hostel recapture to the SOP; tape the stair risers and step counts. Run `pipeline/takecheck.py` on the takes before leaving.
