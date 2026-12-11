@@ -2,11 +2,13 @@
 
 IIT Bombay · Wed 16 Dec 2026 capture and build · Thu 17 Dec pitch
 
+This is the default plan, not a script. On the day, change any step, order, setting or tool when the situation calls for it, and do whatever gives the best result. Note what changed in `capture_log.csv` so the build and the pitch numbers match what was done. Whoever is free takes the next job.
+
 ## Day card
 
 - [ ] Get and photograph the plan. Get the dimensions, official place names, access times, and hand-over deadline. Choose the floor order.
 - [ ] Tape at least two markers per floor. Measure camera height, stair rise, and control distances. Log each take.
-- [ ] Abhinav films. Siddhant copies each floor to the 5090 and runs both checks. Refilm flagged stretches and verify the joins before leaving.
+- [ ] Film floor by floor. Copy each floor to the 5090 as it finishes and run both checks. Refilm flagged stretches and verify the joins before leaving.
 - [ ] Finish the plan. Hand over the tested ZIP, matching image, and checked inputs. Start the same build on the 5090 at hand-over.
 - [ ] Check places and routes, serve the site locally, and record two venue AR walks if access and the phone allow.
 - [ ] Put venue results in the deck and technical document. Save the walkthrough. On Thu, rehearse with HDMI and the phone offline.
@@ -15,7 +17,7 @@ IIT Bombay · Wed 16 Dec 2026 capture and build · Thu 17 Dec pitch
 
 Read `AGENTS.md`, [MASTER](MASTER.md) sections 2, 6 A/C/F/G/H, 7 and 8, and the [capture SOP](sop_round3_draft.md). The SOP is due to be finalised after the Sun 13 rehearsal. Bring that revision, the printed capture card, and the camera and frame settings that passed rehearsal. Keep them offline on both laptops.
 
-Abhinav's Claude keeps the plan, survey, deadlines, and pitch evidence straight. Siddhant's Claude checks the actual copies on the 5090, tells Abhinav which clip and time to refilm, and watches the build. People handle filming, measurement, venue access, and submission. If a session loses internet, use the printed steps and exchange results in person or over USB. Test the hotspots, Tailscale SSH to the 5090, and Sharanga login from a hotspot before travel. Keep the capture phone free of hotspot duty during takes.
+The Claude session on the 5090 checks the copies there, says which clip and time to refilm, and watches the build. The one on the other laptop keeps the plan, survey, deadlines and pitch evidence straight. People handle filming, measurement, venue access, and submission. If a session loses internet, use the printed steps and exchange results in person or over USB. Test the hotspots, Tailscale SSH to the 5090, and Sharanga login from a hotspot before travel. Keep the capture phone free of hotspot duty during takes.
 
 Use a venue folder on fast Linux storage on the 5090. Keep a second copy on the USB SSD. In Bash, set `DAY` to the absolute venue folder and `FIELD` to `$DAY/field`. Use the matching local paths on Abhinav's laptop.
 
@@ -46,10 +48,6 @@ Keep photos, video, scenes, and checkpoints outside Git.
 
 ## Wed 16, H+0 to H+1 · Survey, mark and start filming
 
-| Abhinav | Siddhant |
-|---|---|
-| Get the organizers' plan, dimensions, and names. Confirm access, hand-over and AR times. Walk the route, agree capture order, and start filming. | Photograph each plan. Type the names by floor. Copy the survey template, tape and measure the first floor, and ready the plan editor and the 5090. |
-
 1. Walk the proposed route. Identify the rooms, doors, landings, and corridors that have to join. Complete one floor at a time. Arrange the next floor's first corridor take so it can verify the stair join. If a crowd blocks an area, book a return within the capture slot.
 2. Copy [the survey template](measurements_template.json) to `field/measurements.json`. Fill `floor_names` with the video codes and actual display names. Measure floor-to-lens `camera_height_cm` as held during filming. For each joined floor pair, enter several riser heights, steps, and tread. Log taped corridor, room, door, and marker distances against labels on the plan. Remove example entries and omit untaped lengths. Tag optional staircase width and flight checks by letter for B and later. `team/measurements_template.json`, `README.md`.
 3. Check OnePlus, gimbal, charger and power banks, phone storage (SOP target 60 GB), 5090 power and disk, USB SSD and image, tape and laser measure, masking tape and pen, marker sheets, HDMI and USB-C cables, and printed cards. Use the camera mode that passed rehearsal. The draft uses landscape, main lens at 1×, 1080p30, locked focus and exposure, Do Not Disturb, and airplane mode. The launcher needs at least 40 GB free at `output/`. Check the underlying drive as well on WSL. `team/sop_round3_draft.md`, `namma.sh`, `README.md`.
@@ -63,10 +61,6 @@ Keep photos, video, scenes, and checkpoints outside Git.
 6. Start `capture_log.csv` with `take,floor,area,start_marker,end_marker,original_file,pose_file,notes,verdict`. Add one row per attempt. For stairs record both floors, direction, and staircase letter. Keep rejected takes and their replacements in the log. `team/sop_round3_draft.md`.
 
 ## H+1 to H+2 · Finish floors, copy and check
-
-| Abhinav | Siddhant |
-|---|---|
-| Film connected rooms, corridors, and stairs. Call out take and marker IDs. Stay available for refilms. | Tape and log markers first. Trace the plan while Abhinav films. At breaks, copy each finished take to the 5090. Run both checks and read back the filename, time, problem, and fix. |
 
 Repeat for every floor, starting in the first hour as soon as its markers and survey are ready. Keep the last block for verifying joins and refilms.
 
@@ -124,10 +118,6 @@ With dependencies installed before travel, run `npm run dev` from `viewer/` and 
 
 ## H+2 to hand-over · Finish joins and freeze the inputs
 
-| Abhinav | Siddhant |
-|---|---|
-| Refilm flagged stretches. Review places and coverage, confirm hand-over instructions, and deliver the package. | Check replacements and joins. Verify the final input set against the log. Check the ZIP and image. Start the 5090 build at hand-over. |
-
 1. Keep the last part of the capture slot for copies, checks, and refilms. If a check is pending at cutoff, record it and preserve the footage. After hand-over, refilming is closed. `AGENTS.md` rule 1.
 2. Use the exact archive tested from an empty folder on Tue 15 if the rules match. If the format changes, rebuild from the last tested committed code in time for a fresh extraction and smoke run. The packager archives `HEAD` and runs `npm ci`. Build before going offline. For the small ZIP, keep the tested image beside it. For an image inside the ZIP, pass `--image` after the output path. `setup/make_handover.sh`, `README.md`.
 
@@ -154,24 +144,16 @@ With dependencies installed before travel, run `npm run dev` from `viewer/` and 
 
 ## First hour after hand-over · Start and watch both builds
 
-| Abhinav | Siddhant |
-|---|---|
-| Confirm who is running the organizers' copy. Confirm AR re-entry and the stage setup. Save the plan, names, deck, and fallbacks offline. | Watch the 5090 preflight and frame extraction. Record start time, hardware, the printed estimate and the first stage log. Keep the laptop plugged in and awake. |
-
 After frames, the pipeline prints first-attempt and worst-case build times. The estimate scales from a hostel run on an H100 with at least 12 CPU cores. The previous hostel reference was about 5.7 h with one attempt and 13.9 h with all three. Record the estimate and use actual 5090 stage times to update the finish time. Keep `output/namma.log` open and check `output/work/venue/pipeline.log` for the current stage. `pipeline/run.py`, `namma.sh`, `team/MASTER.md` §6 F.
 
 ## Each build hour until export · Recover failures
-
-| Abhinav | Siddhant |
-|---|---|
-| Own organizer contact. Decide with Siddhant which run can finish in time. Prepare the deck, offline setup, and fallback clips. | Record the current stage each hour. Inspect `sfm/sfm_report.json`, `path_check.json`, `arcore_check.json`, and `map_attempts.json` when available. Save logs before a restart. |
 
 Use the first healthy export that passes acceptance. Reserve time after export to check it and record the walkthrough. Let a healthy run continue while its finish still fits.
 
 | Failure | Recovery |
 |---|---|
 | Organizer machine cannot run the ZIP | Check driver, GPU capability, usable disk, runtime and image filename. If permitted, switch to the matching supplied image for the other supported runtime. The 5090 runs in parallel. |
-| 5090 GPU, disk, or runtime failure | Restore power, space, or runtime access, then resume. Ask for the organizer export through Abhinav. If the rehearsed Sharanga submission is ready, use the same ZIP, image and inputs there in the approved project scratch only. Read the cluster rules, submit only our job, cap it at 12 h, and leave the login node free of compute. Queues can take 6–8 h. |
+| 5090 GPU, disk, or runtime failure | Restore power, space, or runtime access, then resume. Ask the organizers for their export. If the rehearsed Sharanga submission is ready, use the same ZIP, image and inputs there in the approved project scratch only. Read the cluster rules, submit only our job, cap it at 12 h, and leave the login node free of compute. Queues can take 6–8 h. |
 | Decode fails or survey is refused | Recopy the original or use an accepted alternate with matching poses. If the source cannot decode, omit that clip from the active input set and record the gap. Correct survey errors from the tape notes. A single-floor subset needs its taped camera height. |
 | Map folds or floor scales disagree | Let the configured fresh-matching retry run if time allows. Inspect the map attempts and scale checks. After rejected attempts, the normal full run tries to build the last map. If COLMAP placed nothing or there is no floor under the cameras, recover from the other run or a connected subset. |
 | Exit 6 or missing map pieces | If strict mode stopped the build, rerun the input command with `--publish-anyway`. The ordinary launcher already sets it. For an unjoined wing or floor, build its accepted video and applicable survey as a separate scene. Use a separate ZIP extraction so the script cannot replace the chosen `output/site`. It can serve on a second port with `bash namma.sh --serve 8081`. |
@@ -182,10 +164,6 @@ Use the first healthy export that passes acceptance. Reserve time after export t
 To resume an interruption, repeat the same command in the same extraction. After a survey correction, append `--redo align`. Changed take paths, sizes, or sampling can restart frame extraction. If replacing a clip under the same name, append `--redo frames` because paths and sizes are used for cache checks. Run one build per extraction. Its site and log are shared. `README.md`, `pipeline/common.py`, `pipeline/run.py`, `namma.sh`, `team/MASTER.md` §3 and §8.
 
 ## First hour after export · Finish places and route acceptance
-
-| Abhinav | Siddhant |
-|---|---|
-| Check the viewer against the plan and the names. Confirm doors, stairs, and AR alignment points. Choose a detour and a cross-floor route if present. | Fit the plan on the chosen site copy, run the route checker, and keep the reports. Serve the exact checked export. |
 
 1. Use the team's `output/site` or copy the organizers' complete site into `output/site` in a separate ZIP extraction. Set `SITE` to the absolute path of that served directory and `SCENE` to `$SITE/scenes/venue`. Use the actual ID from `scenes/index.json` if different. Keep a copy before editing and keep the matching build report.
 2. If marker localisation from the takes passed rehearsal and is in the tested build, verify that the scene's `markers.json` has the same IDs and model positions. The format is a dictionary by marker ID, with a zero-based `floor` and `position` in model `[x,y,z]` metres. If localisation is unavailable and the marks are visible, place temporary pins on those points in the editor, export the coordinates, and write them to `markers.json`. Use the actual marked floor positions. If you cannot place the markers reliably, treat the walkable-area fit as a draft, check all pins, and hand-place pins on ambiguous or failed floors. `team/plan_places.md`, `pipeline/places.py`.
@@ -217,10 +195,6 @@ To resume an interruption, repeat the same command in the same extraction. After
 
 ## After local acceptance · Venue AR, deck and backup
 
-| Abhinav | Siddhant |
-|---|---|
-| Confirm re-entry. Walk to two official places in AR. Approve the deck and any public deployment. | Set up the phone and serve the accepted site. Keep AR recordings, the desktop walkthrough, and evidence on both laptops. |
-
 1. Reserve 45 minutes for AR on site if permitted. Prepare an ARCore Android phone with Chrome and USB debugging tested before travel. With the accepted site serving on port 8080, run the rehearsal's USB reverse setup with the venue port. On the phone open `http://localhost:8080/?scene=venue`. Localhost is a secure context for WebXR. A plain HTTP LAN address may load the site with no AR. Test load and reload offline over USB. Walk unplugged only if the real-phone rehearsal proved the page and route stay loaded. Keep the cable for reload. `namma.sh`, `team/phone_session_13dec.md`, `viewer/src/ar.js`.
 
    ```powershell
@@ -240,10 +214,6 @@ To resume an interruption, repeat the same command in the same extraction. After
 6. Record the finished venue walkthrough after editing the places. Show search, a detour, and a floor change if available. Save a local MP4 on both laptops and the USB SSD. Watch it in full with sound. Save local AR clips and label venue and rehearsal footage by location. If the live site fails, play the verified venue walkthrough. If the venue build never yields a usable export, identify the location of any older footage you show. `AGENTS.md` rule 8, `team/MASTER.md` §8.
 
 ## Thu 17 morning · Stage, rehearse and pitch
-
-| Abhinav | Siddhant |
-|---|---|
-| Confirm the pitch slot. Present and drive the live desktop demo. Call the fallback if the viewer fails. | Set up HDMI, audio, local site, phone, and backup playback. Cover build and verification evidence during Q&A. |
 
 1. Set up as soon as the stage opens. Plug in the laptop and check HDMI, scaling, sound, and controls on the actual display. Start `bash namma.sh --serve` from the chosen extraction. Open `http://127.0.0.1:8080/?scene=venue` and reload offline. Test the demo route. Pre-load the phone, test it in airplane mode, and leave its page open. Keep USB available if it needs to reload. `namma.sh`.
 2. Rehearse the 10-minute pitch with the venue demo woven through the jury's five topics and practise the 5-minute Q&A. Test the starting place, search, stairs, and offline clips. Show the venue AR recording if the stage is outside the scanned space. If the live viewer fails, switch to the local walkthrough. `team/MASTER.md` §2, §6 E/I, §8.
