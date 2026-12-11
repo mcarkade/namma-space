@@ -45,6 +45,10 @@
 .plan-note { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .plan-floor-actions, #image-name, #selected-help, #selection .plan-actions { margin-top: 8px; }
 #place-count { margin-bottom: 8px; }
+#read-places { margin-bottom: 8px; }
+#read-places-unmatched { margin-bottom: 8px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+#read-places-unmatched summary { cursor: pointer; }
+#read-places-unmatched ul { max-height: 8rem; overflow-y: auto; padding-left: 20px; }
 .plan-workspace { min-height: 0; display: flex; flex-direction: column; background: #151c28; }
 .plan-tools, .plan-footer {
   display: flex;

@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newFloor, readPlan, scaleFromPoints, writePlan } from '../src/plan.js';
+import { newFloor, readPlaceDraft, readPlan, scaleFromPoints, writePlan } from '../src/plan.js';
 
 const throwsWith = (fn, text) => assert.throws(fn, (e) => e.message.includes(text));
 
@@ -50,5 +50,21 @@ describe('floor plans', () => {
     throwsWith(() => readPlan('invalid json'), 'This file could not be read. Choose a plan.json file.');
     throwsWith(() => writePlan([floor, { ...floor, floor: '1F' }]), 'Each floor needs its own survey floor code.');
     throwsWith(() => writePlan([{ ...floor, stairs: [{ id: 'A', at: [0, 0], to: ['1F'] }] }]), 'Choose which other floor the stairs lead to.');
+  });
+
+  test('reads the pins and review names for the loaded image without requiring scale or traces', () => {
+    const source = {
+      floor: '1F', image: 'first floor.jpg', image_size: [100, 100], metres_per_unit: null,
+      places: [{ ...floor.places[0], door: undefined, read_text: '165' }],
+      missing_names: ['Lift'], unmatched_labels: [{ text: 'Not to scale', at: [10, 10] }],
+    };
+    const json = () => JSON.stringify({ version: 1, floors: [source] });
+    const { door, ...place } = floor.places[0];
+    assert.deepEqual(readPlaceDraft(json(), floor, 100, 100), { places: [place], missing: ['Lift'], unmatched: ['Not to scale'] });
+    throwsWith(() => readPlaceDraft(json(), floor, 99, 100), 'this floor and the image currently open');
+    throwsWith(() => readPlaceDraft(json(), { ...floor, image: 'other.jpg' }, 100, 100), 'this floor and the image currently open');
+    throwsWith(() => readPlaceDraft(json(), { ...floor, floor: 'GF' }, 100, 100), 'this floor and the image currently open');
+    source.places[0].at = [100, 20];
+    throwsWith(() => readPlaceDraft(json(), floor, 100, 100), 'draft JSON');
   });
 });

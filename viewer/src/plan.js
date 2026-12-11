@@ -8,6 +8,7 @@ const positive = (value) => Number.isFinite(value) && value > 0;
 const point = (value) => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
 const filled = (value) => typeof value === 'string' && Boolean(value.trim());
 const samePoint = (a, b) => a[0] === b[0] && a[1] === b[1];
+export const placeNameKey = (name) => name.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 export const planImagePath = (value) => filled(value) && !/[:\\\u0000-\u001f]/.test(value) &&
   value.split('/').every((part) => filled(part) && !['.', '..'].includes(part));
 
@@ -138,4 +139,31 @@ export function readPlan(json) {
   }
   if (data?.version !== 1) throw new Error('Choose a floor plan saved by this editor.');
   return planData(data.floors).floors;
+}
+
+export function readPlaceDraft(json, current, width, height) {
+  const badDraft = 'Choose the draft JSON made by the plan reader.';
+  let data;
+  try {
+    data = JSON.parse(json);
+  } catch {
+    throw new Error(badDraft);
+  }
+  const source = data?.floors?.[0];
+  if (data?.version !== 1 || data.floors?.length !== 1 || !source ||
+      !Array.isArray(source.places) || !Array.isArray(source.missing_names) || !Array.isArray(source.unmatched_labels) ||
+      !point(source.image_size)) throw new Error(badDraft);
+  if (source.image !== current.image.split('/').at(-1) || !samePoint(source.image_size, [width, height]) ||
+      floorNumber(source.floor) !== floorNumber(current.floor)) {
+    throw new Error('Choose the draft for this floor and the image currently open.');
+  }
+  const onImage = (at) => point(at) && at[0] >= 0 && at[0] < width && at[1] >= 0 && at[1] < height;
+  if (!source.missing_names.every(filled) || !source.unmatched_labels.every((label) => filled(label?.text) && onImage(label.at)) ||
+      !source.places.every((place) => filled(place?.name) && CATEGORIES.includes(place.category) &&
+        Array.isArray(place.aliases) && place.aliases.every(filled) && onImage(place.at))) throw new Error(badDraft);
+  return {
+    places: source.places.map(({ name, category, aliases, at }) => ({ name, category, aliases, at })),
+    missing: source.missing_names,
+    unmatched: source.unmatched_labels.map(({ text }) => text),
+  };
 }

@@ -1,12 +1,30 @@
 # Places from the floor plan
 
-The organizers give a rough floor plan with basic dimensions and the place names; "teams must construct the actual floor plan that their model accepts as input themselves". They give the place names on site and allow human labelling, so placing from the plan is our choice, not a rule: it needs nothing from the venue, it is how indoor-map vendors build venue maps (a floor plan registered by control points), and it answers the jury's "how are places detected, labelled and placed". The plan goes in, the places come out on the model, checked reachable, and a person only confirms. Hand tagging on the model stays the fallback.
+The organizers give a rough floor plan, basic dimensions and the place names. They ask teams to construct the floor plan their model accepts and allow human labelling. We read the labels on their image, confirm the names and doors in the plan editor, and use taped markers to fit the plan to the walkable model. Hand tagging on the model remains available if the fit fails.
 
 ## Flow on 16 Dec
 
-1. **While one of us films, the other** tapes the markers and builds `plan.json` from the organizers' plan in the plan editor (`viewer/plan.html`): a photo of each floor's plan, the scale from one given dimension (two clicks and the metres), the corridors and open areas traced, stairs, lifts, taped markers, and each place clicked with its name from the list. About 15–20 min per floor.
+1. **While one of us films, the other** tapes the markers and builds `plan.json` in the plan editor (`/plan.html`). Load one photo per floor. Set the scale using two clicks and a given distance. Trace corridors and open areas, and mark stairs, lifts and taped markers. Import the OCR draft using the steps below. Check each pin against the plan and drag it to its door where needed. Click any missing places by hand. Download `plan.json` after tracing and review.
 2. **After the build, or inside it:** `pipeline/places.py --scene <scene dir> --plan plan.json` fits each floor's plan to the model and writes `pois.json` and `plan_fit.json` in seconds. `run.py --plan` runs it after export. It never stops a build (`AGENTS.md` rule 1): a floor it cannot fit is reported and left for hand tagging.
 3. **In the viewer:** the plan is drawn under the floor map from `plan_fit.json`; a person checks the places and drags any that are off with the existing place editor.
+
+## Read the labels offline
+
+Before the venue day, install the CPU reader on the laptop. The container recipe already installs it with both ONNX models.
+
+```sh
+python -m pip install rapidocr==3.10.1 "onnxruntime>=1.20,<2" opencv-python-headless Pillow
+```
+
+Save the names for the floor in a text file, one per line. From the repo root, run the reader on the exact image you will open in the editor.
+
+```sh
+python pipeline/plan_read.py plan_FF.jpg --floor FF --names names_FF.txt --output plan_FF_draft.json
+```
+
+Open `/plan.html` in the local viewer. For a development checkout, start it with `npm run dev` in `viewer/`. Add the floor, load `plan_FF.jpg`, click **Read places from the plan**, then choose `plan_FF_draft.json`. The editor adds draft pins to that floor and shows the missing names and unmatched text. Existing pins and traces stay in place. If the reader fails, paste the official names into the editor and click the doors as usual.
+
+The reader tries four rotations and keeps the one with the best name evidence. It increases contrast, groups nearby words, checks names without case or spacing, and allows common OCR confusions. A bare room number can match a unique name in the list. If the two best names are too close, the label is left for review. With `--names` omitted, the text itself becomes the draft names, so plan notes can appear among the suggestions. The reader leaves the scale blank. Set it from a given distance in the editor.
 
 ## plan.json
 
@@ -39,6 +57,7 @@ Plan coordinates are in plan units (image pixels), x to the right and y down, as
 - `image` is optional, relative to `plan.json`, and only used for the overlay.
 - `door` is where the place opens onto a walkable area; without it `at` is used.
 - `category` is one of the viewer's: room, zone, item, facility.
+- An OCR draft includes `image_size`, `missing_names`, `unmatched_labels` and the read text for each pin. The editor uses those fields for import and review. The finished `plan.json` only contains the plan fields above.
 - If two pins share an entrance and need finer placement, measure a marker at that entrance. Set `role: "door"` on its plan marker and set each pin's `door_marker` to the marker ID. The pipeline shifts those pins together by the marker's offset after the floor fit. The marker does not enter the floor fit.
 
 ## The model side
@@ -75,5 +94,32 @@ Measured 10 Dec (markers simulated from the hand tags; real ones need the marker
 | End markers plus one at each washroom door | 40/40 | 0.22 | 0.52 |
 
 With markers the scale comes from the markers, so a wrong plan scale only changes how wide the corridor is taken to be. With markers, all four misses are a washroom and its water cooler swapped at the same doorway, 0.25–0.35 m apart; the right entrance either way. The plan shape alone fails on this sketch: its common rooms are drawn detached from the corridor and the corridor is symmetric, so both floors are flagged "two plausible alignments" rather than trusted. On a to-scale plan the shape fit should do better; untested.
+
+### What the reader got right
+
+Run `python pipeline/eval_plan_read.py <scratch-dir>` with Tesseract and English tessdata installed to repeat the comparison. It generates the printed fixtures. The first is rotated by 90°. The second has perspective skew, lighting variation, blur and JPEG compression. Timings for one pass through each image were measured on the i7-13620H laptop in Ubuntu 24.04 under WSL. RapidOCR used two ONNX threads. Tesseract 5.3.4 used English sparse-text mode and horizontal and vertical wall removal. Both tried four rotations.
+
+“Read” counts recognizable text at the annotated label position after case, spacing and common OCR-confusion normalization. “Matched” counts the correct official name at that position, including names recovered by fuzzy matching. The roster includes four water coolers that are drawn as green lines on the numbered sketches. The unnumbered sketch was tested against the 2xx roster and has repeated generic labels. The generated plans include one roster name absent from the image.
+
+| Plan | RapidOCR read | RapidOCR matched | RapidOCR time | Tesseract read | Tesseract matched | Tesseract time |
+|---|---:|---:|---:|---:|---:|---:|
+| 1xx numbered sketch | 17/18 | 17/20 | 12.78 s | 3/18 | 5/20 | 2.05 s |
+| 2xx numbered sketch | 16/18 | 16/20 | 13.64 s | 3/18 | 3/20 | 2.46 s |
+| Unnumbered sketch | 0/18 | 0/20 | 9.57 s | 0/18 | 0/20 | 1.56 s |
+| Printed, rotated | 8/8 | 8/9 | 4.51 s | 7/8 | 7/9 | 0.98 s |
+| Printed, simulated photo | 7/8 | 8/9 | 5.60 s | 2/8 | 2/9 | 2.05 s |
+
+Both engines made zero false matches under the location check. RapidOCR matched 49 of 78 roster entries across the five images. Tesseract matched 17. RapidOCR still read some words on the unnumbered sketch, but did not fully transcribe any of the 18 labels there. These measurements cover five fixtures. Text from the organizers' plan has yet to be tested.
+
+Run `python pipeline/eval_places.py --read-places` for the hostel comparison. The variant keeps the traced shapes, scale and two simulated end markers per floor. OCR supplies all the place coordinates, using the centres of the read labels. `--read-plan-output <path>` saves the variant. Error percentiles cover fitted places. Missing places count against the full roster.
+
+| Two end markers per floor | Right door / fitted | Right door / roster | Median error, m | P90 error, m |
+|---|---:|---:|---:|---:|
+| Hand-clicked doors | 36/40 | 36/40 | 0.306 | 0.642 |
+| Hand-clicked doors, anchors excluded | 32/36 | 32/36 | 0.341 | 0.677 |
+| Unedited OCR label centres | 28/33 | 28/40 | 0.292 | 0.929 |
+| Unedited OCR label centres, anchors excluded | 24/29 | 24/36 | 0.361 | 1.002 |
+
+Seven hostel places need hand clicks after OCR, including both stair labels and all four water coolers. Five fitted pins failed the right-door check before review.
 
 **So on 16 Dec:** tape at least two of our markers per floor at spots that are easy to find on the plan (corridor ends, junctions, the foot of each staircase), log them, and click the same spots in the plan editor. The scale comes from a dimension the organizers give, never a guess.

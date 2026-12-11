@@ -10,3 +10,5 @@ torchmetrics[image]>=1.4
 jaxtyping
 ninja
 rich
+rapidocr==3.10.1
+onnxruntime>=1.20,<2

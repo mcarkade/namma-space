@@ -35,7 +35,10 @@ python3 -m venv /opt/venv
 /opt/venv/bin/pip install --no-cache-dir --upgrade pip setuptools wheel ninja
 /opt/venv/bin/pip install --no-cache-dir torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
 /opt/venv/bin/pip install --no-cache-dir "numpy>=2.0" opencv-python-headless pillow imageio pycolmap==4.2.1 scipy rich \
-    "torchmetrics[image]>=1.4" jaxtyping
+    "torchmetrics[image]>=1.4" jaxtyping "onnxruntime>=1.20,<2"
+# The RapidOCR wheel ships its ONNX models. Check the two the plan reader opens offline.
+/opt/venv/bin/pip install --no-cache-dir --only-binary=rapidocr rapidocr==3.10.1
+/opt/venv/bin/python -c 'from pathlib import Path; import rapidocr; root = Path(rapidocr.__file__).parent / "models"; assert all((root / name).is_file() for name in ("PP-OCRv6_det_small.onnx", "PP-OCRv6_rec_small.onnx"))'
 git clone --recursive --depth 1 --branch v1.5.3 https://github.com/nerfstudio-project/gsplat.git /tmp/gsplat
 TORCH_CUDA_ARCH_LIST="7.5;8.0;9.0;10.0;12.0+PTX" MAX_JOBS="$JOBS" /opt/venv/bin/pip install --no-cache-dir --no-build-isolation /tmp/gsplat
 rm -rf /tmp/gsplat

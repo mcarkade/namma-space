@@ -1,7 +1,7 @@
 import { $ } from './ui.js';
 import { CATEGORIES } from './pois.js';
 import { PlanCanvas } from './plan-canvas.js';
-import { POINT_GROUPS, floorName, floorNumber, newFloor, readPlan, scaleFromPoints, validateWalkable, writePlan } from './plan.js';
+import { POINT_GROUPS, floorName, floorNumber, newFloor, placeNameKey, readPlaceDraft, readPlan, scaleFromPoints, validateWalkable, writePlan } from './plan.js';
 
 const STORAGE_KEY = 'namma-space:plan-editor';
 const idle = () => ({ tool: 'select', points: [] });
@@ -31,6 +31,7 @@ const item = () => selection && floor()?.[selection.group]?.[selection.index];
 const basename = (path) => path?.split('/').at(-1);
 const isTrace = (tool) => tool === 'corridor' || tool === 'area';
 const otherFloors = () => draft.floors.filter((entry) => entry.floor !== draft.active);
+const pendingName = (entry) => typeof entry === 'string' ? entry : entry?.name;
 
 function status(message, error = false) {
   $('plan-status').textContent = message;
@@ -109,8 +110,9 @@ function choosePlace(group, index) {
 
 function renderPlaces(current, hasImage) {
   const { action, pending } = draft;
-  const unplaced = pending.map((name, i) => {
-    const el = button(name, () => useTool('place', i), action.tool === 'place' && action.pendingIndex === i);
+  const unplaced = pending.flatMap((entry, i) => {
+    if (entry.floor && entry.floor !== current.floor) return [];
+    const el = button(pendingName(entry), () => useTool('place', i), action.tool === 'place' && action.pendingIndex === i);
     el.disabled = !hasImage;
     const badge = document.createElement('small');
     badge.textContent = 'Unplaced';
@@ -126,6 +128,15 @@ function renderPlaces(current, hasImage) {
   $('place-count').hidden = !unplaced.length && !placed.length;
   $('place-count').textContent = `${placed.length} on this floor · ${unplaced.length} unplaced`;
   $('plan-places').replaceChildren(...unplaced, ...placed);
+  const unmatched = current.unmatchedOcrLabels ?? [];
+  const details = $('read-places-unmatched');
+  details.hidden = !hasImage || !unmatched.length;
+  details.querySelector('summary').textContent = `${unmatched.length} unmatched labels`;
+  details.querySelector('ul').replaceChildren(...unmatched.map((label) => {
+    const entry = document.createElement('li');
+    entry.textContent = label;
+    return entry;
+  }));
 }
 
 function hint() {
@@ -138,7 +149,7 @@ function hint() {
     case 'stairs': return 'Click where the stairs meet this floor.';
     case 'lifts': return 'Click the lift entrance.';
     case 'markers': return 'Click the position of the taped marker.';
-    case 'place': return `Click the door for ${draft.pending[pendingIndex]}.`;
+    case 'place': return `Click the door for ${pendingName(draft.pending[pendingIndex])}.`;
     case 'centre': return `Click the centre of ${item()?.name}.`;
     default: return 'Select a mark to move or delete it. Scroll to zoom. Hold Space and drag to pan.';
   }
@@ -147,7 +158,7 @@ function hint() {
 function redraw() {
   const { tool, points, pendingIndex } = draft.action;
   const preview = points.length === 2 && tool === 'scale' ? null : cursor;
-  const name = tool === 'place' ? draft.pending[pendingIndex] : null;
+  const name = tool === 'place' ? pendingName(draft.pending[pendingIndex]) : null;
   if (board.image) board.draw(floor(), selection, { tool, points, cursor: preview, name });
 }
 
@@ -160,6 +171,7 @@ function render() {
   $('floor-details').hidden = $('place-list-section').hidden = !current;
   $('plan-tools').hidden = canvas.hidden = $('plan-hint').hidden = !image;
   $('plan-empty').hidden = Boolean(image);
+  $('read-places').hidden = !image;
   $('empty-title').textContent = current ? 'Load a plan image' : 'Add your first floor';
   $('empty-help').textContent = current?.image
     ? `Choose or drop ${basename(current.image)}.`
@@ -380,7 +392,7 @@ function deleteSelection() {
   if (!selected) return;
   change(() => {
     floor()[selection.group].splice(selection.index, 1);
-    if (selected.name) draft.pending.push(selected.name);
+    if (selected.name) draft.pending.push(selected.fromPlanReader ? { name: selected.name, floor: floor().floor } : selected.name);
     selection = null;
     clearTool();
   });
@@ -449,6 +461,7 @@ async function acceptImage(file) {
   change(() => {
     current.asset = asset;
     current.image = previousImage ? file.name : current.image ?? file.name;
+    delete current.unmatchedOcrLabels;
     if (current === floor()) {
       clearTool(current.metres_per_unit ? 'select' : 'scale');
       selection = null;
@@ -483,6 +496,44 @@ async function openPlan(file) {
   }
 }
 
+async function importReadPlaces(file) {
+  const current = floor();
+  const asset = current?.asset;
+  const image = images.get(asset);
+  if (!file || !image) return;
+  try {
+    const json = await file.text();
+    if (floor() !== current || current.asset !== asset) return;
+    const { places, missing, unmatched } = readPlaceDraft(json, current, image.naturalWidth, image.naturalHeight);
+    const placedNames = new Set(current.places.map(({ name }) => placeNameKey(name)));
+    change(() => {
+      for (const place of places) {
+        const key = placeNameKey(place.name);
+        if (placedNames.has(key)) continue;
+        current.places.push({ ...place, fromPlanReader: true });
+        placedNames.add(key);
+        const pendingIndex = draft.pending.findIndex((entry) =>
+          (!entry.floor || entry.floor === current.floor) && placeNameKey(pendingName(entry)) === key);
+        if (pendingIndex !== -1) draft.pending.splice(pendingIndex, 1);
+      }
+      for (const name of missing) {
+        const key = placeNameKey(name);
+        if (placedNames.has(key) || draft.pending.some((entry) =>
+          entry.floor === current.floor && placeNameKey(pendingName(entry)) === key)) continue;
+        const index = draft.pending.findIndex((entry) => typeof entry === 'string' && placeNameKey(entry) === key);
+        const entry = { name, floor: current.floor };
+        if (index === -1) draft.pending.push(entry);
+        else draft.pending[index] = entry;
+      }
+      current.unmatchedOcrLabels = unmatched;
+      clearTool();
+      selection = null;
+    }, places.length ? 'Review the draft pins. Drag each pin to its door if needed.' : 'No places were read. Add the missing places by hand.');
+  } catch (error) {
+    status(`${error.message} You can still add places by hand.`, true);
+  }
+}
+
 function savePlan() {
   try {
     const json = writePlan(draft.floors);
@@ -501,6 +552,10 @@ $('add-floor').addEventListener('click', addFloor);
 $('empty-action').addEventListener('click', () => floor() ? $('image-file').click() : addFloor());
 $('load-image').addEventListener('click', () => $('image-file').click());
 $('paste-places').addEventListener('click', pasteNames);
+$('read-places').addEventListener('click', () => {
+  status('Choose the draft JSON made by pipeline/plan_read.py.');
+  $('read-places-file').click();
+});
 $('open-plan').addEventListener('click', () => $('plan-file').click());
 $('save-plan').addEventListener('click', savePlan);
 $('undo-plan').addEventListener('click', undo);
@@ -514,6 +569,7 @@ $('remove-name').addEventListener('click', () => change(() => {
   clearTool();
 }));
 $('remove-floor').addEventListener('click', () => change(() => {
+  draft.pending = draft.pending.map((entry) => entry.floor === draft.active ? entry.name : entry);
   draft.pending.push(...floor().places.map(({ name }) => name));
   draft.floors = draft.floors.filter((entry) => entry.floor !== draft.active);
   draft.active = draft.floors[0]?.floor ?? null;
@@ -524,7 +580,7 @@ $('drawing-tools').addEventListener('click', (event) => {
   const tool = event.target.closest('button')?.dataset.tool;
   if (tool) useTool(tool);
 });
-for (const [id, open] of [['image-file', acceptImage], ['plan-file', openPlan]]) {
+for (const [id, open] of [['image-file', acceptImage], ['plan-file', openPlan], ['read-places-file', importReadPlaces]]) {
   $(id).addEventListener('change', (event) => {
     const [file] = event.target.files;
     event.target.value = '';
@@ -565,9 +621,10 @@ function clickImage(p, detail) {
     render();
   } else if (tool === 'place') {
     change(() => {
-      const [name] = draft.pending.splice(pendingIndex, 1);
+      const [entry] = draft.pending.splice(pendingIndex, 1);
+      const name = pendingName(entry);
       const list = floor().places;
-      list.push({ name, category: 'room', aliases: [], at: p, door: p.slice() });
+      list.push({ name, category: 'room', aliases: [], at: p, door: p.slice(), fromPlanReader: Boolean(entry.floor) });
       selection = { group: 'places', index: list.length - 1 };
       clearTool();
     });

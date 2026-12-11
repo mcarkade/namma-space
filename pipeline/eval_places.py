@@ -43,14 +43,43 @@ def measure(pois, truth, excluded=()):
         nearest = min(truth.values(), key=lambda p: np.linalg.norm(position - p["position"]))
         correct += nearest["id"] == target["id"]
         distances.append(np.linalg.norm(position - target["position"]))
-    median, p90 = np.percentile(distances, [50, 90])
+    median, p90 = np.percentile(distances, [50, 90]) if distances else (float("nan"),) * 2
     return correct, len(distances), median, p90
+
+
+def compare_read_places(plan, model, truth, image_dir, output):
+    from plan_read import rapid_ocr, read_plan, write_draft
+
+    traced = deepcopy(plan)
+    markers = marker_pairs(traced, truth, ANCHORS)
+    read = deepcopy(traced)
+    recognize = rapid_ocr()
+    for floor in read["floors"]:
+        by_name = {p["name"]: p["id"] for p in floor["places"]}
+        draft, = read_plan(image_dir / floor["image"], floor["floor"], by_name, recognize=recognize)["floors"]
+        floor["places"] = [{**p, "id": by_name[p["name"]]} for p in draft["places"]]
+        print(f"{floor['image']}: missing {', '.join(draft['missing_names']) or 'none'}")
+    if output:
+        write_draft(output, read)
+    print("\n| Two end markers per floor | Right door / fitted | Right door / all | Median error, m | P90 error, m |")
+    print("|---|---:|---:|---:|---:|")
+    for label, variant in [("Hand-clicked doors", traced), ("OCR label centres", read)]:
+        pois, report = fit_plan(variant, model, markers)
+        for suffix, exclude in [("", ()), (" (anchors excluded)", markers)]:
+            correct, count, median, p90 = measure(pois, truth, exclude)
+            total = len(truth.keys() - set(exclude))
+            print(f"| {label}{suffix} | {correct}/{count} | {correct}/{total} | {median:.3f} | {p90:.3f} |")
+        if report["problems"]:
+            print("\n" + "\n".join(report["problems"]))
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--scene", type=Path, default=REPO / "viewer/public/scenes/hostel29-diag")
     ap.add_argument("--plan", type=Path, default=REPO / "test/plan/hostel_plan.json")
+    ap.add_argument("--read-places", action="store_true", help="compare OCR label centres with hand-clicked doors")
+    ap.add_argument("--images", type=Path, default=REPO / "team", help="directory of plan images for --read-places")
+    ap.add_argument("--read-plan-output", type=Path, help="save the OCR variant for inspection")
     args = ap.parse_args()
     plan, model = read_json(args.plan), read_scene(args.scene)
     truth = {p["id"]: p for p in read_json(args.scene / "pois.json")}
@@ -59,6 +88,9 @@ def main():
     for i, floor in enumerate(plan["floors"]):
         for place in floor["places"]:
             place.setdefault("id", by_name[(i, place["name"].casefold())])
+    if args.read_places:
+        compare_read_places(plan, model, truth, args.images, args.read_plan_output)
+        return
     print("| Prior / fit | Right door | Median error, m | P90 error, m |", flush=True)
     print("|---|---:|---:|---:|", flush=True)
     cases = [("Area alone", 1, {}, False), ("Two end markers per floor", 1, ANCHORS, False),

@@ -52,6 +52,8 @@ A run that stops can be started again with the same command and carries on from 
 
 Add `--plan plan.json` to either build command to place destinations from a [traced floor plan](team/plan_places.md). For an existing scene, run `python pipeline/places.py --scene viewer/public/scenes/office --plan plan.json`. The fit keeps existing places with different IDs and records its checks in `plan_fit.json`. A build still publishes if the plan cannot be fitted.
 
+To prefill places, run `python pipeline/plan_read.py plan_FF.jpg --floor FF --names names_FF.txt`. Load the same image in `/plan.html`, then choose **Read places from the plan** and open `plan-draft.json`. Check the pins and click the missing names by hand. The [floor plan workflow](team/plan_places.md) has the one-time OCR install and the review steps.
+
 ## Outputs
 
 | Where | What |

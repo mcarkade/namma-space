@@ -45,6 +45,12 @@
             <button id="paste-places" type="button">Paste names</button>
           </div>
           <p id="place-count" class="plan-note" hidden></p>
+          <button id="read-places" type="button" hidden>Read places from the plan</button>
+          <input id="read-places-file" type="file" accept=".json,application/json" hidden />
+          <details id="read-places-unmatched" hidden>
+            <summary></summary>
+            <ul></ul>
+          </details>
           <div id="plan-places" aria-label="Place names"></div>
         </section>
         <section id="selection" hidden>
