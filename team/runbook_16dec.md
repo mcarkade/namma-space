@@ -140,7 +140,7 @@ With dependencies installed before travel, run `npm run dev` from `viewer/` and 
    bash namma.sh input/videos input/measurements.json --id venue --name "Techfest venue" --plan input/plan/plan.json --map-tries 2
    ```
 
-   Video suggestions are off by default (hostel: 4 of 40 places, mostly unnamed doors). Turn them on only if the survey found readable room signs: put the official names in `input/names.txt`, one per line, and add `--detect-places --names input/names.txt`. The plan and the place editor stay the main route either way. If the rehearsal validated person masking and the footage needs it, use `--people`. A change to person masking on a resumed run needs `--redo sfm`. `namma.sh`, `pipeline/run.py`, `README.md`.
+   Video suggestions are off by default (hostel: 4 of 40 places, mostly unnamed doors). Turn them on in our 5090 build so there are detections to show the jury, and in the organizers' build too if the survey found readable room signs: put the official names in `input/names.txt`, one per line, and add `--detect-places --names input/names.txt`. The plan and the place editor stay the main route either way. If the rehearsal validated person masking and the footage needs it, use `--people`. A change to person masking on a resumed run needs `--redo sfm`. `namma.sh`, `pipeline/run.py`, `README.md`.
 
 ## First hour after hand-over · Start and watch both builds
 
