@@ -346,6 +346,7 @@ def evaluate(scene, splats, args, step, device):
         if (ordinal + 1) % 8 == 0:
             log(f"Evaluated {ordinal + 1}/{len(scene.test_ids)} held-out views")
     metrics = dict(step=step, num_gaussians=len(splats["means"]), data_factor=args.data_factor,
+                   holdout_gap=args.holdout_gap, train_stride=args.train_stride,
                    split=f"name-sorted indices 0,{8 * (args.holdout_gap + 1)},... held out; {args.holdout_gap} views each side left out of training; "
                          f"every {args.train_stride} remaining view trained", lpips_status=lpips_status,
                    colour_correction="global 3x4 affine RGB least squares per held-out view, up to 65536 valid unsaturated pixels; evaluation only",

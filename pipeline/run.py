@@ -350,12 +350,18 @@ def train_floors(args, w, train_args):
             LIGHTER.append(scene.parent.name)
         MINUTES[f"train {scene.parent.name}"] = (time.time() - s) / 60
     run([PY, HERE / "storeys.py", "merge", "--run", w], w / "pipeline.log")
-    run([PY, HERE / "storeys.py", "eval", "--run", w], w / "pipeline.log")
+    try:
+        run([PY, HERE / "storeys.py", "eval", "--run", w], w / "pipeline.log")
+    except SystemExit:
+        # Only a score of the merged model; the scene is already complete, so the build goes on.
+        log("Could not score the merged model on the held-out views; continuing without that score.")
+        NOTES.append("the merged model was not scored on the held-out views (storeys.py eval failed; see pipeline.log)")
     MINUTES["train"] = (time.time() - t) / 60
     log(f"train took {MINUTES['train']:.1f} min")
 
 
 LIGHTER = []   # storeys trained again with lighter settings, for report.json
+NOTES = []     # problems for report.json that do not stop publishing
 
 
 def lighter(train_args):
@@ -635,7 +641,7 @@ def main():
         "walkcheck_stuck_on_floors_m2": walk.get("stuck_on_floors_m2"),
         "filmed_path_reached": walk.get("filmed_path"),
         "place_detection": detection,
-        "problems": [*rejected, *detection["problems"]],
+        "problems": [*rejected, *NOTES, *detection["problems"]],
         "published": not rejected or args.publish_anyway,
     }
     write_json(w / "report.json", report)

@@ -161,9 +161,11 @@ def evaluate_merged(run):
         alone = read_json(run / f"storey{k}" / "train" / "metrics.json")
         out = run / "train" / f"eval_storey{k}"
         out.mkdir(exist_ok=True)
+        # The same held-out views as the storey's own score, so the two compare view by view.
         args = SimpleNamespace(lpips="off", out=out, sh_interval=1000, save_comparisons=0,
-                               data_factor=alone["data_factor"])
-        scene = train.Scene(run / f"storey{k}" / "scene", alone["data_factor"])
+                               data_factor=alone["data_factor"], holdout_gap=alone.get("holdout_gap", 0),
+                               train_stride=alone.get("train_stride", 1))
+        scene = train.Scene(run / f"storey{k}" / "scene", args.data_factor, args.holdout_gap, args.train_stride)
         m = train.evaluate(scene, splats, args, alone["step"], device)
         by = {}
         for a, b in zip(alone["views"], m["views"]):
