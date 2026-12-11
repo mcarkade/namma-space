@@ -239,7 +239,8 @@ export class NavigationUi {
       existing.id === p.id || (existing.position && existing.floor === p.floor &&
       existing.name.toLowerCase() === p.name.toLowerCase() &&
       Math.hypot(existing.position[0] - p.position[0], existing.position[2] - p.position[2]) < 1)));
-    list.replaceChildren(...ready.map(({ id, name, category, aliases, position, floor }) => {
+    list.replaceChildren(...ready.map(({ id, name, category, aliases, position, floor, source, thumbnail }) => {
+      const captureMark = source === 'capture_mark';
       const row = document.createElement('li');
       const label = document.createElement('button');
       label.type = 'button';
@@ -250,11 +251,15 @@ export class NavigationUi {
       const accept = document.createElement('button');
       const dismiss = document.createElement('button');
       accept.type = dismiss.type = 'button';
-      accept.textContent = 'Accept';
+      accept.textContent = captureMark ? 'Name place' : 'Accept';
       dismiss.textContent = 'Dismiss';
-      accept.setAttribute('aria-label', `Accept ${name}`);
+      accept.setAttribute('aria-label', captureMark ? `Name ${name.toLowerCase()}` : `Accept ${name}`);
       dismiss.setAttribute('aria-label', `Dismiss ${name}`);
       accept.addEventListener('click', () => {
+        if (captureMark) {
+          this.editPoi({ id, name: '', category, aliases, position, floor }, true);
+          return;
+        }
         const matching = this.store.list().filter((p) => !p.position && p.name.toLowerCase() === name.toLowerCase());
         const placeId = matching.length === 1 ? matching[0].id : id;
         this.store.put({ id: placeId, name, category, aliases, position, floor });
@@ -268,6 +273,13 @@ export class NavigationUi {
         this.renderSuggestions(this.store.list());
         (list.querySelector('button') ?? this.select).focus();
       });
+      if (captureMark && typeof thumbnail === 'string' && thumbnail.startsWith('data:image/jpeg;base64,')) {
+        const image = document.createElement('img');
+        image.src = thumbnail;
+        image.alt = 'Frame at the place mark';
+        image.loading = 'lazy';
+        row.append(image);
+      }
       row.append(label, accept, dismiss);
       return row;
     }));

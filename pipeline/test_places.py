@@ -108,10 +108,10 @@ def main():
         legacy = read_json(scene / "manifest.json")
         del legacy["floors"][0]["code"]
         write_json(scene / "manifest.json", legacy)
-        problems = place_from_plan(scene, plan, survey)
+        problems = place_from_plan(scene, plan, survey)["problems"]
         assert len(problems) == 1 and "SF" in problems[0], problems
         assert read_json(scene / "pois.json")[1]["name"] == "VK 165"
-        assert place_from_plan(scene, root / "missing.json", survey)
+        assert place_from_plan(scene, root / "missing.json", survey)["problems"]
         assert read_json(scene / "pois.json")[1]["name"] == "VK 165"
     print("places: all checks passed")
 

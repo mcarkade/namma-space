@@ -34,6 +34,8 @@ import android.text.InputType;
 import android.util.Log;
 import android.util.Size;
 import android.view.Display;
+import android.view.HapticFeedbackConstants;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowManager;
@@ -61,8 +63,10 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Pattern;
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
@@ -82,6 +86,7 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
     private final Object cameraLock = new Object();
     private final CameraPreview preview = new CameraPreview();
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final Set<Integer> capturedVolumeKeys = new HashSet<>();
     private final Runnable refresh = new Runnable() {
         @Override
         public void run() {
@@ -98,6 +103,7 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
     private EditText takeName;
     private Switch autofocus;
     private Button record;
+    private Button mark;
     private Button setup;
     private File captures;
     private boolean activityResumed;
@@ -162,6 +168,7 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
     @Override
     protected void onPause() {
         activityResumed = false;
+        capturedVolumeKeys.clear();
         main.removeCallbacks(refresh);
         pauseCamera("activity_paused");
         super.onPause();
@@ -336,6 +343,48 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
         refreshUi();
     }
 
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        int key = event.getKeyCode();
+        if (key == KeyEvent.KEYCODE_VOLUME_UP || key == KeyEvent.KEYCODE_VOLUME_DOWN
+                || key == KeyEvent.KEYCODE_VOLUME_MUTE) {
+            if (event.getAction() == KeyEvent.ACTION_UP && capturedVolumeKeys.remove(key)) {
+                return true;
+            }
+            boolean active;
+            synchronized (cameraLock) {
+                active = take != null;
+            }
+            if (active || capturedVolumeKeys.contains(key)) {
+                if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                    capturedVolumeKeys.add(key);
+                    markPlace();
+                }
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    private void markPlace() {
+        synchronized (cameraLock) {
+            if (take == null || previewFailed) {
+                return;
+            }
+            try {
+                if (!take.markPlace()) {
+                    statusText.setText("Wait for the first recording frame, then mark again.");
+                    return;
+                }
+                mark.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                statusText.setText("Recording " + take.name);
+            } catch (IOException e) {
+                showError("Could not save place mark", e);
+            }
+        }
+        refreshUi();
+    }
+
     private void startTake() {
         if (!sessionRunning || previewFailed || latestTimestamp == 0) {
             return;
@@ -495,6 +544,7 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
         boolean needsSetup;
         long elapsedSeconds;
         double distance;
+        int marks;
         TrackingState currentTracking;
         TrackingFailureReason currentFailure;
         synchronized (cameraLock) {
@@ -503,6 +553,7 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
             needsSetup = !sessionRunning || previewFailed;
             elapsedSeconds = active ? (SystemClock.elapsedRealtime() - take.startedElapsedMs) / 1000 : 0;
             distance = active ? take.distanceMeters() : 0;
+            marks = active ? take.markCount() : 0;
             currentTracking = ready ? tracking : TrackingState.PAUSED;
             currentFailure = ready ? failure : TrackingFailureReason.NONE;
         }
@@ -513,10 +564,11 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
                 : captures == null ? null : captures.getParentFile();
         String free = storage == null ? "Storage unavailable"
                 : String.format(Locale.ROOT, "%.2f GiB free", storage.getUsableSpace() / 1073741824.0);
-        statsText.setText(String.format(Locale.ROOT, "%02d:%02d   |   %.2f m   |   %s",
-                elapsedSeconds / 60, elapsedSeconds % 60, distance, free));
+        statsText.setText(String.format(Locale.ROOT, "%02d:%02d   |   %.2f m   |   %s%s",
+                elapsedSeconds / 60, elapsedSeconds % 60, distance, free, active ? "   |   Marks " + marks : ""));
         record.setText(active ? "Stop" : "Record");
         record.setEnabled(active || ready);
+        mark.setVisibility(active ? View.VISIBLE : View.GONE);
         takeName.setEnabled(!active);
         autofocus.setEnabled(!active);
         setup.setText(hasCameraPermission() ? "Set up ARCore" : "Allow camera");
@@ -572,6 +624,12 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
         record = new Button(this);
         record.setOnClickListener(view -> recordOrStop());
         actions.addView(record, new LinearLayout.LayoutParams(0, -2, 1));
+        mark = new Button(this);
+        mark.setText("Mark place");
+        mark.setTextSize(18);
+        mark.setMinHeight(dp(60));
+        mark.setOnClickListener(view -> markPlace());
+        controls.addView(mark, new LinearLayout.LayoutParams(-1, -2));
         setup = new Button(this);
         setup.setOnClickListener(view -> setupCamera());
         controls.addView(setup, new LinearLayout.LayoutParams(-1, -2));

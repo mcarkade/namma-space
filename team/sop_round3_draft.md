@@ -27,7 +27,9 @@ Goal: every walkable metre seen from both directions, every wall, floor edge and
 
 ## Filming
 
-One recording per corridor and per room, with all its passes in that one recording; several recordings per floor are fine. Start and end at a marker, standing still for 3 s at each end so the tracking settles. Walk slowly (about 0.5 m/s), never stop mid-take and never walk backwards: turn round instead. If someone walks through, keep going.
+One recording per corridor and per room, with all its passes in that one recording; several recordings per floor are fine. Start and end at a marker, standing still for 3 s at each end so the tracking settles. Walk slowly (about 0.5 m/s) and turn round instead of walking backwards. If someone walks through, keep going.
+
+On one pass, stand at each place, face it so its door or sign fills the view, press **Mark place** (or the gimbal's volume button), and hold still for a second. Check that the mark count goes up. Mark stairs from the floor landing.
 
 Per corridor, back and forth in lanes, side-stepping to the next lane at each end so the whole width is covered:
 - **Lanes.** Corridor under about 2.2 m wide: two lanes, each about 0.5 m either side of the centre line. Wider corridors and halls: three or more lanes about 0.7 m apart, the outer ones about 1 m from the wall.
@@ -56,7 +58,7 @@ Stairs: one recording per direction per staircase. Going up starts at the bottom
 
 ## Before leaving the venue
 
-1. Copy the recordings to the laptop and check each one plays to the end.
+1. Copy the recordings and their pose and mark CSVs to the laptop. Check each recording plays to the end.
 2. Run `python pipeline/takecheck.py capture/` (tape lengths with `--tape TAKE=METRES`). It flags names the pipeline cannot place, stairs takes that do not go one way, short or broken videos, tracking loss, tracking jumps and pose logs that do not cover the video. It also draws each take's phone path from above, so a floor with an obviously wrong shape shows.
 3. Check coverage on the sketch: every corridor done in every lane and both directions, every room, both stair directions as separate takes.
 4. Refilm any gap now.
@@ -64,6 +66,7 @@ Stairs: one recording per direction per staircase. Going up starts at the bottom
 ## Hand-over layout
 
 Include the staircase letter in both the video and pose log names for a second staircase.
+Keep each `_marks.csv` beside the video and `_poses.csv` with the same take name.
 
 ```
 capture/                              names as the pipeline reads them (README.md, "Input")

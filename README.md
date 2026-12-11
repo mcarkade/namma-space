@@ -32,6 +32,7 @@ bash namma.sh --serve                                                 # the fini
    - `lengths`: other taped lengths. An entry whose `what` contains "corridor width" is compared with the model.
 
 3. **Phone tracking** (optional): the capture app (`capture_app/`) writes `<video>_poses.csv` beside each video. The pipeline then checks the map against the phone's own motion, and matches the frames the phone saw at the same place.
+   If you mark places while filming, keep each `<video>_marks.csv` beside its video and pose log.
 
 How to film: [docs/capture_sop.html](docs/capture_sop.html).
 
@@ -51,6 +52,8 @@ Run `--check` before leaving the site. It stops after low-resolution camera pose
 A run that stops can be started again with the same command and carries on from the last finished stage. `--redo STAGE` repeats a stage and everything after it. **After changing `measurements.json`, use `--redo align`.** `--redo sfm --reuse-matches` maps again from the saved features and matches, which skips most of the time; mapping is not repeatable, so the result can differ.
 
 Add `--plan plan.json` to either build command to place destinations from a [traced floor plan](team/plan_places.md). For an existing scene, run `python pipeline/places.py --scene viewer/public/scenes/office --plan plan.json`. The fit keeps existing places with different IDs and records its checks in `plan_fit.json`. A build still publishes if the plan cannot be fitted.
+
+In the capture app, stand at the place, face its sign, and tap **Mark place** or press a volume key. The build uses the camera path and the walkable map to place the mark. Give it `--names names.txt` to read the sign against the official names. A clear match on a fitted plan can also supply the name. Named marks become places, and names read from signs help fit the plan. Open **Edit places → Suggested places** with `&edit=1` to name the rest from their thumbnails. Marks that lack a nearby camera pose or walkable spot are listed in `report.json`.
 
 To prefill places, run `python pipeline/plan_read.py plan_FF.jpg --floor FF --names names_FF.txt`. Load the same image in `/plan.html`, then choose **Read places from the plan** and open `plan-draft.json`. Check the pins and click the missing names by hand. The [floor plan workflow](team/plan_places.md) has the one-time OCR install and the review steps.
 

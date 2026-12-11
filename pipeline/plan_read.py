@@ -16,7 +16,7 @@ MIN_CONFIDENCE = 0.50
 MATCH_THRESHOLD = 0.86
 MAX_SIDE = 1800
 KEYWORDS = {
-    "item": r"\b(?:water cooler|fountain|printer|vending machine|kiosk|defibrillator|extinguisher)\b",
+    "item": r"\b(?:water cooler|fountain|notice boards?|printer|vending machine|kiosk|defibrillator|extinguisher)\b",
     "facility": r"\b(?:toilet|restroom|washroom|bathroom|stairs?|staircase|lifts?|elevators?|exit|"
                 r"reception|help desk|information desk|parking|first aid)\b",
     "zone": r"\b(?:lobby|courtyard|foyer|wing|zone|garden|concourse|atrium|corridor)\b",

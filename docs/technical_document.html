@@ -154,6 +154,7 @@ li::marker { color: var(--blue); font-weight: 700; }
 
 <section aria-labelledby="places">
   <h2 id="places">3. Points of interest</h2>
+  <p>While filming, each tap of <strong>Mark place</strong> records a camera timestamp. The build finds the camera at that moment in the 3D model and snaps the mark to the walkable floor below it. It reads the sign against the official names and can use a single nearby name from the fitted plan. Named marks become destinations. Names read from signs also help fit the plan. The editor shows a video thumbnail for each mark that still needs a name.</p>
   <p class="intro">The organizers' list provides the names. Their floor plan tells us which entrances those names belong to. Taped markers tie the plan to the 3D model so visitors can search for a place and walk to its door.</p>
   <ol>
     <li><strong>Make the plan readable by the build.</strong> In <code>viewer/plan.html</code>, open the plan image for each floor. Click two ends of a given dimension and enter its length. Trace corridors and open areas, then mark stairs, taped points and doors. Paste the official names and select the door for each. The editor keeps an unplaced list.</li>

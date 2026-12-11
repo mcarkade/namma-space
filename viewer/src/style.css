@@ -293,6 +293,7 @@ button.poi-pin { touch-action: manipulation; }
   max-height: 144px; overflow: auto;
 }
 #poi-suggestion-list li { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+#poi-suggestion-list img { width: 96px; max-height: 80px; object-fit: contain; }
 #poi-suggestion-list button { padding: 3px 7px; }
 #poi-suggestion-list .suggestion-location {
   flex: 1 1 135px; font-size: 13px; text-align: left; background: transparent; border: 0;

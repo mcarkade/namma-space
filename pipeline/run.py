@@ -181,16 +181,53 @@ def publish(staged, out, scene_id, name):
     log(f"Published to {out}")
 
 
-def place_from_plan(scene, plan, measurements):
+def place_from_plan(scene, plan, measurements, mark_anchors=None):
     try:
         from places import place_scene
 
         # Resumed exports may predate the manifest's floor codes.
         names = read_json(measurements).get("floor_names", {})
-        return [f"Plan places: {p}" for p in place_scene(scene, plan, floor_names=names)["problems"]]
+        return place_scene(scene, plan, floor_names=names, mark_anchors=mark_anchors)
     except (Exception, SystemExit) as exc:
         log(f"! places: {exc}")
-        return [f"Plan places: {exc}"]
+        return {"floors": [], "problems": [str(exc)]}
+
+
+def capture_places(args, work, poses, staged, published):
+    report = {"marks": [], "problems": []}
+    problems = report["problems"]
+    marks = []
+    try:
+        from marks import Settings, collect_marks
+
+        settings = Settings()
+        marks = collect_marks(staged, poses, work / "frames.json", args.names, settings, problems)
+    except (Exception, SystemExit) as exc:
+        problems.append(f"Could not read capture marks: {exc}")
+
+    fit = {"floors": [], "problems": []}
+    if args.plan:
+        anchors = [m for m in marks if "name" in m] if marks else None
+        fit = place_from_plan(published, args.plan, args.measurements, anchors)
+    if marks:
+        try:
+            from marks import name_from_plan, write_places
+            from places import save_json
+
+            if fit["floors"] and (published / "pois.json").exists():
+                name_from_plan(marks, read_json(published / "pois.json"), fit, settings)
+            suggestion_path = staged / "suggestions.json"
+            detections = read_json(suggestion_path) if suggestion_path.exists() else []
+            suggestions = []
+            write_places(published, suggestions, marks, fit)
+            if suggestions:
+                save_json(suggestion_path, suggestions + detections)
+        except (Exception, SystemExit) as exc:
+            problems.append(f"Could not publish capture marks: {exc}")
+    report["marks"] = [{k: v for k, v in mark.items() if k != "thumbnail"} for mark in marks]
+    for p in problems:
+        log(f"! {p}")
+    return report, [f"Plan places: {p}" for p in fit["problems"]]
 
 
 def suggest_places(args, work, poses, scene):
@@ -492,7 +529,7 @@ def main():
     ap.add_argument("--measurements", type=Path, help="taped survey (measurements.json): floor-to-floor heights, floor "
                                                       "names and, for a single floor, the camera height")
     ap.add_argument("--plan", type=Path, help="optional floor plan used to place named destinations after export")
-    ap.add_argument("--names", type=Path, help="organizer place names for video detection, one per line")
+    ap.add_argument("--names", type=Path, help="organizer place names for capture marks and video detection, one per line")
     ap.add_argument("--detect-places", action="store_true", help="suggest places from mapped frames (objects and "
                     "sign text) for review in the place editor; worth it where the venue has readable signs")
     ap.add_argument("--people", action="store_true", help="mask people out of feature matching and training "
@@ -612,15 +649,13 @@ def main():
         raise SystemExit(7)
     published = REPO / "viewer" / "public" / "scenes" / args.id
     publish(staged, published, args.id, args.name or args.id)
-    extra_problems = publish_suggestions(staged, published)
-    if args.plan:
-        extra_problems.extend(place_from_plan(published, args.plan, args.measurements))
-    if extra_problems:
-        report["problems"].extend(extra_problems)
-        try:
-            write_json(w / "report.json", report)
-        except OSError as exc:
-            log(f"! Could not update report.json: {exc}")
+    marks, plan_problems = capture_places(args, w, scene, staged, published)
+    report["place_marks"] = marks
+    report["problems"].extend([*marks["problems"], *plan_problems, *publish_suggestions(staged, published)])
+    try:
+        write_json(w / "report.json", report)
+    except OSError as exc:
+        log(f"! Could not update report.json: {exc}")
     log(f"Done in {(time.time() - t0) / 60:.0f} min. Open the viewer with ?scene={args.id}")
 
 if __name__ == "__main__":

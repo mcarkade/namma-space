@@ -20,6 +20,8 @@ from common import ffmpeg, ffprobe, log, video_inputs, write_json
 from folders import video_folder
 
 HDR_TRANSFERS = {"arib-std-b67", "smpte2084"}
+SDR_FILTERS = ("zscale=t=linear:npl=100", "format=gbrpf32le", "zscale=p=bt709",
+               "tonemap=hable:desat=0", "zscale=t=bt709:m=bt709:r=tv")
 CANDIDATES_PER_WINDOW = 4
 BLUR_WIDTH = 960      # the blur score is measured at this width so its threshold is resolution independent
 BLUR_LIMIT = 0.55     # about 5 px of motion blur at 960 px wide; sharp phone frames score 0.25 to 0.5
@@ -98,8 +100,7 @@ def extract_clip(video, clip, out_dir, fps, width, dense=()):
     filters = [f"fps={rate}"]
     if info["hdr"]:
         log(f"{video.name}: HDR video, tone-mapping to SDR")
-        filters += ["zscale=t=linear:npl=100", "format=gbrpf32le", "zscale=p=bt709",
-                    "tonemap=hable:desat=0", "zscale=t=bt709:m=bt709:r=tv"]
+        filters += SDR_FILTERS
     filters += [f"scale={w}:{h}:flags=lanczos", "format=rgb24"]
     # Software decoding: CUDA decoding under WSL2 sometimes failed part-way through a clip
     # (CUDA_ERROR_ILLEGAL_ADDRESS) while ffmpeg still exited 0, silently dropping the rest of the clip.

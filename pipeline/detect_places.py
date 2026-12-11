@@ -424,8 +424,15 @@ def main():
         suggestions = detect(args, report)
     except (Exception, SystemExit) as exc:
         report["problems"].append(str(exc))
+    output = args.out or args.scene / "suggestions.json"
     try:
-        save_json(args.out or args.scene / "suggestions.json", suggestions)
+        previous = read_json(output) if output.exists() else []
+        capture_marks = [p for p in previous if isinstance(p, dict) and p.get("source") == "capture_mark"]
+    except (OSError, TypeError, ValueError) as exc:
+        report["problems"].append(f"Could not read earlier suggestions: {exc}")
+        capture_marks = []
+    try:
+        save_json(output, capture_marks + suggestions)
     except OSError as exc:
         report["problems"].append(f"Could not write suggestions: {exc}")
     report.update(suggestions=len(suggestions), seconds=round(time.monotonic() - start, 2))

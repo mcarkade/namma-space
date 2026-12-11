@@ -39,6 +39,10 @@ def poses_csv(video):
     return video.with_name(video.stem + "_poses.csv")
 
 
+def video_seconds(timestamp_ns, first_pose_ns):
+    return (int(timestamp_ns) - int(first_pose_ns)) / 1e9
+
+
 def read_poses(path):
     """Tracked rows of one take: times (s from the take's first row), camera centres and viewing directions."""
     t, c, look = [], [], []
@@ -51,7 +55,7 @@ def read_poses(path):
         if r["tracking_state"] != "TRACKING":
             continue
         q = np.array([float(r[k]) for k in ("qx", "qy", "qz", "qw")])
-        t.append((int(r["timestamp_ns"]) - t0) / 1e9)
+        t.append(video_seconds(r["timestamp_ns"], t0))
         c.append([float(r[k]) for k in ("tx", "ty", "tz")])
         look.append(-rotate(q, [0.0, 0.0, 1.0]))
     return np.array(t), np.array(c).reshape(-1, 3), np.array(look).reshape(-1, 3)

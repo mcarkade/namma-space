@@ -334,6 +334,12 @@ def unique_id(base, code, taken):
     return pid
 
 
+def place_aliases(name, category, aliases):
+    if category == "room" and (number := re.search(r"(\d+)\s*$", name)):
+        return list(dict.fromkeys([*aliases, number[1]]))
+    return aliases
+
+
 def make_poi(place, floor_index, height, xy, tree, snap_max, pid=None):
     name = place["name"].strip()
     category = place["category"]
@@ -342,8 +348,7 @@ def make_poi(place, floor_index, height, xy, tree, snap_max, pid=None):
     aliases = place.get("aliases", [])
     if not isinstance(aliases, list) or not all(isinstance(alias, str) for alias in aliases):
         raise ValueError("aliases must be a list of strings")
-    if category == "room" and (number := re.search(r"(\d+)\s*$", name)):
-        aliases = list(dict.fromkeys([*aliases, number[1]]))
+    aliases = place_aliases(name, category, aliases)
     distance, index = tree.query(xy)
     flagged = distance > snap_max
     x, z = xy if flagged else tree.data[index]
@@ -353,7 +358,7 @@ def make_poi(place, floor_index, height, xy, tree, snap_max, pid=None):
                  "nearest_m": float(distance), "flagged": bool(flagged)}
 
 
-def fit_floor(floor, idx, floors, by_number, nav, origin, cell, markers, snap_max, taken):
+def fit_floor(floor, idx, floors, by_number, nav, origin, cell, markers, snap_max, taken, mark_anchors=()):
     height = float(floors[idx]["y"])
     mask = (np.abs(nav - height * 1000) <= LEVEL_TOLERANCE * 1000).any(axis=0)
     rows, cols = np.where(mask)
@@ -384,6 +389,19 @@ def fit_floor(floor, idx, floors, by_number, nav, origin, cell, markers, snap_ma
             matches[marker["id"]] = (onto_walkable(point(marker["at"]), shapes, inset), point([x, z]))
     places = floor.get("places", [])
     doors = [onto_walkable(point(p["door"] if "door" in p else p["at"]), shapes, inset) for p in places]
+    if mark_anchors:
+        from plan_read import name_key
+
+        for place, door in zip(places, doors):
+            key = name_key(place["name"])
+            if sum(name_key(p["name"]) == key for p in places) != 1:
+                continue
+            matches = [m for m in mark_anchors if m["floor"] == idx and name_key(m["name"]) == key]
+            if len(matches) == 1:
+                mark = matches[0]
+                model = point([mark["position"][0], mark["position"][2]])
+                if not any(np.allclose(door, a) or np.allclose(model, b) for a, b in pairs.values()):
+                    pairs[mark["id"]] = (door, model)
     report = {"floor": floor["floor"], "floor_index": idx, "method": "markers" if len(pairs) >= 2 else "area",
               "image": None, "markers": [], "places": [], "runner_up": None, "ambiguous": False}
     if len(pairs) >= 2:
@@ -428,7 +446,7 @@ def read_scene(scene):
     return manifest["floors"], nav, point(grid["origin"]), float(grid["cell"])
 
 
-def fit_plan(plan, scene, markers, snap_max=2.5):
+def fit_plan(plan, scene, markers, snap_max=2.5, *, mark_anchors=()):
     """Return generated POIs and a report. One failed floor leaves the other floors usable."""
     floors, nav, origin, cell = scene
     if plan.get("version") != 1 or not isinstance(plan.get("floors"), list):
@@ -454,7 +472,7 @@ def fit_plan(plan, scene, markers, snap_max=2.5):
             if number in seen:
                 raise ValueError("the plan lists this floor twice")
             generated, report = fit_floor(floor, by_number[number], floors, by_number, nav, origin, cell,
-                                          markers, snap_max, set(pois))
+                                          markers, snap_max, set(pois), mark_anchors)
             seen.add(number)
             reports.append(report)
             pois.update((p["id"], p) for p in generated)
@@ -479,7 +497,7 @@ def save_json(path, data):
         temp.unlink(missing_ok=True)
 
 
-def place_scene(scene, plan_path, out=None, snap_max=2.5, floor_names=None):
+def place_scene(scene, plan_path, out=None, snap_max=2.5, floor_names=None, *, mark_anchors=None):
     out = out if out is not None else scene
     report = {"version": 1, "floors": [], "problems": []}
     try:
@@ -500,7 +518,16 @@ def place_scene(scene, plan_path, out=None, snap_max=2.5, floor_names=None):
         for floor in model[0]:
             if "code" not in floor and floor.get("name") in codes_by_name:
                 floor["code"] = codes_by_name[floor["name"]]
-        pois, fit = fit_plan(plan, model, markers, snap_max)
+        source = scene / "pois.json"
+        existing = read_json(source) if source.exists() else []
+        if not isinstance(existing, list):
+            raise ValueError("pois.json must be a list of places")
+        captured = {poi["id"]: poi for poi in existing if poi.get("capture_mark")}
+        anchors = mark_anchors
+        if anchors is None:
+            anchors = [{**poi, "id": poi["capture_mark"]} for poi in captured.values()
+                       if poi.get("capture_name_source") == "ocr"]
+        pois, fit = fit_plan(plan, model, markers, snap_max, mark_anchors=anchors)
         fit["problems"].extend(report["problems"])
         report = fit
         for floor, result in zip(plan["floors"], report["floors"]):
@@ -515,12 +542,10 @@ def place_scene(scene, plan_path, out=None, snap_max=2.5, floor_names=None):
                 result["image"] = image
             except (OSError, TypeError, ValueError) as exc:
                 report["problems"].append(f"{result['floor']}: plan image: {exc}")
-        source = scene / "pois.json"
-        existing = read_json(source) if source.exists() else []
-        if not isinstance(existing, list):
-            raise ValueError("pois.json must be a list of places")
         merged = {poi["id"]: poi for poi in existing}
         merged.update((poi["id"], poi) for poi in pois)
+        if mark_anchors is None:
+            merged.update(captured)
         if pois or out.resolve() != scene.resolve() or not source.exists():
             save_json(out / "pois.json", list(merged.values()))
     except (Exception, SystemExit) as exc:

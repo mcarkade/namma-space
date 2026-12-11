@@ -38,6 +38,7 @@ final class Take {
     private final AtomicFile metadataFile;
     private final JSONObject metadata;
     private final BufferedWriter csv;
+    private final File marksFile;
     private final float[] translation = new float[3];
     private final float[] quaternion = new float[4];
     private final float[] focalLength = new float[2];
@@ -46,6 +47,7 @@ final class Take {
     private final StringBuilder row = new StringBuilder(200);
     private long lastTimestamp;
     private long rows;
+    private int marks;
     private boolean previousTracked;
     private double distance;
 
@@ -55,9 +57,10 @@ final class Take {
         lastTimestamp = lastPreviewTimestamp;
         video = new File(directory, name + ".mp4");
         File csvFile = new File(directory, name + "_poses.csv");
+        marksFile = new File(directory, name + "_marks.csv");
         File jsonFile = new File(directory, name + "_meta.json");
         metadataFile = new AtomicFile(jsonFile);
-        if (video.exists() || csvFile.exists() || jsonFile.exists()) {
+        if (video.exists() || csvFile.exists() || jsonFile.exists() || marksFile.exists()) {
             throw new IOException("A take named " + name + " already exists.");
         }
 
@@ -81,6 +84,7 @@ final class Take {
                 .put("focus_mode", focus.name())
                 .put("start_wall_clock_utc", Instant.now().toString())
                 .put("stop_wall_clock_utc", JSONObject.NULL)
+                .put("mark_count", 0)
                 .put("status", "recording");
 
         csv = Files.newBufferedWriter(csvFile.toPath(), StandardCharsets.UTF_8,
@@ -154,6 +158,21 @@ final class Take {
         return distance;
     }
 
+    int markCount() {
+        return marks;
+    }
+
+    boolean markPlace() throws IOException {
+        if (rows == 0) {
+            return false;
+        }
+        String header = marksFile.exists() ? "" : "timestamp_ns,mark_number\n";
+        byte[] entry = (header + lastTimestamp + "," + (marks + 1) + "\n").getBytes(StandardCharsets.UTF_8);
+        Files.write(marksFile.toPath(), entry, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        marks++;
+        return true;
+    }
+
     /** Close flushes buffered rows. Even if it fails, record the error in the metadata. */
     String finish(String reason, String error) throws IOException, JSONException {
         try {
@@ -167,6 +186,7 @@ final class Take {
                 .put("stop_reason", reason)
                 .put("error", error == null ? JSONObject.NULL : error)
                 .put("pose_rows", rows)
+                .put("mark_count", marks)
                 .put("distance_m", distance);
         writeMetadata();
         return error;
