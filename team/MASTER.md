@@ -110,7 +110,7 @@ P0: needed to win. P1: strong advantage, after the P0s. P2: only with spare time
 - P1 · Phones without WebXR AR (iPhones, older Android): camera view with a compass arrow and distance from a marked start, clearly labelled as the simpler mode.
 
 ### F. Hand-over ZIP and the organizers' run
-- P0 · Full hostel build from the ZIP, timed (job 489585, running on an H200 since 11 Dec; the time constants came from an H100). · me
+- P0 · Full hostel build from the ZIP, timed. Job 489585 (H200, ZIP from `305b6b5`): first mapping clean, 98.9% of frames placed, both floors trained, about 2 h to the end of training (stage times in `experiments.md` 02). It then crashed while scoring the merged model, so it ended with no scene; the sample run crashed at the same place. Fixed in `506d48e`. Left: job 492643 finishes that folder with the fix (nav, export, checks, their times); the final ZIP must be built from `506d48e` or later and run end to end again. Time constants: proposed mapping 220 → 100 min per 3,300-frame storey and training 40 → 25 min a floor (`experiments.md` 02); not changed yet. · me
 - P0 · Runs without internet: `make_handover.sh --image` packs `namma.sif` or `namma-image.tar.gz` (`docker save namma-space | gzip`); the image already holds the index and model weights. Left: make the Docker tar on the 5090, copy both to the USB SSD. · me + Siddhant
 - P0 · Docker test on the 5090 from an empty folder. · me + Siddhant
 - Done 10 Dec · Expected build time printed after frames (scaled from the hostel H100 build: 5.7 h for the hostel, 13.9 h if all three mapping attempts run). Update the constants from job 489585.

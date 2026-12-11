@@ -85,6 +85,19 @@ Does the organizers' ZIP run from an empty folder with one command?
 - **Result.** Exit 0 after 7 min 10 s. `output/site` held the viewer and the scene: `storey1.spz` (4.2 MB, 224,842 splats), `nav.bin`, `manifest.json`, `tour.json`. The walker reached 9.5 of 12.4 m² walkable. 91 MB written.
 - **Conclusion and repeats.** One run. Machine check, container, pipeline, gates and the site copy work with nothing from our other runs visible. Not tested: `namma.sh` building the image itself, Docker, a machine other than Sharanga, and the full hostel capture through `namma.sh`.
 - **Sources.** Sharanga `namma_handover.488520.out`, `namma_build.488516.out`.
+- **Follow-up, full hostel capture from the ZIP (job 489585, 11 Dec).** ZIP from `305b6b5` (one global refinement), unzipped into an empty folder on one H200 NVL with 12 cores of an EPYC 9355 node (gpunode7), `namma2.sif`. The 40 s sample first, then all eight 29 Nov clips with the default settings.
+
+  | Stage (hostel, 5,920 frames) | Took | Expected (`expected_minutes`) |
+  |---|---|---|
+  | Frames | 3.4 min | 5 min (fixed) |
+  | Features and matching | 21.8 min (features 1.2, sequential matching 19.8) | 39 min |
+  | Mapping, first attempt, clean | 45.2 min: both floors at once, 37.2 min (3,375 frames) and 42.3 min (3,466); placing the rest 0.1; merge and final adjustment 2.0; undistortion 0.7 | 231 min |
+  | Align, scale, fold check | 0.3 min | |
+  | Training | 19.9 and 20.0 min a floor | 40 min a floor |
+
+  The map placed 5,857 of 5,920 frames (98.9%), first attempt, fold check clean; the stairs gave 3.019 m against 3.000 m taped (+0.6%). Held-out PSNR 24.77 and 24.31 dB. Then both runs stopped in `storeys.py eval`, scoring the merged model, with `AttributeError: holdout_gap` (the sample after 5 min, the hostel after 111 min): nav, export and the checks never ran, so neither ended with a scene. Fixed in `506d48e`, which also turns a scoring failure into a report problem. Job 492643 resumes the same folder with the fix to finish both builds and time nav, export and the checks.
+- **Conclusion for the time constants.** The constants predate one refinement and came from an H100 node. Measured here, matching took 0.56× the constant, mapping 0.2× and training 0.5×. Part of that is this node's faster CPU: on an H100 node with 12 cores, one refinement mapped in 100 min (speedH, experiment 00), and its final adjustment took 29 min against 2 min here. Proposed for an "H100-class, 12 cores" estimate: mapping 220 → 100 min per 3,300-frame storey (speedH), training 40 → 25 min a floor (20 measured on the H200; the H100 is slower, by how much is untested), matching unchanged at 39 until it is timed on an H100 node. That puts the hostel at about 3.5 h on an H100 node, against about 2 h measured here to the end of training. Not changed in the code yet.
+- **Sources (follow-up).** Sharanga `namma_handover.489585.out`; `handover_test/489585/namma_space/output/work/hostel/{map_attempts,path_check}.json`; `sacct -j 489585`.
 
 ### 03 · 9 Dec, 04:22 · ARCore check on simulated phone tracking
 
