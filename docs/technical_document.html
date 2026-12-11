@@ -154,10 +154,9 @@ li::marker { color: var(--blue); font-weight: 700; }
 
 <section aria-labelledby="places">
   <h2 id="places">3. Points of interest</h2>
-  <p>While filming, each tap of <strong>Mark place</strong> records a camera timestamp. The build finds the camera at that moment in the 3D model and snaps the mark to the walkable floor below it. It reads the sign against the official names and can use a single nearby name from the fitted plan. Named marks become destinations. Names read from signs also help fit the plan. The editor shows a video thumbnail for each mark that still needs a name.</p>
-  <p class="intro">The organizers' list provides the names. Their floor plan tells us which entrances those names belong to. Taped markers tie the plan to the 3D model so visitors can search for a place and walk to its door.</p>
+  <p class="intro">The organizers' list provides the names. While filming, the operator stands at each destination and presses <strong>Mark place</strong>: the camera's position at that moment, snapped to the walkable floor, is the destination. The sign in that frame or the fitted plan names it, and the editor shows the frame for any mark still unnamed. The floor plan, tied to the model by taped markers and named marks, places everything else.</p>
   <ol>
-    <li><strong>Make the plan readable by the build.</strong> In <code>viewer/plan.html</code>, open the plan image for each floor. Click two ends of a given dimension and enter its length. Trace corridors and open areas, then mark stairs, taped points and doors. Paste the official names and select the door for each. The editor keeps an unplaced list.</li>
+    <li><strong>Make the plan readable by the build.</strong> In <code>viewer/plan.html</code>, open each floor's plan, set its scale from a given dimension, trace corridors and open areas, and mark stairs, taped points and doors. Paste the official names and select each door.</li>
     <li><strong>Fit each floor to the model.</strong> Supply matching marker IDs and their model positions in <code>markers.json</code>. With two or more paired markers, <code>pipeline/places.py</code> solves for one rotation, uniform scale and shift. It reports the error at each marker and how well the walkable shapes overlap.</li>
     <li><strong>Put the destination on the walking map.</strong> Move each door point onto the corridor it opens onto, keeping a 0.4 m inset where the plan shape allows. Transform it into the model and snap it to the nearest walkable cell on that floor within 2.5 m. Pins beyond that distance keep their position and are flagged.</li>
     <li><strong>Review the result and run routes.</strong> Check the plan overlay and the flagged places in the viewer editor. Adjust or tag pins there if needed. Then run the route checker on the final scene to verify that the walker can reach the confirmed pins.</li>
@@ -208,12 +207,11 @@ li::marker { color: var(--blue); font-weight: 700; }
       <p>With fewer than two paired markers, the fitter compares traced corridors and open areas to the model at 10 cm resolution. It searches rotation and shift over 0.75–1.33× the supplied scale. Stair overlap helps distinguish similar alignments. A close runner-up that moves a destination at least 2.5 m is flagged for review.</p>
     </div>
     <div>
-      <h3>Files and review</h3>
-      <p><code>plan.json</code> holds the traced floor plan. The fit writes <code>pois.json</code> with names, categories and aliases, and <code>plan_fit.json</code> with marker residuals, snap distances and review flags. An extra measured marker at a shared entrance can shift just the pins at that door.</p>
+      <h3>Hostel check</h3>
+      <p>With two simulated markers per floor, hand-clicked plan doors put 36 of 40 destinations at the right door, typically 0.31 m from the hand-tagged spot, and all 40 with extra markers at the washroom doors. With no hand placement at all, plan reading put 28 of 40 at the right door. On our test plans it read 49 of 78 names and never matched a wrong one; a person places the rest.</p>
     </div>
   </div>
-  <p class="callout"><strong>Hostel check.</strong> With two simulated markers per floor, hand-clicked plan doors put 36 of 40 destinations at the right door, typically 0.31 m from the hand-tagged spot, and all 40 with extra markers at the washroom doors. With no hand placement at all, plan reading put 28 of 40 at the right door. On our test plans it read 49 of 78 names and never matched a wrong one; a person places the rest.</p>
-  <p class="refs">Source record. <code>team/plan_places.md</code> · <code>pipeline/places.py</code> · <code>plan_read.py</code> · <code>detect_places.py</code> · <code>eval_places.py</code></p>
+  <p class="refs">Source record. <code>team/plan_places.md</code> · <code>pipeline/places.py</code> · <code>marks.py</code> · <code>plan_read.py</code> · <code>detect_places.py</code> · <code>eval_places.py</code></p>
 </section>
 
 <section aria-labelledby="navigation">
