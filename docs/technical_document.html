@@ -165,8 +165,7 @@ li::marker { color: var(--blue); font-weight: 700; }
   <div class="cols">
     <div>
       <h3>Read labels from the floor plan</h3>
-      <!-- DETECTION: update when built -->
-      <p><code>plan_read.py</code> reads the image in four orientations and matches text to the official names. Import the draft with <strong>Read places from the plan</strong>. Move draft pins to the doors and place any missing names by hand.</p>
+      <p><code>plan_read.py</code> reads the plan photo offline with RapidOCR (PP-OCRv6), trying four orientations, and matches the text to the official names, tolerating misread digits and split lines. Import the draft with <strong>Read places from the plan</strong>, move each pin to its door, and place any name it missed. On our test plans it matched 49 of 78 names with no wrong matches (Tesseract: 17). On the hostel sketches it found 33 of 40 names, and 28 landed at the right door with two markers per floor.</p>
     </div>
     <div>
       <h3>Suggest places from video</h3>
@@ -346,7 +345,7 @@ li::marker { color: var(--blue); font-weight: 700; }
       <tr><th scope="row">Mapping time</th><td>100–132 min on three clean remaps with one global refinement.</td><td>Experiment 00 reused clean hostel matches on Sharanga. Time covers mapping, merging and undistortion after matching. The one-floor picture check used 42 spaced held-out views.</td></tr>
       <tr><th scope="row">Motion check</th><td>8 sound maps passed and 11 bent or folded maps were flagged.</td><td>Experiment 03 used simulated pose logs derived from the clean hostel reference. Map judgements used comparison against that same reference.</td></tr>
       <tr><th scope="row">Hand-over run</th><td>31 MB ZIP. The 40-second sample built a viewer in 7 min 10 s.</td><td>Experiment 02 unpacked into an empty folder on a Sharanga H100 node with 12 CPU cores and used a prebuilt Apptainer image.</td></tr>
-      <tr><th scope="row">Web viewer</th><td>140–144 fps at the display cap. First view in 11–16 s. Later viewer revision passed 44 unit tests and 83 browser checks.</td><td>Live Round 2 site in Chrome on an RTX 4050 laptop over Wi-Fi. Test counts are from the 9 December viewer revision with the same hostel scene.</td></tr>
+      <tr><th scope="row">Web viewer</th><td>140–144 fps at the display cap. First view in 11–16 s. 52 unit tests and 83 browser checks pass.</td><td>Live Round 2 site in Chrome on an RTX 4050 laptop over Wi-Fi. Unit tests from the 11 December revision, browser checks from 9 December, same hostel scene.</td></tr>
     </tbody>
   </table>
 
