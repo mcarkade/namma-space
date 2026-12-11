@@ -1,10 +1,10 @@
 # Places from the floor plan
 
-The organizers give a rough floor plan with basic dimensions and the place names; "teams must construct the actual floor plan that their model accepts as input themselves". The jury asks how places are detected, labelled and placed. Our answer: the plan goes in, the places come out on the model by themselves, checked reachable, and a person only confirms.
+The organizers give a rough floor plan with basic dimensions and the place names; "teams must construct the actual floor plan that their model accepts as input themselves". They give the place names on site and allow human labelling, so placing from the plan is our choice, not a rule: it needs nothing from the venue, it is how indoor-map vendors build venue maps (a floor plan registered by control points), and it answers the jury's "how are places detected, labelled and placed". The plan goes in, the places come out on the model, checked reachable, and a person only confirms. Hand tagging on the model stays the fallback.
 
 ## Flow on 16 Dec
 
-1. **While the crew films:** one person builds `plan.json` from the organizers' plan in the plan editor (`viewer/plan.html`): a photo of each floor's plan, the scale from one given dimension (two clicks and the metres), the corridors and open areas traced, stairs, lifts, taped markers, and each place clicked with its name from the list. About 15–20 min per floor.
+1. **While one of us films, the other** tapes the markers and builds `plan.json` from the organizers' plan in the plan editor (`viewer/plan.html`): a photo of each floor's plan, the scale from one given dimension (two clicks and the metres), the corridors and open areas traced, stairs, lifts, taped markers, and each place clicked with its name from the list. About 15–20 min per floor.
 2. **After the build, or inside it:** `pipeline/places.py --scene <scene dir> --plan plan.json` fits each floor's plan to the model and writes `pois.json` and `plan_fit.json` in seconds. `run.py --plan` runs it after export. It never stops a build (`AGENTS.md` rule 1): a floor it cannot fit is reported and left for hand tagging.
 3. **In the viewer:** the plan is drawn under the floor map from `plan_fit.json`; a person checks the places and drags any that are off with the existing place editor.
 
@@ -76,4 +76,4 @@ Measured 10 Dec (markers simulated from the hand tags; real ones need the marker
 
 With markers the scale comes from the markers, so a wrong plan scale only changes how wide the corridor is taken to be. With markers, all four misses are a washroom and its water cooler swapped at the same doorway, 0.25–0.35 m apart; the right entrance either way. The plan shape alone fails on this sketch: its common rooms are drawn detached from the corridor and the corridor is symmetric, so both floors are flagged "two plausible alignments" rather than trusted. On a to-scale plan the shape fit should do better; untested.
 
-**So on 16 Dec:** tape at least two markers per floor at spots that are easy to find on the plan (corridor ends, junctions, the foot of each staircase), log them, and click the same spots in the plan editor. The scale comes from a dimension the organizers give, never a guess.
+**So on 16 Dec:** tape at least two of our markers per floor at spots that are easy to find on the plan (corridor ends, junctions, the foot of each staircase), log them, and click the same spots in the plan editor. The scale comes from a dimension the organizers give, never a guess.

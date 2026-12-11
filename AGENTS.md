@@ -4,6 +4,8 @@ Read `team/MASTER.md` first. It is the one plan: goal, facts, what is left, who 
 
 The goal is first place at Techfest on 17 Dec, not a pass. Judge every piece against the best finalists and close the gap; nothing a judge sees may be "good enough".
 
+Question every assumption and build on what is certain: the rules, what the organizers promise, and what we bring. Anything the venue may lack, such as signs, internet, a lift or a to-scale plan, may help but must never be required. When a fact is unknown, choose the most likely case, state it and carry on, so the plan holds in the worst plausible case.
+
 ## Rules learnt the hard way
 
 1. **Nothing can be filmed again after the hand-over.** So every problem that needs refilming must be found on site: run `bash namma.sh <videos> <survey> --check` on each floor's videos as soon as they are copied, while the crew is still there. After that, failures degrade and never stop. A full build always ends with a scene you can open, and `report.json` lists what went wrong. Never add a check that stops a full build; add it to the report's problems instead. `NAMMA_STRICT=1` is for our own tests only.
