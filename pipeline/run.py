@@ -35,7 +35,7 @@ that are blurry, could not be placed or jump, so they can be filmed again before
 
 --plan plan.json places the named destinations after export, in the published scene. Fit problems
 are listed in report.json, and the scene stays available for hand tagging.
-Mapped frames can also suggest places. --names names.txt supplies organizer names, one per line.
+--detect-places also suggests places from mapped frames; --names names.txt supplies organizer names, one per line.
 """
 import argparse
 import json
@@ -197,7 +197,7 @@ def suggest_places(args, work, poses, scene):
     result_path = work / "detection_report.json"
     try:
         (scene / "suggestions.json").unlink(missing_ok=True)
-        if args.skip_place_detection:
+        if not args.detect_places:
             return {"problems": []}
         result_path.unlink(missing_ok=True)
         cmd = [PY, HERE / "detect_places.py", "--scene", scene, "--poses", poses,
@@ -493,7 +493,8 @@ def main():
                                                       "names and, for a single floor, the camera height")
     ap.add_argument("--plan", type=Path, help="optional floor plan used to place named destinations after export")
     ap.add_argument("--names", type=Path, help="organizer place names for video detection, one per line")
-    ap.add_argument("--skip-place-detection", action="store_true", help="skip video-based place suggestions")
+    ap.add_argument("--detect-places", action="store_true", help="suggest places from mapped frames (objects and "
+                    "sign text) for review in the place editor; worth it where the venue has readable signs")
     ap.add_argument("--people", action="store_true", help="mask people out of feature matching and training "
                     "(people.py; needs torch and torchvision). After changing it, rerun with --redo sfm")
     args = ap.parse_args()

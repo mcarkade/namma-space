@@ -165,12 +165,11 @@ li::marker { color: var(--blue); font-weight: 700; }
   <div class="cols">
     <div>
       <h3>Read labels from the floor plan</h3>
-      <p><code>plan_read.py</code> reads the plan photo offline with RapidOCR (PP-OCRv6), trying four orientations, and matches the text to the official names, tolerating misread digits and split lines. Import the draft with <strong>Read places from the plan</strong>, move each pin to its door, and place any name it missed. On our test plans it matched 49 of 78 names with no wrong matches (Tesseract: 17). On the hostel sketches it found 33 of 40 names, and 28 landed at the right door with two markers per floor.</p>
+      <p><code>plan_read.py</code> reads the plan photo offline with RapidOCR in four orientations and matches the text to the official names. <strong>Read places from the plan</strong> loads the pins. A person moves each to its door and places any name it missed.</p>
     </div>
     <div>
       <h3>Suggest places from video</h3>
-      <!-- DETECTION: update when built -->
-      <p><code>detect_places.py</code> reads signs and detects objects in mapped frames. It triangulates from at least two views and snaps within 1.25 m of walkable floor. An editor accepts or dismisses the resulting suggestions.</p>
+      <p>Where a venue has readable signs, <code>--detect-places</code> runs OWLv2 object detection and sign reading on the mapped frames. Detections seen from two or more poses are triangulated, snapped to walkable floor and offered in the editor to accept or dismiss.</p>
     </div>
   </div>
 
@@ -212,7 +211,7 @@ li::marker { color: var(--blue); font-weight: 700; }
       <p><code>plan.json</code> holds the traced floor plan. The fit writes <code>pois.json</code> with names, categories and aliases, and <code>plan_fit.json</code> with marker residuals, snap distances and review flags. An extra measured marker at a shared entrance can shift just the pins at that door.</p>
     </div>
   </div>
-  <p class="callout"><strong>Hostel check.</strong> Two simulated markers per floor placed 36 of 40 destinations at the right door, with 0.31 m median error against hand-tagged pins. Extra markers at the washroom doors raised the match to 40 of 40. The test judged each pin by its nearest hand tag.</p>
+  <p class="callout"><strong>Hostel check.</strong> With two simulated markers per floor, hand-clicked plan doors put 36 of 40 destinations at the right door (0.31 m median error), and 40 of 40 with extra markers at the washroom doors. Plan reading alone put 28 of 40 at the right door. On our test plans it matched 49 of 78 names with no wrong matches.</p>
   <p class="refs">Source record. <code>team/plan_places.md</code> · <code>pipeline/places.py</code> · <code>plan_read.py</code> · <code>detect_places.py</code> · <code>eval_places.py</code></p>
 </section>
 

@@ -54,7 +54,7 @@ Add `--plan plan.json` to either build command to place destinations from a [tra
 
 To prefill places, run `python pipeline/plan_read.py plan_FF.jpg --floor FF --names names_FF.txt`. Load the same image in `/plan.html`, then choose **Read places from the plan** and open `plan-draft.json`. Check the pins and click the missing names by hand. The [floor plan workflow](team/plan_places.md) has the one-time OCR install and the review steps.
 
-The full build also looks for places in mapped video frames. Pass `--names names.txt` with the organizers' names, one per line. Open the scene with `&edit=1` and review **Suggested places** in **Edit places**. Accept adds a place to the editor. Export `pois.json` when the review is done. Use `--skip-place-detection` to skip the scan. The build continues if detection fails and lists the errors in its report.
+Where the venue has readable signs, add `--detect-places` to also look for places in the mapped video frames, with `--names names.txt` holding the organizers' names, one per line. Open the scene with `&edit=1` and review **Suggested places** in **Edit places**. Accept adds a place to the editor. Export `pois.json` when the review is done. The build continues if detection fails and lists the errors in its report.
 
 To rescan an exported scene, run `python pipeline/detect_places.py --scene viewer/public/scenes/office --poses ../work/runs/office/sfm/scene --frames-json ../work/runs/office/frames.json --names names.txt`. Use the aligned COLMAP folder from that scene's own build. Outside the container, point `--weights` at the local OWLv2 model folder from [the image recipe](setup/image.sh). The tool writes `suggestions.json` beside `pois.json`. Run `--help` for sampling and placement settings.
 
