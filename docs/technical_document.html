@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Namma Space | Final technical document | TM-2B1D2B59B4C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;display=swap">
+<style>
+@page {
+  size: A4;
+  margin: 13mm 14mm 12mm;
+  @bottom-left { content: "Namma Space · Team mcarkade"; color: #566072; font: 8pt "Segoe UI", sans-serif; }
+  @bottom-right { content: counter(page) " / " counter(pages); color: #566072; font: 8pt "Segoe UI", sans-serif; }
+}
+* { box-sizing: border-box; }
+:root { --ink: #161b24; --muted: #566072; --rule: #c8d0db; --wash: #eef1f6; --blue: #1f4fa3; --pale: #e8effb; }
+body { margin: 0; color: var(--ink); font: 10.4pt/1.43 Figtree, "Segoe UI", Arial, sans-serif; }
+main { max-width: 182mm; margin: 24px auto; }
+section + section { margin-top: 40px; }
+h1, h2, h3 { margin: 0; line-height: 1.15; }
+h1 { font-size: 26pt; letter-spacing: -0.5pt; }
+h2 { font-size: 17pt; letter-spacing: -0.2pt; margin-bottom: 8pt; }
+h3 { font-size: 11.2pt; margin: 10pt 0 4pt; }
+p { margin: 0 0 6pt; }
+a { color: var(--blue); text-decoration-color: #a0b7de; text-underline-offset: 1.5pt; }
+code { font: 0.9em Consolas, "Cascadia Mono", monospace; overflow-wrap: anywhere; }
+.sub { margin: 2pt 0 4pt; font-size: 12.5pt; color: var(--muted); }
+.meta { font-size: 9.5pt; color: var(--muted); margin-bottom: 9pt; }
+.intro { max-width: 166mm; }
+.refs { border-top: 1px solid var(--rule); margin-top: 9pt; padding-top: 4pt; color: var(--muted); font-size: 8.7pt; }
+table { width: 100%; border-collapse: collapse; margin: 5pt 0 8pt; font-size: 9.7pt; line-height: 1.33; }
+th, td { padding: 4.5pt 6pt; border: 1px solid var(--rule); text-align: left; vertical-align: top; }
+thead th { background: var(--wash); font-weight: 700; }
+tbody th { background: #f7f8fb; font-weight: 650; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.facts { table-layout: fixed; margin: 9pt 0 12pt; }
+.facts td { text-align: center; padding: 5pt 4pt; }
+.facts b { display: block; color: var(--blue); font-size: 14pt; line-height: 1.22; }
+.cols, .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16pt; }
+.shots { gap: 8pt 9pt; }
+.capture-shots { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 8pt; }
+figure { margin: 5pt 0 7pt; }
+.shots figure { margin: 0; }
+img { display: block; width: 100%; border-radius: 3pt; }
+figcaption { margin-top: 3pt; color: var(--muted); font-size: 9pt; line-height: 1.3; }
+ol { margin: 4pt 0 6pt; padding-left: 18pt; }
+li { margin-bottom: 5pt; padding-left: 2pt; }
+li::marker { color: var(--blue); font-weight: 700; }
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8pt; margin: 7pt 0 9pt; }
+.flow div { position: relative; border: 1px solid #a4b9dd; background: var(--pale); border-radius: 3pt; padding: 6pt 7pt; }
+.flow .tool { background: white; border: 1px dashed #6b7280; }
+.flow div:not(:last-child)::after { position: absolute; right: -8pt; top: 50%; content: "›"; color: var(--blue); transform: translateY(-54%); }
+.flow b { display: block; font-size: 9.8pt; }
+.flow span { display: block; font-size: 9pt; line-height: 1.3; color: var(--muted); }
+.callout { margin: 8pt 0; padding: 7pt 9pt; border-left: 2pt solid var(--blue); background: var(--pale); }
+.callout p:last-child { margin-bottom: 0; }
+.diagram { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 3pt; background: #f7f9fc; }
+.diagram text { font: 13px Figtree, "Segoe UI", sans-serif; fill: var(--ink); }
+.diagram .label { font-size: 14px; font-weight: 700; }
+.diagram .small { font-size: 12px; fill: var(--muted); }
+.diagram .path { stroke: var(--blue); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.diagram .dot { fill: white; stroke: var(--blue); stroke-width: 2; }
+.diagram .floor { fill: var(--pale); stroke: #95a9c8; }
+.slot { background: #fff2c6; color: #663d00; font-weight: 600; }
+@media screen and (max-width: 760px) {
+  main { margin: 20px 16px; }
+  .cols { grid-template-columns: 1fr; }
+  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media print {
+  main { max-width: none; margin: 0; }
+  section + section { margin: 0; break-before: page; }
+  tr, figure, li, .flow, .callout { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  html { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<section aria-labelledby="capture">
+  <header>
+    <h1>Namma Space</h1>
+    <p class="sub">A walkable 3D building from phone video</p>
+    <p class="meta">Final technical document · Techfest IIT Bombay 2026 · Team mcarkade · TM-2B1D2B59B4C<br>
+    Abhinav Pullela and Siddhant Singh · BITS Pilani, Hyderabad Campus</p>
+  </header>
+  <p class="intro">One command turns phone video and a tape survey into a 3D site. Visitors can walk through it in a browser, find a named room, and follow a route around obstacles and up stairs. The floor plan places destinations in the same model used for walking and directions.</p>
+  <table class="facts" aria-label="Round 2 hostel results">
+    <tr><td><b>2 floors</b>in the hostel model</td><td><b>40 places</b>hand-tagged and checked</td><td><b>1,560 / 1,560</b>scripted hostel routes</td></tr>
+  </table>
+  <h2 id="capture">1. Capture procedure</h2>
+  <ol>
+    <li><strong>Survey before recording.</strong> Walk each floor with the rough plan. Mark rooms, doors and stairs. Tape at least two well-separated points per floor, such as corridor ends or junctions. Mark the same points on the plan. Measure corridor and door widths, marker distances, stair risers and step counts, and lens height. Record the take name, floor, and start and end markers.</li>
+    <li><strong>Set up the phone.</strong> Use the main 1× lens in landscape and turn the lights on. Target 1080p at 30 fps, without HDR. With the stock camera, lock exposure and focus where available. Use steady chest-height footage. Start and end each take with 3 seconds still at a marker.</li>
+    <li><strong>Cover the corridor in lanes.</strong> Walk at about 0.5 m/s. Use two lanes about 0.5 m either side of centre for corridors under about 2.2 m. In wider spaces, add lanes about 0.7 m apart. Film out and back at chest height, then aim across at 30–45° to see doors, walls and skirting. Use a 35° downward pass for the floor and a 20° upward pass for the ceiling. On glossy or plain floors, take the downward pass both ways.</li>
+    <li><strong>Keep the doorway or floor edge in frame while turning.</strong> Take corners wide, about 1 m off the wall. Allow 3–4 seconds for a quarter turn and 6–8 for a U-turn. Film glass and mirrors obliquely. If someone passes, keep moving and add a clear pass while the crew is there.</li>
+    <li><strong>Join the rooms and floors.</strong> Film through the doorway, walk the room perimeter from about 1 m off the walls, and look back through the door on exit. In the middle, make slow sweeps at chest height and tilted down. Record each stair direction in its own take, with a few metres of corridor at both ends. Give each staircase its own name.</li>
+    <li><strong>Check before leaving.</strong> Copy and play each take. Run <code>pipeline/takecheck.py</code> for file and tracking checks, then <code>bash namma.sh VIDEOS SURVEY --check</code> for a low-resolution mapping check. Compare coverage against the plan and refilm the named gaps on site.</li>
+  </ol>
+  <div class="shots capture-shots">
+    <figure><img src="fig/r2_thumb_corridor.jpg" alt="Hostel corridor filmed at chest height"><figcaption>Hostel footage. Level corridor pass.</figcaption></figure>
+    <figure><img src="fig/r2_thumb_corner.jpg" alt="Two walls and the floor visible in a common-room corner"><figcaption>Corner with shared wall and floor detail.</figcaption></figure>
+    <figure><img src="fig/r2_thumb_stairs.jpg" alt="Stair flight seen from the landing"><figcaption>Stair flight seen from its landing.</figcaption></figure>
+  </div>
+  <p class="refs">Source record. <code>team/sop_round3_draft.md</code> · <code>pipeline/takecheck.py</code> · <code>README.md</code> (Input)</p>
+</section>
+
+<section aria-labelledby="reconstruction">
+  <h2 id="reconstruction">2. 3D reconstruction</h2>
+  <p class="intro">The phone provides the pictures. COLMAP works out where they were taken, the tape puts the model in metres, and gsplat learns the appearance. The build exports the pictures and the walking geometry as separate files.</p>
+  <figure>
+    <div class="flow">
+      <div><b>Phone video + survey</b><span>Sharp frames and taped distances</span></div>
+      <div class="tool"><b>COLMAP</b><span>Camera positions joined at stairs</span></div>
+      <div><b>Align and check</b><span>Level floors, metric scale, path checks</span></div>
+      <div class="tool"><b>gsplat</b><span>One appearance model per floor</span></div>
+    </div>
+    <div class="flow">
+      <div><b>Walkable grid</b><span>Height and obstacles from splats and camera path</span></div>
+      <div class="tool"><b>Spark SPZ</b><span>Compressed splats for each floor</span></div>
+      <div><b>Floor-plan fit</b><span>Optional plan for named destinations</span></div>
+      <div><b>Web scene</b><span>Models, map, places and build report</span></div>
+    </div>
+    <figcaption>Solid boxes show team code and inputs. Dashed boxes show tools called by the pipeline.</figcaption>
+  </figure>
+  <table aria-label="Reconstruction stages and settings">
+    <colgroup><col style="width:19%"><col></colgroup>
+    <thead><tr><th scope="col">Stage</th><th scope="col">Method and settings</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Choose frames</th><td>FFmpeg decodes the video. The default keeps the sharpest frame in each 1/6-second window. The build can sample a difficult turn more densely.</td></tr>
+      <tr><th scope="row">Recover camera poses</th><td>COLMAP 4.2.1 uses SIFT image features, matches along the walk, and looks for revisits. Each floor maps with its stair footage. Shared stair frames join floor maps before a final joint adjustment. Per-floor mapping uses one global refinement per trigger. The final adjustment allows 30 iterations.</td></tr>
+      <tr><th scope="row">Level and scale</th><td>The pipeline makes the floor horizontal. Mean taped riser height × step count gives floor-to-floor scale. A single-floor build uses the taped lens height. Tape lengths left out of the fit can check scale independently.</td></tr>
+      <tr><th scope="row">Check and retry</th><td>The fold check looks for jumps larger than the greater of 1 m and 1 m/s × elapsed time. Where recorded phone poses are available, compare motion over 2, 5, and 15 seconds. Flag errors greater than 0.30 m plus 6% of travel, or a scale difference over 5%. A rejected map is retried with fresh matches.</td></tr>
+      <tr><th scope="row">Train and export</th><td>gsplat 1.5.3 fits soft coloured 3D ellipsoids to the images with anti-aliasing. Its MCMC strategy adds splats up to a set budget. Defaults are 30,000 steps and a cap of 1.5 million Gaussians per floor. A per-frame colour grid absorbs exposure changes during training. Export clips distant splats and removes opacity below 0.02 before writing SPZ.</td></tr>
+    </tbody>
+  </table>
+  <div class="cols">
+    <div>
+      <h3>Phone motion as a second check</h3>
+      <p>The Android recorder writes an MP4 and a timestamped pose log from one ARCore session. It uses the camera and motion sensors. It proposes repeat views within 2 m, at least 8 seconds apart and within 60° of heading. COLMAP checks them against the images.</p>
+    </div>
+    <div>
+      <h3>Moving people</h3>
+      <p>The optional Mask R-CNN pass keeps person detections at confidence 0.5 or higher and grows each mask by 1% of frame width. Feature matching and training both ignore those pixels, so the build can learn the wall from a clear pass.</p>
+    </div>
+  </div>
+  <p class="callout"><strong>Visual check.</strong> Review the route views as well as the image scores. On the hostel build, per-frame exposure correction cleared a visible smear where two passes overlapped at different brightnesses. A one-floor test also found that 1,304 training views scored 23.21 dB, versus 22.10 dB for 326 views, on the same 42 spaced holdouts.</p>
+  <p class="refs">Source record. <code>pipeline/run.py</code> · <code>sfm.py</code> · <code>train.py</code> · <code>team/experiments.md</code> (01, 22, 23)</p>
+</section>
+
+<section aria-labelledby="places">
+  <h2 id="places">3. Points of interest</h2>
+  <p class="intro">The organizers' list provides the names. Their floor plan tells us which entrances those names belong to. Taped markers tie the plan to the 3D model so visitors can search for a place and walk to its door.</p>
+  <ol>
+    <li><strong>Make the plan readable by the build.</strong> In <code>viewer/plan.html</code>, open the plan image for each floor. Click two ends of a given dimension and enter its length. Trace corridors and open areas, then mark stairs, taped points and doors. Paste the official names and select the door for each. The editor keeps an unplaced list.</li>
+    <li><strong>Fit each floor to the model.</strong> Supply matching marker IDs and their model positions in <code>markers.json</code>. With two or more paired markers, <code>pipeline/places.py</code> solves for one rotation, uniform scale and shift. It reports the error at each marker and how well the walkable shapes overlap.</li>
+    <li><strong>Put the destination on the walking map.</strong> Move each door point onto the corridor it opens onto, keeping a 0.4 m inset where the plan shape allows. Transform it into the model and snap it to the nearest walkable cell on that floor within 2.5 m. Pins beyond that distance keep their position and are flagged.</li>
+    <li><strong>Review the result and run routes.</strong> Check the plan overlay and the flagged places in the viewer editor. Adjust or tag pins there if needed. Then run the route checker on the final scene to verify that the walker can reach the confirmed pins.</li>
+  </ol>
+
+  <div class="cols">
+    <div>
+      <h3>Read labels from the floor plan</h3>
+      <!-- DETECTION: update when built -->
+      <p><code>plan_read.py</code> reads the image in four orientations and matches text to the official names. Import the draft with <strong>Read places from the plan</strong>. Move draft pins to the doors and place any missing names by hand.</p>
+    </div>
+    <div>
+      <h3>Suggest places from video</h3>
+      <!-- DETECTION: update when built -->
+      <p><code>detect_places.py</code> reads signs and detects objects in mapped frames. It triangulates from at least two views and snaps within 1.25 m of walkable floor. An editor accepts or dismisses the resulting suggestions.</p>
+    </div>
+  </div>
+
+  <figure>
+    <svg class="diagram" viewBox="0 0 680 170" role="img" aria-label="A door point on a rough plan is moved inward. Matching markers align the plan with the model, where the point snaps to an open grid cell.">
+      <defs>
+        <pattern id="place-grid" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M13 0H0V13" fill="none" stroke="#b2c3dc" stroke-width="1"/></pattern>
+        <marker id="place-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1f4fa3"/></marker>
+      </defs>
+      <text class="label" x="24" y="28">Traced plan</text>
+      <text class="label" x="418" y="28">Walkable floor in the model</text>
+      <rect class="floor" x="24" y="73" width="237" height="57" rx="3"/>
+      <path d="M111 73V48H171V73" fill="white" stroke="#95a9c8"/>
+      <circle class="dot" cx="141" cy="73" r="5"/>
+      <path d="M141 81V101" stroke="#1f4fa3" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#place-arrow)"/>
+      <path d="M38 111h12m-6-6v12m191-6h12m-6-6v12" stroke="#566072" stroke-width="2"/>
+      <text class="small" x="36" y="150">M1</text><text class="small" x="231" y="150">M2</text>
+      <text class="small" x="116" y="61">Door</text>
+      <text class="small" x="278" y="87">Fit M1 and M2</text>
+      <path d="M271 104H404" stroke="#1f4fa3" stroke-width="1.6" marker-end="url(#place-arrow)"/>
+      <rect class="floor" x="418" y="73" width="237" height="57" rx="3"/>
+      <rect x="418" y="73" width="237" height="57" fill="url(#place-grid)"/>
+      <path d="M432 111h12m-6-6v12m191-6h12m-6-6v12" stroke="#566072" stroke-width="2"/>
+      <text class="small" x="430" y="150">M1</text><text class="small" x="625" y="150">M2</text>
+      <rect x="533" y="99" width="13" height="13" fill="#1f4fa3" stroke="white"/>
+      <path d="M539 95V65H565" fill="none" stroke="#1f4fa3"/>
+      <text class="small" x="569" y="69">Destination</text>
+    </svg>
+    <figcaption>Schematic. Two corresponding markers position the plan. The route pin lands on the open side of the door.</figcaption>
+  </figure>
+
+  <div class="cols">
+    <div>
+      <h3>Fit from walkable area</h3>
+      <p>With fewer than two paired markers, the fitter compares traced corridors and open areas to the model at 10 cm resolution. It searches rotation and shift over 0.75–1.33× the supplied scale. Stair overlap helps distinguish similar alignments. A close runner-up that moves a destination at least 2.5 m is flagged for review.</p>
+    </div>
+    <div>
+      <h3>Files and review</h3>
+      <p><code>plan.json</code> holds the traced floor plan. The fit writes <code>pois.json</code> with names, categories and aliases, and <code>plan_fit.json</code> with marker residuals, snap distances and review flags. An extra measured marker at a shared entrance can shift just the pins at that door.</p>
+    </div>
+  </div>
+  <p class="callout"><strong>Hostel check.</strong> Two simulated markers per floor placed 36 of 40 destinations at the right door, with 0.31 m median error against hand-tagged pins. Extra markers at the washroom doors raised the match to 40 of 40. The test judged each pin by its nearest hand tag.</p>
+  <p class="refs">Source record. <code>team/plan_places.md</code> · <code>pipeline/places.py</code> · <code>plan_read.py</code> · <code>detect_places.py</code> · <code>eval_places.py</code></p>
+</section>
+
+<section aria-labelledby="navigation">
+  <h2 id="navigation">4. Walkable map and route planning</h2>
+  <p class="intro">The camera walked a real path through the building. The map starts at the crew's feet and grows into nearby open floor. The browser uses that same map to block walls, follow stairs and calculate directions.</p>
+  <figure>
+    <svg class="diagram" viewBox="0 0 680 182" role="img" aria-label="In plan view, floor cells grow around the filmed path and a route bends around an obstacle. In side view, separate floor heights join through a staircase.">
+      <defs>
+        <pattern id="nav-grid" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0H0V14" fill="none" stroke="#b2c3dc" stroke-width="1"/></pattern>
+        <marker id="nav-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#1f4fa3"/></marker>
+      </defs>
+      <text class="label" x="22" y="27">Plan view</text>
+      <text class="label" x="385" y="27">Side view</text>
+      <rect class="floor" x="22" y="48" width="308" height="97" rx="2"/>
+      <rect x="22" y="48" width="308" height="97" fill="url(#nav-grid)"/>
+      <path d="M44 124L110 88H242L298 115" fill="none" stroke="#566072" stroke-width="2" stroke-dasharray="3 5"/>
+      <rect x="134" y="95" width="72" height="50" fill="#667287"/>
+      <text x="145" y="115" style="fill:white;font-size:11px">Obstacle</text>
+      <path class="path" d="M44 124L106 77H229L298 115" marker-end="url(#nav-arrow)"/>
+      <circle class="dot" cx="44" cy="124" r="4"/>
+      <path d="M25 160H48" fill="none" stroke="#566072" stroke-width="2" stroke-dasharray="3 5"/>
+      <text class="small" x="55" y="164">Filmed path</text>
+      <path class="path" d="M154 160H174"/>
+      <text class="small" x="183" y="164">Planned route</text>
+      <path class="floor" d="M385 125H465V113H478V101H491V89H504V77H517V65H530V53H655V63H540V75H527V87H514V99H501V111H488V123H475V135H385Z"/>
+      <path class="path" d="M393 119H462L531 47H638" marker-end="url(#nav-arrow)"/>
+      <path d="M530 143H655" stroke="#95a9c8" stroke-width="2"/>
+      <text class="small" x="386" y="154">Lower floor</text>
+      <text class="small" x="589" y="83">Upper floor</text>
+      <text class="small" x="498" y="164">Overlapping floor heights</text>
+    </svg>
+    <figcaption>Schematic. Costs keep the route clear of obstacles in plan view. Stair heights let a route pass from one floor to the next.</figcaption>
+  </figure>
+  <table aria-label="Walking grid and route rules">
+    <colgroup><col style="width:19%"><col></colgroup>
+    <thead><tr><th scope="col">Mechanism</th><th scope="col">What the implementation does</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Seed and grow</th><td>Subtract lens height from each camera pose to estimate the foot path. Grow over 5 cm cells up to 3 m from that path. Off the seed path, adjacent floor heights can differ by at most 6 cm. Store overlapping surfaces in separate height layers.</td></tr>
+      <tr><th scope="row">Block obstacles</th><td>Floor evidence needs summed splat opacity of at least 0.3 near the surface. Obstacle evidence reaches its cutoff at 1.5 between 25 cm and 1.70 m above that surface. The grid stores walkable heights in millimetres and a separate value for blocked cells.</td></tr>
+      <tr><th scope="row">Walk and climb</th><td>The browser checks an 11 cm radius around the walker and allows steps up or down of at most 30 cm. It tests movement at intervals no greater than 4 cm and slides along a wall when possible.</td></tr>
+      <tr><th scope="row">Find a route</th><td>A* searches eight neighbours per cell and uses 3D step length as the base cost. Within 1 m of a wall, multiply the length cost by a weight that increases quadratically as clearance decreases. Every connection checks body clearance, including diagonal corners.</td></tr>
+      <tr><th scope="row">Show the line</th><td>The router removes intermediate points where a shortcut clears the body and does not add to the route cost. The line follows stair heights and appears both on the floor and on the map.</td></tr>
+    </tbody>
+  </table>
+  <h3>Checks use the same walking rules</h3>
+  <p>The walkcheck measures reachable floor and follows each recorded stairs take on its own staircase. The route checker tests every ordered pair of named places and samples the resulting paths for blocked points. The report flags a split camera map, registration below 95% overall or 90% in a video group, filmed-path reach below 95%, and landing height error above 10%.</p>
+  <p class="refs">Source record. <code>pipeline/nav.py</code> · <code>viewer/src/nav.js</code> · <code>viewer/src/route.js</code> · <code>walkcheck.mjs</code> · <code>check_routes.mjs</code></p>
+</section>
+
+<section aria-labelledby="scalability">
+  <h2 id="scalability">5. Scaling to a building or campus</h2>
+  <p class="intro">A floor is the unit of capture and Gaussian training. A building is the unit of walking and search. Each floor can train independently after the shared camera map is set. The browser consumes static files.</p>
+
+  <h3>From one building to a campus</h3>
+  <table aria-label="Deployment by scale">
+    <colgroup><col style="width:22%"><col></colgroup>
+    <thead><tr><th scope="col">Scale</th><th scope="col">How it works</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Full building</th><td>Map floors in parallel and join them through shared stair frames. Train one splat model per floor with its adjoining stairs. The current runner trains floors in sequence on one GPU. With multiple GPUs, schedule the independent floor jobs in parallel, then merge the walking grid and check every stair connection.</td></tr>
+      <tr><th scope="row">Campus deployment</th><td>Export each building as a separate scene and list it in the same static viewer. A campus deployment would place each scene using surveyed entrance markers matched to a site plan. Join the entrances by mapped outdoor links, and plan the building-to-building leg separately from the indoor routes.</td></tr>
+      <tr><th scope="row">A changed floor</th><td>A floor-only update would refilm that floor and overlapping stair approaches. Fit the replacement to retained control points and stair joins. Keep the other floors' splat files, rebuild the affected walking data and place pins, and retest the affected routes before switching the published version.</td></tr>
+      <tr><th scope="row">A renamed room</th><td>Update its name and aliases in the place data. If the entrance moves, edit its plan point, confirm the new pin and run the route check again. A name edit needs no new capture.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Budget capture and processing from a timed floor</h3>
+  <table aria-label="How to size a deployment">
+    <colgroup><col style="width:22%"><col></colgroup>
+    <thead><tr><th scope="col">Resource</th><th scope="col">What to measure and how to use it</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Crew-hours</th><td>Log survey, filming, field checks and refilming per floor. Add each person's time, including parallel work. Compare by floor area and record separate stair and room counts.</td></tr>
+      <tr><th scope="row">Frame budget</th><td>Record selected frames and registered frames per 100 m². Use a timed floor of each layout type to choose <code>--fps</code>, <code>--map-every</code> and a retry budget. Keep denser sampling at turns and stair joins where the matches need it.</td></tr>
+      <tr><th scope="row">GPU-hours</th><td>Log feature/match and training times, GPU type and peak memory. Sum allocated GPU-hours across jobs. Track CPU mapping time and queue time separately so the delivery schedule includes both.</td></tr>
+      <tr><th scope="row">Storage per floor</th><td>Record bytes for video, extracted frames, checkpoints and exported splats. Budget working storage for parallel floors. The two hostel SPZ files were 20.5 MB and 20.7 MB. Log the shared map and viewer files separately.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Package and serve</h3>
+  <p><code>bash namma.sh VIDEOS SURVEY --plan plan.json</code> checks the NVIDIA GPU and disk, runs the container and writes <code>output/site</code>. Rerunning resumes finished stages. The hand-over build records quality problems and can retry failed floor training once with half-size images and half the Gaussian cap. A static host serves the exported site with no GPU needed on the server.</p>
+  <p class="refs">Source record. <code>namma.sh</code> · <code>setup/make_handover.sh</code> · <code>viewer/README.md</code> · <code>team/experiments.md</code></p>
+</section>
+
+<section aria-labelledby="ar">
+  <h2 id="ar">On-site AR directions</h2>
+  <p class="intro">On a compatible Android phone, <strong>Walk with AR</strong> shows the same walking route as chevrons on the camera view. Marking two known places tells the phone where the model sits and which way it faces.</p>
+  <figure>
+    <svg class="diagram" viewBox="0 0 680 177" role="img" aria-label="Two marks define a heading and origin in phone coordinates. They are paired with the same places in model coordinates. The fitted translation and rotation let the model route appear on the floor.">
+      <defs><marker id="ar-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1f4fa3"/></marker></defs>
+      <text class="label" x="23" y="28">Floor marks seen by the phone</text>
+      <text class="label" x="405" y="28">Same places in the model</text>
+      <path d="M31 121L122 44L269 101L183 154Z" fill="#e8effb" stroke="#95a9c8"/>
+      <path class="path" d="M88 107L191 76" marker-end="url(#ar-arrow)"/>
+      <circle class="dot" cx="88" cy="107" r="6"/><circle class="dot" cx="195" cy="75" r="6"/>
+      <text x="72" y="132">A</text><text x="201" y="68">B</text>
+      <path d="M276 101H382" stroke="#1f4fa3" stroke-width="1.6" marker-end="url(#ar-arrow)"/>
+      <text class="small" x="280" y="86">Turn and shift</text>
+      <rect class="floor" x="405" y="52" width="252" height="78" rx="4"/>
+      <path class="path" d="M434 111H512" marker-end="url(#ar-arrow)"/>
+      <circle class="dot" cx="434" cy="111" r="6"/><circle class="dot" cx="519" cy="111" r="6"/>
+      <text x="428" y="151">A</text><text x="513" y="151">B</text>
+      <path d="M527 111H553L568 78H630" fill="none" stroke="#1f4fa3" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#ar-arrow)"/>
+      <text class="small" x="548" y="151">Route to destination</text>
+    </svg>
+    <figcaption>Schematic. A and B are two known places on the same floor. The tape survey fixes the model's scale.</figcaption>
+  </figure>
+  <ol>
+    <li><strong>Choose a destination and mark the start.</strong> Start AR from the selected route. At the named starting point, use <strong>I'm here</strong>. The app records that position in the phone's local tracking frame.</li>
+    <li><strong>Mark the second point.</strong> Aim the floor ring at a suggested place on the same floor, preferably in view and about 6 m away. WebXR uses a floor hit test to record its position. Marks must be at least 3 m apart in the model and agree with the model spacing within 12%.</li>
+    <li><strong>Follow the route.</strong> The two marks fix heading and position. The view shows up to 7 m of route ahead, with chevrons spaced by 0.7 m, plus distance, turns and stair cues. Phone height helps determine progress between floors.</li>
+    <li><strong>Recover when you move away.</strong> The planner recomputes the route at more than 1.2 m off the line, with a 1.5-second cooldown. <strong>Realign</strong> uses one fresh mark to correct position and keeps the heading. <strong>Exit AR</strong> returns to the phone's last mapped position in the viewer.</li>
+  </ol>
+  <div class="callout">
+    <p><strong>What was tested.</strong> In the Android 13 emulator, an immersive Chromium WebXR session using ARCore aligned to two named marks in the virtual test house within 0–6 cm. The session displayed floor chevrons. A desktop replay with simulated tracking checked bad marks, stair cues, realignment and upstairs arrival.</p>
+  </div>
+  <p class="refs">Source record. <code>viewer/src/ar.js</code> · <code>ar-math.js</code> · <code>viewer/tools/ar_check.mjs</code> · <code>team/phone_session_13dec.md</code></p>
+</section>
+
+<section aria-labelledby="results">
+  <h2 id="results">Measured results</h2>
+  <h3>Hostel baseline and build checks</h3>
+  <table aria-label="Measured results and how they were obtained">
+    <colgroup><col style="width:16%"><col style="width:34%"><col></colgroup>
+    <thead><tr><th scope="col">Measure</th><th scope="col">Result</th><th scope="col">How we measured it</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Hostel capture</th><td>2 floors, 205 m² mapped. 5,857 of 5,920 frames placed, or 98.9%.</td><td>29 November iPhone 13 capture. Eight clips, 16 min 27 s. Area from the walking grid and frame counts from the reconstruction report.</td></tr>
+      <tr><th scope="row">Image quality</th><td>27.06 and 26.77 dB colour-corrected PSNR. SSIM 0.942 and 0.938.</td><td>Round 2 grid2, first and second floors. Renders compared with 141 and 143 held-out images. Every eighth frame was held out, with nearby views used in training.</td></tr>
+      <tr><th scope="row">Dimensions</th><td>Corridor width errors of −4.0% and −1.5%. Stair landing height error of +0.4%.</td><td>Model compared with approximate taped corridor widths. The landing check shares the stair riser used for scale, so it checks stair shape.</td></tr>
+      <tr><th scope="row">Routes</th><td>1,560 of 1,560 reached. 800 cross-floor, zero blocked routes.</td><td><code>check_routes.mjs</code> tested all ordered pairs of the 40 hand-tagged hostel places and sampled the paths.</td></tr>
+      <tr><th scope="row">Mapping time</th><td>100–132 min on three clean remaps with one global refinement.</td><td>Experiment 00 reused clean hostel matches on Sharanga. Time covers mapping, merging and undistortion after matching. The one-floor picture check used 42 spaced held-out views.</td></tr>
+      <tr><th scope="row">Motion check</th><td>8 sound maps passed and 11 bent or folded maps were flagged.</td><td>Experiment 03 used simulated pose logs derived from the clean hostel reference. Map judgements used comparison against that same reference.</td></tr>
+      <tr><th scope="row">Hand-over run</th><td>31 MB ZIP. The 40-second sample built a viewer in 7 min 10 s.</td><td>Experiment 02 unpacked into an empty folder on a Sharanga H100 node with 12 CPU cores and used a prebuilt Apptainer image.</td></tr>
+      <tr><th scope="row">Web viewer</th><td>140–144 fps at the display cap. First view in 11–16 s. Later viewer revision passed 44 unit tests and 83 browser checks.</td><td>Live Round 2 site in Chrome on an RTX 4050 laptop over Wi-Fi. Test counts are from the 9 December viewer revision with the same hostel scene.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Venue results</h3>
+  <p>Fill on 16 December from the final exported venue scene and its build report.</p>
+  <table aria-label="Venue results to fill on 16 December">
+    <colgroup><col style="width:22%"><col style="width:27%"><col></colgroup>
+    <thead><tr><th scope="col">Measure</th><th scope="col">Venue result</th><th scope="col">Record to use</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Area</th><td class="slot">Enter mapped / reached m²</td><td>Walking grid and <code>walkcheck.json</code></td></tr>
+      <tr><th scope="row">Floors</th><td class="slot">Enter count and names</td><td>Exported <code>manifest.json</code> and checked stair joins</td></tr>
+      <tr><th scope="row">Frames</th><td class="slot">Enter placed / selected</td><td><code>report.json</code>, including registration percentage</td></tr>
+      <tr><th scope="row">Build time</th><td class="slot">Enter wall time and hardware</td><td>Build log and per-stage times from the same run</td></tr>
+      <tr><th scope="row">Scale error</th><td class="slot">Enter measured errors</td><td>Taped lengths outside the scale fit, with endpoints named</td></tr>
+      <tr><th scope="row">Routes</th><td class="slot">Enter reached / tested</td><td>Route check, cross-floor count and blocked samples</td></tr>
+      <tr><th scope="row">Places</th><td class="slot">Enter confirmed / requested</td><td>Official list, <code>pois.json</code>, and confirmed pins</td></tr>
+    </tbody>
+  </table>
+  <p class="refs">Source record. <code>docs/abstract.html</code> · <code>team/experiments.md</code> (00, 02, 03, 19, 22, 23, 29, 32) · <code>team/STATUS.md</code> (9 Dec)</p>
+</section>
+
+<section aria-labelledby="viewer">
+  <h2 id="viewer">The product</h2>
+  <p class="intro">Open the site, find a named destination and choose <strong>Directions</strong>. The current floor, the next turn or staircase, and the route stay visible as you walk. You can explore freely or turn on <strong>Guide me</strong> to follow the route hands-free.</p>
+  <div class="shots">
+    <figure><img src="fig/r2_walk.jpg" alt="First-person view with door signs, a dotted path and a minimap"><figcaption>Walk in first person with door labels and a map of your floor.</figcaption></figure>
+    <figure><img src="fig/r2_search.jpg" alt="Search results show two common rooms and their floor names"><figcaption>Search by name, category or floor. Aliases include bare room numbers.</figcaption></figure>
+    <figure><img src="fig/r2_route.jpg" alt="The blue route bends up the stairs towards a common room"><figcaption>Directions show a blue line and a named floor for the stair change.</figcaption></figure>
+    <figure><img src="fig/r2_map.jpg" alt="A full-floor map with a blue route to a selected waypoint"><figcaption>Choose a waypoint on the map to route to open floor.</figcaption></figure>
+  </div>
+  <p class="meta" style="margin-top:5pt">Screens from the Round 2 hostel scene.</p>
+  <div class="cols">
+    <div>
+      <h3>Desktop and touch</h3>
+      <p>Walk with WASD or touch controls. Look with the mouse, arrow keys or a drag. Open a place card from its label. The full map pans and zooms, including pinch zoom on touch. Floor tabs appear when there is more than one floor.</p>
+    </div>
+    <div>
+      <h3>Guided walk and filmed tour</h3>
+      <p><strong>Guide me</strong> turns and walks with the same collision rules as manual movement. It aims up to 1.2 m ahead and slows at turns. Moving or deliberately looking takes control back. The separate tour replays the filmed path.</p>
+    </div>
+  </div>
+
+  <h3>Implementation and credits</h3>
+  <p>Our code handles capture checks, per-floor mapping and joins, alignment and scale, walking geometry, plan placement, route planning and the browser controls. The viewer uses three.js and Spark for WebGL2 rendering, with Vite for the static build.</p>
+  <p class="refs"><a href="https://namma-space-mcarkade.vercel.app/">Live hostel viewer</a> · <code>viewer/README.md</code> · Tool versions and credits in <code>docs/licences.md</code></p>
+</section>
+
+</main>
+</body>
+</html>
