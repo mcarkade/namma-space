@@ -1,3 +1,5 @@
+> Historical record. Use the [current plan](MASTER.md) for Round 3.
+
 # Namma Space: context for anyone joining (read this first)
 
 ## The competition

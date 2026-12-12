@@ -8,6 +8,40 @@ The organizers give a rough floor plan, basic dimensions and the place names. Th
 2. **After the build, or inside it:** `pipeline/places.py --scene <scene dir> --plan plan.json` fits each floor's plan to the model and writes `pois.json` and `plan_fit.json` in seconds. `run.py --plan` runs it after export. It never stops a build (`AGENTS.md` rule 1): a floor it cannot fit is reported and left for hand tagging.
 3. **In the viewer:** the plan is drawn under the floor map from `plan_fit.json`; a person checks the places and drags any that are off with the existing place editor.
 
+## Record the names and markers
+
+Add these optional fields to `measurements.json`. Replace the examples with what you measured. Add marker distances to the existing `lengths` list.
+
+```json
+{
+  "place_names": {"FF": ["Lab 101", "Lift"], "SF": ["Studio 101", "Lift"]},
+  "hold_offset_cm": 30,
+  "lengths": [{"id": "L7", "floor": "FF", "what": "M1 to M2", "markers": ["M1", "M2"], "cm": 1000}]
+}
+```
+
+The build writes the official names and zero-based scene floor indices to `place_names.json`. Each sign, object query and capture mark uses its floor's list. A separate `--names names.txt` overrides that matching with one list shared by every floor. Use the survey if two floors share room numbers.
+
+Measure the horizontal distance from the cross under your feet to the point under the camera, looking straight ahead. Record it as `hold_offset_cm`. Use 0 only for a camera directly over the cross. Name every marker once across the building. Stand facing forward on the cross for three seconds at both ends. Save `capture_log.csv` beside `measurements.json`. Use one row per take. Leave unknown markers blank.
+
+```csv
+take,floor,area,start_marker,end_marker,original_file,pose_file,notes,verdict
+R01_FF_Corridor,FF,Corridor,M1,M2,R01_FF_Corridor.mp4,,,keep
+R02_Stairs_FF-SF,FF-SF,Stairs,M2,M3,R02_Stairs_FF-SF.mp4,,,keep
+```
+
+Only accepted videos go in the build. A short take ID like `R01` must identify exactly one file. Give a retake a new number. The build uses the first and last two seconds of each clip, projects camera heading onto the floor and subtracts the hold offset. Each stand needs mapped frames spanning at least 0.4 s at the expected level. A position more than 20 cm from the median triggers review, both within a stand and across repeated stands. These initial thresholds need rehearsal. The build writes usable positions to the scene's `markers.json`. Check `report.json` under `markers` for missing positions and differences from the tape. Differences above 3% raise a warning.
+
+To compare the printed sheets after the rehearsal, use the matching aligned model and its images. Replace `$SCENE` and `$RUN` with the scene and run directories.
+
+```sh
+python pipeline/markers.py --scene "$SCENE" --poses "$RUN/sfm/scene" --measurements field/measurements.json --out sheets.json
+```
+
+The command projects the four corners of each M1 to M12 square onto the floor, checks its sides against the printed 16.9 cm, and requires two consistent views. Compare `sheets.json` and the build report against the same tape. The sheet comparison leaves the scene untouched. If a sheet position wins, copy its entry from the report's `markers` object into the scene's `markers.json` and rerun the fit. A rerun replaces automatic standstill entries and keeps manual and sheet entries.
+
+If the logged stands fail, place temporary pins on visible crosses in the viewer. Copy each pin's `floor` and `position` into the dictionary below, then remove the temporary pins. With fewer than two reliable anchors, review every door on that floor and place any missing pins by hand. Two fitted markers can have zero residual even when their IDs are reversed. Verify a third landmark before accepting the floor.
+
 ## Read the labels offline
 
 Before the venue day, install the CPU reader on the laptop. The container recipe already installs it with both ONNX models.
@@ -16,10 +50,10 @@ Before the venue day, install the CPU reader on the laptop. The container recipe
 python -m pip install rapidocr==3.10.1 "onnxruntime>=1.20,<2" opencv-python-headless Pillow
 ```
 
-Save the names for the floor in a text file, one per line. From the repo root, run the reader on the exact image you will open in the editor.
+From the repo root, run the reader on the exact image you will open in the editor. You can also supply a text file with one name per line for that floor.
 
 ```sh
-python pipeline/plan_read.py plan_FF.jpg --floor FF --names names_FF.txt --output plan_FF_draft.json
+python pipeline/plan_read.py plan_FF.jpg --floor FF --names field/measurements.json --output plan_FF_draft.json
 ```
 
 Open `/plan.html` in the local viewer. For a development checkout, start it with `npm run dev` in `viewer/`. Add the floor, load `plan_FF.jpg`, click **Read places from the plan**, then choose `plan_FF_draft.json`. The editor adds draft pins to that floor and shows the missing names and unmatched text. Existing pins and traces stay in place. If the reader fails, paste the official names into the editor and click the doors as usual.
@@ -64,11 +98,11 @@ Plan coordinates are in plan units (image pixels), x to the right and y down, as
 
 - `manifest.json`: floors with their heights `y`; `nav` gives the grid (`nav.bin`: Int16 millimetre heights per cell and layer, -32768 blocked; origin, 0.05 m cells, width, depth, layers).
 - Top view: x to the right, z down, y up (as the minimap draws it), so a plan that is not mirrored maps by rotation, uniform scale and shift.
-- `markers.json` (optional, from the marker-position work in `MASTER.md` C): `{"M3": {"floor": 0, "position": [x, y, z]}}`.
+- A manual `markers.json` entry looks like `{"M3": {"floor": 0, "position": [1.8, 0, 4.6]}}` in model metres.
 
 ## The fit, per floor
 
-- **Markers** (two or more matched): least-squares similarity (Umeyama). Residual per marker in the report.
+- With at least two matched floor markers, the fit uses their positions alone. With fewer, uniquely named sign marks can supply anchors. The fit uses least squares (Umeyama) and reports the residual for each marker. A residual over 0.9 m flags the whole floor. Repeated names and sign marks more than 0.9 m from a matching plan pin go to the editor for review.
 - **Area fit** (no markers): the plan's walkable shapes against the model's walkable cells on that floor. Rotation, scale (from `metres_per_unit`, searched over ×0.75–1.33) and shift by cross-correlation; scored by overlap (IoU). Stairs break symmetry: a plan's stairs must land near the model's stairs. Best and runner-up are reported; if they score nearly the same but put places metres apart, the floor is flagged ambiguous.
 - **Both:** markers set the transform; the area overlap is reported as a check.
 - **Placing:** each place's `door` (or `at`) is first moved onto the corridor it opens onto (rough plans draw corridors wider than they are), then goes through the transform and snaps to the nearest walkable cell on that floor within `--snap-max` (default 2.5 m); the place sits on the floor there, as hand-tagged places do. Farther than that it is placed unsnapped and flagged.

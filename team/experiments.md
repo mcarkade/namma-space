@@ -1,8 +1,8 @@
 # Namma Space experiment log
 
-Evidence through 9 December 2026 on `round2`. Entries are ordered by result date and by reported time where available. A comparison or sweep counts as one entry. Reruns of the same test are grouped when the sources report them together. Build and viewer checks are included when they measured an outcome. Dates on trials from reports are run dates when the report gives them. A missing setup detail means the source did not give it.
+Results through 12 December 2026. Dates refer to the measurement. Each entry states what was compared and what decision it supports. Follow-ups stay with the original experiment.
 
-For the 29 Nov hostel builds, FF and SF mean the first and second floors. The common input was eight iPhone 13 clips, 4K at 29.97 fps, SDR, with lights on and exposure unlocked. Each floor has a corridor clip, a chest-height common-room clip and a 30° waist pass. Two stair clips join the floors. The build scale used 20 rises and one taped 15 cm riser, giving 3.00 m. The corridor width of 196–200 cm was approximate. 145 cm was an estimated camera height. The door measurements were 96.5 × 208.3 cm and 127 × 211 cm. The capture laptop used an RTX 5090. Viewer checks list the test machine when the source identifies it. The headline video PSNR split held out every 8th frame with neighbours in training. Individual entries give exceptions, paired splits, and colour correction. [STATUS.md, lines 17–22](STATUS.md#L17-L22), [55–66](STATUS.md#L55-L66), [187–189](STATUS.md#L187-L189), [234–240](STATUS.md#L234-L240), [292–301](STATUS.md#L292-L301)
+For the 29 Nov hostel builds, FF and SF mean the first and second floors. The common input was eight iPhone 13 clips, 4K at 29.97 fps, SDR, with lights on and exposure unlocked. Each floor has a corridor clip, a chest-height common-room clip and a 30° waist pass. Two stair clips join the floors. The build scale used 20 rises and one taped 15 cm riser, giving 3.00 m. The corridor width of 196–200 cm was approximate. 145 cm was an estimated camera height. The door measurements were 96.5 × 208.3 cm and 127 × 211 cm. The capture laptop used an RTX 5090. Viewer checks list the test machine when the source identifies it. The headline video PSNR split held out every 8th frame with neighbours in training. Individual entries give exceptions, paired splits, and colour correction. [Capture record](STATUS.md)
 
 ## How we decide
 
@@ -95,9 +95,12 @@ Does the organizers' ZIP run from an empty folder with one command?
   | Align, scale, fold check | 0.3 min | |
   | Training | 19.9 and 20.0 min a floor | 40 min a floor |
 
-  The map placed 5,857 of 5,920 frames (98.9%), first attempt, fold check clean; the stairs gave 3.019 m against 3.000 m taped (+0.6%). Held-out PSNR 24.77 and 24.31 dB. Then both runs stopped in `storeys.py eval`, scoring the merged model, with `AttributeError: holdout_gap` (the sample after 5 min, the hostel after 111 min): nav, export and the checks never ran, so neither ended with a scene. Fixed in `506d48e`, which also turns a scoring failure into a report problem. Job 492643 resumes the same folder with the fix to finish both builds and time nav, export and the checks.
-- **Conclusion for the time constants.** The constants predate one refinement and came from an H100 node. Measured here, matching took 0.56× the constant, mapping 0.2× and training 0.5×. Part of that is this node's faster CPU: on an H100 node with 12 cores, one refinement mapped in 100 min (speedH, experiment 00), and its final adjustment took 29 min against 2 min here. Proposed for an "H100-class, 12 cores" estimate: mapping 220 → 100 min per 3,300-frame storey (speedH), training 40 → 25 min a floor (20 measured on the H200; the H100 is slower, by how much is untested), matching unchanged at 39 until it is timed on an H100 node. That puts the hostel at about 3.5 h on an H100 node, against about 2 h measured here to the end of training. Not changed in the code yet.
-- **Sources (follow-up).** Sharanga `namma_handover.489585.out`; `handover_test/489585/namma_space/output/work/hostel/{map_attempts,path_check}.json`; `sacct -j 489585`.
+  The map placed 5,857 of 5,920 frames (98.9%), first attempt, fold check clean; the stairs gave 3.019 m against 3.000 m taped (+0.6%). Held-out PSNR 24.77 and 24.31 dB. Then both runs stopped in `storeys.py eval`, scoring the merged model, with `AttributeError: holdout_gap` (the sample after 5 min, the hostel after 111 min): nav, export and the checks never ran, so neither ended with a scene. Fixed in `506d48e`, which also turns a scoring failure into a report problem. The interrupted run did not establish publication.
+- **Resume, 11 Dec, job 492643.** The older strict launcher reused completed models and skipped merged scoring. Navigation took about 17 s, export 15 s and walking plus tape checks about 4 s. In 69 s the hostel reached the checks. All 3,915 camera positions were near reachable floor, yet the landing measured 132.5 cm against 150 cm (−11.7%, outside the 10% tolerance). Stair width was 102.5 cm against 150 cm, a less reliable estimate with railings. The hostel exited 7 with `published: false`. Only the sample exited 0 and published. The batch wrapper ended on a successful listing, hiding the failure. Verify the actual report and served files.
+- **Fresh sample, 12 Dec, job 495102.** Clean extraction of rehearsal tree `00f3e97` on an H200 NVL with four CPU cores and the existing 9 Dec SIF. CPU feature extraction and matching, GPU training. Total job time 8 min 9 s. All 241 selected frames registered, merged scoring completed on 16 held-out views, no reported problems, and the manifest, tour, grid and model matched the staged files. This tests the recovery for the earlier scoring crash on one room. It does not validate a new image, OCR, a second floor or the venue.
+- **GPU rehearsal, 12 Dec, job 495113.** Used the same code archive with the 40 s sample, log header and survey added by `prepare_venue.py`. The separate `run_zip.sh` extracted into an empty job directory. On the H200 NVL with four CPU cores, default GPU matching, 7,000 training steps and the prebuilt 9 Dec SIF, Slurm elapsed time was 5 min 3 s. All 241 frames placed. The smoke test confirmed merged scores, a published report with no problems and four matching staged files. Headless Chrome loaded the retrieved site with no external requests. All WASD inputs moved the camera and two Escape presses paused and resumed. The far end of the short corridor has poor coverage. No POIs or second floor in this test. Source `audit12_00f3e97/gpu/namma_zip.495113.out`, input ZIP SHA-256 `0214020cb0f6d005c4774838ef6a6933d4e121556018567d691efe70934fef10`.
+- **Planning estimate.** Matching allowance 39 min per 5,920 frames, mapping 100 min per largest 3,466-frame floor based on speedH, training 40 min per floor until timed on the target laptop, plus 15 min. For this hostel with GPU matching the estimate is 3.9 h for one map, 6.2 h for two and 8.5 h for three. Optional processing, queues and a training retry are extra.
+- **Sources.** Sharanga `namma_handover.489585.out`, `namma_handover_resume.492643.out`, `handover_test/489585/namma_space/output/work/hostel/report.json`, `audit12_00f3e97/namma_zip.495102.out`.
 
 ### 03 · 9 Dec, 04:22 · ARCore check on simulated phone tracking
 
@@ -412,7 +415,7 @@ Does every-frame mapping from raw clips reproduce diag without saved matches?
 - **Setup.** `606dae5` in worktree `3b3dcf2`, all eight 29 Nov clips, empty work directory, new matches and every frame.
 - **Result.** 5,857 / 5,920 placed. Camera heights 1.277 / 1.323 m and floors 2.954 m apart. SF jump 5.38 m at 0:40.3 across 4.46 s against diag 0.54 m. SF corridor 48.5 m vs diag 43.3 m. Training reached step 1,500 before the disk outage at 05:23:46. The 1.5 m/s path check passed the 1.2 m/s jump. A later 1.0 m/s check rejected it.
 - **Conclusion and repeats.** One v5 run. It had no in-command fold guard. A manual check rejected the map. Matching from scratch and mapping every frame did not guarantee a clean result.
-- **Sources.** [STATUS.md, lines 71–76](STATUS.md#L71-L76), [STATUS.md, lines 170–189](STATUS.md#L170-L189), [STATUS.md, lines 775–779](STATUS.md#L775-L779).
+- **Sources.** [STATUS.md, lines 71–76](STATUS.md#L71-L76), [Capture record](STATUS.md)
 
 ### 38 · 30 Nov, 05:15 · Scale and exit codes through `run.py`
 
@@ -457,7 +460,7 @@ Can denser mapping recover a clean layout from existing matches?
 - **Setup.** `--map-every 1`, 29 Nov eight clips, saved `runs/hostel29_cmd` matches, no training.
 - **Result.** 129 min mapping. 5,857 / 5,920 placed (98.9%), FF 2,440 / 2,454, SF 2,496 / 2,545, stairs both 100%. Scale ×1.3088 and surfaces 3.011 m apart. Camera heights 1.322 / 1.312 m (0.8% apart). SF corridor 43.3 m, FF 43.2 m. Stair ends within 0.04 m of the floor camera height and 0.0–0.1 m of the nearest floor frame. Gaps of 3–4 s still triggered RE-FILM.
 - **Conclusion and repeats.** One diagnostic run. The mapped corridor turns and stair joins looked clean despite the gaps. The 16:25 remap later reproduced this layout.
-- **Sources.** [STATUS.md, lines 172–189](STATUS.md#L172-L189), [STATUS.md, lines 910–915](STATUS.md#L910-L915).
+- **Sources.** [Capture record](STATUS.md)
 
 ### 43 · 30 Nov, 00:30 · Every-2nd-frame one-command rebuild
 
@@ -529,7 +532,7 @@ Which real dimensions were available to set or check scale?
 - **Setup.** First and second floors of the 29 Nov capture. Exact build survey later restored in `f2ebbe7`.
 - **Result.** Two flights of 10 steps, one 15 cm riser value, 30 cm tread, 150 cm stair width and 300 cm floor-to-floor. Room doors 96.5 × 208.3 cm, common-room doors 127 × 211 cm. Corridor width reported as about 198 cm (196–200). Camera height 145 cm was an estimate. Corridor length and common-room size were not measured.
 - **Conclusion and repeats.** One survey. The stair spacing sets scale and the landing checks stair shape. Door measurements are available as independent references once the model edges are picked.
-- **Sources.** [STATUS.md, lines 17–22](STATUS.md#L17-L22), [STATUS.md, lines 292–301](STATUS.md#L292-L301), [STATUS.md, lines 193–196](STATUS.md#L193-L196), [FINAL_BUILD.md, lines 13–16](FINAL_BUILD.md#L13-L16).
+- **Sources.** [Capture record](STATUS.md)
 
 ### 51 · 28 Nov, 06:15 · 27 Nov dark stair recheck
 

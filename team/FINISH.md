@@ -1,3 +1,5 @@
+> Historical record. Use the [current plan](MASTER.md) for Round 3.
+
 # Finishing Round 2
 
 The runbook for whoever finishes: Abhinav's Claude, Siddhant's Claude, a GPT agent or a person. Read this, then the newest entries at the bottom of `STATUS.md`. `PLAN_28-30nov.md` has the full rules and background.

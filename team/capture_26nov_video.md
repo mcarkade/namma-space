@@ -1,3 +1,5 @@
+> Historical record. Use the [current plan](MASTER.md) for Round 3.
+
 # Tonight's capture (26 Nov): video, following the organizers' sample
 
 Abhinav's side wrote this from the sample abstract's page 2 and `raw_capture/README.txt`, so the capture, the raw folder and the SOP page all match what the judges expect.

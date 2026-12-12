@@ -1,131 +1,84 @@
-# Phone session (OnePlus 15R, at the hostel)
+# OnePlus 15R at the hostel, Sunday 13 December
 
-When: tests 1–3 on Fri 11 Dec evening, because they decide how Saturday's recapture is filmed; the AR walk after Saturday's recapture is built (`MASTER.md` A and E). The file name keeps the old date.
+Abhinav films. Siddhant logs the results and checks each copy. Do tests 1 to 3 before the hostel recapture. The walk in a new building is a separate rehearsal, date open. Allow about 2½ hours for the tests, plus the recapture and its map checks.
 
-Goal: settle the four things only the real phone can settle before the 16 Dec capture.
-1. Does the capture app's video match the stock camera closely enough to film with it?
-2. Are its pose logs whole, in time with the video, and right in metres?
-3. Does the gimbal upset tracking?
-4. Do AR directions hold on real floors, at corridor ends and up the stairs?
+## Set up
 
-Each test has a pass mark. Write down the numbers, not impressions. About 2.5 hours. The laptop runs the checks between tests.
+1. Print `../Deliverables/Namma_markers_M1-M12_A4.pdf` at 100%. Check one black square measures 16.9 cm. Tape M1 and M2 flat on the first-floor corridor centre line, centres exactly 10.00 m apart. Mark both stair landings. Measure lens height and how far the lens sits ahead of your feet when holding the gimbal normally.
+2. Charge the phone and gimbal. Start with 20 GB free for the tests. Install or update Google Play Services for AR while online. Enable USB debugging, connect the phone and accept the prompt. In PowerShell from the repository root on Abhinav's laptop, run
 
-What the emulator already showed (9 Dec):
-- The app's pose CSV has the format the pipeline reads.
-- WebXR AR runs with marks, chevrons, a realign and arrival upstairs.
-
-The emulator cannot record ARCore video: its software encoder times out. So everything about the MP4 is untested until test 1 on the real phone.
-
-## Before the session (Claude)
-
-- APK: `capture_app/app/build/outputs/apk/debug/app-debug.apk` (built 6 Dec from the current source).
-- Hostel scene with all 40 POIs: `viewer/public/scenes/hostel29-diag` (from the `scenes-hostel-diag` release, checksums verified). It is git-ignored.
-- Take checker: `pipeline/takecheck.py <folder>`. It reads each take's video and pose log and reports:
-  - the video's resolution, fps and length;
-  - pose rate, tracking %, metres walked and the start-to-end gap;
-  - each take's path drawn from above (`<take>_path.png`).
-
-## Setup (15 min)
-
-1. Enable USB debugging and accept the prompt. Install the app:
    ```powershell
    $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
-   & $adb install -r capture_app\app\build\outputs\apk\debug\app-debug.apk
+   $py = '..\work\.venv\Scripts\python.exe'
+   & $adb devices
+   & $adb install -r '..\Deliverables\NammaCapture-marks-12dec-debug.apk'
+   & $py -c 'import numpy, PIL, cv2'
+   Get-Command ffmpeg, ffprobe
+   $session = '..\captures\13dec'
+   $src = '/sdcard/Android/data/org.nammaspace.capture/files/captures'
+   New-Item -ItemType Directory -Force -Path "$session\quality","$session\line","$session\sync","$session\incoming"
    ```
-2. Phone settings: airplane mode with Wi-Fi off, Do Not Disturb, brightness fixed, battery saver off, at least 20 GB free.
-3. Tape crosses on the floor:
-   - **A** and **B**, exactly 10.00 m apart, along the first-floor corridor centre line (taped);
-   - **S1** at the bottom and **S2** at the top of the stairs.
-4. Pull command for later: `& $adb pull /sdcard/Android/data/org.nammaspace.capture/files/captures/ .\captures_13dec`
 
-## Test 1: video quality, app against stock camera (25 min)
+   If several devices appear, select the OnePlus with `$env:ANDROID_SERIAL = 'SERIAL'`. Keep `NammaCapture-marks-debug.apk` as the backup. Pull existing takes before clearing any app data. The phone reserves names already used. For a retry, use a fresh number and change the relevant commands below.
 
-Film the same 15 m stretch, which includes one turn, three times on the gimbal at walking pace:
-- `T1_app`: the capture app;
-- `T1_stock1080`: the stock camera at 1080p 30 fps;
-- `T1_stock4k`: the stock camera at 4K 30 fps.
+3. Open Namma Space Capture while online. Read **ARCore terms and privacy**, check the links, tap **Continue** and allow camera access. Check that **ARCore info** reopens the notice between takes. Wait for green **TRACKING**. Use landscape, fixed focus first, Do Not Disturb, battery saver off and fixed screen brightness. After setup, use airplane mode. Re-enable Bluetooth if the gimbal needs it. Check **Saved** after each stop.
+4. For each test, pull into a **fresh** destination, then copy just that test's files into its check folder. Keep all tests outside the recapture inputs.
 
-For the stock camera: stabilisation (EIS) off if the setting exists, HDR off, 1x lens, focus locked.
+## 1. Choose the camera
 
-Claude compares:
-- resolution and fps (ARCore picks the app's; the emulator offered 1920×1080 CPU image, GPU 640×480);
-- sharpness per frame, using the same measure the frame picker uses;
-- exposure flicker;
-- the frames side by side.
+Walk the same 15 m, including a turn, at the same speed in the same light. Record `R91_FF_App` in the app. While stationary at a doorway, tap **Mark place** once and try the paired gimbal button once. Expect one increment per press. If the gimbal does nothing, double-marks or changes volume, use the screen. Note the expected count. The app controls focus mode. ARCore chooses exposure, resolution and cadence.
 
-**Pass:** the app records at least 1920×1080, at 30 fps, and its median sharpness is at least 80% of `T1_stock1080`. If it fails, the fallback is the stock camera for quality and no poses. If only 4K is clearly sharper, record that: the decision is then poses against sharpness.
+Repeat with the stock camera at 1080p30 and 4K30. Use 1×, HDR off, locked focus and exposure and electronic stabilisation off where available. Copy the stock videos over USB to `quality` as `R92_FF_Stock1080.mp4` and `R93_FF_Stock4K.mp4`. Preserve the original files.
 
-## Test 2: pose log against the tape (20 min)
+```powershell
+& $adb pull $src "$session\incoming\test1"
+Copy-Item "$session\incoming\test1\R91_FF_App*" "$session\quality"
+& $py pipeline/takecheck.py "$session\quality" --stock --decode
+& $py pipeline/frames.py "$session\quality" --out "$session\review\frames" --width 1920 --fps 2
+& $py -c 'import json,statistics,sys; d=json.load(open(sys.argv[1],encoding="utf-8")); print([(v[0],statistics.median(f["sharpness"] for f in d["frames"] if f["clip"]==i)) for i,v in enumerate(d["videos"],1)])' "$session\review\frames.json"
+```
 
-1. `T2_line`: start at A, stand still 3 s, walk to B, stand 3 s, walk back to A, stand 3 s. Gimbal, 0.5 m/s.
-2. `T2_hand`: the same walk handheld.
+Check that the app line has poses and the expected mark count. The review compares the sharpest frames kept twice a second at up to 1920 px wide. Inspect the same doors, text and turn side by side for blur and exposure flicker. Keep the app if it gives at least 1920×1080 at nominal 30 fps and its median sharpness reaches 80% of stock 1080p. Record the 4K result too. If the app fails, choose stock for the recapture. Still test the app's pose log if it records.
 
-Check: `python pipeline/takecheck.py captures_13dec --tape T2_line=20 --tape T2_hand=20`
+## 2. Check the gimbal and the tape
 
-**Pass:**
-- the walked length is within 3% of 20 m;
-- the start-to-end gap is under 0.3 m;
-- the phone tracks at least 95% of the take;
-- the pose log spans the video's length within 1 s;
-- no tracking jumps.
+Record `R94_FF_Line` on the gimbal. Stand over M1 for 3 seconds, walk to M2 at 0.5 m/s, hold 3 seconds, turn and return to M1. Face the original direction and hold 3 seconds. Keep the lens over each endpoint during turns as closely as possible. Film both sheets on approach. Repeat handheld as `R95_FF_Hand`.
 
-The gimbal must not be worse than handheld. The pose rate should be about 30 per second.
+```powershell
+& $adb pull $src "$session\incoming\test2"
+Copy-Item "$session\incoming\test2\R9[45]_FF_*" "$session\line"
+& $py pipeline/takecheck.py "$session\line" --tape R94_FF_Line=20 --tape R95_FF_Hand=20
+```
 
-## Test 3: time sync, video against pose log (10 min)
+Require 19.4 to 20.6 m walked, closure under 0.30 m, at least 95% tracked, no jumps, no gaps over 1 second and pose duration within 1 second of the video. Look for roughly 30 poses/s. Compare both path drawings. Jitter and turning with the lens ahead of your feet add distance. Repeat a borderline result with the lens over the marks. If only handheld passes, repeat the quality test handheld.
 
-`T3_sync`: stand still for 5 s facing a doorway, then turn sharply 90° to the right, hold 3 s, turn back.
+## 3. Check the video clock
 
-Claude finds the turn in the video (the frames jump) and in the pose log (the heading jumps).
+Record `R96_FF_Sync` while stationary. Face a textured doorway for 5 seconds, turn right 90° in about 1 second, hold for 3 seconds, turn back in 1 second and hold for 3 seconds. Keep the scene clear of moving people.
 
-**Pass:** they line up within 0.1 s. If the offset is larger and the same on every take, it becomes a constant in `arcore.py`. If it varies from take to take, the check aligns each take by itself.
+```powershell
+& $adb pull $src "$session\incoming\test3"
+Copy-Item "$session\incoming\test3\R96_FF_Sync*" "$session\sync"
+& $py pipeline/takecheck.py "$session\sync" --sync
+```
 
-## Test 4: a full corridor take, as on the 16th (15 min)
+The checker compares image changes to the phone's heading speed at 30 Hz. Positive lag means the image turns later. This is an estimate. Repeat with a fresh take in a separate folder. Require both estimates within ±0.1 s and repeat any unclear result. If tracking or sync still fails, use stock, record place names by hand and keep the failed app takes for diagnosis. Do not apply a guessed offset.
 
-`R01_FF_Corridor`: the long first-floor corridor out and back, following the SOP draft. Include the R01 lobby turn at 43 s, done the new way: wide, slow, never facing the blank wall.
+## 4. Recapture the hostel
 
-Check: takecheck. Then Claude maps it on Sharanga with the ARCore check and pairs.
+Follow the [capture SOP](sop_round3_draft.md) with the chosen camera. Start with `R01_FF_Corridor`. At the lobby turn that folded in the old recording, stay wide and keep the doorway in view. Return to the start marker facing the same way. Start or end a second accepted take at M2. A loop back to M1 captures only one stand, even if you passed M2. Check the copy immediately. For app footage require ≥95% tracking and closure under 0.5 m on this loop. Check every floor and stair join before leaving. Confirm the fold and phone-motion results on the mapped build when available. Copy all originals and the survey the same day.
 
-**Pass:**
-- tracked at least 95%;
-- the path closes within 0.5 m at the start marker;
-- the map passes the fold check and the ARCore check.
+## 5. Walk with AR
 
-## Test 5: AR directions in the hostel (45 min)
+Use the existing hostel scene on Abhinav's laptop so the walk can happen before the recapture finishes. In another PowerShell at the repo root run `npm.cmd --prefix viewer run dev -- --port 5173 --strictPort`. In the original shell run `& $adb reverse tcp:5173 tcp:5173`. Open `http://localhost:5173/?scene=hostel29-diag` in Chrome on the phone. Wait for both floors and the place list. Keep USB connected for setup. Unplug for walking and reconnect to reload if needed.
 
-Serve the viewer over USB:
-1. Run `cd viewer; npm run dev` on the laptop.
-2. Run `& $adb reverse tcp:5173 tcp:5173`.
-3. In the phone's Chrome, open `http://localhost:5173/?scene=hostel29-diag`. localhost counts as secure, so WebXR is allowed.
-4. Once the scene has loaded, unplug the cable. Everything the AR walk needs is already in memory.
+1. Choose a room upstairs and **Walk with AR**. Stand at a named place, confirm the name and tap **I'm here**. Aim the ring at the floor at another named place about 6 m away and tap **Mark**. Confirm the arrows lie on the floor.
+2. Walk about 20 m without realigning. Measure the offset from a known route point along and across the corridor. Target under 0.5 m. Try the ring on polished corridor and common-room floors.
+3. Follow the stairs with a spotter. Check the floor changes and the arrows continue to the right door. Record any correction at the top using **Realign** at a named place. Try **Realign** then **Start over** and recover the route.
+4. After 10 minutes record battery drop, heat, stutter and portrait readability. Save two or three short screen recordings for the pitch.
 
-1. **Align at the corridor.** Tap **I'm here** at a named place, then **Mark** a second place about 6 m away.
-   - **Pass:** the marks are accepted, and the chevrons lie on the real floor along the corridor.
-2. **Drift at the far end.** Walk about 20 m to the corridor end without realigning. Measure with the tape how far the chevron line is from the corridor centre, sideways and along the corridor.
-   - **Pass:** under 0.5 m.
-3. **Shiny floor.** Check that the hit-test ring finds the polished corridor floor, then the common-room floor.
-4. **Stairs.**
-   - Route to a second-floor room.
-   - The card must say stairs, the floor must change at the top, and the chevrons must continue on the second floor.
-   - Realign at S2 if they are off, and note by how much.
-   - **Pass:** you arrive at the right door.
-5. **Ten minutes in AR.** Note the battery drop, whether the phone gets hot, and whether the frame rate falls (the chevrons stutter).
-6. **Screen.** Check whether the card covers too much of the view in portrait.
+## 6. Check endurance and storage
 
-Record 2–3 short screen recordings of the best runs for the pitch. Use the phone's own recorder; Claude cannot record it.
+Time one continuous 15-minute recording with the chosen camera, either during recapture or as a separate test outside the build. Log any stop, warning or overheating. Divide file size in MB by minutes, multiply by 120 for two hours and allow extra space for retries. Compare with the phone's free storage before travel.
 
-## Test 6: endurance and storage (background)
-
-During tests 4 and 5, note:
-- MB per minute of app video;
-- phone temperature after 15 min of recording;
-- any dropped-frame or ARCore warnings on screen.
-
-**Pass:** 15 min of continuous recording with no stop. Storage is enough for 2 h of takes on the 16th.
-
-## After the session
-
-Pull `captures_13dec` to the laptop and tell Claude. Claude then:
-- runs takecheck and the time-sync and quality comparisons;
-- maps `R01_FF_Corridor` on Sharanga with the ARCore check;
-- writes the results into `experiments.md`;
-- updates the SOP and `arcore.py` (time offset, thresholds) to match what the phone actually does.
+Record the filenames, results, chosen settings, camera offset, marker errors after mapping and any failed tests in the session notes. Use these measurements to revise the venue SOP.

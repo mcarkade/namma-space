@@ -1,22 +1,20 @@
-# Status (newest first in each section)
+# Round 3 status | 12 December
 
-**Final build:** Follow the [Round 2 build handoff](FINAL_BUILD.md) for the v4 follow-up, the one-command rebuild and the evidence to share.
-
-**At the end, before the finals: clean up and rebuild.** Once the experiments and the recapture are done:
-- Clean up: drop experiment-only options and scripts that did not earn a place, retire dated plans and handoffs in `team/` (keep `experiments.md`), and empty the Sharanga folder (`runs/speed*`, `runs/trainab_*`, `tmp/`, `handover_test/`) and local scratch.
-- Rebuild from an empty cache with the final settings: the hostel scene, the viewer build, and the hand-over ZIP (`setup/make_handover.sh`), then run the ZIP end to end once more from an empty folder.
+[Master plan](MASTER.md) · [Venue runbook](runbook_16dec.md) · [Experiments](experiments.md)
 
 **Before the weekend (team checklist, 12–13 Dec).**
-*11 Dec evening: the gimbal has come and Siddhant has it. The SOP read is on Sat 12; everything below it is on Sun 13.*
-- [x] Gimbal model: DJI Osmo Mobile 7 (Siddhant, 12 Dec; Siddhant / laptop section).
-- [ ] Gimbal shutter button as a volume key in the capture app: test on Sun 13 with the phone.
-- [ ] Sat 12: everyone reads the revised [SOP draft](sop_round3_draft.md) and marks what will not work in practice. New on 9 Dec: lanes across the corridor width, a floor pass for shiny floors, stairs as two takes (up and down).
-- [ ] OnePlus charged, at least 20 GB free, USB debugging on; tape measure, floor tape and a marker pen.
-- [ ] Decide who films and who keeps the capture log.
-- [ ] Sat 12 and Sun 13: hostel recapture to the SOP; tape the stair risers and step counts. Run `pipeline/takecheck.py` on the takes before leaving.
-- [ ] Copy the videos and `_poses.csv` files to the laptop the same day.
-- [ ] Sun 13: [phone session](phone_session_13dec.md), about 2.5 h, with 2–3 screen recordings of AR working (backup for the stage).
-- [x] Presenter roles and pitch rehearsals: agreed (Abhinav, 9 Dec).
+
+- [ ] Sat 12 · Verify both [entry passes](https://techfest.org/passes) and save them offline. Read the [SOP](sop_round3_draft.md) together. Print the capture card and marker sheets at 100% and check a 16.9 cm square.
+- [x] Both members reported filing the individual finalist form due 13 Dec. In person, team TM-2B1D2B59B4C.
+- [x] Siddhant has the DJI Osmo Mobile 7. The shutter action remains untested.
+- [ ] Sun 13 · Bring a charged OnePlus with at least 20 GB free for the tests, USB debugging enabled, the gimbal, measure, marker pen, floor tape, numbered sheets, 5090 and SSD.
+- [ ] Run [phone tests 1–3](phone_session_13dec.md) before recapture. Check image quality, tracking, mark button, measured line and sync. Choose the camera.
+- [ ] Abhinav films, Siddhant logs and checks. Measure the lens, markers, stairs and a separate control length. Check every floor and join before leaving. Transfer originals, pose and mark CSVs, metadata, survey, log and plan to two copies the same day.
+- [ ] Walk the hostel in AR, measure drift, check stair arrival and save 2–3 recordings. Measure storage and heat. Start the 5090 build. Pick a slot for a timed unfamiliar-site rehearsal if feasible.
+
+**12 Dec · Release checks.** Job 492643 was marked complete but the hostel launch exited 7. The landing was 132.5 cm against 150 cm taped. Only the sample published. On 12 Dec GPU job 495113 unpacked the filled sample ZIP, completed scoring and published a verified site in 5 min 3 s. All four movement keys and Escape worked in the retrieved export. The site checker also verifies place names and routes when pins are present. [Experiment 02](experiments.md) separates sample success from full-building evidence. Physical phone, actual marker fit, fresh multi-floor run and 5090 delivery remain open.
+
+## Earlier reports
 
 **10 Dec, 13:00 (Abhinav's side): one master plan; finals scoring corrected; full ZIP run queued.**
 - **[MASTER.md](MASTER.md)** is now the single plan for the final: facts with sources, how the final is scored, where everything stands, every open item by priority (P0/P1/P2) and owner, the schedule to 17 Dec, risks and fallbacks. It replaces the open-items review and the plan sections of the older files. Read it first.

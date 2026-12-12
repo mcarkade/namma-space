@@ -1,3 +1,5 @@
+> Historical record. Use the [current plan](MASTER.md) for Round 3.
+
 # Plan to submission, 28–30 Nov
 
 This replaces `HANDOFF_25-27nov.md` and `capture_26nov_video.md`. The official rules are in `reference/round2_submission_guidelines.md`, `reference/round2_guidelines_email.md`, `reference/problem_statement.pdf` and `reference/round2_sample/`. Abhinav's side read all of them in full on 28 Nov. Where this plan and those files differ, the official files win.

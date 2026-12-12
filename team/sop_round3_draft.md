@@ -1,92 +1,72 @@
-# Round 3 capture SOP (draft, 6 Dec; revised 9 Dec)
+# Round 3 capture SOP
 
-Draft for the hostel rehearsal recapture. It is finalised after the Round 3 instructions arrive, then adjusted on 16 Dec to the venue and the rough floor plan the organizers give.
+Use this draft for the hostel on Sunday 13 December. Record what works in the [phone session](phone_session_13dec.md). On 16 December use the tested settings and the [venue runbook](runbook_16dec.md) for hand-over and deadlines.
 
-Goal: every walkable metre seen from both directions, every wall, floor edge and ceiling edge seen at least once from close, and the stairs tied to both floors. Pausing broke the Round 2 corridor turns; walls and floor edges are where splats smear (Tron and Sunday Wasters break down less there because they filmed close to the walls).
+## 1. Pack and choose the camera
 
-## Kit
+Abhinav films. Siddhant measures, logs, copies and checks. Swap roles during practice. Bring the OnePlus 15R, charged gimbal, power bank, USB cable and SSD, 5090 laptop and charger, tape or laser measure, masking tape, pen and printed markers M1 to M12. Check one black square measures 16.9 cm. Aim for at least 60 GB free on the phone at the venue and check against Sunday's measured recording rate.
 
-- OnePlus 15R on the gimbal (DJI Osmo Mobile 7, phone without its case), at least 60 GB free at the venue (20 GB is enough for the 13 Dec tests, which measure MB per minute), charged, plus a power bank. Gimbal in Follow mode with slow follow speed; tilt set by hand for the low and high passes.
-- ARCore recorder app (see "Phone motion data" below): video and per-frame phone pose in one recording.
-- Tape measure (5 m) and a long tape or laser measure for corridors.
-- Masking tape and a marker pen for numbered floor markers.
-- The organizers' rough floor plan, printed or on a second phone, to sketch on.
+Fit the phone without its case. Set slow Follow mode, landscape, Do Not Disturb and airplane mode. Restore Bluetooth for the gimbal if needed. Use the camera that passed Sunday's tests.
 
-## Phone settings
+- With Namma Space Capture, use the tested focus mode. ARCore selects the video settings. Wait for green **TRACKING** before starting. The MP4 and pose log come from the same recording.
+- With the stock camera, use the tested 1× setting, normally 1080p30. Turn off HDR, beauty and electronic stabilisation where possible. Lock focus, exposure and white balance where available. Log places by hand.
 
-- Main 1x camera, 1920×1080, 30 fps. No HDR, no beauty or night mode, no ultra-wide.
-- Exposure and focus locked per floor once the light is checked; white balance fixed.
-- Airplane mode and Do Not Disturb, so no call or notification interrupts a take.
+## 2. Survey one floor
 
-## Before filming (about 15 min per floor)
+1. Walk it once. Photograph the plan and signs. Mark corridors, rooms, stairs and the official place names on the sketch. Arrange a time to return to crowded areas.
+2. With permission, tape numbered sheets flat at **at least two well-separated points per floor** that you can identify on the plan. Use corridor ends, junctions and staircase approaches. Add tape crosses at doorways and landings. Keep IDs unique across floors. If tape is prohibited, use identifiable floor details and photograph them.
+3. **Use every plan marker as the start or end of at least one accepted take.** If a corridor goes M1 to M1, start the next room approach at M2. Passing over M2 halfway through a take does not log its position. Mark the exact centres on the plan. Measure between them. Measure floor to lens and how far the camera sits ahead of your feet. Record the usual heading at each endpoint. Photograph the layout before moving on.
+4. Copy [the survey template](measurements_template.json) to `field/measurements.json`. Enter centimetres, floor names, `camera_height_cm`, `hold_offset_cm`, lengths and widths of corridors and rooms, door widths, step count, several riser heights and tread depth for each stair connection. Include marker IDs on measured lines. Remove unused examples. Keep official names by floor in `place_names`.
+5. Start `field/capture_log.csv`. Add one row per attempt, including rejected takes. Use the full video stem for `take`. Record endpoint IDs, heading, mark number and place, interruptions and any replacement in the log.
 
-1. Walk the floor once without filming. Sketch corridors, rooms, stairs and POIs on the rough plan and number them.
-2. Put numbered floor markers (tape crosses) at: both ends of every corridor, every junction, the top and bottom of every stair flight, and each room door. They serve three uses: start and end points of takes, scale checks, and AR alignment points later.
-3. Tape and write down: every corridor length, each room's length and width, door widths, every stair flight (steps × riser, tread), floor to floor, and the camera height on the gimbal. Measure marker-to-marker distances for the corridor-end markers.
-4. Photograph each POI sign and the marker layout.
+   ```csv
+   take,floor,area,start_marker,end_marker,original_file,pose_file,notes,verdict
+   R01_FF_Corridor,FF,Corridor,M1,M1,R01_FF_Corridor.mp4,R01_FF_Corridor_poses.csv,Faced stairs at both ends,accepted
+   ```
 
-## Filming
+## 3. Record a connected walk
 
-One recording per corridor and per room, with all its passes in that one recording; several recordings per floor are fine. Start and end at a marker, standing still for 3 s at each end so the tracking settles. Walk slowly (about 0.5 m/s) and turn round instead of walking backwards. If someone walks through, keep going.
+1. Give the take a fresh number. Start at the logged marker and stand still for 3 seconds. Walk forward at about 0.5 m/s. Film the full sheet on approach or departure with the floor edge in view.
+2. Cover each corridor in lanes. Under 2.2 m wide, walk about 0.5 m either side of centre. In wider spaces use three or more lanes about 0.7 m apart, outer lanes about 1 m from the walls. Change lanes at each end.
 
-On one pass, stand at each place, face it so its door or sign fills the view, press **Mark place** (or the gimbal's volume button), and hold still for a second. Check that the mark count goes up. Mark stairs from the floor landing.
+   | Pass | Where to aim |
+   |---|---|
+   | 1 and 2 | Chest height, level, out on one lane and back on another. |
+   | 3 and 4 | Outer lanes, 30° to 45° across towards the opposite wall. Show both walls, door frames and skirting. |
+   | 5 | Tilt down about 35°. Repeat in reverse on plain or shiny floors. |
+   | 6 | Tilt up about 20° for the ceiling edge. |
 
-Per corridor, back and forth in lanes, side-stepping to the next lane at each end so the whole width is covered:
-- **Lanes.** Corridor under about 2.2 m wide: two lanes, each about 0.5 m either side of the centre line. Wider corridors and halls: three or more lanes about 0.7 m apart, the outer ones about 1 m from the wall.
-- **Pass 1 and 2, level.** Out on one lane facing forward, camera level at chest height; back on the next lane.
-- **Pass 3 and 4, angled.** Out and back on the outer lanes, the camera turned 30–45° across the corridor towards the opposite wall, so each wall, door frame and skirting is seen at an angle from the far side (not from 30 cm away).
-- **Pass 5, floor.** Camera tilted down about 35°, both directions if the floor is shiny or plain. This is what keeps the floor flat in the model: a shiny floor seen only at a shallow angle reflects the ceiling, and the reflection turns into dips and holes.
-- **Pass 6, ceiling.** Camera tilted up about 20°, one direction.
+3. At every doorway, junction, landing and U-turn, keep a door frame, sign, floor tiles or distant corridor in view. Stay about 1 m off the inside wall where space permits. Take 3 to 4 seconds per quarter turn and 6 to 8 seconds per U-turn. Look back over the last 3 to 4 m for 2 to 3 seconds. If a blank wall fills the frame, tilt down to the floor edge. The hostel lobby, common-room doorway and stair landing all lost visual detail here.
+4. Film each room **in the same take as its corridor approach and return**. For a separate room take, start several metres back on the recorded corridor. Enter through the door, circle the perimeter facing inwards, then turn slowly at the centre once level and once tilted down. Pass within 1 to 2 m of each important object. Leave through the same door and repeat the shared corridor stretch.
+5. Once per place, stand where a visitor should arrive, face the door or sign, and hold still. With the capture app and green tracking, press **Mark place** once, or the gimbal button if it passed Sunday's test. Check the count goes up by one. Hold for another second. Log the number and name. With the stock camera, log the name and time instead. Mark stairs from the floor landing. A place mark records the camera position. The numbered floor sheets locate the plan.
+6. If someone crosses, continue when safe. Note the time. Return for any blocked stretch while the crew is there. End at a logged marker, hold still for 3 seconds, stop and wait for **Saved**.
 
-The ends of the corridor, where each pass turns round, are where Round 2 maps folded. Make every turn-round wide and slow, as described below. More passes means more frames and a longer build; the weekend recapture measures how much longer.
+## 4. Join adjacent floors
 
-At turns and junctions: slow down, turn smoothly, look back over the last 3–4 m for 2–3 s, then carry on.
+Overlap several metres of corridor at both ends of each stair take. Walk slowly, look ahead, pause 2 seconds per landing and keep both halves similar in duration. **Stop on the other floor.** Record the way back separately. The mapper assigns the first half to the starting floor and the rest to the destination. A lift ride cannot provide that link.
 
-**Never let a plain wall fill the frame, above all while turning.** Every fold in the 6 Dec hostel maps came from 1–3 s where the camera swept past a blank wall from close up. This happened in four places: R01 at 43 s and 128 s, turning between the lobby and the long corridor; R07 at 86 s, going through the common-room door; and R05 at 38 s, on a stair landing. With nothing to match there, the mapper loses its place, and because both ends of a corridor look alike, it can attach the next stretch turned 180°. The same footage mapped clean on other runs, so these turns were borderline. Frames: `Deliverables/fold_spots/`.
-- Turn wide, from the middle of the corridor or doorway and at least 1 m off the wall. Never hug the inside corner.
-- Turn slowly: about 3–4 s for a quarter turn, 6–8 s for a U-turn.
-- Keep something with detail in view throughout: a doorway, a sign, the floor tiles or the far end of the corridor. If a blank wall is unavoidable, angle the phone down so the floor edge stays in frame.
-- The same applies to doorways, stair landings and corridor ends. The gimbal removes the blur, but not the blank wall.
+| Example video | Walk |
+|---|---|
+| `R01_FF_Corridor.mp4` | First floor corridor |
+| `R02_FF_CommonRoom.mp4` | Corridor into the common room and back |
+| `R03_Stairs_FF-SF.mp4` | First staircase up |
+| `R04_Stairs_SF-FF.mp4` | First staircase down |
+| `R05_SF_Corridor.mp4` | Second floor corridor |
+| `R06_StairsB_FF-SF.mp4` | Second staircase up |
+| `R07_StairsB_SF-FF.mp4` | Second staircase down |
 
-Rooms:
-1. Enter, walk the perimeter facing inward, about 1 m from the walls.
-2. In the middle, turn slowly through 360° at chest height, then again tilted down.
-3. Walk 1–2 m from each POI object so it comes out sharp.
-4. Leave through the same door looking back into the corridor, so the room ties to the corridor.
+Use the actual filming order. `Stairs` and `StairsA` mean the same staircase. Use `StairsB` in both directions for the second one. Keep only one accepted take per staircase and direction. Floor codes include `B1`, `GF`, `FF`, `SF`, `TF` and `4F`. The display names come from the survey.
 
-Stairs: one recording per direction per staircase. Going up starts at the bottom marker on the lower floor and ends at the top marker on the upper floor (`R03_Stairs_FF-SF`); going down is a second recording the other way (`R04_Stairs_SF-FF`). Use `Stairs` or `StairsA` for the first staircase and `StairsB` for both directions on the second. Never go up and come back down in one recording: the pipeline gives the first half of a stairs take to the first floor in its name and the second half to the other, so a round trip would tie one floor's frames to the other floor. `takecheck.py` refuses such a take. Slow on the steps, look ahead, pause 2 s on each landing. Overlap a few metres of each floor's corridor at both ends.
+## 5. Check before leaving each floor
 
-## Before leaving the venue
+1. Copy originals into `field/incoming/`. Keep phone originals. Copy each batch into a fresh flat folder under `field/checks/`. For an app take include the MP4, `_poses.csv`, `_meta.json` and, if marked, `_marks.csv`. Every file must have the same stem before its suffix. Check sizes and playback through the end.
+2. On the 5090, from the unpacked ZIP in WSL, use the [runbook's paths](runbook_16dec.md#check-commands-on-the-5090). Set `BATCH` to this copy. Run both commands while refilming is still possible. Change the check ID for each new batch.
 
-1. Copy the recordings and their pose and mark CSVs to the laptop. Check each recording plays to the end.
-2. Run `python pipeline/takecheck.py capture/` (tape lengths with `--tape TAKE=METRES`). It flags names the pipeline cannot place, stairs takes that do not go one way, short or broken videos, tracking loss, tracking jumps and pose logs that do not cover the video. It also draws each take's phone path from above, so a floor with an obviously wrong shape shows.
-3. Check coverage on the sketch: every corridor done in every lane and both directions, every room, both stair directions as separate takes.
-4. Refilm any gap now.
+   ```bash
+   python pipeline/takecheck.py "$BATCH" --decode
+   bash namma.sh "$BATCH" "$FIELD/measurements.json" --check --id check-ff-01
+   ```
 
-## Hand-over layout
-
-Include the staircase letter in both the video and pose log names for a second staircase.
-Keep each `_marks.csv` beside the video and `_poses.csv` with the same take name.
-
-```
-capture/                              names as the pipeline reads them (README.md, "Input")
-  R01_FF_Corridor.mp4    R01_FF_Corridor_poses.csv    one recording per corridor or room
-  R02_FF_CommonRoom.mp4  R02_FF_CommonRoom_poses.csv
-  R03_Stairs_FF-SF.mp4   R03_Stairs_FF-SF_poses.csv   stairs going up
-  R04_Stairs_SF-FF.mp4   R04_Stairs_SF-FF_poses.csv   stairs going down
-  R05_SF_Corridor.mp4    R05_SF_Corridor_poses.csv
-  R06_StairsB_FF-SF.mp4  R06_StairsB_FF-SF_poses.csv  second staircase going up
-  R07_StairsB_SF-FF.mp4  R07_StairsB_SF-FF_poses.csv  second staircase going down
-  measurements.json                   tape readings, camera height
-  markers.json                        marker id, floor, position on the sketch, marker-to-marker lengths
-  capture_log.csv                     take, floor, start and end marker, notes
-  photos/                             POI signs, marker layout
-```
-
-## Phone motion data (ARCore)
-
-ARCore tracks the phone from the camera and motion sensors (visual-inertial odometry): a position in metres and an orientation for every camera frame, with gravity known. No LiDAR is involved; the OnePlus has none.
-
-The camera can only be used by one app at a time, so the video and the poses must come from the same recording. ARCore's Recording and Playback API records the camera stream with the motion sensor data in one MP4. The resolution is whatever camera configuration ARCore allows on the phone; it is unverified on the OnePlus 15R and may be below the 1920×1080 our pipeline uses now. A small Android app of our own, built from Google's open-source recording sample, writes the MP4 and a per-frame pose CSV (timestamp, position, orientation, tracking state). To build and test first: confirm the recorded resolution and image quality on the OnePlus 15R against its normal camera app, and check that the gimbal does not upset tracking.
-
-Fallback if the recorded video is worse than the camera app's: film with the camera app as in Round 2 and skip the poses for that take.
+   For intentional stock video add `--stock` to the first command. Verify the direction and shape of its walk by hand. For an app take with a fully taped walking path, add `--tape R01_FF_Corridor=20` only if the total distance walked really was 20 m.
+3. Compare each path drawing and mark count with the log. Check for lost tracking, jumps, turn failures, missing files, unreadable signs and blocked views. Recopy a bad transfer first. Correct naming errors consistently across the set and log. Refilm real gaps now with a new number.
+4. As soon as the next corridor is ready, run both checks on a fresh batch containing both corridors and the connecting stairs. Trace every corridor, room and stair direction on the sketch. Log both verdicts. Keep accepted sets in `field/videos/`, the survey and log beside that folder, and plan and photos in `field/plan/`. Keep tests and rejected takes outside `videos/`, including its subfolders.

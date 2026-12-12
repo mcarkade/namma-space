@@ -1,3 +1,5 @@
+> Historical record. Use the [current plan](MASTER.md) for Round 3.
+
 # Round 2 plan (rewritten 15 Nov 2026, schedule 24 Nov)
 
 Team mcarkade. Qualified Round 1 (71 of 105 teams). Round 2 deadline 30 Nov; we submit 28 Nov. Results 7 Dec. Round 3 on site at IIT Bombay, 16-17 Dec.

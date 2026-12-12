@@ -1,3 +1,5 @@
+> Historical record. Use the [current plan](MASTER.md) for Round 3.
+
 # Handoff: Siddhant's laptop runs Namma Space until submission
 
 Rewritten 26 Nov by Abhinav's side. This replaces the 24 Nov version.

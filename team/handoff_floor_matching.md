@@ -1,3 +1,5 @@
+> Historical record. Use the [current plan](MASTER.md) for Round 3.
+
 # Namma Space: one model of both hostel floors (RTX 5090, updated 24 Nov)
 
 Hand this to Claude Code on the RTX 5090 laptop (Ubuntu in WSL2, see `setup/wsl2.md`). Rules: no AI attribution in commits or files, nothing public, never commit photos, scenes or checkpoints. Work on the shared branch `round2` (see `team/README.md`); code changes and short reports are fine to commit there.

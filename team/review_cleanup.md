@@ -1,3 +1,5 @@
+> Historical record. Use the [current plan](MASTER.md) for Round 3.
+
 # Pipeline cleanup review
 
 Reviewed `origin/cleanup` at `c90f268` against `origin/round2` at `108cab5`. The branch is not ready for the public snapshot.

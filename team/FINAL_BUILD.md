@@ -1,3 +1,5 @@
+> Historical record. Use the [current plan](MASTER.md) for Round 3.
+
 # Round 2 final build
 
 The 29 November capture covers the first and second floors, with a corridor and a common room on each floor. [Hostel v4](https://github.com/mcarkade/namma-space/releases/tag/scenes-hostel-v4) used all eight original videos. Full-resolution reconstruction placed 5,643 of 5,920 frames. Per-floor training finished, and the scripted walker reached both floors after a uniform scale adjustment using the taped 3.00 m floor spacing. Keep this release, inputs and checkpoints as a baseline.

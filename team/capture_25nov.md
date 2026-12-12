@@ -1,3 +1,5 @@
+> Historical record. Use the [current plan](MASTER.md) for Round 3.
+
 # Hostel capture, 25 Nov (Siddhant)
 
 Follow `docs/capture_sop.html` (open it in a browser, or print it). This sheet adds only what is specific to tomorrow.

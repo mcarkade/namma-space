@@ -1,3 +1,5 @@
+> Historical record. Use the [current plan](MASTER.md) for Round 3.
+
 # Reconstruction pipeline audit
 
 Audit of local `round2` at `616fce0`. This is a source and history review. The evidence from past runs is cited where used. The audit counts Git-tracked pipeline files and physical source lines, including comments and blank lines. There are 27 tracked files and 4,244 lines.

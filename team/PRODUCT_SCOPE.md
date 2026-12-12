@@ -1,3 +1,5 @@
+> Historical record. Use the [current plan](MASTER.md) for Round 3.
+
 # Product scope
 
 Submit one connected, well-tested reconstruction. For the product, let visitors select any captured building, floor or section. A selection changes where the visitor is viewing. Walking directions require a verified connection between the locations.
