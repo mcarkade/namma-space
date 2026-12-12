@@ -8,7 +8,7 @@ Show a visitor finding a real destination in the new venue. Start at a recogniza
 
 ## 2. Facts and sources
 
-- **By 12 Dec** the [selection email](https://mail.google.com/mail/u/?authuser=f20251199%40hyderabad.bits-pilani.ac.in#all/1a251c3d32a4b510) asks for a [Techfest entry pass](https://techfest.org/passes). Confirm both passes, save them offline and carry student IDs. A finalist form is separate.
+- **By 12 Dec** the [selection email](https://mail.google.com/mail/u/?authuser=f20251199%40hyderabad.bits-pilani.ac.in#all/1a251c3d32a4b510) asks for a [Techfest entry pass](https://techfest.org/passes). Abhinav confirmed both passes and registration are complete. Keep offline copies with student IDs.
 - **By 13 Dec EOD** each member must file the [finalist form](https://forms.gle/QJo8cobkD1HRspgQ8) with the exact team ID. Both reported filing it. Keep confirmations. The [10 Dec jury email](https://mail.google.com/mail/u/?authuser=f20251199%40hyderabad.bits-pilani.ac.in#all/1a2608ee7149264f) specifies the five topics below. Check WhatsApp for time, joining details and updates.
 - **16 Dec** capture the assigned venue and train after capture, per the coordinator's 8 Dec call with Abhinav. This is our team’s exception to the general 15 Dec reporting notice. Keep the coordinator details available. **17 Dec** show the venue live within the ten-minute pitch, then take five minutes of questions. The exact processing cutoff is unknown.
 - Contest rules, page 4, [organizer record](reference/rules_and_organizer_answers.md) and [portal FAQ](reference/01_portal_and_group.md) define the weights below. The [illustrated problem statement](reference/problem_statement.pdf) describes the product. Desktop navigation is mandatory. On-site phone AR adds up to 10% and can lead to Juspay consideration. It guarantees neither an interview nor an offer.
@@ -39,7 +39,7 @@ The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in abou
 2. Use real stand measurements and the plan first. Check the fit on a point withheld from the alignment. Use sign detection only where signs are legible. Mark unverified doors by hand. Place names live in the survey by floor.
 3. Protect time for a second mapping attempt, pin review, an offline replay and physical AR. Measure Sunday’s wall time on the 5090. A queue wait is not processing time. Sharanga is a backup, within its shared-account rules and our Namma scratch folder only.
 4. Keep GPU SIFT as agreed 10 Dec. The organizer rule concerns commercial use and credits. No organizer specified a matcher or container. Review [licences and notices](../docs/licences.md) for the actual handover.
-5. Preserve the tested desktop flow. Defer lift routing, cross-building links, a compass fallback for unsupported phones and additional viewer tools until the measured gaps close. A lift pin alone does not make a step-free route.
+5. Use the actual plan, access rules and jury instructions to decide which features to show. Add lift routing or links between buildings only if the assigned venue needs them and the connections can be verified. A lift pin alone does not establish a step-free route.
 
 ## 6. Work and owners
 
@@ -58,9 +58,9 @@ The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in abou
 
 ## 7. Day by day
 
-- **Sat 12** verify entry passes, read [the SOP](sop_round3_draft.md), flag impractical steps, print M1–M12 at actual size and check a 16.9 cm square.
-- **Sun 13** follow [the phone session](phone_session_13dec.md). Tests 1–3 precede the hostel recapture. Reserve about 2½ hours for tests plus filming and mapping checks. Transfer every file that day, keep two copies, start the 5090 build and save the image. Walk the existing hostel in AR and keep recordings.
-- **Mon 14** compare results and fix failures. A separate timed rehearsal in an unfamiliar building is still unscheduled. Do it if access allows. Prefer a compact unseen floor, room and stair over another parameter sweep. Freeze settings, practice questions and time the pitch.
+- **Sat 12** Siddhant prints the [capture card](print/capture-card.pdf) and [markers](print/markers-M1-M12.pdf) at actual size. Check a 16.9 cm square.
+- **Sun 13** read [the capture steps](sop_round3_draft.md) together and follow [the phone session](phone_session_13dec.md). Tests 1–3 precede the hostel recapture. Reserve about 2½ hours for tests plus filming and mapping checks. Transfer every file that day, keep two copies, start the 5090 build and save the image. Walk the existing hostel in AR and keep recordings. In the evening Abhinav starts the [visual review](runbook_16dec.md#visual-review).
+- **Mon 14** compare results and fix failures. A separate timed rehearsal in an unfamiliar building is still unscheduled. Do it if access allows. Prefer a compact unseen floor, room and stair over another parameter sweep. Save the tested settings as a baseline, finish the visual review, practice questions and time the pitch. Adjust for new organizer instructions and the venue on arrival.
 - **Tue 15** exam and 3 pm departure. Test the frozen ZIP offline from an empty directory before travel. Pack and verify the backup laptop, phone, SSD, hotspot, cables and display.
 - **Wed 16** confirm handover and return access, capture, process, review and deploy locally. Save all evidence from the chosen build. Update the deck and [technical document](../docs/technical_document.html) only with measured venue results.
 - **Thu 17** check the slot and projector, rehearse the live route and the recovery, then present. If awarded a prize, check the portal form deadline of 31 Dec.

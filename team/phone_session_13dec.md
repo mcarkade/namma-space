@@ -4,8 +4,8 @@ Abhinav films. Siddhant logs the results and checks each copy. Do tests 1 to 3 b
 
 ## Set up
 
-1. Print `../Deliverables/Namma_markers_M1-M12_A4.pdf` at 100%. Check one black square measures 16.9 cm. Tape M1 and M2 flat on the first-floor corridor centre line, centres exactly 10.00 m apart. Mark both stair landings. Measure lens height and how far the lens sits ahead of your feet when holding the gimbal normally.
-2. Charge the phone and gimbal. Start with 20 GB free for the tests. Install or update Google Play Services for AR while online. Enable USB debugging, connect the phone and accept the prompt. In PowerShell from the repository root on Abhinav's laptop, run
+1. Bring the [marker sheets](print/markers-M1-M12.pdf) and [capture card](print/capture-card.pdf) Siddhant prints at 100%. Check one black square measures 16.9 cm. Tape M1 and M2 flat on the first-floor corridor centre line, centres exactly 10.00 m apart. Mark both stair landings. Measure lens height and how far the lens sits ahead of your feet when holding the gimbal normally.
+2. Charge the phone and gimbal. Start with 20 GB free for the tests. Install or update Google Play Services for AR while online. Enable USB debugging, connect the phone and accept the prompt. Use the signed rehearsal APK on Abhinav’s laptop. On a fresh checkout, follow the [recorder build instructions](../capture_app/README.md#build-and-install) instead of installing from Deliverables. In PowerShell from the repository root on Abhinav’s laptop, run
 
    ```powershell
    $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"

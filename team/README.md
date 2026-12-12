@@ -4,6 +4,7 @@
 
 | Task | Open |
 |---|---|
+| Print at actual size | [Capture card](print/capture-card.pdf) · [M1–M12 on A4](print/markers-M1-M12.pdf) |
 | Film and log | [Capture steps](sop_round3_draft.md) · [Survey template](measurements_template.json) · [Take log](capture_log.csv) |
 | Test on Sunday | [Phone, gimbal and AR](phone_session_13dec.md) |
 | Build and demonstrate | [Venue runbook](runbook_16dec.md) · [Place fitting](plan_places.md) · [Launcher](../README.md) |

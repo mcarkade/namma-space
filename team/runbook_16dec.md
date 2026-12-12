@@ -29,6 +29,15 @@ bash namma.sh --serve
 
 Open the sample, confirm it loads and inspect the report. Stop the server with Ctrl+C. Keep the smoke extraction intact. Return to the repository root for field work. A one-room run cannot validate stairs, overnight timing or venue quality.
 
+## Visual review
+
+Abhinav reviews the rehearsal build on Sunday evening and Monday before travel. Repeat on the final venue build before sharing it. Use the latest organizer instructions and recheck anything changed on site.
+
+- [ ] Start in a fresh browser profile on the presentation laptop. Walk every floor, room and stair both ways. Inspect turns, blank walls, reflective floors and the edges of the capture. Check loading, movement, mouse look, pause, resume, settings and the tour.
+- [ ] Search, open labels, jump to a place, set a map waypoint, follow a detour and change floors. Test Guide me, manual takeover and rerouting. Review every destination against the plan and check the exported edits on the second laptop.
+- [ ] On the OnePlus, check recording, marks, portrait controls, map gestures and a real AR walk. Confirm alignment, drift, stairs, realignment and arrival.
+- [ ] Read every page of each PDF and the pitch materials. Watch any demo recording in full with sound. Rehearse the live route, offline backup and exact ZIP launch.
+
 ## Arrival and capture | Wednesday 16
 
 **Abhinav** confirms room boundaries, marker and camera permissions, filming around people, handover cutoff, re-entry after training, pitch arrangements and whether our build can be shown. **Siddhant** confirms GPU runtime, upload size, job launch, where the site and logs come back, and the time for a second attempt. Record the answers. Reserve time for refilming before leaving.
