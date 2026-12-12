@@ -279,7 +279,8 @@ button.poi-pin { touch-action: manipulation; }
 #place-status { margin: 12px 0 0; color: #b7deff; }
 #poi-form { margin-top: 10px; }
 #poi-form .wayfinding-actions, #poi-location, #poi-paste button { margin-top: 8px; }
-#poi-plan-checks {
+#poi-missing summary { cursor: pointer; color: #f2c46d; }
+#poi-missing ul, #poi-plan-checks {
   display: grid; gap: 3px; list-style: none; margin: 8px 0; padding: 6px 8px;
   max-height: 120px; overflow: auto; border-left: 2px solid #f2c46d;
 }

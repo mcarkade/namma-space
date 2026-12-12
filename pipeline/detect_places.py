@@ -20,7 +20,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from common import WORK, log, read_json
-from places import LEVEL_TOLERANCE, make_poi, read_scene, save_json
+from places import LEVEL_TOLERANCE, make_poi, read_scene, save_json, scene_names
 
 # Prompt, name to show, place category
 OBJECTS = (
@@ -69,13 +69,8 @@ def plate(text, names):
     return None
 
 
-def organizer_names(path):
-    names = {}
-    if path:
-        for line in path.read_text(encoding="utf-8-sig").splitlines():
-            name = line.strip()
-            if key := label_key(name):
-                names[key] = name
+def organizer_names(roster):
+    names = {label_key(name): name for name in roster}
     aliases = defaultdict(set)
     for name in names.values():
         if match := re.search(r"\b(\d+)\s*$", name):
@@ -93,13 +88,17 @@ def object_reader(weights, names, threshold, device):
     model = Owlv2ForObjectDetection.from_pretrained(weights, local_files_only=True).eval()
     dtype = torch.float16 if device == "cuda" else torch.float32
     model = model.to(device=device, dtype=dtype)
-    queries = {label_key(prompt): (prompt, name, kind, None) for prompt, name, kind in OBJECTS}
-    queries.update({key: (name, name, category(name), name) for key, name in names.items()})
-    entries = list(queries.values())
-    tokens = processor(text=[f"a photo of {prompt}" for prompt, *_ in entries], return_tensors="pt").to(device)
+    prompts = []
+    for row in names:
+        queries = {label_key(prompt): (prompt, name, kind, None) for prompt, name, kind in OBJECTS}
+        queries.update({key: (name, name, category(name), name) for key, name in row.items()})
+        entries = list(queries.values())
+        tokens = processor(text=[f"a photo of {prompt}" for prompt, *_ in entries], return_tensors="pt").to(device)
+        prompts.append((entries, tokens))
 
     @torch.inference_mode()
-    def read(image):
+    def read(image, floor):
+        entries, tokens = prompts[floor]
         pixels = processor(images=image, return_tensors="pt").pixel_values.to(device=device, dtype=dtype)
         predictions = model(pixel_values=pixels, **tokens)
         result = processor.image_processor.post_process_object_detection(
@@ -121,10 +120,10 @@ def sign_reader(names, threshold):
 
     ocr = rapid_ocr()
 
-    def read(image):
+    def read(image, floor):
         bgr = np.ascontiguousarray(np.asarray(image)[:, :, ::-1])
         for row in ocr(bgr):
-            if row.confidence >= threshold and (label := plate(row.text.strip(), names)):
+            if row.confidence >= threshold and (label := plate(row.text.strip(), names[floor])):
                 yield np.asarray(row.at), row.confidence, label
 
     return read
@@ -333,10 +332,11 @@ def detect(args, report):
     selected = [mapped[i] for i in np.linspace(0, len(mapped) - 1, min(len(mapped), args.max_frames), dtype=int)]
     report.update(mapped_frames=len(mapped), sampled_frames=len(selected))
     try:
-        names, aliases = organizer_names(args.names)
-    except (OSError, UnicodeError) as exc:
+        roster = scene_names(args.names, floors, report["problems"])
+    except (Exception, SystemExit) as exc:
         report["problems"].append(f"Organizer names: {exc}")
-        names, aliases = {}, {}
+        roster = [[] for _ in floors]
+    names, aliases = zip(*(organizer_names(row) for row in roster))
 
     readers = []
     try:
@@ -372,7 +372,7 @@ def detect(args, report):
             continue
         for source, reader in readers.copy():
             try:
-                for uv, score, label in reader(rgb):
+                for uv, score, label in reader(rgb, view.floor):
                     if not (0 <= uv[0] < rgb.width and 0 <= uv[1] < rgb.height):
                         continue
                     pixel = view.camera.cam_from_img(uv.astype(float))
@@ -395,7 +395,7 @@ def main():
     ap.add_argument("--poses", type=Path, help="aligned and scaled COLMAP scene (defaults to --scene)")
     ap.add_argument("--images", type=Path, help="matching undistorted frames (defaults to images/ under --poses)")
     ap.add_argument("--frames-json", type=Path, help="the run's frames.json for floor assignment and the training split")
-    ap.add_argument("--names", type=Path, help="organizer place names, one per line")
+    ap.add_argument("--names", type=Path, help="survey JSON with place_names or one name per line for all floors")
     ap.add_argument("--out", type=Path, help="suggestions path (defaults to suggestions.json beside pois.json)")
     ap.add_argument("--report", type=Path, help="write detection counts, devices, time and problems here")
     cache = Path("/opt/cache/owlv2") if Path("/opt/cache/owlv2").is_dir() else WORK / "cache" / "owlv2"

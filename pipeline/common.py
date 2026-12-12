@@ -138,7 +138,10 @@ def remove(path):
     for attempt in range(10):
         try:
             if path.is_dir():
-                shutil.rmtree(path, onexc=writable_then_retry)
+                if sys.version_info >= (3, 12):
+                    shutil.rmtree(path, onexc=writable_then_retry)
+                else:
+                    shutil.rmtree(path, onerror=writable_then_retry)
             elif path.exists():
                 path.unlink()
             return

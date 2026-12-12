@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pycolmap
 
-from common import colmap, log, read_json, remove, run, stop_running, vocab_tree, write_json
+from common import colmap, log, read_json, remove, run, vocab_tree, write_json
 
 IMAGE_EXT = {".jpg", ".jpeg", ".png"}
 # Pairs of frames far apart in the walk need this many verified matches: joins through a few weak
@@ -136,12 +136,13 @@ def main():
         remove(old)
     t0 = time.time()
     c = colmap()
+    problems = []
     if reuse:
         check_database(db, names)
         log("Reusing the features and matches in the existing database")
     else:
-        match(c, db, args, names, w, logf)
-    mapping(c, db, args, names, w, logf, t0)
+        match(c, db, args, names, w, logf, problems)
+    mapping(c, db, args, names, w, logf, t0, problems)
 
 
 def check_database(db_path, names):
@@ -176,7 +177,7 @@ def feature_images(images, names, out):
     return dark
 
 
-def match(c, db, args, names, w, logf):
+def match(c, db, args, names, w, logf, problems):
     feats = w / "feature_images"
     dark = feature_images(args.images, names, feats)
     log(f"Features for {len(names)} images ({dark} dark frames contrast-equalised for matching only)")
@@ -187,14 +188,20 @@ def match(c, db, args, names, w, logf):
 
     sequential(c, db, args, names, w, logf)
     from arcore import loop_pairs
-    revisits = [p for p in loop_pairs(read_json(args.frames_json)) if p[0] in set(names) and p[1] in set(names)]
+    present = set(names)
+    frames = read_json(args.frames_json)
+    try:
+        revisits = [p for p in loop_pairs(frames) if p[0] in present and p[1] in present]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        problems.append(f"Could not use the phone pose files for matching ({exc}). Check the *_poses.csv files.")
+        log(problems[-1])
+        revisits = []
     if revisits:
         (w / "arcore_pairs.txt").write_text("".join(f"{a} {b}\n" for a, b in revisits), encoding="utf-8")
         log(f"Matching {len(revisits)} pairs of frames the phone saw at the same place and facing the same way")
         run([c, "matches_importer", "--database_path", db, "--match_list_path", w / "arcore_pairs.txt",
              "--match_type", "pairs"] + MATCH_CPU, logf)
     from folders import STAIR_WINDOW, keeper
-    frames = read_json(args.frames_json)
     folder_of = {f["name"]: f["folder"] for f in frames["frames"]}
     window = round(STAIR_WINDOW * frames["fps"])   # about one stair step a second
     log(f"Folder rule: dropped {drop_disallowed_pairs(db, keeper(names, folder_of, window))} pairs between "
@@ -218,7 +225,7 @@ def sequential(c, db, args, names, w, logf):
                  "--match_type", "pairs"] + MATCH_CPU, logf)
 
 
-def storey_mapping(c, db, args, names, w, logf, sparse):
+def storey_mapping(c, db, args, names, w, logf, sparse, problems):
     """Incremental mapping one storey at a time, storeys in parallel, then merged through the stairs.
 
     On a straight walk the directions between cameras all point one way, so a global mapper leaves the
@@ -230,7 +237,7 @@ def storey_mapping(c, db, args, names, w, logf, sparse):
     settles everything."""
     import shutil
     import sqlite3
-    from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
+    from concurrent.futures import ThreadPoolExecutor
     from folders import parse
     frames = read_json(args.frames_json)["frames"]
     folder = {f["name"]: f.get("folder") for f in frames}
@@ -270,16 +277,23 @@ def storey_mapping(c, db, args, names, w, logf, sparse):
 
     # One database per storey: mappers opening the same file at the same moment fail with "database is locked".
     link = sqlite3.connect(db)
-    link.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-    link.close()
+    try:
+        link.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    finally:
+        link.close()
     for k in floors:
         shutil.copyfile(db, w / f"database_storey{k}.db")
+    models = {}
     with ThreadPoolExecutor(len(floors)) as pool:
-        jobs = [pool.submit(one, k) for k in floors]
-        done, _ = wait(jobs, return_when=FIRST_EXCEPTION)
-        if any(j.exception() for j in done):
-            stop_running()   # the other storeys' work is of no use
-        models = [j.result() for j in jobs]
+        jobs = {k: pool.submit(one, k) for k in floors}
+        for k, job in jobs.items():
+            try:
+                models[k] = job.result()
+            except SystemExit as exc:
+                problems.append(f"Could not map floor{k} ({exc}). See colmap_storey{k}.log.")
+                log(problems[-1])
+    if not models:
+        raise SystemExit("COLMAP did not reconstruct any floor. Check the per-floor logs.")
     # Stairs join only adjacent floors, so merging in floor order joins every storey that is connected.
     # model_merger exits 0 even when it cannot merge and then writes one input only; a storey that did
     # not join starts a new piece, and the build reports the map as broken into pieces (exit 6).
@@ -288,14 +302,26 @@ def storey_mapping(c, db, args, names, w, logf, sparse):
             return set()
         return {im.name for im in pycolmap.Reconstruction(m).images.values()}
 
-    chains, merged = [], models[0]
-    for k, other in zip(floors[1:], models[1:]):
+    ordered = iter(models.items())
+    previous, merged = next(ordered)
+    chains = []
+    for k, other in ordered:
+        if k != previous + 1:
+            chains.append(merged)
+            previous, merged = k, other
+            continue
+        previous = k
         out = w / f"sparse_merged{k}"
         remove(out)
         out.mkdir()
         log(f"Merging storey {k} into the model through the shared stairs frames")
-        run([c, "model_merger", "--input_path1", merged, "--input_path2", other, "--output_path", out], logf)
-        got, a, b = frames_in(out), frames_in(merged), frames_in(other)
+        try:
+            run([c, "model_merger", "--input_path1", merged, "--input_path2", other, "--output_path", out], logf)
+            got = frames_in(out)
+        except SystemExit as exc:
+            problems.append(f"Could not join floor{k} to the floor below ({exc}). See colmap.log.")
+            got = set()
+        a, b = frames_in(merged), frames_in(other)
         if len(got & a) >= 0.9 * len(a) and len(got & b) >= 0.9 * len(b):
             merged = out
         else:
@@ -312,11 +338,11 @@ def storey_mapping(c, db, args, names, w, logf, sparse):
         shutil.copytree(m, sparse / str(i))
 
 
-def mapping(c, db, args, names, w, logf, t0):
+def mapping(c, db, args, names, w, logf, t0, problems):
     log(f"Dropped {drop_weak_far_pairs(db, names, args.overlap)} weak pairs between distant frames")
     sparse = w / "sparse"
     sparse.mkdir()
-    storey_mapping(c, db, args, names, w, logf, sparse)
+    storey_mapping(c, db, args, names, w, logf, sparse, problems)
     found = pieces(sparse)
     model = found[0][0]
     rec = pycolmap.Reconstruction(model)
@@ -345,7 +371,7 @@ def mapping(c, db, args, names, w, logf, t0):
     unset = ~np.isfinite(errs) | (errs > 1e100)
     report = {
         "images": len(names), "registered": n_reg, "registered_fraction": round(n_reg / len(names), 4),
-        "models": len(found),
+        "models": len(found), "problems": problems,
         "other_pieces": [p[1] for p in found[1:]],   # frames placed only in a smaller piece
         "points": rec.num_points3D(),
         "mean_reprojection_error_px": round(float(errs[~unset].mean()), 3) if (~unset).any() else None,

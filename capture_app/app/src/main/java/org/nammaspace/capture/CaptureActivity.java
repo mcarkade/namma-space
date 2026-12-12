@@ -17,6 +17,7 @@ package org.nammaspace.capture;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -30,7 +31,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.text.Html;
 import android.text.InputType;
+import android.text.method.LinkMovementMethod;
 import android.util.Log;
 import android.util.Size;
 import android.view.Display;
@@ -67,7 +70,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.regex.Pattern;
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
 import org.json.JSONException;
@@ -76,11 +78,7 @@ import org.json.JSONException;
 public final class CaptureActivity extends Activity implements GLSurfaceView.Renderer {
     private static final String TAG = "NammaCapture";
     private static final int CAMERA_PERMISSION = 1;
-    private static final String FLOOR_CODE = "(?:GF|FF|SF|TF|0*[1-9][0-9]*F|B0*[1-9][0-9]*)";
-    private static final String LABEL = "[A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)*";
-    private static final Pattern TAKE_NAME = Pattern.compile(
-            "R[0-9]+_(?:Stairs[A-Z]?_" + FLOOR_CODE + "-" + FLOOR_CODE + "(?:_" + LABEL + ")?|"
-                    + FLOOR_CODE + "_" + LABEL + ")", Pattern.CASE_INSENSITIVE);
+    private static final String NOTICE_SEEN = "arcoreNoticeSeen";
 
     // GL updates, frame writes and recording/configuration changes share this lock.
     private final Object cameraLock = new Object();
@@ -103,8 +101,10 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
     private EditText takeName;
     private Switch autofocus;
     private Button record;
+    private Button arInfo;
     private Button mark;
     private Button setup;
+    private AlertDialog notice;
     private File captures;
     private boolean activityResumed;
     private boolean permissionAsked;
@@ -156,13 +156,48 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
     protected void onResume() {
         super.onResume();
         activityResumed = true;
+        if (getPreferences(MODE_PRIVATE).getBoolean(NOTICE_SEEN, false)) {
+            prepareCamera();
+        } else if (notice == null) {
+            showArNotice(true);
+        }
+        main.post(refresh);
+    }
+
+    private void showArNotice(boolean firstUse) {
+        String message = "This application runs on "
+                + "<a href=\"https://play.google.com/store/apps/details?id=com.google.ar.core\">"
+                + "Google Play Services for AR (ARCore)</a>, which is provided by Google and governed by the "
+                + "<a href=\"https://policies.google.com/privacy\">Google Privacy Policy</a>."
+                + "<br><br>Use of ARCore is subject to the current "
+                + "<a href=\"https://policies.google.com/terms\">Google Terms of Service</a> and Privacy Policy."
+                + "<br><br>ARCore uses camera images and motion sensors to track the phone. "
+                + "Namma Space Capture saves recordings, poses and place marks on this device.";
+        notice = new AlertDialog.Builder(this)
+                .setTitle("ARCore terms and privacy")
+                .setMessage(Html.fromHtml(message, Html.FROM_HTML_MODE_COMPACT))
+                .setPositiveButton(firstUse ? "Continue" : "Close", (dialog, which) -> {
+                    if (firstUse) {
+                        getPreferences(MODE_PRIVATE).edit().putBoolean(NOTICE_SEEN, true).apply();
+                        prepareCamera();
+                    }
+                })
+                .setOnCancelListener(dialog -> {
+                    if (firstUse) finish();
+                })
+                .setOnDismissListener(dialog -> notice = null)
+                .show();
+        TextView body = notice.findViewById(android.R.id.message);
+        body.setMovementMethod(LinkMovementMethod.getInstance());
+    }
+
+    private void prepareCamera() {
         if (!hasCameraPermission() && !permissionAsked) {
             permissionAsked = true;
             requestPermissions(new String[] {Manifest.permission.CAMERA}, CAMERA_PERMISSION);
         } else {
             startCamera();
         }
-        main.post(refresh);
     }
 
     @Override
@@ -176,6 +211,7 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
 
     @Override
     protected void onDestroy() {
+        if (notice != null) notice.dismiss();
         closeSession();
         super.onDestroy();
     }
@@ -373,7 +409,7 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
             }
             try {
                 if (!take.markPlace()) {
-                    statusText.setText("Wait for the first recording frame, then mark again.");
+                    statusText.setText("Wait for a new green TRACKING frame, then mark again.");
                     return;
                 }
                 mark.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
@@ -390,8 +426,8 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
             return;
         }
         String name = takeName.getText().toString().trim();
-        if (name.length() > 100 || !TAKE_NAME.matcher(name).matches()) {
-            statusText.setText("Use a name like R01_FF_Corridor or R01_Stairs_GF-FF.");
+        if (!TakeName.valid(name)) {
+            statusText.setText("Use R01_FF_Corridor or adjacent floors like R03_StairsB_GF-FF.");
             return;
         }
         if (captures == null || (!captures.isDirectory() && !captures.mkdirs())) {
@@ -568,6 +604,7 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
                 elapsedSeconds / 60, elapsedSeconds % 60, distance, free, active ? "   |   Marks " + marks : ""));
         record.setText(active ? "Stop" : "Record");
         record.setEnabled(active || ready);
+        arInfo.setVisibility(active ? View.GONE : View.VISIBLE);
         mark.setVisibility(active ? View.VISIBLE : View.GONE);
         takeName.setEnabled(!active);
         autofocus.setEnabled(!active);
@@ -621,6 +658,11 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
         autofocus.setChecked(focus == Config.FocusMode.AUTO);
         autofocus.setOnCheckedChangeListener((button, checked) -> changeFocus(checked));
         actions.addView(autofocus, new LinearLayout.LayoutParams(-2, -1));
+        arInfo = new Button(this);
+        arInfo.setAllCaps(false);
+        arInfo.setText("ARCore info");
+        arInfo.setOnClickListener(view -> showArNotice(false));
+        actions.addView(arInfo, new LinearLayout.LayoutParams(-2, -2));
         record = new Button(this);
         record.setOnClickListener(view -> recordOrStop());
         actions.addView(record, new LinearLayout.LayoutParams(0, -2, 1));

@@ -46,6 +46,7 @@ final class Take {
     private final int[] dimensions = new int[2];
     private final StringBuilder row = new StringBuilder(200);
     private long lastTimestamp;
+    private long lastMarkTimestamp;
     private long rows;
     private int marks;
     private boolean previousTracked;
@@ -136,7 +137,7 @@ final class Take {
         row.append(',').append(focalLength[0]).append(',').append(focalLength[1])
                 .append(',').append(principalPoint[0]).append(',').append(principalPoint[1])
                 .append(',').append(dimensions[0]).append(',').append(dimensions[1]);
-        // The MP4's main video track is the GPU texture stream, so its intrinsics are the ones for the video.
+        // Keep both sets of intrinsics until the phone's recorded video track is verified.
         CameraIntrinsics texture = camera.getTextureIntrinsics();
         texture.getFocalLength(focalLength, 0);
         texture.getPrincipalPoint(principalPoint, 0);
@@ -163,12 +164,13 @@ final class Take {
     }
 
     boolean markPlace() throws IOException {
-        if (rows == 0) {
+        if (!previousTracked || lastTimestamp == lastMarkTimestamp) {
             return false;
         }
         String header = marksFile.exists() ? "" : "timestamp_ns,mark_number\n";
         byte[] entry = (header + lastTimestamp + "," + (marks + 1) + "\n").getBytes(StandardCharsets.UTF_8);
         Files.write(marksFile.toPath(), entry, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        lastMarkTimestamp = lastTimestamp;
         marks++;
         return true;
     }

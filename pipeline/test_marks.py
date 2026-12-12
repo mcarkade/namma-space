@@ -9,11 +9,66 @@ import numpy as np
 from common import read_json, write_json
 from detect_places import Floor
 from marks import Settings, camera_at, mark_times, name_from_plan, sign_name, snap_mark, write_places
-from places import fit_plan, read_scene
+from places import fit_plan, place_scene, publish_roster, read_scene, scene_names
 from plan_read import Label
 
 
 class MarkTests(unittest.TestCase):
+    def test_refitting_one_floor_preserves_same_name_on_another(self):
+        with TemporaryDirectory() as tmp:
+            scene = Path(tmp)
+            write_json(scene / "manifest.json", {"floors": [{"code": "GF", "y": 0}, {"code": "FF", "y": 3}],
+                       "nav": {"layers": 1, "width": 40, "depth": 40, "origin": [0, 0], "cell": 0.1}})
+            np.full((1, 40, 40), 3000, dtype="<i2").tofile(scene / "nav.bin")
+            write_json(scene / "markers.json", {"M1": {"floor": 1, "position": [1, 3, 1]},
+                                                "M2": {"floor": 1, "position": [2, 3, 1]}})
+            write_json(scene / "pois.json", [{"id": "stairs", "floor": 0}, {"id": "stairs-ff", "floor": 1}])
+            plan = scene / "plan.json"
+            write_json(plan, {"version": 1, "floors": [{"floor": "FF", "metres_per_unit": 1,
+                       "markers": [{"id": "M1", "at": [0, 0]}, {"id": "M2", "at": [1, 0]}],
+                       "places": [{"name": "Stairs", "at": [1, 0], "category": "facility"}]}]})
+            self.assertFalse(place_scene(scene, plan)["problems"])
+            ground, first = read_json(scene / "pois.json")
+            self.assertEqual(ground["floor"], 0)
+            self.assertEqual(first["name"], "Stairs")
+
+    def test_roster_uses_scene_indices_and_keeps_names_on_their_floor(self):
+        with TemporaryDirectory() as tmp:
+            scene = Path(tmp)
+            floors = [{"name": "Library wing"}, {"code": "SF", "name": "Studios"}]
+            write_json(scene / "manifest.json", {"floors": floors})
+            survey = scene / "measurements.json"
+            write_json(survey, {"floor_names": {"FF": "Library wing"},
+                                "place_names": {"SF": ["Studio 101", "Lift"], "1F": ["Lab 101", "Lift"]}})
+            self.assertEqual(publish_roster(scene, survey), [])
+            self.assertEqual(read_json(scene / "place_names.json"),
+                             [{"floor": i, "name": n} for i, n in
+                              [(0, "Lab 101"), (0, "Lift"), (1, "Studio 101"), (1, "Lift")]])
+            names = scene_names(survey, floors)
+            number = Label("101", (0, 0, 60, 20), 0.99)
+            self.assertEqual([sign_name([number], row) for row in names], ["Lab 101", "Studio 101"])
+            write_json(survey, {})
+            self.assertEqual(publish_roster(scene, survey), [])
+            self.assertFalse((scene / "place_names.json").exists())
+
+    def test_bad_sign_cannot_move_a_taped_plan_or_replace_its_pin(self):
+        with TemporaryDirectory() as tmp:
+            scene = Path(tmp)
+            model = ([{"y": 0, "code": "FF"}], np.zeros((1, 100, 100)), np.array([0, 0]), .1)
+            floor = {"floor": "FF", "metres_per_unit": 1,
+                     "markers": [{"id": "M1", "at": [0, 0]}, {"id": "M2", "at": [1, 0]}],
+                     "places": [{"name": "Office", "at": [3, 0], "category": "room"}]}
+            markers = {"M1": {"floor": 0, "position": [1, 0, 1]}, "M2": {"floor": 0, "position": [2, 0, 1]}}
+            marks = [{"id": "ocr", "name": "Office", "floor": 0, "position": [1, 0, 7], "name_source": "ocr"}]
+            pois, fit = fit_plan({"version": 1, "floors": [floor]}, model, markers, mark_anchors=marks)
+            np.testing.assert_allclose(pois[0]["position"], [4, 0, 1], atol=.051)
+            write_json(scene / "pois.json", pois)
+            suggestions = []
+            name_from_plan(marks, pois, fit, Settings())
+            write_places(scene, suggestions, marks, fit)
+            self.assertEqual(read_json(scene / "pois.json"), pois)
+            self.assertEqual([s["id"] for s in suggestions], ["ocr"])
+
     def test_clock_starts_at_first_pose_even_without_tracking(self):
         with TemporaryDirectory() as tmp:
             video = Path(tmp) / "take.mp4"

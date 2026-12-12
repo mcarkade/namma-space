@@ -1,13 +1,13 @@
 ﻿# Namma Space viewer
 
-First-person web viewer for a Gaussian-splat reconstruction of a multi-floor building.
-three.js + [Spark](https://sparkjs.dev) (`@sparkjsdev/spark`), plain ES modules, built with Vite.
-Zero install for the visitor: a static site, WebGL2, WASD + mouse (arrow keys walk and turn).
+Explore a building in a browser with WebGL2. Use WASD and the mouse, the arrow keys, or touch.
+The viewer uses three.js and [Spark](https://sparkjs.dev) to render the Gaussian splats.
+The static site loads its code and scene from the same host and uses system fonts.
 
 ## Run
 
 ```
-npm install
+npm ci
 node tools/make_test_scene.mjs   # synthetic two-floor house -> public/scenes/test-house/
 npm run dev                      # http://127.0.0.1:5173/
 npm test                         # navigation and movement tests (node --test)
@@ -42,7 +42,7 @@ Deployment is a separate approved step. Once approved, run `vercel deploy --prod
 
 ## Find and label places
 
-- Select **Navigation** or press **/** to search by name, alias, category or floor. Use the arrow keys to select a
+- Once a scene has named places, select **Navigation** or press **/** to search by name, alias, category or floor. Use the arrow keys to select a
   result and **Enter** for directions, or choose **Go there** to jump next to it.
 - Click or tap any place label or map pin to open its details. With the mouse captured,
   aim at the label and click or press **E**. The card shows its floor and distance. Choose
@@ -62,6 +62,9 @@ Deployment is a separate approved step. Once approved, run `vercel deploy --prod
   crosshair, aim at a nearby floor before opening the editor. Select an existing place
   to rename, move or delete it. **Paste names** adds unplaced entries one per line.
   Select and place each entry when you reach its location.
+- In edit mode, **Still to place** lists missing survey names by floor when the scene includes
+  `place_names.json`. Each entry looks like `{"floor": 0, "name": "Help desk"}`. Placing a name on
+  its floor clears that entry. The check ignores case and extra spaces. Unplaced entries still count as missing.
 - Edits are stored per scene in the current browser. Export downloads the full edited
   list as `pois.json`. Import replaces that scene's local list. If browser storage is
   blocked, edits last for the current visit and can still be exported.
@@ -82,7 +85,8 @@ images the browser needs. Once a scene has a fitted plan image, its map shows th
 
 ## AR directions (Android Chrome)
 
-On a phone that supports WebXR AR (Chrome on an ARCore phone), the directions panel shows **Walk with AR**.
+The directions panel shows **Walk with AR** on phones that support WebXR AR, such as Chrome on an ARCore phone.
+The scene needs two named places at least 3 m apart on the same floor for alignment.
 It opens the camera and draws the route as chevrons on the real floor, a few metres ahead.
 
 1. **You are at** shows the place nearest where the 3D view stands (usually the entrance). Stand there, change
@@ -95,7 +99,8 @@ It opens the camera and draws the route as chevrons on the real floor, a few met
 3. Walk. The card shows the floor, the next turn or stairs, the distance and the walking time. The route is
    planned again when you are more than 1.2 m off it. When the route is out of view, a hint at the top says
    whether it is to your left, to your right or behind you. If drift puts the phone inside a wall on the map,
-   the route starts from the nearest walkable spot within 1 m.
+   the route starts from the nearest walkable spot within 1 m. Arrows stop during replanning or if
+   the destination is unreachable. Arrival requires a clear last step within 1 m on the destination floor.
 4. If the chevrons drift from the real floor, tap **Realign**: it suggests a place near you to mark again.
    **Exit AR** returns to the 3D view at the phone's position.
 
@@ -103,15 +108,18 @@ The two marks fix the turn and shift between the phone's tracking and the model;
 (from the tape). Code: `src/ar.js` (session and overlay), `src/ar-places.js` (which places to suggest),
 `src/ar-math.js` (alignment), `src/path.js` (cues).
 
-`node tools/ar_check.mjs` runs the whole flow in desktop Chrome with simulated tracking.
+`node tools/ar_check.mjs http://127.0.0.1:5173/ --headless` checks the flow in desktop Chrome
+with simulated tracking against the dev server.
 The real WebXR session also runs on an Android 13 x86_64 emulator with ARCore, Emulator 35.6.11 and the
 Chromium 144 x64 snapshot (Graphite off); the virtual room is small, so use two places about 3 m apart
 (Welcome Room and Central Corridor in the test house). The final test needs a phone.
 
 Run `node tools/check_routes.mjs public/scenes/<id>` after exporting the scene's
 `pois.json`. It tests all ordered pairs of placed destinations and checks body
-clearance along each route against the walkable grid. Run the routes in the
-viewer as well to check that the grid matches the visible rooms and obstacles.
+clearance along each route against the walkable grid. The JSON report includes the first failed
+sample on each blocked route. When available, `examples.detours` gives one route per floor
+where a straight walk fails, and `examples.crossFloor` gives the shortest passing route between
+floors. Walk these examples in the viewer to check the grid against visible rooms and obstacles.
 
 ## Scene contract
 

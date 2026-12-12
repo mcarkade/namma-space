@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { align, checkMarks, shiftTo, toModel, toPhone } from './ar-math.js';
-import { POINT_MIN, inSight, nearestPlace, pointTarget } from './ar-places.js';
-import { cumulative, nextCue, pointAt, routeProgress } from './path.js';
+import { POINT_MIN, alignmentPair, inSight, nearestPlace, pointTarget } from './ar-places.js';
+import { cumulative, hasArrived, nextCue, pointAt, routeProgress } from './path.js';
 import { nearestFloorIndex } from './nav.js';
 import { WALK_SPEED } from './player.js';
 import { metres } from './navigation-ui.js';
@@ -21,7 +21,6 @@ const AHEAD = 7;         // m of route shown ahead
 const SPACING = 0.7;     // m between chevrons
 const FIRST = 0.8;       // m; the first chevron sits a step ahead of the feet
 const OFF_ROUTE = 1.2;   // m from the route before planning again
-const ARRIVED = 1.0;     // m from the destination
 const REPLAN_MS = 1500;
 const CHEVRONS = Math.ceil(AHEAD / SPACING);
 const HAND = 1.4;        // m; phone height above the floor until a floor has been seen
@@ -165,13 +164,21 @@ export class ArNavigation {
     this.note = note;
     if (phase === 'here') {
       this.marks = [];
+      this.heights = [];
       this.T = null;
       this.route = null;
       for (const c of this.chevrons) c.visible = false;
     }
+    const options = $('ar-place').options;
+    const choices = this.places.filter((place, i) => {
+      const usable = phase === 'here' ? this.places.some((other) => alignmentPair(place, other))
+        : phase !== 'point' || alignmentPair(this.marks[0].place, place);
+      options[i].disabled = !usable;
+      return usable;
+    });
     let pick = null;
-    if (phase === 'here') pick = nearestPlace(this.places, this.startGuess);
-    else if (phase === 'point') pick = pointTarget(this.nav, this.places, this.marks[0].place.position, [this.marks[0].place])?.place;
+    if (phase === 'here') pick = nearestPlace(choices, this.startGuess);
+    else if (phase === 'point') pick = pointTarget(this.nav, choices, this.marks[0].place.position)?.place;
     else if (phase === 'realign' && this.lastPos) {
       const target = pointTarget(this.nav, this.places, this.lastPos);
       pick = target?.inSight ? target.place : nearestPlace(this.places, this.lastPos);
@@ -183,7 +190,7 @@ export class ArNavigation {
     $('ar-mark').disabled = false;
     if (phase !== 'guide') this.showLook(null);
     $('ar-realign').hidden = phase !== 'guide';
-    $('ar-restart').hidden = phase !== 'realign';
+    $('ar-restart').hidden = phase !== 'realign' && phase !== 'point';
     $('ar-route').hidden = !this.T;
     $('ar-dest').textContent = this.destination.name;
     this.showStep();
@@ -199,7 +206,7 @@ export class ArNavigation {
     const steps = {
       here: 'Step 1 of 2. Stand at the place below (change it if you are somewhere else) and tap I\'m here.',
       point: `Step 2 of 2. ${seen ? 'Find' : 'Walk to'} ${place?.name ?? 'a second place'}${away} and point the ring at the floor `
-        + `there, then tap Mark. Any place at least ${POINT_MIN} m away works.`,
+        + `there, then tap Mark. Choose a spot at least ${POINT_MIN} m away on this floor.`,
       realign: `Realign. ${seen ? 'Find' : 'Walk to'} ${place?.name ?? 'a named place'}${away} and point the ring at the floor `
         + 'there, then tap Mark.',
       guide: '',
@@ -232,7 +239,6 @@ export class ArNavigation {
       const before = toModel(this.T, phone);
       this.T = shiftTo(this.T, place.position, phone);
       this.setTransform();
-      this.route = null; // plan again from the corrected position
       const moved = Math.hypot(before[0] - place.position[0], before[2] - place.position[2]);
       this.setPhase('guide');
       this.flash(`Realigned: moved ${cm(moved)}.`);
@@ -269,6 +275,10 @@ export class ArNavigation {
 
   /** Model to phone: the inverse of model = Ry(yaw) * phone + t. */
   setTransform() {
+    this.replanAt = 0;
+    this.route = null;
+    $('ar-detail').textContent = 'Finding a walking route…';
+    $('ar-cue').textContent = '';
     const { yaw, t } = this.T;
     this.routeGroup.matrix.makeRotationY(-yaw).multiply(new THREE.Matrix4().makeTranslation(-t[0], -t[1], -t[2]));
     this.routeGroup.matrixWorldNeedsUpdate = true;
@@ -366,10 +376,20 @@ export class ArNavigation {
 
     const route = this.route;
     const progress = route ? routeProgress(route.points, pos) : null;
-    if ((!route || progress.nearest2 > OFF_ROUTE ** 2) && !this.planning && !(time < this.replanAt)) {
-      this.plan(pos);
+    if (route && floor === this.destination.floor && hasArrived(nav, pos, route.points.at(-1))) {
+      for (const c of this.chevrons) c.visible = false;
+      this.showLook(null);
+      $('ar-detail').textContent = 'You have arrived';
+      $('ar-cue').textContent = '';
+      return;
     }
-    if (!route) {
+    if (!route || progress.nearest2 > OFF_ROUTE ** 2 || this.along.at(-1) - progress.along < FIRST) {
+      if (route) {
+        this.route = null;
+        $('ar-detail').textContent = 'Updating directions…';
+        $('ar-cue').textContent = '';
+      }
+      if (!this.planning && !(time < this.replanAt)) this.plan(pos, time);
       for (const c of this.chevrons) c.visible = false;
       this.showLook(null);
       return;
@@ -377,13 +397,6 @@ export class ArNavigation {
     const along = this.along;
     const end = along.at(-1);
     const remaining = Math.max(0, end - progress.along);
-    if (route.exact && remaining < ARRIVED) {
-      for (const c of this.chevrons) c.visible = false;
-      this.showLook(null);
-      $('ar-detail').textContent = 'You have arrived';
-      $('ar-cue').textContent = '';
-      return;
-    }
     for (let k = 0; k < CHEVRONS; k++) {
       const s = progress.along + FIRST + k * SPACING;
       const c = this.chevrons[k];
@@ -406,13 +419,14 @@ export class ArNavigation {
     if ($('ar-cue').textContent !== text) $('ar-cue').textContent = text;
   }
 
-  async plan(pos) {
+  async plan(pos, time) {
     this.planning = true;
-    this.replanAt = performance.now() + REPLAN_MS;
+    this.replanAt = time + REPLAN_MS;
+    const alignment = this.T;
     try {
       const route = await this.way.find([pos.x, pos.y, pos.z], this.way.targetOf(this.destination));
-      if (!this.session) return;
-      if (route.points.length > 1) {
+      if (!this.session || this.T !== alignment) return;
+      if (route.exact) {
         this.route = route;
         this.along = cumulative(route.points);
       } else {
@@ -421,6 +435,7 @@ export class ArNavigation {
       }
     } catch (error) {
       console.warn('AR route failed:', error);
+      if (this.session && this.T === alignment) $('ar-detail').textContent = 'Could not find a route. Realign at a named place.';
     } finally {
       this.planning = false;
     }

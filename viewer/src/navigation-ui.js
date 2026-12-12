@@ -18,17 +18,19 @@ export function placeLink(href, sceneId, poiId) {
 const newId = () => globalThis.crypto?.randomUUID?.() ?? `poi-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 export class NavigationUi {
-  constructor(wayfinding, { suspend, resume, dismiss }) {
+  constructor(wayfinding, { suspend, resume, dismiss, onPlacesChanged }) {
     this.wayfinding = wayfinding;
     this.store = wayfinding.store;
     this.suspend = suspend;
     this.resume = resume;
     this.dismiss = dismiss;
+    this.onPlacesChanged = onPlacesChanged;
     this.dialog = $('place-dialog');
     this.query = $('place-query');
     this.resultsEl = $('place-results');
     this.select = $('poi-select');
     this.planChecks = new Set();
+    this.placeNames = [];
     this.suggestions = [];
     this.suggestionKey = `${this.store.key}:reviewed-suggestions`;
     this.reviewed = new Set();
@@ -215,6 +217,7 @@ export class NavigationUi {
 
   refreshEditor(id) {
     this.wayfinding.refreshPois();
+    this.onPlacesChanged();
     const items = this.store.list().sort((a, b) =>
       Number(Boolean(a.position)) - Number(Boolean(b.position)) || a.name.localeCompare(b.name));
     const options = items.map((p) => new Option(
@@ -222,7 +225,34 @@ export class NavigationUi {
     this.select.replaceChildren(new Option('Select a place', ''), ...options);
     this.editPoi(items.find((p) => p.id === id));
     this.renderPlanChecks(items);
+    this.renderMissingNames();
     this.renderSuggestions(items);
+  }
+
+  setPlaceNames(items) {
+    this.placeNames = items.filter((p) => typeof p?.name === 'string' && p.name.trim() &&
+      Number.isInteger(p.floor) && this.wayfinding.floors[p.floor]);
+    if (this.open && this.mode === 'edit') this.renderMissingNames();
+  }
+
+  renderMissingNames() {
+    const key = ({ floor, name }) => `${floor}:${name.trim().toLowerCase().replace(/\s+/g, ' ')}`;
+    const placed = new Map();
+    for (const id of this.wayfinding.placed.map(key)) placed.set(id, (placed.get(id) ?? 0) + 1);
+    const missing = this.placeNames.filter((p) => {
+      const id = key(p);
+      if (!placed.get(id)) return true;
+      placed.set(id, placed.get(id) - 1);
+      return false;
+    });
+    const panel = $('poi-missing');
+    panel.hidden = !missing.length;
+    panel.querySelector('summary').textContent = `Still to place (${missing.length})`;
+    panel.querySelector('ul').replaceChildren(...missing.map(({ name, floor }) => {
+      const item = document.createElement('li');
+      item.textContent = `${name} · ${this.wayfinding.floorName(floor)}`;
+      return item;
+    }));
   }
 
   setSuggestions(items) {

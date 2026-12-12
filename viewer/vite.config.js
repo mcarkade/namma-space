@@ -3,6 +3,21 @@ import { copyFile, cp, mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const notices = {
+  name: 'viewer-licences',
+  apply: 'build',
+  async generateBundle() {
+    const read = file => readFile(new URL(file, import.meta.url), 'utf8');
+    const source = [
+      'three.js', await read('./node_modules/three/LICENSE'),
+      'Spark', await read('./node_modules/@sparkjsdev/spark/LICENSE'),
+      'fflate 0.8.2 (included in Spark)', await read('./fflate-LICENSE.txt'),
+      'Vite module preload helper', await read('./node_modules/vite/LICENSE.md'),
+    ].join('\n\n');
+    this.emitFile({ type: 'asset', fileName: 'third-party.txt', source });
+  },
+};
+
 // The capture workstation can have other local scenes in public/. The static
 // demo only ships scenes listed in its index.
 const indexedScenes = {
@@ -29,7 +44,7 @@ const indexedScenes = {
 // static host or sub-path (e.g. GitHub Pages /repo/).
 export default defineConfig({
   base: './',
-  plugins: [indexedScenes],
+  plugins: [indexedScenes, notices],
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 4000, // Spark embeds its WASM + workers

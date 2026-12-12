@@ -36,7 +36,7 @@ sudo apt-get install -y git cmake ninja-build build-essential ffmpeg curl python
   libboost-program-options-dev libboost-graph-dev libboost-system-dev libeigen3-dev \
   libopenimageio-dev openimageio-tools libopenexr-dev libopencv-dev libmetis-dev libgoogle-glog-dev libgtest-dev libgmock-dev \
   libsqlite3-dev libglew-dev libcgal-dev libceres-dev libcurl4-openssl-dev libssl-dev
-if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 20 ]; then
+if ! command -v npm >/dev/null || ! node -e 'const [m,n] = process.versions.node.split(".").map(Number); process.exit(m > 22 || (m === 22 && n >= 12) || (m === 20 && n >= 19) ? 0 : 1)'; then
   curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
   sudo apt-get install -y nodejs
 fi
@@ -50,7 +50,7 @@ if [ ! -x "$WORK/colmap/bin/colmap" ]; then
   cmake --build "$WORK/src/colmap/build"
   cmake --install "$WORK/src/colmap/build"
 fi
-"$WORK/colmap/bin/colmap" -h | head -2
+"$WORK/colmap/bin/colmap" -h | sed -n '1,2p'
 
 echo "== Python environment =="
 command -v uv >/dev/null || { curl -LsSf https://astral.sh/uv/install.sh | sh; export PATH="$HOME/.local/bin:$PATH"; }
@@ -72,8 +72,8 @@ echo "== Image-retrieval index for loop closure =="
 (cd "$REPO/pipeline" && "$PY" -c "from common import vocab_tree; import sys; sys.exit(vocab_tree() is None)")
 
 echo "== Viewer =="
-(cd "$REPO/viewer" && npm ci)
+(cd "$REPO/viewer" && npm ci && npm run build)
 
 echo
 echo "Setup complete. Run the pipeline with:"
-echo "  $PY $REPO/pipeline/run.py raw_capture/R*.MOV --measurements measurements.json --id office --name \"Office\""
+printf '  %q %q raw_capture/R*.MOV --measurements measurements.json --id office --name "Office"\n' "$PY" "$REPO/pipeline/run.py"

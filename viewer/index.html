@@ -7,9 +7,6 @@
     <meta name="theme-color" content="#0b0d11" />
     <title>Namma Space</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0d11'/%3E%3Cpath d='M8 23V9l16 14V9' fill='none' stroke='%238ab4ff' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
@@ -77,10 +74,10 @@
           <div><span class="keys"><kbd>Mouse</kbd></span><span>to look around</span></div>
           <div><span class="keys"><kbd>Shift</kbd></span><span>to walk faster</span></div>
           <div><span class="keys"><kbd>M</kbd></span><span>for the map</span></div>
-          <div id="wayfinding-start-hint"><span class="keys"><kbd>/</kbd><kbd>E</kbd></span><span>search places, details of the place in view</span></div>
+          <div id="wayfinding-start-hint" hidden><span class="keys"><kbd>/</kbd><kbd>E</kbd></span><span>search places, details of the place in view</span></div>
           <div><span class="keys"><kbd>Esc</kbd></span><span>to pause or resume</span></div>
         </div>
-        <p class="walk-note muted">The dotted white line on the floor is the filmed path: always walkable, and where the model is clearest.</p>
+        <p class="walk-note muted" hidden>The dotted white line shows where the camera walked.</p>
         <p class="touch-note">Touch: left thumb moves, right thumb looks.</p>
         <nav id="scene-list" class="scene-list" aria-label="Places" hidden></nav>
       </div>
@@ -128,15 +125,15 @@
         <canvas id="map-canvas" aria-describedby="map-help"></canvas>
         <footer class="map-footer">
           <ul class="legend" aria-label="Pin colours">
-            <li style="--dot: #e6e8ec">Rooms</li>
-            <li style="--dot: #6cb6ff">Facilities</li>
-            <li style="--dot: #6fdc9f">Items</li>
-            <li style="--dot: #f2c46d">Shared spaces</li>
+            <li data-category="room" style="--dot: #e6e8ec">Rooms</li>
+            <li data-category="facility" style="--dot: #6cb6ff">Facilities</li>
+            <li data-category="item" style="--dot: #6fdc9f">Items</li>
+            <li data-category="zone" style="--dot: #f2c46d">Shared spaces</li>
           </ul>
           <label id="map-plan-toggle" class="toggle" hidden>
             <input id="map-plan" type="checkbox" role="switch" checked /> Show floor plan
           </label>
-          <p id="map-help">Click or tap the floor to set a waypoint. Close the map to follow the blue line. Select pins for details. Scroll to zoom and drag to pan.</p>
+          <p id="map-help"></p>
         </footer>
       </div>
     </section>
@@ -181,6 +178,10 @@
           <input id="poi-file" type="file" accept=".json,application/json" hidden />
         </div>
         <ul id="poi-plan-checks" aria-label="Places to check" hidden></ul>
+        <details id="poi-missing" hidden>
+          <summary></summary>
+          <ul></ul>
+        </details>
         <section id="poi-suggestions" hidden>
           <h3>Suggested places</h3>
           <ul id="poi-suggestion-list"></ul>

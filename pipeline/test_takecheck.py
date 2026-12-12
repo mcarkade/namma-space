@@ -9,6 +9,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import frames
+import takecheck
+import video_probe
 from ingest import room_and_floor
 from takecheck import duplicate_stairs, name_problem, stairs_problems
 
@@ -74,3 +76,61 @@ with TemporaryDirectory() as tmp:
         decode.assert_not_called()
 
 print("takecheck: names, stairs direction, ingest labels and duplicate takes OK")
+
+# The first video may be the tracking stream. An attached cover is never the camera.
+tracks = {"format": {"duration": "10.5"}, "streams": [
+    {"index": 0, "codec_type": "video", "width": 640, "height": 480, "duration": "10"},
+    {"index": 1, "codec_type": "video", "width": 1920, "height": 1080, "duration": "8",
+     "avg_frame_rate": "30000/1001", "start_time": "0.4", "side_data_list": [{"rotation": -90}]},
+    {"index": 2, "codec_type": "video", "width": 4000, "height": 4000, "disposition": {"attached_pic": 1}}]}
+with patch.object(video_probe, "ffprobe", return_value="ffprobe"), patch.object(video_probe.subprocess, "run") as run:
+    run.return_value.stdout = json.dumps(tracks)
+    v = frames.probe("phone.mp4")
+    assert (v["index"], v["width"], v["height"], v["duration"], v["start_offset"]) == (1, 1080, 1920, 8, .4)
+    assert takecheck.probe("phone.mp4")["duration_s"] == 8
+
+with TemporaryDirectory() as tmp, patch.object(takecheck, "probe", return_value={"duration_s": 8}):
+    video = Path(tmp) / "R01_FF_Corridor.mp4"
+    video.touch()
+    assert takecheck.check(video, stock=True)["stock"]
+    with patch.object(takecheck, "probe", return_value={"duration_s": 2}):
+        assert "accidental stop" in takecheck.check(video, stock=True)["problems"][0]
+    assert takecheck.check(video)["problems"]
+    meta = video.with_name(video.stem + "_meta.json")
+    marks = video.with_name(video.stem + "_marks.csv")
+    poses = video.with_name(video.stem + "_poses.csv")
+    t0 = 750000000000000001
+    header = "timestamp_ns,tracking_state,failure_reason,tx,ty,tz,qx,qy,qz,qw\n"
+    rows = [f"{t0 + i * 100000000},TRACKING,NONE,{i / 10},0,0,0,0,0,1\n" for i in range(81)]
+    poses.write_text(header + "".join(rows))
+    data = dict(take=video.stem, stop_reason="user_stop", status="saved", pose_rows=81, mark_count=1)
+    meta.write_text(json.dumps(data))
+    assert "marks" in takecheck.check(video)["problems"][0]
+    marks.write_text(f"timestamp_ns,mark_number\n{t0 + 1},1\n")
+    assert "timestamp" in takecheck.check(video)["problems"][0]  # even a 1 ns mismatch survives
+    marks.write_text(f"timestamp_ns,mark_number\n{t0},1\n")
+    result = takecheck.check(video, tape=8)
+    assert result["marks"] == 1 and not result["problems"], result
+    meta.write_text(json.dumps(data | {"status": "incomplete"}))
+    assert "incomplete" in takecheck.check(video)["problems"][0]
+    meta.unlink()
+    poses.write_text(header + "".join(rows[:30] + rows[48:]))
+    assert "no tracked pose" in takecheck.check(video)["problems"][0]
+    for bad in (rows[0], "truncated\n", rows[1].replace("0.1", "nan")):
+        poses.write_text(header + rows[0] + bad)
+        assert "invalid capture log" in takecheck.check(video)["problems"][0]
+    assert name_problem("R01_B0_Room")
+    assert not duplicate_stairs(["R01_Stairs_0F-FF"])
+
+print("takecheck: camera stream, incomplete takes, pose gaps and mark pairing OK")
+
+# A quarter turn and return with the image changes six frames later than the logged heading.
+t = np.arange(240) / 30
+angle = (np.clip(t - 2, 0, 1) - np.clip(t - 5, 0, 1)) * np.pi / 2
+look = np.column_stack((np.sin(angle), np.zeros_like(t), np.cos(angle)))
+levels = (np.roll(angle, 6) * 125).astype(np.uint8)
+with patch.object(takecheck, "read_poses", return_value=(t, None, look)), patch.object(takecheck, "ffmpeg"), \
+        patch.object(takecheck.subprocess, "run") as run:
+    run.return_value.stdout = np.repeat(levels, 90 * 160).tobytes()
+    assert takecheck.turn_sync(Path("R96_FF_Sync.mp4"), {"index": 1})["video_lag_s"] == .2
+print("takecheck: turn lag sign and magnitude OK")

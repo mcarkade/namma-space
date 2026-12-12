@@ -14,6 +14,7 @@ import { PoiStore } from './pois.js';
 import { NavigationUi } from './navigation-ui.js';
 import { Wayfinding } from './wayfinding.js';
 import { ArNavigation, arSupported } from './ar.js';
+import { alignmentPair } from './ar-places.js';
 import { Guide } from './guide.js';
 
 const params = new URLSearchParams(location.search);
@@ -49,6 +50,7 @@ let stuckFor = 0; // seconds of movement input without movement
 let linkedPlace = null; // ?poi=<id>: directions to it start when the visitor enters
 let arNavigation = null;
 let arActive = false; // the 3D view is paused while AR directions run
+let canOpenAr = false;
 let guide = null; // "Guide me": walks the route hands-free until the visitor moves, looks or clears it
 let guideLook = 0; // px of mouse or touch look since the guide started; a deliberate look takes over
 let guideStuck = 0; // s the guided walker has pressed forward without moving
@@ -76,14 +78,14 @@ async function boot() {
   const id = await resolveSceneId(params);
   manifest = await loadManifest(id);
   loadSceneList().then((list) => showSceneList(list, id));
-  const poisRequest = fetch(`${manifest.base}/pois.json`)
+  const optionalList = (file) => fetch(`${manifest.base}/${file}`)
     .then((r) => r.ok ? r.json() : [])
     .then((data) => Array.isArray(data) ? data : [])
     .catch(() => []);
+  const poisRequest = optionalList('pois.json');
   const planRequest = loadPlanFit(manifest);
-  const suggestionsRequest = EDIT && fetch(`${manifest.base}/suggestions.json`)
-    .then((r) => r.ok ? r.json() : [])
-    .catch(() => []);
+  const suggestionsRequest = EDIT && optionalList('suggestions.json');
+  const namesRequest = EDIT && optionalList('place_names.json');
   setLoading({ name: manifest.name, text: 'Downloading…', fraction: 0 });
 
   const progress = manifest.splats.map(() => [0, 0]);
@@ -122,6 +124,7 @@ async function boot() {
       onPin: (poi) => state === 'playing' && navigationUi.openInfo(poi),
     });
     navigationUi = new NavigationUi(wayfinding, {
+      onPlacesChanged: updatePlaceControls,
       suspend: () => {
         input.reset();
         player.stop();
@@ -135,8 +138,7 @@ async function boot() {
       dismiss: () => state === 'playing' && enterPlay(),
     });
     if (suggestionsRequest) suggestionsRequest.then((items) => navigationUi.setSuggestions(items));
-  } else {
-    $('wayfinding-hint').hidden = $('wayfinding-hint-e').hidden = $('wayfinding-start-hint').hidden = true;
+    if (namesRequest) namesRequest.then((items) => navigationUi.setPlaceNames(items));
   }
   buildMapTabs();
   setupUi();
@@ -599,6 +601,15 @@ function updatePlanToggle() {
 
 function renderMapTabs() {
   updatePlanToggle();
+  const categories = new Set(minimap.pois[mapLevel]?.map((p) => p.category));
+  const legend = $('map').querySelector('.legend');
+  legend.hidden = !categories.size;
+  for (const item of legend.children) item.hidden = !categories.has(item.dataset.category);
+  const help = [];
+  if (wayfinding) help.push('Select the floor to set a waypoint. Close the map to follow the blue line.');
+  if (categories.size) help.push('Select pins for details.');
+  help.push(IS_TOUCH ? 'Pinch to zoom and drag to pan.' : 'Scroll to zoom and drag to pan.');
+  $('map-help').textContent = help.join(' ');
   if (minimap.levels.length < 2) return;
   const buttons = minimap.levels.map((l, i) => {
     const b = document.createElement('button');
@@ -612,11 +623,22 @@ function renderMapTabs() {
   $('map-tabs').replaceChildren(...buttons);
 }
 
+function updatePlaceControls() {
+  const places = wayfinding?.placed ?? [];
+  for (const id of ['open-search', 'pause-search', 'wayfinding-hint', 'wayfinding-hint-e', 'wayfinding-start-hint']) {
+    $(id).hidden = !places.length;
+  }
+  $('opt-labels').closest('label').hidden = !places.length && !wayfinding?.pins.length;
+  $('route-ar').hidden = !canOpenAr || !places.some((a) => places.some((b) => alignmentPair(a, b)));
+  if (state === 'map') renderMapTabs();
+}
+
 function setupUi() {
+  updatePlaceControls();
   if (wayfinding) {
     $('route-ar').addEventListener('click', startAr);
-  $('route-guide').addEventListener('click', () => (guide ? stopGuide() : startGuide()));
-    arSupported().then((ok) => { $('route-ar').hidden = !ok; });
+    $('route-guide').addEventListener('click', () => (guide ? stopGuide() : startGuide()));
+    arSupported().then((ok) => { canOpenAr = ok; updatePlaceControls(); });
   }
   $('start').addEventListener('click', () => state === 'menu' && enterPlay());
   $('resume').addEventListener('click', () => state === 'paused' && enterPlay());
@@ -677,7 +699,9 @@ function setupUi() {
   walk.addEventListener('change', () => (showOptions(), saveSettings({ walkway: walk.checked })));
   hint.addEventListener('change', () => (showOptions(), saveSettings({ hint: hint.checked })));
   // Without a filmed path (or without wayfinding) there is no line to show or explain.
-  if (!wayfinding || !walkway.length) $('opt-walkway').closest('label').hidden = $('loading').querySelector('.walk-note').hidden = true;
+  walk.closest('label').hidden = !wayfinding || walkway.length < 2;
+  $('loading').querySelector('.walk-note').hidden = walk.closest('label').hidden || !walk.checked;
+  $('opt-hint').closest('label').hidden = IS_TOUCH;
   window.addEventListener('blur', pause);
   document.addEventListener('visibilitychange', () => document.hidden && pause());
   document.addEventListener('pointerlockchange', () => {
@@ -716,7 +740,7 @@ function setupUi() {
     }
     if (e.target instanceof HTMLElement && e.target.matches('input, textarea, select, [contenteditable]')) return;
     const canOpenNavigation = navigationUi && (state === 'playing' || state === 'paused' || state === 'map');
-    if (canOpenNavigation && e.key === '/') {
+    if (canOpenNavigation && wayfinding.placed.length && e.key === '/') {
       e.preventDefault();
       navigationUi.openSearch();
     } else if (state === 'playing' && e.code === 'KeyX' && wayfinding?.clear()) {
@@ -822,7 +846,6 @@ function setupUi() {
     $('touch-menu').addEventListener('click', () => pause());
     $('touch-map').addEventListener('click', () => openMap());
     $('hint').hidden = true;
-    $('map-help').textContent = 'Tap the floor to set a waypoint. Close the map to follow the blue line. Tap pins for details. Pinch to zoom and drag to pan.';
   }
 }
 

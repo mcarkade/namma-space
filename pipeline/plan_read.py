@@ -47,6 +47,27 @@ def name_key(value):
     return "".join(c for c in value if c.isalnum())
 
 
+def read_names(path):
+    """Return survey names by floor number, or a single list under None for legacy text files."""
+    if not path:
+        return {}, {}
+    text = path.read_text(encoding="utf-8-sig")
+    if path.suffix.lower() != ".json":
+        return {None: list(dict.fromkeys(s.strip() for s in text.splitlines() if name_key(s)))}, {}
+    survey = json.loads(text)
+    if not isinstance(survey, dict) or not isinstance(survey.get("place_names", {}), dict):
+        raise ValueError("place_names must map floor codes to lists of names")
+    roster = {}
+    for code, names in survey.get("place_names", {}).items():
+        if not isinstance(names, list) or not all(isinstance(n, str) and name_key(n) for n in names):
+            raise ValueError(f"place_names for {code} must be a list of non-empty names")
+        number = floor_number(code)
+        if number in roster:
+            raise ValueError(f"place_names lists floor {code} twice")
+        roster[number] = [n.strip() for n in names]
+    return roster, survey.get("floor_names") or {}
+
+
 def category(name):
     name = re.sub(r"[-_/]+", " ", name.casefold())
     return next((kind for kind, pattern in KEYWORDS.items() if re.search(pattern, name)), "room")
@@ -62,8 +83,14 @@ def number_parts(key):
 def name_similarity(text, expected, allow_bare=True):
     if text == expected:
         return 1.0
+    # Only the OCR side can confuse letters with digits. "Studio 101" ends in 101.
+    tail = re.search(r"[0-9]+$", expected)
+    name, number = (expected[:tail.start()], tail[0]) if tail else (expected, "")
     typed_name, typed_number = number_parts(text)
-    name, number = number_parts(expected)
+    if number and name and text.startswith(name):
+        suffix = text[len(name):].translate(DIGITS)
+        if suffix.isdecimal():
+            typed_name, typed_number = name, suffix
     if number:
         if not typed_number and text and all(c in "oil" for c in text):
             typed_name, typed_number = "", text.translate(DIGITS)
@@ -269,7 +296,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image", type=Path)
     parser.add_argument("--floor", required=True, help="floor code from the survey, such as GF or FF")
-    parser.add_argument("--names", type=Path, help="official names, one per line")
+    parser.add_argument("--names", type=Path, help="survey JSON with place_names or a text file of names for this floor")
     parser.add_argument("--output", type=Path, default=Path("plan-draft.json"))
     parser.add_argument("--min-confidence", type=float, default=MIN_CONFIDENCE)
     parser.add_argument("--match-threshold", type=float, default=MATCH_THRESHOLD)
@@ -281,7 +308,8 @@ def main():
     try:
         if args.output.resolve() in {path.resolve() for path in (args.image, args.names) if path is not None}:
             raise ValueError("Choose a different output file for the draft.")
-        names = [line.strip() for line in args.names.read_text(encoding="utf-8-sig").splitlines() if line.strip()] if args.names else []
+        roster, _ = read_names(args.names)
+        names = roster.get(floor_number(args.floor), roster.get(None, []))
         if args.names and not any(map(name_key, names)):
             raise ValueError("The names file has no place names. Add names or run without --names.")
         draft = read_plan(args.image, args.floor, names, confidence=args.min_confidence,

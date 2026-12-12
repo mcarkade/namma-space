@@ -49,5 +49,4 @@ Commands in the README use `../work/env/bin/python`; on Windows that is `..\work
 
 ## Notes
 
-- Add `C:\namma` to Windows Defender exclusions: scanning thousands of frames and checkpoints slows every stage.
 - Windows can hold files open for a moment; the pipeline retries deletes. If a stage still fails on a locked file, close Explorer windows on the run folder and rerun.

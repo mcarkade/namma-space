@@ -650,6 +650,43 @@ await page.context().close();
   await context.close();
 }
 
+/* ------------------------------------------------------------ optional scene data */
+{
+  const { context, page: t } = await open('about:blank');
+  const external = [];
+  t.on('request', (r) => {
+    const url = new URL(r.url());
+    if (url.protocol.startsWith('http') && url.origin !== new URL(base).origin) external.push(url.host);
+  });
+  await t.addInitScript(() => Object.defineProperty(navigator, 'xr', { value: { isSessionSupported: async () => true } }));
+  await t.route('**/pois.json', (r) => r.fulfill({ json: [] }));
+  await t.route('**/place_names.json', (r) => r.fulfill({ json: [
+    { name: 'Help desk', floor: 0 }, { name: 'Help desk', floor: 0 }, { name: 'Help desk', floor: 1 },
+  ] }));
+  await t.goto(`${base}?scene=test-house&debug=1&lock=0&edit=1`);
+  await t.click('#start');
+  await t.keyboard.press('/');
+  check(!external.length && await t.isHidden('#open-search') && await t.isHidden('#place-dialog'),
+    'local viewer needs no remote requests and hides empty place search', external.join(', '));
+  await V(t, () => __viewer.wayfinding.directions({ name: 'Waypoint', floor: 0, position: [9.1, 0, 1.45] }));
+  check(await t.isVisible('#route-panel') && await t.isHidden('#route-ar'),
+    'map directions work without named places and AR stays hidden without alignment marks');
+  await t.keyboard.press('m');
+  check(await t.isHidden('.legend') && !/pins/.test(await t.textContent('#map-help')), 'no pin legend on an empty floor');
+  await t.keyboard.press('m');
+  await t.keyboard.press('t');
+  check(await t.locator('#poi-missing li').count() === 3, 'editor lists missing survey names on each floor');
+  await t.click('#poi-new');
+  await t.fill('#poi-name', 'HELP   desk');
+  await t.click('#poi-form [type=submit]');
+  const missing = await t.locator('#poi-missing li').allTextContents();
+  check(missing.join() === 'Help desk · Ground floor,Help desk · First floor',
+    'placing a name only clears one matching survey entry on the current floor');
+  await t.click('#place-close');
+  check(await t.isVisible('#open-search') && await t.isHidden('#route-ar'), 'one named place enables search but cannot align AR');
+  await context.close();
+}
+
 /* ------------------------------------------------------------ hands-free tour */
 {
   const { context, page: t, errors } = await open('about:blank');

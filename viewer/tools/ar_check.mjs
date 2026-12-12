@@ -128,6 +128,13 @@ const results = await page.evaluate(async () => {
   ar.setTransform();
   await standAt(place('reading-room').position);
   out.arrived = { detail: $('ar-detail').textContent, floor: $('ar-floor').textContent, chevrons: ar.chevrons.filter((x) => x.visible).length };
+  // Standing directly below the goal can still project onto the very end of the old path.
+  const [x, , z] = place('reading-room').position;
+  ar.viewer = toPhone(truth, [x, 1.4, z]);
+  ar.guide(clock + 2000);
+  out.below = { detail: $('ar-detail').textContent, floor: $('ar-floor').textContent };
+  await standAt([x, 0, z]);
+  out.replanned = { detail: $('ar-detail').textContent, chevrons: ar.chevrons.some((c) => c.visible) };
   return out;
 });
 
@@ -150,9 +157,11 @@ check(r.windowLoop.lost === false, 'a call without an XR frame leaves tracking a
 check(r.look.ahead === '' && r.look.downAhead === '' && /behind/.test(r.look.behind) && /left/.test(r.look.left)
   && /right/.test(r.look.right), 'the hint points out a route behind or beside the view', r.look);
 check(r.wall.points > 1 && !/No walking route/.test(r.wall.detail), 'a phone inside a wall cell still gets a route', r.wall);
-check(/Stairs up to First floor/.test(r.stairs.cue), 'stairs announced at the stair entrance', r.stairs);
+check(r.stairs.cue === 'Stairs up to First floor', 'stairs announced at the entrance without the length of the flight', r.stairs);
 check(r.realign.phase === 'guide' && /moved (4\d|5\d) cm/.test(r.realign.text), 'realign reports the drift it removed', r.realign);
 check(/arrived/.test(r.arrived.detail) && r.arrived.floor === 'First floor' && r.arrived.chevrons === 0, 'arrival on the upper floor', r.arrived);
+check(!/arrived/.test(r.below.detail) && r.below.floor === 'Ground floor', 'no arrival on the floor below while replanning', r.below);
+check(!/arrived/.test(r.replanned.detail) && r.replanned.chevrons, 'arrows resume after replanning', r.replanned);
 check(!errors.length, 'no console errors', errors);
 const shot = process.argv.find((a) => a.startsWith('--shot='))?.slice(7);
 if (shot) {

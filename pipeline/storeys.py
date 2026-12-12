@@ -19,11 +19,12 @@ transform is applied: every storey is already in the same frame. Then run.py doe
 import argparse
 import os
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pycolmap
 from ply import read_vertices, write_vertices
-from scipy.spatial import ConvexHull
+from scipy.spatial import ConvexHull, QhullError
 
 from common import log, read_json, write_json
 from folders import parse
@@ -45,7 +46,10 @@ def walk(run):
             storeys.setdefault(kind[1], []).append(name)
         else:
             stairs.setdefault(folder, (kind[1], kind[2], []))[2].append(name)
-    return storeys, stairs
+    # scale.py lists only the floors in the main reconstruction. Other pieces have no training images.
+    aligned = read_json(run / "sfm" / "scene" / "alignment.json")["floors"]
+    placed = {parse(f["folder"])[1] for f in aligned if f.get("folder")}
+    return {k: v for k, v in storeys.items() if not placed or k in placed}, stairs
 
 
 def members(storeys, stairs, k):
@@ -90,14 +94,17 @@ def levels(run, storeys, stairs):
     centre = {im.name: im.projection_center() for im in rec.images.values()}
     align = read_json(run / "sfm" / "scene" / "alignment.json")
     by_folder = {f["folder"]: f["y"] for f in align.get("floors", []) if f.get("folder")}
-    level = {k: by_folder.get(f"floor{k}", float(np.median([centre[n][1] for n in names if n in centre]))
-                              - align["camera_height_m"])
+    level = {k: by_folder[f"floor{k}"] if f"floor{k}" in by_folder else
+             float(np.median([centre[n][1] for n in names if n in centre])) - align["camera_height_m"]
              for k, names in storeys.items()}
     wells = []
     for folder, (a, b, names) in stairs.items():
         xz = np.array([centre[n][[0, 2]] for n in names if n in centre])
-        if len(xz) >= 3:
-            wells.append((min(a, b), ConvexHull(xz).equations, folder))
+        if len(xz) >= 3 and a in level and b in level:
+            try:
+                wells.append((min(a, b), ConvexHull(xz).equations, folder))
+            except QhullError:
+                log(f"{folder}: stair cameras lie on a line. Using the floor cut.")
     return level, wells
 
 
@@ -127,15 +134,43 @@ def merge(run):
         x, y, z = (v[a].astype(np.float64) for a in "xyz")
         keep = (y < cut(k, x, z, level, wells)) & (y >= cut(k - 1, x, z, level, wells) if k - 1 in level else True)
         parts.append(v[keep])
-        metrics = read_json(run / f"storey{k}" / "train" / "metrics.json")
+        try:
+            metrics = read_json(run / f"storey{k}" / "train" / "metrics.json")
+        except (OSError, ValueError):
+            metrics = {}
         report["storeys"][str(k)] = {"gaussians": int(len(v)), "kept": int(keep.sum()),
-                                     "neutral": metrics["neutral"], "corrected": metrics["corrected"]}
-        log(f"storey {k}: keeps {keep.sum():,} of {len(v):,} Gaussians; held-out PSNR {metrics['neutral']['psnr']:.2f}")
+                                     "neutral": metrics.get("neutral"), "corrected": metrics.get("corrected")}
+        log(f"storey {k}: keeps {keep.sum():,} of {len(v):,} Gaussians")
     out = run / "train"
     out.mkdir(exist_ok=True)
-    write_vertices(out / "point_cloud.ply", np.concatenate(parts))
+    temporary = out / "point_cloud.ply.tmp"
+    write_vertices(temporary, np.concatenate(parts))
     write_json(out / "metrics.json", report)
+    temporary.replace(out / "point_cloud.ply")
     log(f"Merged {sum(len(p) for p in parts):,} Gaussians into {out / 'point_cloud.ply'}")
+
+
+def compare_views(alone, merged, folder_of):
+    """Compare the same views, excluding frames skipped because every pixel was masked."""
+    if [v["name"] for v in alone] != [v["name"] for v in merged]:
+        raise ValueError("Held-out views differ between the floor and merged evaluations")
+    by = {}
+    for a, b in zip(alone, merged):
+        if "neutral" in a and "neutral" in b:
+            by.setdefault(folder_of[a["name"]], []).append((a["neutral"]["psnr"], b["neutral"]["psnr"]))
+    rows = {}
+    for folder, scores in sorted(by.items()):
+        x, y = np.mean(scores, axis=0)
+        rows[folder] = {"views": len(scores), "storey_psnr": round(float(x), 2),
+                        "merged_psnr": round(float(y), 2), "clean": parse(folder)[0] == "floor"}
+    return rows
+
+
+def evaluation_args(alone, out):
+    """Repeat the training split, including the defaults used before the split was recorded."""
+    return SimpleNamespace(lpips="off", out=out, sh_interval=1000, save_comparisons=0,
+                           data_factor=alone["data_factor"], holdout_gap=alone.get("holdout_gap", 0),
+                           train_stride=alone.get("train_stride", 1))
 
 
 def evaluate_merged(run):
@@ -144,7 +179,6 @@ def evaluate_merged(run):
     Only the floorN/ views are a clean test: a held-out stairs frame of one storey is a training frame
     of the other, so the merged model has seen it."""
     import torch
-    from types import SimpleNamespace
     import train
     device = "cuda"
     v = read_vertices(run / "train" / "point_cloud.ply")
@@ -158,29 +192,24 @@ def evaluate_merged(run):
     frames = read_json(run / "frames.json")["frames"]
     folder_of = {f["name"]: f["folder"] for f in frames}
     for k in sorted(storeys):
+        if not report["storeys"][str(k)]["neutral"]:
+            continue
         alone = read_json(run / f"storey{k}" / "train" / "metrics.json")
         out = run / "train" / f"eval_storey{k}"
         out.mkdir(exist_ok=True)
-        # The same held-out views as the storey's own score, so the two compare view by view.
-        args = SimpleNamespace(lpips="off", out=out, sh_interval=1000, save_comparisons=0,
-                               data_factor=alone["data_factor"], holdout_gap=alone.get("holdout_gap", 0),
-                               train_stride=alone.get("train_stride", 1))
+        args = evaluation_args(alone, out)
         scene = train.Scene(run / f"storey{k}" / "scene", args.data_factor, args.holdout_gap, args.train_stride)
         m = train.evaluate(scene, splats, args, alone["step"], device)
-        by = {}
-        for a, b in zip(alone["views"], m["views"]):
-            f = by.setdefault(folder_of[a["name"]], [[], []])
-            f[0].append(a["neutral"]["psnr"]); f[1].append(b["neutral"]["psnr"])
-        rows = {f: {"views": len(p[0]), "storey_psnr": round(float(np.mean(p[0])), 2),
-                    "merged_psnr": round(float(np.mean(p[1])), 2)} for f, p in sorted(by.items())}
-        for f, r in rows.items():
-            r["clean"] = parse(f)[0] == "floor"
+        rows = compare_views(alone["views"], m["views"], folder_of)
+        del scene  # release these training images before loading the next floor
         report["storeys"][str(k)]["merged_neutral_psnr"] = m["neutral"]["psnr"]
         report["storeys"][str(k)]["by_folder"] = rows
         log(f"storey {k}: held-out PSNR {alone['neutral']['psnr']:.2f} alone, {m['neutral']['psnr']:.2f} in the merged model; "
             + "; ".join(f"{f} {r['storey_psnr']:.2f} -> {r['merged_psnr']:.2f} ({r['views']} views"
                         + ("" if r["clean"] else ", trained on by the other storey") + ")" for f, r in rows.items()))
-    write_json(run / "train" / "metrics.json", report)
+    temporary = run / "train" / "metrics.json.tmp"
+    write_json(temporary, report)
+    temporary.replace(run / "train" / "metrics.json")
 
 
 def main():

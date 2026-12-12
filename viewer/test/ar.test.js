@@ -5,7 +5,7 @@ import { align, checkMarks, shiftTo, toModel, toPhone } from '../src/ar-math.js'
 import { cumulative, nextCue, pointAt, routeProgress } from '../src/path.js';
 import { NavGrid, nearestFloorIndex } from '../src/nav.js';
 import { Router } from '../src/route.js';
-import { POINT_MIN, inSight, nearestPlace, pointTarget } from '../src/ar-places.js';
+import { POINT_MIN, alignmentPair, inSight, nearestPlace, pointTarget } from '../src/ar-places.js';
 
 const close = (a, b, tol = 1e-9) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < tol, `${a} vs ${b}`));
 
@@ -65,6 +65,10 @@ test('turn cues: facing -Z, a bend to +X is a right turn and to -X a left turn',
 });
 
 test('a cross-floor route announces the stairs before the bends of the landing', () => {
+  const walk = [[0, 0, 0], [0, 0, -3], [0, 1.5, -5], [2, 1.5, -5], [2, 3, -3]];
+  const level = (y) => y === 0 ? 0 : y === 3 ? 1 : null;
+  assert.deepEqual(nextCue(walk, 0, level), { kind: 'floor', to: 1, in: 3 });
+  assert.deepEqual(nextCue(walk.toReversed(), 0, level), { kind: 'floor', to: 0, in: 0 });
   const fixture = new URL('../public/scenes/test-house/', import.meta.url);
   const read = (name) => readFileSync(new URL(name, fixture));
   const manifest = JSON.parse(read('manifest.json'));
@@ -101,6 +105,9 @@ test('AR setup suggests where you stand and an exact spot in sight to point at',
   const nav = new NavGrid(manifest.nav, new Int16Array(bin.buffer, bin.byteOffset, bin.length / 2));
   const pois = JSON.parse(read('pois.json')).filter((p) => p.position);
   const byId = (id) => pois.find((p) => p.id === id);
+  assert.equal(alignmentPair(byId('entrance'), byId('pillar')), true);
+  assert.equal(alignmentPair(byId('entrance'), byId('welcome-room')), false);
+  assert.equal(alignmentPair(byId('pillar'), byId('reading-room')), false);
   // Nearest place to the spawn, and floor 1 never wins on the ground floor even if closer in plan.
   assert.equal(nearestPlace(pois, [2.5, 0, 2]).id, 'entrance');
   assert.equal(nearestPlace(pois, [4.2, 0, 2.3]).id, 'welcome-room');

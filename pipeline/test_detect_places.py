@@ -1,11 +1,13 @@
 """Placement checks without downloading object or OCR weights."""
 from argparse import Namespace
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import pycolmap
 
-from detect_places import Floor, Sighting, View, place_sightings, plate
+from detect_places import Floor, Sighting, View, organizer_names, place_sightings, plate, sign_reader
+from plan_read import Label
 
 
 class PlaceDetectionTest(unittest.TestCase):
@@ -51,6 +53,14 @@ class PlaceDetectionTest(unittest.TestCase):
     def test_organizer_label_and_unrelated_text(self):
         self.assertEqual(plate("179", {"179": "East 179"}), ("East 179", "room", "East 179"))
         self.assertIsNone(plate("Please keep this doorway clear", {}))
+
+    def test_sign_uses_number_aliases_from_its_floor_only(self):
+        aliases = [organizer_names(row)[1] for row in (["Lab 101"], ["Studio 101"], ["East 101", "West 101"])]
+        with patch("plan_read.rapid_ocr") as engine:
+            engine.return_value.return_value = [Label("101", (0, 0, 20, 10), .99)]
+            read = sign_reader(aliases, .8)
+            matches = [next(read(np.zeros((10, 20, 3)), i))[2][2] for i in range(3)]
+            self.assertEqual(matches, ["Lab 101", "Studio 101", None])
 
 
 if __name__ == "__main__":

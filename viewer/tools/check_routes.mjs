@@ -13,10 +13,11 @@ function checkPath(nav, points) {
     const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (nav.cell / 8)));
     for (let step = 1; step <= steps; step++) {
       const at = step / steps;
-      height = nav.stand(x + dx * at, z + dz * at, height);
-      if (height === null) return { segment: i, reason: 'blocked by the walkable map' };
+      const px = x + dx * at, pz = z + dz * at;
+      height = nav.stand(px, pz, height);
+      if (height === null) return { segment: i, x: px, z: pz, reason: 'blocked by the walkable map' };
     }
-    if (height !== endY) return { segment: i, reason: 'wrong surface height' };
+    if (height !== endY) return { segment: i, x: endX, z: endZ, height, endY, reason: 'wrong surface height' };
   }
   return null;
 }
@@ -54,7 +55,13 @@ try {
     reached: 0,
     blockedRoutes: 0,
     failures: [],
+    examples: { detours: [], crossFloor: null },
   };
+  const detours = new Map();
+  const example = (from, to, route) => ({
+    from: from.name, fromFloor: manifest.floors[from.floor].name,
+    to: to.name, toFloor: manifest.floors[to.floor].name, metres: route.length,
+  });
   for (const from of placed) {
     for (const to of placed) {
       if (from === to) continue;
@@ -62,10 +69,26 @@ try {
       const route = router.find(from.position, to.position);
       const failure = checkPath(nav, route.points);
       if (failure) report.blockedRoutes++;
-      if (route.exact && !failure) report.reached++;
-      else report.failures.push({ from: from.id, to: to.id, ...(failure ?? { reason: 'destination unreachable' }) });
+      if (!route.exact || failure) {
+        report.failures.push({ from: from.id, to: to.id, ...(failure ?? { reason: 'destination unreachable' }) });
+        continue;
+      }
+      report.reached++;
+      if (from.floor !== to.floor) {
+        if (!report.examples.crossFloor || route.length < report.examples.crossFloor.metres) {
+          report.examples.crossFloor = example(from, to, route);
+        }
+      } else if (route.floors.length === 1) {
+        // A bend alone need not be a detour. Check that a straight walk really is blocked.
+        const direct = Math.hypot(...from.position.map((v, i) => v - to.position[i]));
+        const extra = route.length - direct;
+        if (extra <= (detours.get(from.floor)?.extraMetres ?? 0)) continue;
+        const hit = checkPath(nav, [from.position, to.position]);
+        if (hit) detours.set(from.floor, { ...example(from, to, route), extraMetres: extra, straightWalk: hit });
+      }
     }
   }
+  report.examples.detours = [...detours.values()];
   console.log(JSON.stringify(report, null, 2));
   if (report.failures.length) process.exitCode = 1;
 } catch (error) {

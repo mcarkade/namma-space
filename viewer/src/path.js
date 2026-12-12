@@ -1,5 +1,12 @@
 /** Geometry along a walking route: a polyline of [x, y, z] floor points from the router. */
 
+/** A place within a metre can still be across a wall. Check the last step on the walking grid. */
+export function hasArrived(nav, pos, [x, y, z]) {
+  if (Math.hypot(pos.x - x, pos.y - y, pos.z - z) > 1) return false;
+  const step = nav.move(pos.x, pos.y, pos.z, x - pos.x, z - pos.z);
+  return step.y === y && Math.hypot(step.x - x, step.z - z) < 0.05;
+}
+
 /** Where `pos` is along the route: squared distance to it, metres from the start, and the segment index. */
 export function routeProgress(points, pos) {
   if (points.length === 1) {
@@ -53,21 +60,29 @@ const SHORT = 0.25;              // m; shorter level pieces (stair nosings, grid
 
 /**
  * The next announcement from `s` metres along the route, within `range` metres:
- * { kind: 'left' | 'right', in } at a bend, { kind: 'floor', to, in } where the route reaches another floor,
+ * { kind: 'left' | 'right', in } at a bend, { kind: 'floor', to, in } at the start of the stairs,
  * else { kind: 'straight', in: metres to the end or to the range }. `floorOf(y)` returns a floor index or
  * null on the stairs. Headings are taken in plan (x, z); +Y is up, so a positive cross product is a left turn.
  */
 export function nextCue(points, s, floorOf, range = 25, along = cumulative(points)) {
   const end = along.at(-1);
   const here = floorOf(pointAt(points, s, along)[1]);
-  let heading = null;
+  let heading = null, stairEntry = null;
   for (let i = 1; i < points.length; i++) {
     if (along[i] <= s) continue;
     if (along[i - 1] - s > range) break;
     const [x, y, z] = points[i - 1], [tx, ty, tz] = points[i];
     const at = Math.max(0, along[i - 1] - s);
     const floor = floorOf(ty);
-    if (floor !== null && here !== null && floor !== here) return { kind: 'floor', to: floor, in: at };
+    if (here !== null) {
+      // On approach, announce the first step before any turns on a half-landing.
+      if (floor === null) {
+        stairEntry ??= at;
+        continue;
+      }
+      if (floor !== here) return { kind: 'floor', to: floor, in: stairEntry ?? at };
+      stairEntry = null;
+    }
     const dx = tx - x, dz = tz - z, flat = Math.hypot(dx, dz);
     if (flat < SHORT || Math.abs(ty - y) > 0.5 * flat) continue; // stair runs keep the heading of their approach
     const h = [dx / flat, dz / flat];

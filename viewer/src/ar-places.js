@@ -1,10 +1,17 @@
 // Which named places to offer when lining the phone up with the model. Pure functions over the walkable grid.
 
-export const POINT_MIN = 3;    // m; closer marks fix the turn too loosely (see ar-math MIN_SPAN)
+import { MIN_SPAN } from './ar-math.js';
+
+export const POINT_MIN = MIN_SPAN;
 export const POINT_MAX = 15;   // m; further away the ring is hard to place on the floor
 const POINT_BEST = 6;          // m; far enough for a good turn, near enough to aim at
 const VAGUE = new Set(['room', 'zone']); // a room's pin is somewhere inside it, not one spot on the floor
 const LEVEL = 1;               // m of height within which two places count as the same floor
+
+export function alignmentPair(a, b) {
+  return a.floor === b.floor && Math.abs(a.position[1] - b.position[1]) <= LEVEL &&
+    Math.hypot(a.position[0] - b.position[0], a.position[2] - b.position[2]) >= POINT_MIN;
+}
 
 /** True when the straight line between two floor points stays on walkable floor, with no wall or drop between. */
 export function inSight(nav, a, b) {

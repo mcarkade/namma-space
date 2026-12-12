@@ -13,7 +13,7 @@ import numpy as np
 from arcore import poses_csv, video_seconds
 from common import ffmpeg, read_json
 from detect_places import Floor
-from places import place_aliases, read_scene, save_json
+from places import PLAN_RADIUS, place_aliases, read_scene, save_json, scene_names
 from plan_read import MIN_CONFIDENCE, category, match_labels, name_key, rapid_ocr
 
 
@@ -23,7 +23,7 @@ class Settings:
     nearest_window: float = 0.35     # seconds from a mark to a single registered frame
     floor_tolerance: float = 0.75    # metres between estimated feet and a floor level
     snap_max: float = 1.25           # horizontal metres to a walkable cell
-    plan_radius: float = 0.9         # horizontal metres to a fitted plan place
+    plan_radius: float = PLAN_RADIUS
     plan_margin: float = 0.25        # metres by which that place must be closer than the runner-up
 
 
@@ -109,12 +109,13 @@ def snap_mark(centre, eye_height, floors, nav, *, floor_tolerance, snap_max):
     return idx, [float(x), float(height), float(z)]
 
 
-def frame_at(video, seconds, hdr):
+def frame_at(video, seconds, info):
     import cv2
     from frames import SDR_FILTERS
 
-    cmd = [ffmpeg(), "-v", "error", "-ss", f"{seconds:.9f}", "-i", str(video), "-map", "0:v:0"]
-    if hdr:
+    start = seconds + info["start_offset"]
+    cmd = [ffmpeg(), "-v", "error", "-ss", f"{start:.9f}", "-i", str(video), "-map", f"0:{info['index']}"]
+    if info["hdr"]:
         cmd += ["-vf", ",".join(SDR_FILTERS)]
     cmd += ["-frames:v", "1", "-c:v", "mjpeg", "-q:v", "2", "-threads", "1", "-f", "image2pipe", "-"]
     result = subprocess.run(cmd, capture_output=True)
@@ -172,17 +173,16 @@ def collect_marks(scene, poses, frames_json, names_path, settings, problems):
     names, recognize = (), None
     if names_path:
         try:
-            names = tuple(dict.fromkeys(n for line in names_path.read_text(encoding="utf-8-sig").splitlines()
-                                        if name_key(n := line.strip())))
-            if names:
+            names = scene_names(names_path, floors, problems)
+            if any(names):
                 recognize = rapid_ocr()
-        except Exception as exc:
+        except (Exception, SystemExit) as exc:
             problems.append(f"Place mark sign reading: {exc}")
 
     placed = []
     for clip, video, times in timed:
         log(f"Place marks: {video.name}, {len(times)} to place")
-        hdr = None
+        info = None
         for number, seconds in times:
             label = f"{video.name} mark {number}"
             centre, method = camera_at(seconds, *tracks.get(clip, ((), ())),
@@ -202,16 +202,16 @@ def collect_marks(scene, poses, frames_json, names_path, settings, problems):
                     "time_s": seconds, "method": method, "floor": idx, "position": pos}
             placed.append(mark)
             try:
-                if hdr is None:
-                    hdr = probe(video)["hdr"]
-                image = frame_at(video, seconds, hdr)
+                if info is None:
+                    info = probe(video)
+                image = frame_at(video, seconds, info)
                 mark["thumbnail"] = thumbnail(image)
             except (Exception, SystemExit) as exc:
                 problems.append(f"{label}: could not read its video frame ({exc})")
                 continue
-            if recognize:
+            if recognize and names[idx]:
                 try:
-                    if name := sign_name(recognize(image), names):
+                    if name := sign_name(recognize(image), names[idx]):
                         mark.update(name=name, name_source="ocr")
                 except Exception as exc:
                     problems.append(f"{label}: sign reading failed ({exc})")
@@ -252,16 +252,21 @@ def write_places(scene, suggestions, marks, fit):
     plan_ids = {p["id"] for floor in fit["floors"] for p in floor["places"]}
     pois = {p["id"]: p for p in existing if not p.get("capture_mark")}
     plan_pois = [p for p in pois.values() if p["id"] in plan_ids]
-    claimed = set()
+    counts = Counter((m["floor"], name_key(m["name"])) for m in marks if "name" in m)
     for i, mark in enumerate(marks, 1):
         pid, floor = mark["id"], mark["floor"]
+        plan = None
         if "name" in mark:
             matches = [p for p in plan_pois if p["floor"] == floor and
                        (p["id"] == mark.get("plan_id") if "plan_id" in mark else
                         name_key(p["name"]) == name_key(mark["name"]))]
-            plan = matches[0] if len(matches) == 1 and matches[0]["id"] not in claimed else None
+            plan = matches[0] if len(matches) == 1 else None
+            if len(matches) > 1 or counts[floor, name_key(mark["name"])] > 1:
+                mark["review"] = "Several pins or marks share this name"
+            elif plan and np.linalg.norm(np.subtract(plan["position"], mark["position"])) > PLAN_RADIUS:
+                mark["review"] = "The sign and plan positions disagree"
+        if "name" in mark and "review" not in mark:
             if plan:
-                claimed.add(plan["id"])
                 pid = plan["id"]
             name = mark["name"]
             kind = plan["category"] if plan else category(name)
@@ -270,7 +275,7 @@ def write_places(scene, suggestions, marks, fit):
                          "position": mark["position"], "floor": floor, "capture_mark": mark["id"],
                          "capture_name_source": mark["name_source"]}
         else:
-            suggestions.append({"id": pid, "name": f"Place mark {i}", "category": "room", "aliases": [],
+            suggestions.append({"id": pid, "name": mark.get("name", f"Place mark {i}"), "category": "room", "aliases": [],
                                 "position": mark["position"], "floor": floor, "source": "capture_mark",
                                 **({"thumbnail": mark["thumbnail"]} if "thumbnail" in mark else {})})
     if existing or pois:

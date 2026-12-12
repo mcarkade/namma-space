@@ -3,7 +3,7 @@ import { nearestFloorIndex } from './nav.js';
 import { Router } from './route.js';
 import { WALK_SPEED } from './player.js';
 import { metres } from './navigation-ui.js';
-import { routeProgress } from './path.js';
+import { hasArrived, routeProgress } from './path.js';
 import { $, toast } from './ui.js';
 
 const PIN_DISTANCE = 25;
@@ -403,16 +403,12 @@ export class Wayfinding {
     this.checkAt = now + UPDATE_MS;
     const route = this.route;
     const { pos } = this.player;
-    const [x, y, z] = route.points.at(-1);
+    const end = route.points.at(-1);
     const floor = this.minimap.playerLevel(pos.y);
-    if (route.exact && floor === this.minimap.currentLevel(y) && Math.hypot(pos.x - x, pos.y - y, pos.z - z) <= 1) {
-      // A destination can be less than a metre away on the other side of a wall.
-      const step = this.nav.move(pos.x, pos.y, pos.z, x - pos.x, z - pos.z);
-      if (step.y === y && Math.hypot(step.x - x, step.z - z) < 0.05) {
-        this.clear();
-        toast('You have arrived');
-        return;
-      }
+    if (route.exact && floor === this.minimap.currentLevel(end[1]) && hasArrived(this.nav, pos, end)) {
+      this.clear();
+      toast('You have arrived');
+      return;
     }
     const progress = routeProgress(route.points, pos);
     if (!immediate && progress.nearest2 > 1.5 ** 2) {

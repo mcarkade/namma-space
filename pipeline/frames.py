@@ -9,42 +9,21 @@ is tone-mapped to SDR. Frames are named c<clip>_<index>.jpg so that sorting by
 name keeps each clip in time order, which the sequential matcher relies on.
 """
 import argparse
-import json
 import subprocess
 from pathlib import Path
 
 import cv2
 import numpy as np
 
-from common import ffmpeg, ffprobe, log, video_inputs, write_json
+from common import ffmpeg, log, video_inputs, write_json
 from folders import video_folder
+from video_probe import probe
 
-HDR_TRANSFERS = {"arib-std-b67", "smpte2084"}
 SDR_FILTERS = ("zscale=t=linear:npl=100", "format=gbrpf32le", "zscale=p=bt709",
                "tonemap=hable:desat=0", "zscale=t=bt709:m=bt709:r=tv")
 CANDIDATES_PER_WINDOW = 4
 BLUR_WIDTH = 960      # the blur score is measured at this width so its threshold is resolution independent
 BLUR_LIMIT = 0.55     # about 5 px of motion blur at 960 px wide; sharp phone frames score 0.25 to 0.5
-
-
-def probe(path):
-    out = subprocess.run(
-        [ffprobe(), "-v", "error", "-select_streams", "v:0", "-show_entries",
-         "stream=width,height,avg_frame_rate,color_transfer:stream_side_data=rotation:format=duration",
-         "-of", "json", str(path)],
-        capture_output=True, text=True, check=True).stdout
-    info = json.loads(out)
-    s = info["streams"][0]
-    num, den = (int(x) for x in s["avg_frame_rate"].split("/"))
-    rotation = 0
-    for sd in s.get("side_data_list", []):
-        rotation = int(sd.get("rotation", 0))
-    w, h = s["width"], s["height"]
-    if rotation % 180:
-        w, h = h, w
-    return {"width": w, "height": h, "fps": num / den if den else 0.0,
-            "duration": float(info["format"]["duration"]),
-            "hdr": s.get("color_transfer") in HDR_TRANSFERS}
 
 
 def sharpness(rgb):
@@ -97,14 +76,14 @@ def extract_clip(video, clip, out_dir, fps, width, dense=()):
         return (0, int(t * fps))
     for a, b, r in dense:
         log(f"{video.name}: {r:g} frames per second from {a:g} s to {b:g} s")
-    filters = [f"fps={rate}"]
+    filters = ["setpts=PTS-STARTPTS", f"fps={rate}"]
     if info["hdr"]:
         log(f"{video.name}: HDR video, tone-mapping to SDR")
         filters += SDR_FILTERS
     filters += [f"scale={w}:{h}:flags=lanczos", "format=rgb24"]
     # Software decoding: CUDA decoding under WSL2 sometimes failed part-way through a clip
     # (CUDA_ERROR_ILLEGAL_ADDRESS) while ffmpeg still exited 0, silently dropping the rest of the clip.
-    cmd = [ffmpeg(), "-v", "error", "-i", str(video),
+    cmd = [ffmpeg(), "-v", "error", "-i", str(video), "-map", f"0:{info['index']}",
            "-vf", ",".join(filters), "-f", "rawvideo", "-"]
     log(f"{video.name}: {info['duration']:.0f} s at {info['fps']:.0f} fps, keeping {fps} sharp frames per second at {w}x{h}")
 

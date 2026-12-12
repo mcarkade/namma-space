@@ -47,12 +47,13 @@ from torch import nn
 from torch.nn import functional as F
 from torch.utils.checkpoint import checkpoint
 from scipy.spatial import cKDTree
-from ply import write_vertices
 
-try:
+if __package__:
+    from .ply import write_vertices
     from .common import log, write_json
     from .bilagrid import BilateralGrid
-except ImportError:  # Also support python pipeline/train.py.
+else:
+    from ply import write_vertices
     from common import log, write_json
     from bilagrid import BilateralGrid
 
@@ -581,8 +582,11 @@ def main():
             for key, default in (("holdout_gap", 0), ("train_stride", 1)):
                 if saved["config"].get(key, default) != getattr(args, key):
                     raise ValueError(f"Resume setting differs: --{key.replace('_', '-')}")
-            if saved["step"] >= args.steps:
-                raise ValueError("--steps must exceed checkpoint step; use --eval-only to evaluate it")
+            if saved["step"] > args.steps:
+                raise ValueError("--steps is below checkpoint step; use --eval-only to evaluate it")
+            if saved["step"] == args.steps:
+                log("Training already reached the requested step. Finishing export and evaluation.")
+                args.eval_only = True
         splats = nn.ParameterDict({k: nn.Parameter(v.to(device)) for k, v in saved["splats"].items()})
         if len(splats["means"]) > args.cap_max and not args.eval_only:
             raise ValueError("--cap-max is smaller than the checkpoint's Gaussian count")

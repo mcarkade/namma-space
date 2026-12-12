@@ -25,6 +25,7 @@ STAIR_WEIGHT = 0.2
 STAIR_RADIUS = 1.25  # m
 DISTINCT_M = 2.5  # two solutions that move a destination this far merit comparison
 AMBIGUITY_MARGIN = 0.03
+PLAN_RADIUS = 0.9  # metres of disagreement requiring a manual check
 WALL_CLEARANCE = 0.4  # m; doors and markers are moved onto the walkable shape at least this far from its edge
 CATEGORIES = {"room", "zone", "item", "facility"}
 
@@ -291,6 +292,42 @@ def area_overlap(shapes, transform, mask, origin, cell):
     return overlap / total if total else None
 
 
+def with_codes(floors, floor_names):
+    codes = {name: code for code, name in (floor_names or {}).items() if name}
+    return [dict(f, code=f.get("code") or codes.get(f.get("name"))) for f in floors]
+
+
+def scene_names(path, floors, problems=None):
+    from plan_read import read_names
+
+    roster, floor_names = read_names(path)
+    if None in roster:
+        return [roster[None]] * len(floors)
+    indices = floor_indices(with_codes(floors, floor_names))
+    by_floor = [[] for _ in floors]
+    for number, names in roster.items():
+        if number in indices:
+            by_floor[indices[number]] = names
+        elif names and problems is not None:
+            problems.append(f"No scene floor for these survey places: {', '.join(names)}")
+    return by_floor
+
+
+def publish_roster(scene, measurements):
+    path = scene / "place_names.json"
+    problems = []
+    try:
+        names = scene_names(measurements, read_json(scene / "manifest.json")["floors"], problems)
+        entries = [{"floor": i, "name": name} for i, row in enumerate(names) for name in row]
+        if entries:
+            save_json(path, entries)
+            return problems
+    except (Exception, SystemExit) as exc:
+        problems.append(f"Survey place names: {exc}")
+    path.unlink(missing_ok=True)
+    return problems
+
+
 def floor_indices(floors):
     """New manifests carry codes. Older scenes can use the standard displayed floor names."""
     by_number = {}
@@ -389,7 +426,7 @@ def fit_floor(floor, idx, floors, by_number, nav, origin, cell, markers, snap_ma
             matches[marker["id"]] = (onto_walkable(point(marker["at"]), shapes, inset), point([x, z]))
     places = floor.get("places", [])
     doors = [onto_walkable(point(p["door"] if "door" in p else p["at"]), shapes, inset) for p in places]
-    if mark_anchors:
+    if mark_anchors and len(pairs) < 2:
         from plan_read import name_key
 
         for place, door in zip(places, doors):
@@ -420,6 +457,9 @@ def fit_floor(floor, idx, floors, by_number, nav, origin, cell, markers, snap_ma
     report.update(transform=vars(transform), iou=iou)
     report["markers"] = [{"id": marker, "residual_m": float(np.linalg.norm(transform.apply(at) - model))}
                          for marker, (at, model) in pairs.items()]
+    if any(m["residual_m"] > PLAN_RADIUS for m in report["markers"]):
+        report["ambiguous"] = True
+        report["review"] = "the fit disagrees with a marker by more than 0.9 m"
     # A measured shared entrance corrects its own pins while retaining their order and separation.
     offsets = {marker: model - transform.apply(door) for marker, (door, model) in entrances.items()}
     tree = cKDTree(origin + (np.column_stack((cols, rows)) + 0.5) * cell)
@@ -446,7 +486,7 @@ def read_scene(scene):
     return manifest["floors"], nav, point(grid["origin"]), float(grid["cell"])
 
 
-def fit_plan(plan, scene, markers, snap_max=2.5, *, mark_anchors=()):
+def fit_plan(plan, scene, markers, snap_max=2.5, *, mark_anchors=(), existing=()):
     """Return generated POIs and a report. One failed floor leaves the other floors usable."""
     floors, nav, origin, cell = scene
     if plan.get("version") != 1 or not isinstance(plan.get("floors"), list):
@@ -471,13 +511,16 @@ def fit_plan(plan, scene, markers, snap_max=2.5, *, mark_anchors=()):
                 raise ValueError("the scene has no matching floor code")
             if number in seen:
                 raise ValueError("the plan lists this floor twice")
-            generated, report = fit_floor(floor, by_number[number], floors, by_number, nav, origin, cell,
-                                          markers, snap_max, set(pois), mark_anchors)
+            idx = by_number[number]
+            # Partial refits must not reuse a same-name pin's id on another floor.
+            taken = set(pois) | {p["id"] for p in existing if p.get("floor") != idx}
+            generated, report = fit_floor(floor, idx, floors, by_number, nav, origin, cell,
+                                          markers, snap_max, taken, mark_anchors)
             seen.add(number)
             reports.append(report)
             pois.update((p["id"], p) for p in generated)
             if report["ambiguous"]:
-                problems.append(f"{code}: the floor plan has two plausible alignments")
+                problems.append(f"{code}: " + report.get("review", "the floor plan has two plausible alignments"))
             if count := sum(p["flagged"] for p in report["places"]):
                 problems.append(f"{code}: {count} plan place(s) are too far from walkable cells to snap")
         except (Exception, SystemExit) as exc:
@@ -513,13 +556,10 @@ def place_scene(scene, plan_path, out=None, snap_max=2.5, floor_names=None, *, m
             except (OSError, ValueError) as exc:
                 report["problems"].append(f"markers.json: {exc}; used the area fit")
                 markers = {}
-        model = read_scene(scene)
-        codes_by_name = {name: code for code, name in (floor_names or {}).items()}
-        for floor in model[0]:
-            if "code" not in floor and floor.get("name") in codes_by_name:
-                floor["code"] = codes_by_name[floor["name"]]
-        source = scene / "pois.json"
-        existing = read_json(source) if source.exists() else []
+        floors, *grid = read_scene(scene)
+        model = (with_codes(floors, floor_names), *grid)
+        poi_path = scene / "pois.json"
+        existing = read_json(poi_path) if poi_path.exists() else []
         if not isinstance(existing, list):
             raise ValueError("pois.json must be a list of places")
         captured = {poi["id"]: poi for poi in existing if poi.get("capture_mark")}
@@ -527,7 +567,7 @@ def place_scene(scene, plan_path, out=None, snap_max=2.5, floor_names=None, *, m
         if anchors is None:
             anchors = [{**poi, "id": poi["capture_mark"]} for poi in captured.values()
                        if poi.get("capture_name_source") == "ocr"]
-        pois, fit = fit_plan(plan, model, markers, snap_max, mark_anchors=anchors)
+        pois, fit = fit_plan(plan, model, markers, snap_max, mark_anchors=anchors, existing=existing)
         fit["problems"].extend(report["problems"])
         report = fit
         for floor, result in zip(plan["floors"], report["floors"]):
@@ -546,7 +586,7 @@ def place_scene(scene, plan_path, out=None, snap_max=2.5, floor_names=None, *, m
         merged.update((poi["id"], poi) for poi in pois)
         if mark_anchors is None:
             merged.update(captured)
-        if pois or out.resolve() != scene.resolve() or not source.exists():
+        if pois or out.resolve() != scene.resolve() or not poi_path.exists():
             save_json(out / "pois.json", list(merged.values()))
     except (Exception, SystemExit) as exc:
         report["problems"].append(str(exc))
