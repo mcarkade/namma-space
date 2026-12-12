@@ -8,7 +8,8 @@
 
 **Before the weekend (team checklist, 12–13 Dec).**
 *11 Dec evening: the gimbal has come and Siddhant has it. The SOP read is on Sat 12; everything below it is on Sun 13.*
-- [ ] Gimbal: Siddhant pushes its exact model to this file (Siddhant / laptop section), and whether its shutter button counts as a volume key in the capture app.
+- [x] Gimbal model: DJI Osmo Mobile 7 (Siddhant, 12 Dec; Siddhant / laptop section).
+- [ ] Gimbal shutter button as a volume key in the capture app: test on Sun 13 with the phone.
 - [ ] Sat 12: everyone reads the revised [SOP draft](sop_round3_draft.md) and marks what will not work in practice. New on 9 Dec: lanes across the corridor width, a floor pass for shiny floors, stairs as two takes (up and down).
 - [ ] OnePlus charged, at least 20 GB free, USB debugging on; tape measure, floor tape and a marker pen.
 - [ ] Decide who films and who keeps the capture log.
@@ -566,6 +567,8 @@ Remaining days:
 Siddhant's side does the work until submission; Abhinav's side reviews and submits. Follow `team/HANDOFF_25-27nov.md`.
 
 ## Siddhant / laptop
+
+12 Dec: the gimbal is a **DJI Osmo Mobile 7** (no extension rod, no tracking module; DJI lists 170-300 g and 6.9-10 mm thick phones, so the OnePlus 15R fits). Whether its shutter button acts as a volume key for **Mark place** is not tested yet: Sun 13, with the phone and the capture app.
 
 27 Nov, 17:00: the 27 Nov video capture is on the laptop; decisions
 - **Filmed (05:00, iPhone 13, 4K 29.97 fps, SDR, H.264):** `R01_GF_Corridor` (2 parts), `R02_GF_Common` (2 parts), `R03_Stairs_GF-FF`, `R04_FF_Corridor`, `R05_FF_Common` (2 parts), `R06_Stairs_FF-GF`. That is 9 files and 26.7 minutes. Where the phone stopped mid-video, Siddhant restarted from the same spot. The first R01 part was trimmed on the phone so the corridor ends where it started; that file is re-saved, not the original. The others are originals. GF and FF are the hostel's 1st and 2nd floors.
