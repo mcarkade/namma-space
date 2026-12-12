@@ -259,7 +259,7 @@ li::marker { color: var(--blue); font-weight: 700; }
 
 <section aria-labelledby="scalability">
   <h2 id="scalability">5. Scaling to a building or campus</h2>
-  <p class="intro">A floor is the unit of capture and Gaussian training. A building is the unit of walking and search. Each floor can train independently after the shared camera map is set. The browser consumes static files.</p>
+  <p class="intro">A floor is the unit of capture and Gaussian training. A building is the unit of walking and search. Each floor can train independently after the shared camera map is set. The browser opens the starting floor first and loads the remaining models in the background.</p>
 
   <h3>From one building to a campus</h3>
   <table aria-label="Deployment by scale">
@@ -267,7 +267,7 @@ li::marker { color: var(--blue); font-weight: 700; }
     <thead><tr><th scope="col">Scale</th><th scope="col">How it works</th></tr></thead>
     <tbody>
       <tr><th scope="row">Full building</th><td>Map floors in parallel and join them through shared stair frames. Train one splat model per floor with its adjoining stairs. The current runner trains floors in sequence on one GPU. With multiple GPUs, schedule the independent floor jobs in parallel, then merge the walking grid and check every stair connection.</td></tr>
-      <tr><th scope="row">Campus deployment</th><td>Export each building as a separate scene and list it in the same static viewer. A campus deployment would place each scene using surveyed entrance markers matched to a site plan. Join the entrances by mapped outdoor links, and plan the building-to-building leg separately from the indoor routes.</td></tr>
+      <tr><th scope="row">Campus deployment</th><td>Surveyed markers place separate wings on a common plan. An exit can open the next scene at its named entrance. We tested the transition on sample scenes. Continuous outdoor guidance would require a surveyed campus path network.</td></tr>
       <tr><th scope="row">A changed floor</th><td>A floor-only update would refilm that floor and overlapping stair approaches. Fit the replacement to retained control points and stair joins. Keep the other floors' splat files, rebuild the affected walking data and place pins, and retest the affected routes before switching the published version.</td></tr>
       <tr><th scope="row">A renamed room</th><td>Update its name and aliases in the place data. If the entrance moves, edit its plan point, confirm the new pin and run the route check again. A name edit needs no new capture.</td></tr>
     </tbody>
@@ -317,10 +317,11 @@ li::marker { color: var(--blue); font-weight: 700; }
     <li><strong>Choose a destination and mark the start.</strong> Start AR from the selected route. At the named starting point, use <strong>I'm here</strong>. The app records that position in the phone's local tracking frame.</li>
     <li><strong>Mark the second point.</strong> Aim the floor ring at a suggested place on the same floor, preferably in view and about 6 m away. WebXR uses a floor hit test to record its position. Marks must be at least 3 m apart in the model and agree with the model spacing within 12%.</li>
     <li><strong>Follow the route.</strong> The two marks fix heading and position. The view shows up to 7 m of route ahead, with chevrons spaced by 0.7 m, plus distance, turns and stair cues. Phone height helps determine progress between floors.</li>
+    <li><strong>Check alignment.</strong> Aim at a third known floor point. The app reports horizontal error without moving the route. If it exceeds 50 cm, repeat the measurement or realign.</li>
     <li><strong>Recover when you move away.</strong> The planner recomputes the route at more than 1.2 m off the line, with a 1.5-second cooldown. <strong>Realign</strong> uses one fresh mark to correct position and keeps the heading. <strong>Exit AR</strong> returns to the phone's last mapped position in the viewer.</li>
   </ol>
   <div class="callout">
-    <p><strong>Emulator and simulation.</strong> In the Android 13 emulator, an immersive Chromium WebXR session using ARCore aligned to two named marks in the virtual test house within 0–6 cm. The session displayed floor chevrons. A simulated walk checked stair cues, realignment and arrival on the correct floor. We measure real drift at a third point before realigning.</p>
+    <p><strong>Emulator and simulation.</strong> In the Android 13 emulator, an immersive Chromium WebXR session using ARCore aligned to two named marks in the virtual test house within 0–6 cm. The session displayed floor chevrons. A simulated walk checked stair cues, realignment and arrival on the correct floor. Physical drift still needs a walk in the real building.</p>
   </div>
   <p class="refs">Source record. <code>viewer/src/ar.js</code> · <code>ar-math.js</code> · <code>viewer/tools/ar_check.mjs</code> · <code>team/phone_session_13dec.md</code></p>
 </section>
@@ -370,6 +371,7 @@ li::marker { color: var(--blue); font-weight: 700; }
     </div>
   </div>
 
+  <p>On a hosted site, visitors can scan a place card’s QR code to open directions on a phone. A verified lift route guides the walk to the lift and resumes from the exit after confirmation. These options appear only where configured.</p>
   <h3>Implementation and credits</h3>
   <p>Our code handles capture checks, per-floor mapping and joins, alignment and scale, walking geometry, plan placement, route planning and the browser controls. COLMAP estimates poses and gsplat trains the scene. The viewer uses three.js and Spark. Optional tools include ARCore, RapidOCR, OWLv2 and Mask R-CNN.</p>
   <p class="refs"><a href="https://namma-space-mcarkade.vercel.app/">Live hostel viewer</a> · <code>viewer/README.md</code> · Tool versions and credits in <code>docs/licences.md</code></p>

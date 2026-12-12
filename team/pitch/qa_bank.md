@@ -186,7 +186,7 @@ See the [grid builder](../../pipeline/nav.py), [walker](../../viewer/src/nav.js)
 
 ### What scales today and what becomes expensive?
 
-Mapping jobs for different floors can overlap on the CPU. The merged map still needs joint refinement. The training loop processes floors in sequence, then builds one walking grid. More floors increase memory and downloads because the viewer loads all floor models at startup. More destinations increase all-pairs test work quadratically. Doubling area alone tells us little about frames, room density or difficult joins.
+Mapping jobs for different floors can overlap on the CPU. The merged map still needs joint refinement. The training loop processes floors in sequence, then builds one walking grid. The viewer opens the starting floor first and loads others in the background. A jump waits for the destination floor. Memory use still grows with the full building. More destinations increase all-pairs test work quadratically. Doubling area alone tells us little about frames, room density or difficult joins.
 
 ### How fast is the viewer?
 
@@ -204,7 +204,7 @@ Measure crew time from first access through verification, including permission d
 
 ### How would you connect a campus or a tower?
 
-We would divide large sites into building or wing scenes and give entrances and connectors stable identifiers. A higher-level graph would choose the buildings, outdoor links and authorised connectors. Each scene would plan its local walk and load near the handoff. We would test alignment at each boundary, memory use on weaker phones and route completion. Cross-building routing, lift service and floor streaming are proposals.
+Each building can be a separate scene. Surveyed markers place wings on one plan. A verified exit opens the next scene at its real entrance. Lift routes guide each walking leg and wait for confirmation between floors. We tested those transitions in example scenes. Continuous outdoor routing would require a campus path network, permission rules and checks at every boundary.
 
 ### What changes when a room moves or a site is private?
 

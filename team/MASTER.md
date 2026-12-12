@@ -39,7 +39,7 @@ The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in abou
 2. Use real stand measurements and the plan first. Check the fit on a point withheld from the alignment. Use sign detection only where signs are legible. Mark unverified doors by hand. Place names live in the survey by floor.
 3. Protect time for a second mapping attempt, pin review, an offline replay and physical AR. Measure Sunday’s wall time on the 5090. A queue wait is not processing time. Sharanga is a backup, within its shared-account rules and our Namma scratch folder only.
 4. Keep GPU SIFT as agreed 10 Dec. The organizer rule concerns commercial use and credits. No organizer specified a matcher or container. Review [licences and notices](../docs/licences.md) for the actual handover.
-5. Use the actual plan, access rules and jury instructions to decide which features to show. Add lift routing or links between buildings only if the assigned venue needs them and the connections can be verified. A lift pin alone does not establish a step-free route.
+5. Use the actual plan, access rules and jury instructions to decide which features to show. Enable [lift and building links](../viewer/README.md#optional-venue-features) only for verified connections. Separate wings can share a [surveyed plan](plan_places.md#if-wings-have-to-be-built-separately). A lift pin alone does not establish a step-free route.
 
 ## 6. Work and owners
 
@@ -58,7 +58,7 @@ The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in abou
 
 ## 7. Day by day
 
-- **Sat 12** Siddhant prints the [capture card](print/capture-card.pdf) and [markers](print/markers-M1-M12.pdf) at actual size. Check a 16.9 cm square.
+- **Sat 12** Abhinav is away. [Siddhant](STATUS.md) prints the [capture card](print/capture-card.pdf) and [markers](print/markers-M1-M12.pdf) at actual size. Check a 16.9 cm square.
 - **Sun 13** read [the capture steps](sop_round3_draft.md) together and follow [the phone session](phone_session_13dec.md). Tests 1–3 precede the hostel recapture. Reserve about 2½ hours for tests plus filming and mapping checks. Transfer every file that day, keep two copies, start the 5090 build and save the image. Walk the existing hostel in AR and keep recordings. In the evening Abhinav starts the [visual review](runbook_16dec.md#visual-review).
 - **Mon 14** compare results and fix failures. A separate timed rehearsal in an unfamiliar building is still unscheduled. Do it if access allows. Prefer a compact unseen floor, room and stair over another parameter sweep. Save the tested settings as a baseline, finish the visual review, practice questions and time the pitch. Adjust for new organizer instructions and the venue on arrival.
 - **Tue 15** exam and 3 pm departure. Test the frozen ZIP offline from an empty directory before travel. Pack and verify the backup laptop, phone, SSD, hotspot, cables and display.

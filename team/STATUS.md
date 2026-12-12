@@ -2,10 +2,20 @@
 
 [Master plan](MASTER.md) · [Venue runbook](runbook_16dec.md) · [Experiments](experiments.md)
 
-**Team checklist, 12–14 Dec**
+## Siddhant today
+
+Saturday 12 December · Abhinav is away today and back on Sunday. **Printing is the priority.** Use the private `round2` branch.
+
+- [ ] Print the [one-page capture card](print/capture-card.pdf) and [M1–M12](print/markers-M1-M12.pdf) on A4 at actual size, one marker per sheet. Measure a black square. It should be 16.9 cm across. Bring the sheets flat.
+- [ ] Charge the DJI Osmo Mobile 7. Set aside the tape, measure, pen, data cable, SSD, laptop and charger.
+- [ ] If you have time, check the 5090 in WSL with `nvidia-smi`, `docker info` and `df -h .`. Check the Windows drive too. Note any setup problem here. [Docker setup](../setup/wsl2.md) · [Rehearsal commands](runbook_16dec.md#before-travel)
+- [ ] Reply here under [Siddhant / laptop](#siddhant--laptop) with the measured square size and anything missing. Push your update to `round2`.
+
+Leave the phone, shutter, camera comparison, filming and AR walk for Sunday together. No deployment today.
+
+## Sunday 13 and Monday 14 December
 
 - [x] Registration and both entry passes confirmed by Abhinav on 12 Dec.
-- [ ] Sat 12 · Siddhant prints the [capture card](print/capture-card.pdf) and [12 marker sheets](print/markers-M1-M12.pdf) at 100%. Measure one black square. It should be 16.9 cm across.
 - [x] Both members reported filing the individual finalist form due 13 Dec. In person, team TM-2B1D2B59B4C.
 - [x] Siddhant has the DJI Osmo Mobile 7. The shutter action remains untested.
 - [ ] Sun 13 · Read the [SOP](sop_round3_draft.md) together. Bring a charged OnePlus with at least 20 GB free for the tests, USB debugging enabled, the gimbal, measure, marker pen, floor tape, numbered sheets, 5090 and SSD.
@@ -13,6 +23,8 @@
 - [ ] Abhinav films, Siddhant logs and checks. Measure the lens, markers, stairs and a separate control length. Check every floor and join before leaving. Transfer originals, pose and mark CSVs, metadata, survey, log and plan to two copies the same day.
 - [ ] Walk the hostel in AR, measure drift, check stair arrival and save 2–3 recordings. Measure storage and heat. Start the 5090 build. Pick a slot for a timed unfamiliar-site rehearsal if feasible.
 - [ ] Sun evening and Mon · Abhinav [visually reviews](runbook_16dec.md#visual-review) the full viewer, phone features, PDFs and pitch before travel. Repeat on the final venue build before sharing.
+
+**Viewer update.** The starting floor loads first. On the phone wait for **Ready to explore** before unplugging. Use **Check** at a third real point before correcting drift. [Lift stops, photos and building links](../viewer/README.md#optional-venue-features) need actual venue data. The QR code appears on a published HTTPS domain. Keep the two-floor hostel as the rehearsal scene.
 
 **12 Dec · Release checks.** Job 492643 was marked complete but the hostel launch exited 7. The landing was 132.5 cm against 150 cm taped. Only the sample published. On 12 Dec GPU job 495113 unpacked the filled sample ZIP, completed scoring and published a verified site in 5 min 3 s. All four movement keys and Escape worked in the retrieved export. The site checker also verifies place names and routes when pins are present. [Experiment 02](experiments.md) separates sample success from full-building evidence. Physical phone, actual marker fit, fresh multi-floor run and 5090 delivery remain open.
 

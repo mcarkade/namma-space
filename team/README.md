@@ -1,5 +1,7 @@
 # Round 3 | Start here
 
+**Siddhant, 12 December** · [Printing and kit checklist](STATUS.md#siddhant-today)
+
 [Master plan](MASTER.md) holds decisions, organizer sources and the schedule. [Status](STATUS.md) tracks the next checks and the dated record.
 
 | Task | Open |

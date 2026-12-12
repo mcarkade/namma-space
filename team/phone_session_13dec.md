@@ -70,10 +70,10 @@ Follow the [capture SOP](sop_round3_draft.md) with the chosen camera. Start with
 
 ## 5. Walk with AR
 
-Use the existing hostel scene on Abhinav's laptop so the walk can happen before the recapture finishes. In another PowerShell at the repo root run `npm.cmd --prefix viewer run dev -- --port 5173 --strictPort`. In the original shell run `& $adb reverse tcp:5173 tcp:5173`. Open `http://localhost:5173/?scene=hostel29-diag` in Chrome on the phone. Wait for both floors and the place list. Keep USB connected for setup. Unplug for walking and reconnect to reload if needed.
+Use the existing hostel scene on Abhinav's laptop so the walk can happen before the recapture finishes. In another PowerShell at the repo root run `npm.cmd --prefix viewer run dev -- --port 5173 --strictPort`. In the original shell run `& $adb reverse tcp:5173 tcp:5173`. Open `http://localhost:5173/?scene=hostel29-diag` in Chrome on the phone. Wait for **Ready to explore** before tapping Start. If it offers a retry, stay connected. Check the place list. Keep USB connected for setup. Unplug for walking and reconnect to reload if needed.
 
 1. Choose a room upstairs and **Walk with AR**. Stand at a named place, confirm the name and tap **I'm here**. Aim the ring at the floor at another named place about 6 m away and tap **Mark**. Confirm the arrows lie on the floor.
-2. Walk about 20 m without realigning. Measure the offset from a known route point along and across the corridor. Target under 0.5 m. Try the ring on polished corridor and common-room floors.
+2. Walk about 20 m without realigning. At a third named spot tap **Check**, select the matching place and aim at its floor point. Record horizontal offset before correcting alignment and compare it with the tape. Target under 0.5 m. Try the ring on polished corridor and common-room floors.
 3. Follow the stairs with a spotter. Check the floor changes and the arrows continue to the right door. Record any correction at the top using **Realign** at a named place. Try **Realign** then **Start over** and recover the route.
 4. After 10 minutes record battery drop, heat, stutter and portrait readability. Save two or three short screen recordings for the pitch.
 

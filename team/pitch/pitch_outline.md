@@ -37,8 +37,8 @@ The speaker leads each section. Abhinav drives the desktop by default. Siddhant 
 
 ### 7:50 to 9:40 | Both | What would a building or campus take?
 
-- **Siddhant** shows the actual crew time, processing time with machine and retries, and download size for this build. Explain the bottleneck. Floor mapping can overlap. Training runs one floor at a time, and the viewer loads the floor files up front. More rooms add footage even at the same area.
-- **Abhinav** traces a proposed campus trip from a drop-off to a room. Link entrances and paths between separate building maps, load the next section on demand and have a venue owner verify access and changes. Explain what needs a new capture versus a pin edit. Identify this as a proposal.
+- **Siddhant** shows the actual crew time, processing time with machine and retries, and download size for this build. Explain the bottleneck. Floor mapping can overlap. Training runs one floor at a time, and the viewer opens the first visible floor while the rest load. More rooms add footage even at the same area.
+- **Abhinav** traces a proposed campus trip from a drop-off to a room. Link entrances and paths between separate building maps, load the next section on demand and have a venue owner verify access and changes. Distinguish our verified entrance links from the proposed outdoor route network. Explain what needs a new capture versus a pin edit.
 - Return to the live destination. Name the visible landmark that confirms arrival and summarise the coverage the team verified. Leave the final map ready for questions.
 
 **9:40 to 10:00** is spare time for transitions. If behind, drop the optional AR segment and extra examples. Stop by 10:00. For the next five minutes, answer the question first, then point to the evidence or show it live.

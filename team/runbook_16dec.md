@@ -34,7 +34,7 @@ Open the sample, confirm it loads and inspect the report. Stop the server with C
 Abhinav reviews the rehearsal build on Sunday evening and Monday before travel. Repeat on the final venue build before sharing it. Use the latest organizer instructions and recheck anything changed on site.
 
 - [ ] Start in a fresh browser profile on the presentation laptop. Walk every floor, room and stair both ways. Inspect turns, blank walls, reflective floors and the edges of the capture. Check loading, movement, mouse look, pause, resume, settings and the tour.
-- [ ] Search, open labels, jump to a place, set a map waypoint, follow a detour and change floors. Test Guide me, manual takeover and rerouting. Review every destination against the plan and check the exported edits on the second laptop.
+- [ ] Search, open labels, jump to a place, set a map waypoint, follow a detour and change floors. Test Guide me, manual takeover and rerouting. Review every destination against the plan and check the exported edits on the second laptop. Where offered, try the [lift, linked entrance, photo and QR code](../viewer/README.md#optional-venue-features).
 - [ ] On the OnePlus, check recording, marks, portrait controls, map gestures and a real AR walk. Confirm alignment, drift, stairs, realignment and arrival.
 - [ ] Read every page of each PDF and the pitch materials. Watch any demo recording in full with sound. Rehearse the live route, offline backup and exact ZIP launch.
 
@@ -124,8 +124,8 @@ Read every problem. Correct what you can and rerun. Choose a route from `routes.
 
 ## Phone, evidence and pitch
 
-Allow about 45 minutes on site after export if permitted. Start the accepted site on the USB host. From Windows PowerShell run `& $adb reverse tcp:8080 tcp:8080`. On the phone open `http://localhost:8080/?scene=venue`. A plain HTTP LAN address can load the page without enabling WebXR. Confirm a reload offline. Unplug only after verifying the loaded scene persists.
+Allow about 45 minutes on site after export if permitted. Start the accepted site on the USB host. From Windows PowerShell run `& $adb reverse tcp:8080 tcp:8080`. On the phone open `http://localhost:8080/?scene=venue`. A plain HTTP LAN address can load the page without enabling WebXR. Confirm a reload offline. Wait for **Ready to explore** before unplugging. Unplug only after verifying the loaded scene persists.
 
-Align at two visible named points about 6 m apart. Measure drift at the third point before correcting it. With a spotter, test stairs, the correct floor, arrival and realignment. Save the actual venue recording. If the phone fails, keep the desktop live and identify any backup by venue and date.
+Align at two visible named points about 6 m apart. Use **Check** at a third named point and record drift before correcting it. With a spotter, test stairs, the correct floor, arrival and realignment. Save the actual venue recording. If the phone fails, keep the desktop live and identify any backup by venue and date.
 
 Save the field log, plan, route report, tape comparisons, hardware, real elapsed time, failed checks and corrections. Use these in the [pitch](pitch/pitch_outline.md) and [Q&A](pitch/qa_bank.md). On Thursday 17 check HDMI, scaling, power, offline reload and the actual keyboard. Rehearse twice. End the demo before ten minutes and leave the site ready for five minutes of questions.

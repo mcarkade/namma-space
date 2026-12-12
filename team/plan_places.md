@@ -42,6 +42,16 @@ The command projects the four corners of each M1 to M12 square onto the floor, c
 
 If the logged stands fail, place temporary pins on visible crosses in the viewer. Copy each pin's `floor` and `position` into the dictionary below, then remove the temporary pins. With fewer than two reliable anchors, review every door on that floor and place any missing pins by hand. Two fitted markers can have zero residual even when their IDs are reversed. Verify a third landmark before accepting the floor.
 
+## If wings have to be built separately
+
+Prefer a filmed connection. When that fails, give each wing a separate scene ID. Use one scaled plan of their common floor. Log at least three known markers per wing on the same drawing. Use the correct floor code in this example.
+
+```bash
+python pipeline/site_map.py --plan field/plan/plan.json --floor GF --out site-map.json output/site/scenes/west output/site/scenes/east
+```
+
+The command writes a PNG of the mapped floor areas and a JSON report. Two markers at least 3 m apart set the pose. A third at least 0.5 m off their line checks it. Review any missing check, scale disagreement over 3% or position error over 0.5 m. These are team checks. The drawing never fills in a missing corridor. Use a [verified exit link](../viewer/README.md#optional-venue-features) only after walking the connection.
+
 ## Read the labels offline
 
 Before the venue day, install the CPU reader on the laptop. The container recipe already installs it with both ONNX models.
