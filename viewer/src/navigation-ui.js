@@ -1,4 +1,4 @@
-﻿import { searchPois, validPoi } from './pois.js';
+﻿import { placePhoto, searchPois, validPoi } from './pois.js';
 import { $ } from './ui.js';
 
 export function metres(distance) {
@@ -13,6 +13,12 @@ export function placeLink(href, sceneId, poiId) {
   url.searchParams.set('scene', sceneId);
   url.searchParams.set('poi', poiId);
   return url.toString();
+}
+
+// A phone scanning the laptop's localhost URL would try to open itself.
+export function canShareQr({ protocol, hostname }) {
+  return protocol === 'https:' && hostname.includes('.') &&
+    !/(^|\.)(localhost|local)\.?$|^\d+\.\d+\.\d+\.\d+$/.test(hostname);
 }
 
 const newId = () => globalThis.crypto?.randomUUID?.() ?? `poi-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -49,7 +55,22 @@ export class NavigationUi {
     for (const [id, jump] of [['search-route', false], ['search-jump', true], ['poi-route', false], ['poi-jump', true]]) {
       $(id).addEventListener('click', () => this.go(this.mode === 'info' ? this.poi : this.results[this.selected]?.poi, jump));
     }
+    for (const id of ['search-lift', 'poi-lift']) {
+      $(id).addEventListener('click', () => {
+        const goal = this.mode === 'info' ? this.poi : this.results[this.selected]?.poi;
+        if (!goal) return;
+        this.close(true);
+        this.wayfinding.viaLift(goal).catch(() => {
+          this.wayfinding.clear();
+          this.openInfo(goal);
+          this.status('Could not check both lift stops. Try Directions.');
+        });
+      });
+    }
+    this.wayfinding.onTransfer = (leg) => this.openTransfer(leg);
     $('poi-link').addEventListener('click', () => this.copyLink(this.poi));
+    $('poi-qr').addEventListener('click', () => this.toggleQr(this.poi));
+    $('place-photo').onload = () => { $('place-photo').hidden = false; };
     this.query.addEventListener('input', () => this.renderSearch());
     this.query.addEventListener('keydown', (e) => {
       if (e.isComposing || !this.results.length) return;
@@ -107,7 +128,7 @@ export class NavigationUi {
   show(mode, title) {
     this.mode = mode;
     $('place-title').textContent = title;
-    for (const panel of ['search', 'info', 'edit']) $(`place-${panel}`).hidden = panel !== mode;
+    for (const panel of ['search', 'info', 'edit', 'transfer']) $(`place-${panel}`).hidden = panel !== mode;
     this.status('');
     if (!this.open) {
       // Make the dialog active before exiting pointer lock.
@@ -143,10 +164,38 @@ export class NavigationUi {
     const floor = this.wayfinding.floorName(poi.floor);
     this.show('info', poi.name);
     $('place-meta').textContent = `${poi.category} · ${floor} · ${distance}`;
+    const photo = $('place-photo');
+    const src = placePhoto(this.store.sceneId, poi.photo);
+    photo.hidden = true;
+    photo.alt = poi.name;
+    if (src) photo.src = src;
+    else photo.removeAttribute('src');
     const shareable = this.store.isPublished(poi.id);
+    $('poi-qr').hidden = !shareable || !canShareQr(location);
+    $('place-qr').hidden = true;
+    $('poi-qr').setAttribute('aria-expanded', 'false');
     $('poi-link').disabled = !shareable;
     $('poi-link').title = shareable ? '' : 'Only published places can be shared. Export and publish pois.json first.';
+    $('poi-lift').hidden = !this.wayfinding.liftsTo(poi).length;
     $('poi-route').focus();
+  }
+
+  async toggleQr(poi) {
+    const panel = $('place-qr');
+    if (panel.hidden) {
+      try {
+        const { renderSVG } = await import('uqr');
+        if (!this.open || this.mode !== 'info' || this.poi !== poi) return;
+        const link = placeLink(location.href, this.store.sceneId, poi.id);
+        const svg = renderSVG(link, { border: 4, ecc: 'M' });
+        panel.querySelector('img').src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+      } catch {
+        this.status('Could not show a QR code. Use Copy link instead.');
+        return;
+      }
+    }
+    panel.hidden = !panel.hidden;
+    $('poi-qr').setAttribute('aria-expanded', String(!panel.hidden));
   }
 
   /** Copy a link that opens this scene with directions to the place. */
@@ -187,6 +236,7 @@ export class NavigationUi {
 
   selectResult(index, scroll = false) {
     this.selected = index;
+    $('search-lift').hidden = !this.wayfinding.liftsTo(this.results[index]?.poi).length;
     for (const [i, row] of [...this.resultsEl.children].entries()) {
       row.setAttribute('aria-selected', String(i === index));
     }
@@ -204,6 +254,25 @@ export class NavigationUi {
     }
     this.close(true);
     if (!jump) this.wayfinding.directions(poi);
+  }
+
+  openTransfer(leg) {
+    this.show('transfer', leg.instruction);
+    $('transfer-note').textContent = leg.href
+      ? 'This passage is outside the captured area. Open the next scene when you reach its entrance.'
+      : `Continue from the lift exit toward ${leg.goal.name}. If using AR, align again on that floor.`;
+    const button = $('transfer-continue');
+    button.textContent = leg.label;
+    button.onclick = () => {
+      if (leg.href) return location.assign(leg.href);
+      if (!this.wayfinding.player.teleport(...leg.exit.position)) {
+        this.status('The lift exit is blocked. Try another route.');
+        return;
+      }
+      this.close(true);
+      this.wayfinding.directions(leg.goal);
+    };
+    button.focus();
   }
 
   openEditor() {

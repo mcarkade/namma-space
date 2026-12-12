@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PoiStore, searchPois } from '../src/pois.js';
+import { liftPairs, sceneTransfer, onFloor } from '../src/transfers.js';
+import { canShareQr } from '../src/navigation-ui.js';
+import { PoiStore, placePhoto, searchPois } from '../src/pois.js';
 
 const shipped = JSON.parse(readFileSync(new URL('../public/scenes/test-house/pois.json', import.meta.url)));
 const floors = [{ name: 'Ground floor' }, { name: 'First floor' }];
@@ -66,5 +68,49 @@ test('blocked storage getter, reads and writes leave working in-memory edits', (
     assert.ok(!store.list().some((p) => p.id === draft.id));
     store.import(JSON.stringify([draft]));
     assert.deepEqual(store.list(), [draft]);
+  }
+});
+
+test('place photos stay in the scene folder and survive editing', () => {
+  const store = new PoiStore('house', shipped, () => null);
+  const room = { ...shipped[0], photo: 'Door-01.webp' };
+  store.put(room);
+  const { photo } = JSON.parse(store.export()).find(p => p.id === room.id);
+  assert.equal(placePhoto('house', photo), './scenes/house/photos/Door-01.webp');
+  for (const bad of [null, '', '../abc.jpg', 'https://example.org/a.jpg', 'x.svg', ['x.png']]) {
+    assert.equal(placePhoto('house', bad), null);
+  }
+});
+
+test('QR sharing needs a published destination and a hosted HTTPS address', () => {
+  const store = new PoiStore('house', [draft], () => null);
+  store.put({ ...draft, floor: 0, position: [1, 0, 2] });
+  assert.equal(store.isPublished(draft.id), false);
+  const edited = new PoiStore('house', shipped, () => null);
+  edited.put({ ...shipped[0], position: [1.5, 0, 2] });
+  assert.equal(edited.isPublished(shipped[0].id), false);
+  assert.equal(canShareQr(new URL('https://viewer.example.org')), true);
+  for (const url of ['http://localhost:8080', 'https://localhost', 'https://127.0.0.1', 'https://[::1]', 'https://test.local']) {
+    assert.equal(canShareQr(new URL(url)), false);
+  }
+});
+
+test('lift stops must be explicit, unique and served by the same lift', () => {
+  const entry = { ...shipped[0], lift: 'north' };
+  const exit = { ...shipped.at(-1), lift: 'north' };
+  assert.deepEqual(liftPairs([entry, exit], 0, 1), [{ entry, exit }]);
+  assert.deepEqual(liftPairs([entry, { ...exit, lift: 'south' }], 0, 1), []);
+  assert.deepEqual(liftPairs([entry, entry, exit], 0, 1), []);
+  assert.deepEqual(liftPairs([entry, exit], 0, 0), []);
+  assert.deepEqual(liftPairs(shipped, 0, 1), []);
+  assert.equal(onFloor({ exact: true, floors: [0, 1, 0] }, 0), false);
+  assert.equal(onFloor({ exact: false, floors: [0] }, 0), false);
+});
+
+test('a building link can only open a named entrance in a different local scene', () => {
+  const connection = { scene: 'east', entry: 'west gate', name: 'East block', poi: 'lab' };
+  assert.equal(sceneTransfer({ connection }, 'west').href, '?scene=east&entry=west+gate&poi=lab');
+  for (const scene of ['west', '..', 'https://other.example']) {
+    assert.equal(sceneTransfer({ connection: { ...connection, scene } }, 'west'), null);
   }
 });

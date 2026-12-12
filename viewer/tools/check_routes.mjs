@@ -1,7 +1,8 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, statSync } from 'node:fs';
+import { basename, resolve } from 'node:path';
 import { NavGrid, nearestFloorIndex } from '../src/nav.js';
-import { PoiStore } from '../src/pois.js';
+import { sceneTransfer } from '../src/transfers.js';
+import { PoiStore, placePhoto } from '../src/pois.js';
 import { Router } from '../src/route.js';
 
 function checkPath(nav, points) {
@@ -38,12 +39,38 @@ try {
   const placed = pois.list().filter((poi) => poi.position);
   if (placed.length < 2) throw new Error('Place at least two destinations before checking routes.');
 
+  const lifts = new Map();
   for (const poi of placed) {
+    if (poi.photo != null && (!placePhoto('scene', poi.photo) || !statSync(resolve(scene, 'photos', poi.photo)).size)) {
+      throw new Error(`Check the photo for "${poi.name}".`);
+    }
+    if (poi.connection != null) {
+      const c = poi.connection;
+      if (!sceneTransfer(poi, basename(resolve(scene)))) throw new Error(`Invalid connection at "${poi.name}".`);
+      const list = JSON.parse(readFileSync(resolve(scene, '..', 'index.json')));
+      if (!list.some((s) => s.id === c.scene)) throw new Error(`Missing linked scene "${c.scene}".`);
+      const other = JSON.parse(readFileSync(resolve(scene, '..', c.scene, 'pois.json')));
+      for (const id of [c.entry, c.poi].filter(Boolean)) {
+        if (!other.some((p) => p.id === id && p.position)) throw new Error(`Missing "${id}" in "${c.scene}".`);
+      }
+    }
+    if (poi.lift != null) {
+      const key = typeof poi.lift === 'string' && poi.lift.trim();
+      if (!key) throw new Error(`Missing lift ID at "${poi.name}".`);
+      if (!lifts.has(key)) lifts.set(key, new Set());
+      const stops = lifts.get(key);
+      if (stops.has(poi.floor)) throw new Error(`Duplicate stop for "${key}" on floor ${poi.floor}.`);
+      stops.add(poi.floor);
+    }
     const [x, y, z] = poi.position;
     if (poi.floor >= manifest.floors.length || nearestFloorIndex(manifest.floors, y) !== poi.floor ||
         nav.stand(x, z, y, 0, 0) !== y) {
       throw new Error(`Place "${poi.name}" on a walkable surface on its stated floor.`);
     }
+  }
+
+  for (const [id, stops] of lifts) {
+    if (stops.size < 2) throw new Error(`Only one stop for lift "${id}". Check its ID on the other floors.`);
   }
 
   const router = new Router(nav, manifest.floors);

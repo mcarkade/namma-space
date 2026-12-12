@@ -159,15 +159,29 @@
         <p id="place-empty" class="muted" hidden>No matching places</p>
         <div class="wayfinding-actions">
           <button id="search-route" type="button">Directions</button>
+          <button id="search-lift" type="button" hidden>Via lift</button>
           <button id="search-jump" type="button">Go there</button>
         </div>
       </section>
       <section id="place-info" hidden>
         <p id="place-meta" class="muted"></p>
+        <img id="place-photo" hidden alt="" />
         <div class="wayfinding-actions">
           <button id="poi-route" type="button">Directions</button>
+          <button id="poi-lift" type="button" hidden>Via lift</button>
           <button id="poi-jump" type="button">Go there</button>
           <button id="poi-link" type="button">Copy link</button>
+          <button id="poi-qr" type="button" aria-controls="place-qr" aria-expanded="false" hidden>QR code</button>
+        </div>
+        <figure id="place-qr" hidden>
+          <img alt="QR code for directions to this place" />
+          <figcaption class="muted">Scan for directions from the entrance</figcaption>
+        </figure>
+      </section>
+      <section id="place-transfer" hidden>
+        <p id="transfer-note" class="muted"></p>
+        <div class="wayfinding-actions">
+          <button id="transfer-continue" type="button">Continue</button>
         </div>
       </section>
       <section id="place-edit" hidden>

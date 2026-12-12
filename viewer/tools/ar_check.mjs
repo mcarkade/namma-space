@@ -74,6 +74,31 @@ const results = await page.evaluate(async () => {
   out.aligned = { phase: ar.phase, yawError: Math.abs(ar.T.yaw - truth.yaw), text: $('ar-step').textContent };
 
   await standAt([3.0, 0, 1.5]);
+  const original = { transform: ar.T, route: ar.route, heights: ar.heights.length, viewer: ar.viewer };
+  const checkAt = (dx, dy, dz) => {
+    const [x, y, z] = place('welcome-room').position;
+    $('ar-place').value = String(ar.places.indexOf(place('welcome-room')));
+    ar.hit = toPhone(original.transform, [x + dx, y + dy, z + dz]);
+    $('ar-mark').click();
+    return $('ar-step').textContent;
+  };
+  const offer = !ar.checkButton.hidden;
+  ar.checkButton.click();
+  const excluded = ['entrance', 'pillar', 'reading-room'].every((id) =>
+    $('ar-place').options[ar.places.indexOf(place(id))].disabled);
+  const checking = ar.phase === 'check' && !ar.routeGroup.visible && !ar.checkButton.hidden;
+  ar.checkButton.click();
+  out.skip = { offer, excluded, checking, back: ar.phase === 'guide' && ar.routeGroup.visible };
+  ar.guide(clock);
+  ar.checkButton.click();
+  const wrongLevel = checkAt(0, 3, 0);
+  const small = checkAt(0.18, 0.02, 0.24);
+  ar.guide(clock);
+  ar.checkButton.click();
+  const large = checkAt(0.42, 0, -0.56);
+  out.offset = { wrongLevel, small, large, unchanged: ar.T === original.transform && ar.route === original.route &&
+    ar.heights.length === original.heights && ar.viewer === original.viewer && ar.phase === 'guide' };
+  ar.guide(clock);
   ar.routeGroup.updateMatrixWorld(true);
   const shown = ar.chevrons.filter((c) => c.visible);
   // Each chevron, carried into phone space by the group, must sit where the model point maps.
@@ -121,13 +146,20 @@ const results = await page.evaluate(async () => {
   ar.setPhase('realign');
   out.suggestRealign = { place: chosen(), text: $('ar-step').textContent };
   const c = place(chosen()).position;
+  const corrected = place(chosen());
   markAt(null, toPhone(truth, [c[0] + 0.5, c[1], c[2]]));
   out.realign = { phase: ar.phase, text: $('ar-step').textContent, shift: Math.hypot(...toModel(ar.T, [0, 0, 0]).map((v, i) => v - toModel(truth, [0, 0, 0])[i])) };
+  await standAt(place('stair-entrance').position);
+  out.excludesCorrection = !ar.canCheck(corrected);
 
   ar.T = { ...truth };
   ar.setTransform();
   await standAt(place('reading-room').position);
   out.arrived = { detail: $('ar-detail').textContent, floor: $('ar-floor').textContent, chevrons: ar.chevrons.filter((x) => x.visible).length };
+  wayfinding.transfer = { instruction: 'Take East lift to Ground floor.' };
+  ar.guide(clock);
+  out.transfer = { detail: $('ar-detail').textContent, cue: $('ar-cue').textContent };
+  wayfinding.transfer = null;
   // Standing directly below the goal can still project onto the very end of the old path.
   const [x, , z] = place('reading-room').position;
   ar.viewer = toPhone(truth, [x, 1.4, z]);
@@ -150,6 +182,11 @@ check(r.suggestPoint.place === 'pillar' && /Pillar, about 6\.\d m away/.test(r.s
   'step 2 suggests an exact spot in sight, about 6 m away', r.suggestPoint);
 check(r.suggestRealign.place && r.suggestRealign.place !== 'reading-room' && /Realign/.test(r.suggestRealign.text), 'realign suggests a place on the current floor', r.suggestRealign);
 check(r.aligned.phase === 'guide' && r.aligned.yawError < 0.02, 'two marks align the phone with the model', r.aligned);
+check(Object.values(r.skip).every(Boolean), 'optional check excludes alignment points and other floors, Back resumes', r.skip);
+check(r.offset.unchanged && /this floor/.test(r.offset.wrongLevel) && /30 cm/.test(r.offset.small) &&
+  !/realign/.test(r.offset.small) && /70 cm.*realign/.test(r.offset.large),
+  'independent offset warns above 50 cm without adjusting the route', r.offset);
+check(r.excludesCorrection, 'the last realignment cannot validate itself', r.excludesCorrection);
 check(r.start.chevrons >= 5 && r.start.worst < 1e-4, 'chevrons ahead, placed in phone space by the alignment', r.start);
 check(r.start.firstOnRoute !== null && r.start.firstOnRoute < 2, 'the first chevron is on the route', r.start.firstOnRoute);
 check(r.start.floor === 'Ground floor' && /m · about/.test(r.start.detail) && r.start.cue, 'floor, distance, time and cue shown', r.start);
@@ -160,6 +197,8 @@ check(r.wall.points > 1 && !/No walking route/.test(r.wall.detail), 'a phone ins
 check(r.stairs.cue === 'Stairs up to First floor', 'stairs announced at the entrance without the length of the flight', r.stairs);
 check(r.realign.phase === 'guide' && /moved (4\d|5\d) cm/.test(r.realign.text), 'realign reports the drift it removed', r.realign);
 check(/arrived/.test(r.arrived.detail) && r.arrived.floor === 'First floor' && r.arrived.chevrons === 0, 'arrival on the upper floor', r.arrived);
+check(r.transfer.detail === 'Take East lift to Ground floor.' && /Exit AR.*realign/.test(r.transfer.cue),
+  'a transfer gives onward instructions instead of final arrival', r.transfer);
 check(!/arrived/.test(r.below.detail) && r.below.floor === 'Ground floor', 'no arrival on the floor below while replanning', r.below);
 check(!/arrived/.test(r.replanned.detail) && r.replanned.chevrons, 'arrows resume after replanning', r.replanned);
 check(!errors.length, 'no console errors', errors);

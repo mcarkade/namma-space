@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import * as Spark from '@sparkjsdev/spark';
 import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark';
 import { Player } from './player.js';
+import { nearestFloorIndex } from './nav.js';
 import { Input } from './input.js';
 import { Minimap } from './minimap.js';
 import { loadPlanFit, loadPlanImage } from './plan-fit.js';
@@ -31,7 +32,7 @@ const FOV = 70;
 /** 'loading' | 'menu' (loaded, waiting for click) | 'playing' | 'paused' | 'map' | 'error' */
 let state = 'loading';
 let renderer, camera, scene, spark, mesh, player, input, minimap, manifest, nav;
-let meshes = []; // one per storey when the manifest has storeySplats; `mesh` is the visible one
+const meshes = [], floorLoads = []; // indexed by storey, or just 0 for a single model
 let wayfinding, navigationUi;
 let navigationUnlockPending = false;
 const stats = new FrameStats();
@@ -64,6 +65,7 @@ function fatal(err) {
   console.error('[viewer]', err);
   state = 'error';
   renderer?.setAnimationLoop(null);
+  if (document.pointerLockElement) document.exitPointerLock();
   if (navigationUi?.open) navigationUi.dialog.close();
   if (err instanceof ViewerError) showError(err.title, err.message);
   else showError('Something went wrong', 'The viewer hit an unexpected problem. Reloading usually fixes it.');
@@ -82,32 +84,41 @@ async function boot() {
     .then((r) => r.ok ? r.json() : [])
     .then((data) => Array.isArray(data) ? data : [])
     .catch(() => []);
-  const poisRequest = optionalList('pois.json');
+  const storeRequest = optionalList('pois.json').then((list) => new PoiStore(id, list));
   const planRequest = loadPlanFit(manifest);
   const suggestionsRequest = EDIT && optionalList('suggestions.json');
   const namesRequest = EDIT && optionalList('place_names.json');
   setLoading({ name: manifest.name, text: 'Downloading…', fraction: 0 });
 
-  const progress = manifest.splats.map(() => [0, 0]);
-  const [loadedNav, ...bytes] = await Promise.all([loadNav(manifest), ...manifest.splats.map((s, i) =>
-    fetchBytes(s.url, `The scene file (${s.name})`, (loaded, total) => {
-      progress[i] = [loaded, total];
-      const sum = progress.reduce((a, [l]) => a + l, 0);
-      const all = progress.every(([, t]) => t) ? progress.reduce((a, [, t]) => a + t, 0) : 0;
-      setLoading({
-        text: all ? `${mb(sum)} of ${mb(all)} MB` : `${mb(sum)} MB`,
-        fraction: all ? Math.min(sum / all, 1) : null,
-      });
-    }))]);
+  const entryId = TOUR ? null : params.get('entry');
+  const entry = entryId === null ? null : (await storeRequest).shipped.get(entryId);
+  if (entryId !== null && !entry?.position) {
+    throw new ViewerError('Entrance unavailable', 'This entrance is missing from the published map. Check the link.');
+  }
+  const start = entry?.position ?? manifest.spawn.position;
+  const first = manifest.splats.length === 1 ? 0 : nearestFloorIndex(manifest.floors, start[1]);
+  const [loadedNav, walked, firstMesh] = await Promise.all([
+    loadNav(manifest),
+    fetch(`${manifest.base}/tour.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    prepareFloor(first, (loaded, total) => setLoading({
+      text: total ? `${mb(loaded)} of ${mb(total)} MB` : `${mb(loaded)} MB`,
+      fraction: total ? Math.min(loaded / total, 1) : null,
+    })),
+  ]);
   nav = loadedNav;
-  // The filmed path: the walkway line on the floor, where a boxed-in walker is put back, and the hands-free tour.
-  const walked = await fetch(`${manifest.base}/tour.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   walkway = Array.isArray(walked?.points) ? walked.points : [];
   if (TOUR && walkway.length > 1) tour = walked;
 
   setLoading({ text: 'Preparing scene…', fraction: null });
-  buildScene(bytes);
   player = new Player({ nav, eyeHeight: manifest.eyeHeight, spawn: manifest.spawn });
+  if (entry) {
+    const [x, y, z] = start;
+    if (!manifest.floors[entry.floor] || nearestFloorIndex(manifest.floors, y) !== entry.floor ||
+        nav.stand(x, z, y, 0, 0) !== y || !player.teleport(x, y, z)) {
+      throw new ViewerError('Entrance unavailable', `${entry.name} is not on walkable ground on its floor.`);
+    }
+  }
+  selectFloor(firstMesh);
   input = new Input({
     isActive: () => state === 'playing' && !navigationUi?.open,
     onLook: (dx, dy) => {
@@ -118,7 +129,7 @@ async function boot() {
   minimap = new Minimap(nav, manifest.floors, { small: $('mini-canvas'), big: $('map-canvas') });
   if (!tour) {
     wayfinding = new Wayfinding({
-      player, minimap, camera, scene, store: new PoiStore(id, await poisRequest),
+      player, minimap, camera, scene, store: await storeRequest,
       walkway, notices: manifest.notices,
       redrawMap: () => state === 'map' && minimap.drawBig(player, mapLevel),
       onPin: (poi) => state === 'playing' && navigationUi.openInfo(poi),
@@ -160,18 +171,27 @@ async function boot() {
 
   player.applyTo(camera);
   startLoop();
-  await Promise.all(meshes.map((m) => m.initialized)); // throws on a corrupt or unsupported splat file
-  await waitFrames(10); // let shaders compile and the first sort land before the click
-  // Storey meshes: wait (up to 10 s) until each has its splats, so a swap on the stairs never shows an empty scene.
-  for (let i = 0; i < 600 && meshes.some((m) => !m.numSplats); i++) await waitFrames(1);
+  await waitForDisplay();
+  if (state === 'error') return;
   state = 'menu';
   const wanted = params.get('poi');
   linkedPlace = wanted ? wayfinding?.placed.find((p) => p.id === wanted) ?? null : null;
   const ready = !wanted ? 'Ready to explore'
     : linkedPlace ? `Ready. Directions to ${linkedPlace.name} start when you enter.`
       : 'Ready to explore. The linked place is not in this scene.';
-  setLoading({ text: ready, fraction: 1, ready: true });
+  const later = manifest.splats.map((_, i) => i).filter((i) => i !== first)
+    .sort((a, b) => Math.abs(a - first) - Math.abs(b - first));
+  const startText = later.length && !wanted ? `${manifest.floors[first].name} ready. Loading other floors…` : ready;
+  setLoading({ text: startText, fraction: 1, ready: true });
   if (DEBUG) exposeDebug();
+  // Avoid competing with the initial download. A jump can request a later floor immediately.
+  for (const i of later) {
+    if (state === 'error') break;
+    if (!meshes[i]) await prepareFloor(i).catch(() => { floorLoads[i] = null; }); // retry on demand
+  }
+  if (state === 'menu' && later.length && !wanted) {
+    setLoading({ text: later.every((i) => meshes[i]) ? ready : 'Some floors will retry when you visit them.' });
+  }
 }
 
 /** Links to the other published scenes on the start and pause screens; hidden with only one. */
@@ -211,35 +231,57 @@ function createRenderer() {
   window.addEventListener('resize', onResize);
 }
 
-function buildScene(bytesList) {
-  const q = manifest.splatQuaternion;
-  const lodParam = params.get('lod');
-  const useLod = lodParam === null ? true : lodParam !== '0';
-  meshes = bytesList.map((bytes, i) => {
-    let m;
+function prepareFloor(i, progress = () => {}) {
+  const file = manifest.splats[i];
+  return floorLoads[i] ??= fetchBytes(file.url, `The scene file (${file.name})`, progress).then(async (bytes) => {
     try {
-      m = new SplatMesh({
+      const m = new SplatMesh({
         fileBytes: bytes,
-        fileName: manifest.splats[i].name,
-        lod: useLod,
+        fileName: file.name,
+        lod: params.get('lod') !== '0',
         lodAbove: 1_000_000, // small scenes render faster without the LoD tree
       });
+      await m.initialized;
+      if (!m.numSplats && !m.packedSplats?.lodSplats?.numSplats) throw new Error('Empty splat file');
+      m.quaternion.fromArray(manifest.splatQuaternion);
+      m.visible = false;
+      scene.add(m);
+      meshes[i] = m;
+      return m;
     } catch {
-      throw new ViewerError('Could not read the scene', `${manifest.splats[i].name} is not a supported splat file.`);
+      throw new ViewerError('Could not read the scene', `${file.name} is not a supported splat file.`);
     }
-    m.quaternion.set(q[0], q[1], q[2], q[3]);
-    scene.add(m); // all visible while loading: Spark prepares a mesh only once it is shown
-    return m;
   });
-  mesh = meshes[0];
 }
 
-/** With one splat per storey, show only the walker's storey. */
+function selectFloor(next) {
+  if (mesh) mesh.visible = false;
+  mesh = next;
+  mesh.visible = true;
+}
+
 function showStorey() {
-  if (meshes.length < 2 || state === 'loading') return;
+  if (manifest.splats.length < 2 || state !== 'playing') return;
   const li = minimap.playerLevel(player.pos.y);
-  mesh = meshes[li];
-  for (const m of meshes) m.visible = m === mesh;
+  if (meshes[li] === mesh) return;
+  if (meshes[li]?.numSplats) selectFloor(meshes[li]);
+  else waitForFloor(li).catch(fatal);
+}
+
+async function waitForFloor(i) {
+  state = 'loading';
+  input.reset();
+  player.stop();
+  $('touch').hidden = true;
+  setLoading({ text: `Opening ${manifest.floors[i].name}…`, fraction: null, ready: false });
+  showScreen('loading');
+  selectFloor(await prepareFloor(i));
+  await waitForDisplay();
+  if (state === 'error') return;
+  showScreen(null);
+  state = 'playing';
+  $('touch').hidden = !IS_TOUCH;
+  if (!IS_TOUCH && !input.dragLook && !document.pointerLockElement) pause();
 }
 
 /* ------------------------------------------------------------------ quality */
@@ -435,12 +477,15 @@ function freeIfBoxedIn(dt, axes, before) {
   if (player.teleport(...to)) toast('Moved you back to open floor');
 }
 
-function waitFrames(n) {
-  const target = framesRendered + n;
-  return new Promise((resolve) => {
-    const tick = () => (framesRendered >= target ? resolve() : setTimeout(tick, 16));
-    tick();
-  });
+// Spark may finish decoding a large model before it has selected and sorted any visible splats.
+async function waitForDisplay() {
+  const start = framesRendered;
+  while (state !== 'error') {
+    const frames = framesRendered - start;
+    if (frames >= 2 && spark.display.mapping.some((part) => part.node === mesh && part.count > 0)) return;
+    if (frames > 600) throw new ViewerError('Could not draw the scene', 'The floor did not load. Reload and try again.');
+    await new Promise(requestAnimationFrame);
+  }
 }
 
 function updateHud() {
@@ -519,7 +564,7 @@ async function enterPlay() {
 
 function startAr() {
   const destination = wayfinding?.destination;
-  if (arActive || state !== 'playing' || !destination?.position) return;
+  if (arActive || state !== 'playing' || !destination?.position || wayfinding.pendingRoute) return;
   arNavigation ??= new ArNavigation({ wayfinding, onEnd: endAr });
   stopGuide();
   arActive = true;
@@ -854,7 +899,8 @@ function setupUi() {
 function exposeDebug() {
   $('debug').hidden = false;
   window.__viewer = {
-    Spark, THREE, renderer, camera, scene, spark, mesh, meshes, player, nav, minimap, input, stats, manifest, wayfinding,
+    Spark, THREE, renderer, camera, scene, spark, meshes, player, nav, minimap, input, stats, manifest, wayfinding,
+    get mesh() { return mesh; },
     gpu: describeGpu(renderer.getContext()),
     get state() { return state; },
     get quality() { return quality; },

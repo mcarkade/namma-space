@@ -4,6 +4,7 @@ import { POINT_MIN, alignmentPair, inSight, nearestPlace, pointTarget } from './
 import { cumulative, hasArrived, nextCue, pointAt, routeProgress } from './path.js';
 import { nearestFloorIndex } from './nav.js';
 import { WALK_SPEED } from './player.js';
+import { onFloor } from './transfers.js';
 import { metres } from './navigation-ui.js';
 import { $, toast } from './ui.js';
 
@@ -22,6 +23,7 @@ const SPACING = 0.7;     // m between chevrons
 const FIRST = 0.8;       // m; the first chevron sits a step ahead of the feet
 const OFF_ROUTE = 1.2;   // m from the route before planning again
 const REPLAN_MS = 1500;
+const CHECK_LIMIT = 0.5; // m of horizontal error at an independent floor point
 const CHEVRONS = Math.ceil(AHEAD / SPACING);
 const HAND = 1.4;        // m; phone height above the floor until a floor has been seen
 const SNAP = 1.0;        // m; furthest the route start moves to reach walkable floor
@@ -63,6 +65,11 @@ export class ArNavigation {
     this.onEnd = onEnd;
     this.overlay = $('ar');
     this.session = null;
+    this.checkButton = document.createElement('button');
+    this.checkButton.type = 'button';
+    this.checkButton.hidden = true;
+    this.checkButton.addEventListener('click', () => this.setPhase(this.phase === 'check' ? 'guide' : 'check'));
+    $('ar-realign').after(this.checkButton);
     $('ar-mark').addEventListener('click', () => this.mark());
     $('ar-realign').addEventListener('click', () => this.setPhase('realign'));
     $('ar-restart').addEventListener('click', () => this.setPhase('here'));
@@ -155,11 +162,17 @@ export class ArNavigation {
     }));
   }
 
+  canCheck(place) {
+    return place.floor === this.checkFloor && !this.marks.some(({ model }) =>
+      Math.hypot(...model.map((v, i) => v - place.position[i])) < CHECK_LIMIT);
+  }
+
   /**
    * here: confirm the place you stand at (guessed from the 3D view). point: aim at a second place, picked in sight
-   * of the first. realign: aim at a place picked near where the phone thinks it is. guide: walking.
+   * of the first. check: test an independent spot. realign: correct drift at a known place. guide: walking.
    */
   setPhase(phase, note = '') {
+    clearTimeout(this.flashTimer);
     this.phase = phase;
     this.note = note;
     if (phase === 'here') {
@@ -172,6 +185,7 @@ export class ArNavigation {
     const options = $('ar-place').options;
     const choices = this.places.filter((place, i) => {
       const usable = phase === 'here' ? this.places.some((other) => alignmentPair(place, other))
+        : phase === 'check' ? this.canCheck(place)
         : phase !== 'point' || alignmentPair(this.marks[0].place, place);
       options[i].disabled = !usable;
       return usable;
@@ -179,9 +193,9 @@ export class ArNavigation {
     let pick = null;
     if (phase === 'here') pick = nearestPlace(choices, this.startGuess);
     else if (phase === 'point') pick = pointTarget(this.nav, choices, this.marks[0].place.position)?.place;
-    else if (phase === 'realign' && this.lastPos) {
-      const target = pointTarget(this.nav, this.places, this.lastPos);
-      pick = target?.inSight ? target.place : nearestPlace(this.places, this.lastPos);
+    else if ((phase === 'realign' || phase === 'check') && this.lastPos) {
+      const target = pointTarget(this.nav, choices, this.lastPos);
+      pick = target?.inSight ? target.place : nearestPlace(choices, this.lastPos);
     }
     if (pick) $('ar-place').value = String(this.places.indexOf(pick));
     $('ar-place-row').hidden = $('ar-mark').hidden = phase === 'guide';
@@ -191,7 +205,11 @@ export class ArNavigation {
     if (phase !== 'guide') this.showLook(null);
     $('ar-realign').hidden = phase !== 'guide';
     $('ar-restart').hidden = phase !== 'realign' && phase !== 'point';
-    $('ar-route').hidden = !this.T;
+    this.checkButton.textContent = phase === 'check' ? 'Back' : 'Check';
+    this.checkButton.hidden = phase !== 'check';
+    if (phase === 'guide') this.checkFloor = undefined;
+    this.routeGroup.visible = phase !== 'check';
+    $('ar-route').hidden = !this.T || phase === 'check';
     $('ar-dest').textContent = this.destination.name;
     this.showStep();
   }
@@ -209,6 +227,7 @@ export class ArNavigation {
         + `there, then tap Mark. Choose a spot at least ${POINT_MIN} m away on this floor.`,
       realign: `Realign. ${seen ? 'Find' : 'Walk to'} ${place?.name ?? 'a named place'}${away} and point the ring at the floor `
         + 'there, then tap Mark.',
+      check: 'Aim at the selected spot on the floor. Tap Mark to measure the offset. Alignment stays unchanged.',
       guide: '',
     };
     $('ar-step').textContent = this.places.length ? [this.note, steps[this.phase]].filter(Boolean).join(' ')
@@ -234,9 +253,22 @@ export class ArNavigation {
         : 'No floor under the ring yet. Point the phone at the floor and move it slowly.';
       return;
     }
+    if (this.phase === 'check') {
+      const [x, y, z] = toModel(this.T, phone);
+      if (!this.canCheck(place) || this.floorOf(y) !== place.floor) {
+        $('ar-step').textContent = 'Choose a different spot on this floor or go back to realign.';
+        return;
+      }
+      const error = Math.hypot(x - place.position[0], z - place.position[2]);
+      const result = `${place.name} · ${cm(error)} horizontal offset.`;
+      this.setPhase('guide');
+      this.flash(error > CHECK_LIMIT ? result + ' Check again or realign.' : result);
+      return;
+    }
     if (this.floorY !== null || this.phase !== 'here') this.heights.push(this.viewerY - phone[1]);
     if (this.phase === 'realign') {
       const before = toModel(this.T, phone);
+      this.marks[2] = { place, model: place.position, phone }; // Exclude the last correction from independent checks.
       this.T = shiftTo(this.T, place.position, phone);
       this.setTransform();
       const moved = Math.hypot(before[0] - place.position[0], before[2] - place.position[2]);
@@ -304,7 +336,7 @@ export class ArNavigation {
     }
     this.updateHit(frame);
     if (this.phase !== 'guide') this.markReady();
-    if (this.T && !this.lost) this.guide(time);
+    if (this.T && !this.lost && this.phase !== 'check') this.guide(time);
     $('ar-lost').hidden = !this.lost;
     this.renderer.render(this.scene, this.camera);
   }
@@ -352,7 +384,7 @@ export class ArNavigation {
         const m = result.getPose(this.space)?.transform.matrix;
         if (!m || m[5] < 0.85 || this.viewerY - m[13] < 0.4) continue;
         this.hit = [m[12], m[13], m[14]];
-        this.floorY = m[13];
+        if (this.phase !== 'check') this.floorY = m[13];
         this.reticle.matrix.fromArray(m);
         this.reticle.matrixWorldNeedsUpdate = true;
         break;
@@ -371,6 +403,11 @@ export class ArNavigation {
     const pos = nav.place(cam[0], cam[2], guess, SNAP, 0.6) ?? { x: cam[0], y: guess, z: cam[2] };
     const foot = pos.y;
     this.lastPos = [pos.x, pos.y, pos.z];
+    const level = this.floorOf(foot);
+    if (this.phase === 'guide' && level !== this.checkFloor) {
+      this.checkFloor = level;
+      this.checkButton.hidden = !this.places.some((p) => this.canCheck(p));
+    }
     const floor = nearestFloorIndex(this.floors, foot);
     $('ar-floor').textContent = this.way.floorName(floor);
 
@@ -379,8 +416,9 @@ export class ArNavigation {
     if (route && floor === this.destination.floor && hasArrived(nav, pos, route.points.at(-1))) {
       for (const c of this.chevrons) c.visible = false;
       this.showLook(null);
-      $('ar-detail').textContent = 'You have arrived';
-      $('ar-cue').textContent = '';
+      const transfer = this.way.transfer;
+      $('ar-detail').textContent = transfer?.instruction ?? 'You have arrived';
+      $('ar-cue').textContent = transfer ? 'Exit AR, then realign on the other side.' : '';
       return;
     }
     if (!route || progress.nearest2 > OFF_ROUTE ** 2 || this.along.at(-1) - progress.along < FIRST) {
@@ -410,7 +448,7 @@ export class ArNavigation {
     this.showLook(pointAt(route.points, Math.min(end, progress.along + LOOK), along));
     const detail = `${metres(remaining)} · about ${walkTime(remaining)}`;
     const cue = nextCue(route.points, progress.along, (y) => this.floorOf(y), 25, along);
-    const here = this.floorOf(foot) ?? floor;
+    const here = level ?? floor;
     const text = cue.kind === 'floor'
       ? `Stairs ${this.floors[cue.to].y > this.floors[here].y ? 'up' : 'down'} to ${this.way.floorName(cue.to)}${cue.in < 1.5 ? '' : ` in ${metres(cue.in)}`}`
       : cue.kind === 'straight' ? `Straight on${cue.in > 1 ? ` for ${metres(cue.in)}` : ''}`
@@ -426,7 +464,7 @@ export class ArNavigation {
     try {
       const route = await this.way.find([pos.x, pos.y, pos.z], this.way.targetOf(this.destination));
       if (!this.session || this.T !== alignment) return;
-      if (route.exact) {
+      if (route.exact && (!this.way.transfer?.exit || onFloor(route, this.destination.floor))) {
         this.route = route;
         this.along = cumulative(route.points);
       } else {

@@ -69,6 +69,21 @@ Deployment is a separate approved step. Once approved, run `vercel deploy --prod
   list as `pois.json`. Import replaces that scene's local list. If browser storage is
   blocked, edits last for the current visit and can still be exported.
 
+## Optional venue features
+
+The opening floor loads first. The remaining floor models load in the background, nearest first. A jump to an unloaded floor waits for the model. For an unplugged phone walk, load a plain scene URL without a destination and wait for **Ready to explore**. This improves startup time but still uses memory for every floor.
+
+Add these fields only to surveyed entries in the **served** `pois.json`. Edit the pins first, preserve a copy and confirm the result from a clean profile.
+
+| Feature | Data and behaviour |
+|---|---|
+| Place photo | Add `"photo":"east-door.webp"` and copy the approved image into the scene's `photos/` folder. Use a plain filename containing letters, digits, hyphens or underscores plus .jpg, .jpeg, .png or .webp. |
+| QR code | On a hosted HTTPS domain, open a published pin and choose **QR code**. The viewer generates the link on the device. It opens directions from the entrance. The control stays hidden on localhost, raw IPs and unpublished pins. |
+| Lift | Add the same `"lift":"east"` to the exact waiting point on each floor served by that lift, once per floor. Select **Via lift** for another floor. The viewer checks both walking legs and waits for confirmation at the lift. In AR, exit the session there, continue from the other floor and align again. This does not certify an accessible route. |
+| Another wing | List each complete scene in `scenes/index.json`. On the exit pin add `"connection":{"scene":"east","entry":"west-gate","name":"East wing","poi":"reception"}`. Use published IDs. After walking to the exit, confirm the transition at the real entrance. The other scene starts at that entrance and routes to the optional goal. Add a separate return link if verified. |
+
+Run `node tools/check_routes.mjs <scene-folder>` for each scene, including the destination scene. A lift or linked exit is a handoff. No walking segment is drawn through an unobserved gap. For a plan comparison of separate wings use `python pipeline/site_map.py --help` from the repository root.
+
 ## Trace a floor plan
 
 Open `http://127.0.0.1:5173/plan.html` while the local viewer is running. The editor
@@ -101,7 +116,8 @@ It opens the camera and draws the route as chevrons on the real floor, a few met
    whether it is to your left, to your right or behind you. If drift puts the phone inside a wall on the map,
    the route starts from the nearest walkable spot within 1 m. Arrows stop during replanning or if
    the destination is unreachable. Arrival requires a clear last step within 1 m on the destination floor.
-4. If the chevrons drift from the real floor, tap **Realign**: it suggests a place near you to mark again.
+4. If a third independent place is available, **Check** measures horizontal offset there without changing alignment. Over 50 cm, check the mark again or realign. **Back** skips it.
+5. If the chevrons drift, tap **Realign** and mark a nearby place again.
    **Exit AR** returns to the 3D view at the phone's position.
 
 The two marks fix the turn and shift between the phone's tracking and the model; the scale is the model's own

@@ -1,5 +1,11 @@
 export const CATEGORIES = ['room', 'zone', 'item', 'facility'];
 
+export function placePhoto(sceneId, filename) {
+  if (typeof filename !== 'string' || !/^[\w-]+\.(jpe?g|png|webp)$/i.test(filename)) return null;
+  if (!/^[\w.-]+$/.test(sceneId) || sceneId === '.' || sceneId === '..') return null;
+  return `./scenes/${sceneId}/photos/${filename}`;
+}
+
 export function validPoi(value) {
   const p = value?.position;
   const placed = Array.isArray(p) && p.length === 3 && p.every(Number.isFinite) &&
@@ -32,7 +38,12 @@ export class PoiStore {
 
   /** A place others can open by link: it is in the published pois.json, not only in this browser. */
   isPublished(id) {
-    return this.shipped.has(id) && this.edits.get(id) !== null;
+    const original = this.shipped.get(id);
+    if (!original?.position) return false;
+    if (!this.edits.has(id)) return true;
+    const local = this.edits.get(id);
+    return local?.floor === original.floor &&
+      original.position.every((value, i) => value === local.position?.[i]);
   }
 
   list() {

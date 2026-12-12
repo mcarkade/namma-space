@@ -687,6 +687,72 @@ await page.context().close();
   await context.close();
 }
 
+/* ------------------------------------------------------------ optional lift */
+{
+  const { context, page: t } = await open('about:blank');
+  await t.route('**/pois.json', async (r) => {
+    const places = await (await r.fetch()).json();
+    const lift = { name: 'East lift', lift: 'east', aliases: [], category: 'facility' };
+    await r.fulfill({ json: [...places,
+      { ...lift, id: 'lower', floor: 0, position: [2.5, 0, 2.3] },
+      { ...lift, id: 'upper', floor: 1, position: [4.8, 3.05, 2.2] }] });
+  });
+  await t.goto(`${base}?scene=test-house&lock=0&debug=1`);
+  await t.click('#start');
+  await t.keyboard.press('/');
+  await t.fill('#place-query', 'Entrance');
+  check(await t.isHidden('#search-lift'), 'same-floor routes have no lift button');
+  await t.fill('#place-query', 'Reading Room');
+  await t.click('#search-lift');
+  await t.waitForSelector('#transfer-continue');
+  check((await pos(t)).y === 0 && /East lift.*First floor/.test(await t.textContent('#place-title')),
+    'at the lift, wait for explicit confirmation before changing floors');
+  await t.click('#transfer-continue');
+  await t.waitForFunction(() => __viewer.wayfinding.route?.exact);
+  check((await pos(t)).y === 3.05 && await V(t, () => __viewer.wayfinding.destination.id === 'reading-room'),
+    'walking directions resume at the selected lift exit toward the original goal');
+  await context.close();
+}
+
+/* ------------------------------------------------------------ linked entrance and delayed floor */
+{
+  const { context, page: t, errors } = await open('about:blank');
+  let release;
+  const pending = new Promise((resolve) => { release = resolve; });
+  await t.route('**/manifest.json', async (r) => {
+    const manifest = await (await r.fetch()).json();
+    await r.fulfill({ json: { ...manifest, storeySplats: ['ground.ply', manifest.splat] } });
+  });
+  await t.route('**/ground.ply', async (r) => {
+    await pending;
+    await r.continue({ url: r.request().url().replace('ground.ply', 'scene.ply') });
+  });
+  await t.goto(`${base}?scene=test-house&debug=1&lock=0&entry=reading-room&poi=entrance`);
+  await t.click('#start');
+  await t.waitForFunction(() => __viewer.wayfinding.destination?.id === 'entrance');
+  const start = await pos(t);
+  check(start.x === 3.15 && start.y === 3.05 && start.z === 2.2 && await V(t, () => __viewer.mesh === __viewer.meshes[1]),
+    'a published upstairs entrance starts at the pin with directions while downstairs is still loading');
+  await t.keyboard.press('/');
+  await t.fill('#place-query', 'Entrance');
+  await t.click('#search-jump');
+  await t.waitForFunction(() => __viewer.state === 'loading');
+  const waiting = await pos(t);
+  await t.keyboard.down('w');
+  await sleep(150);
+  await t.keyboard.up('w');
+  check(/Ground floor/.test(await t.textContent('#bar-text')) && waiting.z === (await pos(t)).z,
+    'a jump waits for the named floor and cannot walk through it while loading');
+  release();
+  await t.waitForFunction(() => __viewer.state === 'playing');
+  check(await V(t, () => __viewer.meshes[0].visible && !__viewer.meshes[1].visible) && !errors.length,
+    'the requested floor becomes visible and play resumes automatically', errors.join(' | '));
+  await t.goto(`${base}?scene=test-house&entry=missing`);
+  await t.waitForSelector('#error:not([hidden])');
+  check(await t.textContent('#error-title') === 'Entrance unavailable', 'a broken entrance link never starts at the default spawn');
+  await context.close();
+}
+
 /* ------------------------------------------------------------ hands-free tour */
 {
   const { context, page: t, errors } = await open('about:blank');

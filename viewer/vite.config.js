@@ -11,6 +11,7 @@ const notices = {
     const source = [
       'three.js', await read('./node_modules/three/LICENSE'),
       'Spark', await read('./node_modules/@sparkjsdev/spark/LICENSE'),
+      'uqr 0.1.3', await read('./node_modules/uqr/LICENSE'),
       'fflate 0.8.2 (included in Spark)', await read('./fflate-LICENSE.txt'),
       'Vite module preload helper', await read('./node_modules/vite/LICENSE.md'),
     ].join('\n\n');

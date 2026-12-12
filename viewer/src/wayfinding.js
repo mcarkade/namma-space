@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { nearestFloorIndex } from './nav.js';
 import { Router } from './route.js';
+import { liftPairs, onFloor, sceneTransfer } from './transfers.js';
 import { WALK_SPEED } from './player.js';
 import { metres } from './navigation-ui.js';
-import { hasArrived, routeProgress } from './path.js';
+import { hasArrived, routeProgress, nextCue } from './path.js';
 import { $, toast } from './ui.js';
 
 const PIN_DISTANCE = 25;
@@ -344,7 +345,45 @@ export class Wayfinding {
     return [x, height !== null && this.minimap.currentLevel(height) === poi.floor ? height : nominal, z];
   }
 
-  async directions(poi, now = performance.now()) {
+  liftsTo(goal) {
+    return liftPairs(this.placed, this.minimap.levelAt(this.player.pos.y), goal?.floor);
+  }
+
+  async viaLift(goal) {
+    this.clear();
+    const generation = ++this.generation;
+    const start = this.atFeet().position;
+    this.destination = goal;
+    this.pendingRoute = true;
+    $('route-name').textContent = goal.name;
+    $('route-detail').textContent = 'Checking both lift stops…';
+    $('route-cue').textContent = '';
+    $('route-panel').hidden = false;
+    let best;
+    for (const { entry, exit } of this.liftsTo(goal)) {
+      if ([entry, exit].some(({ position: [x, y, z], floor }) =>
+        this.minimap.levelAt(y) !== floor || this.nav.stand(x, z, y, 0, 0) !== y)) continue;
+      const first = await this.find(start, entry.position);
+      if (generation !== this.generation) return;
+      if (!onFloor(first, entry.floor)) continue;
+      const last = await this.find(exit.position, this.targetOf(goal));
+      if (generation !== this.generation) return;
+      if (!onFloor(last, exit.floor)) continue;
+      const distance = first.length + last.length;
+      if (!best || distance < best.distance) best = { entry, exit, distance };
+    }
+    if (!best) {
+      this.clear();
+      return toast('No verified walk to and from the lift. Try Directions.');
+    }
+    const { entry, exit } = best, floor = this.floorName(exit.floor);
+    return this.directions(entry, performance.now(), {
+      goal, exit, instruction: `Take ${entry.name} to ${floor}.`, label: `Continue on ${floor}`,
+    });
+  }
+
+  async directions(poi, now = performance.now(), transfer = sceneTransfer(poi, this.store.sceneId)) {
+    this.transfer = transfer;
     if (this.destination && this.destination !== poi) this.showRoute(null);
     this.destination = poi;
     this.pendingRoute = true;
@@ -358,6 +397,10 @@ export class Wayfinding {
     try {
       const route = await this.find(this.atFeet().position, target);
       if (generation !== this.generation) return;
+      if (transfer?.exit && !onFloor(route, poi.floor)) {
+        this.clear();
+        return toast('No route to the lift on this floor.');
+      }
       this.pendingRoute = false;
       this.showRoute(route);
       this.updateRoute(performance.now(), true);
@@ -391,6 +434,7 @@ export class Wayfinding {
   clear() {
     if (!this.destination) return false;
     this.generation++;
+    this.transfer = null;
     this.destination = null;
     this.pendingRoute = false;
     this.showRoute(null);
@@ -406,13 +450,16 @@ export class Wayfinding {
     const end = route.points.at(-1);
     const floor = this.minimap.playerLevel(pos.y);
     if (route.exact && floor === this.minimap.currentLevel(end[1]) && hasArrived(this.nav, pos, end)) {
+      const leg = this.transfer;
+      if (leg && $('place-dialog').open) return;
       this.clear();
-      toast('You have arrived');
+      if (leg) this.onTransfer(leg);
+      else toast('You have arrived');
       return;
     }
     const progress = routeProgress(route.points, pos);
     if (!immediate && progress.nearest2 > 1.5 ** 2) {
-      this.directions(this.destination, now);
+      this.directions(this.destination, now, this.transfer);
       return;
     }
     const distance = Math.max(0, route.length - progress.along);
@@ -422,10 +469,14 @@ export class Wayfinding {
     const remaining = route.points.slice(progress.index + 1);
     // Stair points are skipped: a half-landing must not read as "down to the floor below".
     const next = remaining.map((p) => this.minimap.levelAt(p[1])).find((f) => f !== null && f !== floor);
+    const turn = next === undefined && route.points.length > 1
+      ? nextCue(route.points, progress.along, (y) => this.minimap.levelAt(y)) : null;
     const cue = next !== undefined
       ? `Take the stairs ${this.floors[next].y > this.floors[floor].y ? 'up' : 'down'} to ${this.floorName(next)}`
-      : route.points.length > 1 ? 'Follow the blue line' : '';
-    const secondary = [cue, !route.exact && route.points.length > 1 ? 'Ends at the closest reachable spot' : ''].filter(Boolean).join(' · ');
+      : turn?.kind === 'left' || turn?.kind === 'right'
+        ? `Turn ${turn.kind} ${turn.in < 1.5 ? 'now' : `in ${metres(turn.in)}`}`
+        : route.points.length > 1 ? 'Follow the blue line' : '';
+    const secondary = [this.transfer?.exit && distance < 3 ? this.transfer.instruction : cue, !route.exact && route.points.length > 1 ? 'Ends at the closest reachable spot' : ''].filter(Boolean).join(' · ');
     if ($('route-detail').textContent !== detail) $('route-detail').textContent = detail;
     if ($('route-cue').textContent !== secondary) $('route-cue').textContent = secondary;
   }
