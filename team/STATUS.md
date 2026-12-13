@@ -8,7 +8,7 @@ R96 and R97 saved cleanly on the OnePlus. Each mark matched a tracked frame. Bot
 
 - [ ] Print the [one-page capture card](print/capture-card.pdf) and [M1–M12](print/markers-M1-M12.pdf) on A4 at actual size, one marker per sheet. Measure a black square. It should be 16.9 cm across. Bring the sheets flat.
 - [ ] Charge the DJI Osmo Mobile 7. Set aside the tape, measure, pen, data cable, SSD, laptop and charger.
-- [x] Siddhant ran the sample offline in native WSL on the 5090. The Docker image and full rehearsal still need checking. [Rehearsal commands](runbook_16dec.md#before-travel)
+- [x] Siddhant ran the sample on the 5090, natively and from the hand-over ZIP in Docker. The full hostel rehearsal still needs running. [Rehearsal commands](runbook_16dec.md#before-travel)
 - [ ] Reply here under [Siddhant / laptop](#siddhant--laptop) with the measured square size and anything missing. Push your update to `round2`.
 
 ## Before travel
@@ -577,6 +577,12 @@ Remaining days:
 Siddhant's side does the work until submission; Abhinav's side reviews and submits. Follow `team/HANDOFF_25-27nov.md`.
 
 ## Siddhant / laptop
+
+14 Dec, 01:35: **Docker image built on the 5090, and the hand-over ZIP passes the sample from an empty folder. The hostel is not filmed yet.**
+- **Image:** `namma-space`, id `sha256:1e31ed33543d`, same commands as `setup/image.sh` but one Docker layer per step, so a dropped connection keeps finished steps. With the container's network off it loads torch, gsplat, pycolmap 4.2.1, RapidOCR and transformers, and sees the GPU.
+- **ZIP:** `code.zip` (31 MB) from `e8ef3b6`, sha256 `0d8457d2...d0d53e`. `run_zip.sh` with the sample at 7,000 steps: exit 0 in 10 min 26 s, published, no problems in `report.json`. This ZIP run had network access. One room only: a full hostel run from the ZIP on the 5090 is still open, and so is the final frozen ZIP.
+- **Image file:** `/root/namma/namma-image.tar.gz` in WSL (11.1 GB), ready to copy. Not on the SSD yet; D: has 5 GB free.
+- **Filming:** Siddhant says the hostel recapture has not happened yet. I have read your note on R96 and R97: the measured walk and turns need a retest with the 14 Dec recorder first.
 
 14 Dec, 01:00: **the pipeline runs natively on the 5090, without Docker and without internet. Ready for the hostel footage.**
 - **Sample, current code (`24db321`), network cut off:** `takecheck.py --decode` passed. `run.py --check` took 27 s and placed 241 of 241 frames. A 2,000-step build finished in about 3 min and published. This is one room, so it says nothing about stairs, overnight time or quality.
