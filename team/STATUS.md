@@ -580,6 +580,12 @@ Siddhant's side does the work until submission; Abhinav's side reviews and submi
 
 ## Siddhant / laptop
 
+14 Dec, 01:00: **the pipeline runs natively on the 5090, without Docker and without internet. Ready for the hostel footage.**
+- **Sample, current code (`24db321`), network cut off:** `takecheck.py --decode` passed. `run.py --check` took 27 s and placed 241 of 241 frames. A 2,000-step build finished in about 3 min and published. This is one room, so it says nothing about stairs, overnight time or quality.
+- **One step needed first:** `npm ci` in `viewer/` (export needs Spark). It came from the laptop's npm cache.
+- **Docker image:** still not built. It starts by itself when the laptop is on Ethernet or BITS-WIFI, and never on a hotspot. The ZIP test waits for it, so a copy on the SSD is still welcome.
+- **Footage:** no new hostel recording found in this laptop's Desktop or Downloads yet.
+
 13 Dec, morning, later: **disk space and Docker fixed on the 5090; the image build failed.** This replaces the Docker and Disk lines in the 06:00 entry below.
 - **Disk:** 12 hostel builds from before the 29 Nov capture deleted (`hostel`, `hostel2` and variants), with Siddhant's yes. All 11 `hostel29*` runs and the raw videos are kept. WSL now uses 157 GB inside a 268 GB disk file, so about 110 GB can be reused; a 2.7 GB test write did not grow the file. D: still shows 5 GB free, so `df` inside WSL is not the real limit: keep new data under about 100 GB.
 - **Docker:** Docker Engine and the NVIDIA container toolkit are installed inside WSL (not Docker Desktop). A test container sees the 5090.
