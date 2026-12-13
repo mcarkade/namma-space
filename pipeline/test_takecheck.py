@@ -111,6 +111,18 @@ with TemporaryDirectory() as tmp, patch.object(takecheck, "probe", return_value=
     marks.write_text(f"timestamp_ns,mark_number\n{t0},1\n")
     result = takecheck.check(video, tape=8)
     assert result["marks"] == 1 and not result["problems"], result
+    poses.write_text(header + "".join(rows).replace(",NONE,3.0,", ",NONE,3.8,"))
+    with patch.object(takecheck, "turn_sync", return_value={"video_lag_s": .067}):
+        result = takecheck.check(video, sync=True)
+    assert result["tracking_jumps"] == 2 and result["problems"]
+    assert result["largest_jump"] == {"from_s": 2.9, "step_m": .9, "dt_ms": 100.0}
+    assert result["sync"]["video_lag_s"] == .067 and result["marks"] == 1
+    anchored = header.strip() + ",raw_tx,raw_ty,raw_tz\n"
+    anchored += "".join(f"{row.strip()},{i / 10 + (.86 if i >= 30 else 0)},0,0\n" for i, row in enumerate(rows))
+    poses.write_text(anchored)
+    result = takecheck.check(video, tape=8)
+    assert result["raw_tracking_jumps"] == 1 and not result["tracking_jumps"] and not result["problems"]
+    poses.write_text(header + "".join(rows))
     meta.write_text(json.dumps(data | {"status": "incomplete"}))
     assert "incomplete" in takecheck.check(video)["problems"][0]
     meta.unlink()

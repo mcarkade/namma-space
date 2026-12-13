@@ -755,6 +755,10 @@ def main():
     train = w / "train"
     scale_cmd = ["scale", "--scene", scene, "--frames-json", old, "--measurements", args.measurements.resolve()]
     attempts = map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, old)
+    if (w / "arcore_check.json").exists():
+        for take in read_json(w / "arcore_check.json")["takes"]:
+            if "skip_reason" in take:
+                NOTES.append(f"{take['video']}: ignored phone positions ({take['skip_reason']}).")
     if problems := placement_problems(w):
         for p in problems:
             log(f"! {p}")

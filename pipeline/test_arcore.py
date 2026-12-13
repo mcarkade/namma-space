@@ -70,15 +70,23 @@ def test_poses_file_and_loop_pairs():
         meta = {"videos": [[str(d / "R01_FF_Corridor.mp4")]], "frames": frames}
         pairs = arcore.loop_pairs(meta)
         assert pairs == [], "out and back face opposite ways, so no pairs"
-        # a second walk out (the same direction) does revisit the same views
+        # Walking backwards on the return keeps the same views.
         meta2 = json.loads(json.dumps(meta))
-        tt2 = np.arange(0, 80, 1 / 30)
-        x2 = np.where(tt2 < 40, 0.5 * tt2, 0.5 * (tt2 - 40))
-        rows2 = rows[:1] + [f"{int(ti * 1e9)},TRACKING,NONE,{x},1.3,0,0,{np.sin(-np.pi / 4)},0,{np.cos(-np.pi / 4)},1,1,1,1,4,4"
-                            for ti, x in zip(tt2, x2)]
+        def forward_rows(offset):
+            return rows[:1] + [f"{int(ti * 1e9) + 7},TRACKING,NONE,{x},1.3,0,0,-0.70710678,0,0.70710678,1,1,1,1,4,4"
+                               for ti, x in zip(t, pos[:, 0] + offset)]
+        rows2 = forward_rows(0)
         (d / "R01_FF_Corridor_poses.csv").write_text("\n".join(rows2) + "\n")
         pairs = arcore.loop_pairs(meta2)
         assert pairs and all(abs(int(a[4:9]) - int(b[4:9])) >= 24 for a, b in pairs), pairs[:5]
+
+        # A permanent 86 cm shift between two sampled video frames, still marked TRACKING.
+        shifted = forward_rows(np.where(t >= 16.7, .86, 0))
+        (d / "R02_FF_Room_poses.csv").write_text("\n".join(shifted) + "\n")
+        meta2["videos"].append([str(d / "R02_FF_Room.mp4")])
+        meta2["frames"] += [dict(f, clip=2, name=f["name"].replace("R01", "R02")) for f in frames]
+        assert arcore.loop_pairs(meta2) == pairs
+        assert arcore.phone_frames(meta2)[2]["skip_reason"]
 
 
 if __name__ == "__main__":

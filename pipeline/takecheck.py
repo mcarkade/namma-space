@@ -16,13 +16,12 @@ from pathlib import Path
 import numpy as np
 
 import folders
-from arcore import poses_csv, read_poses
+from arcore import MAX_SPEED, poses_csv, read_poses, tracking_jumps
 from common import capture_files, ffmpeg
 from video_probe import probe as camera_track
 
 MIN_TRACKED = 0.90   # of the take's pose rows
 MAX_SPAN_GAP = 1.0   # s between the pose log's span and the video's duration
-MAX_SPEED = 3.0      # m/s between tracked rows: faster is a tracking jump, not walking
 END_HOLD = 3.0       # s standing still at each endpoint in the field SOP
 TAPE_TOLERANCE = 0.03
 MIN_STAIRS_RISE = 1.5       # m: one flight between floors is about 3 m
@@ -54,7 +53,10 @@ def read_all(path):
     for r in rows:
         if r["tracking_state"] != "TRACKING":
             reasons[r["failure_reason"]] = reasons.get(r["failure_reason"], 0) + 1
-    return ns, ok, c, reasons
+    raw = None
+    if rows and "raw_tx" in rows[0]:
+        raw = np.array([[float(r[k]) for k in ("raw_tx", "raw_ty", "raw_tz")] for r in rows])
+    return ns, ok, c, reasons, raw
 
 
 def check_sidecars(video, ns, ok, take, problems):
@@ -89,14 +91,17 @@ def check_sidecars(video, ns, ok, take, problems):
 def draw(path_png, c, ok):
     from PIL import Image, ImageDraw
     size, pad = 800, 30
-    xz = c[:, [0, 2]]
+    # Paused samples have no position. Bridge the gap in red between tracked points.
+    indices = np.flatnonzero(ok)
+    xz = c[ok][:, [0, 2]]
     lo, hi = xz.min(0), xz.max(0)
     span = max(float((hi - lo).max()), 1.0)
     px = lambda p: (pad + (p[0] - lo[0]) / span * (size - 2 * pad), pad + (p[1] - lo[1]) / span * (size - 2 * pad))
     im = Image.new("RGB", (size, size), "white")
     d = ImageDraw.Draw(im)
     for i in range(len(xz) - 1):
-        d.line([px(xz[i]), px(xz[i + 1])], fill=(0, 140, 70) if ok[i] and ok[i + 1] else (220, 40, 40), width=3)
+        consecutive = indices[i + 1] == indices[i] + 1
+        d.line([px(xz[i]), px(xz[i + 1])], fill=(0, 140, 70) if consecutive else (220, 40, 40), width=3)
     d.ellipse([px(xz[0])[0] - 6, px(xz[0])[1] - 6, px(xz[0])[0] + 6, px(xz[0])[1] + 6], outline="blue", width=3)
     d.text((10, size - 20), f"{span:.1f} m across; green tracked, red lost, blue circle = start", fill="black")
     im.save(path_png)
@@ -185,7 +190,7 @@ def check(video, tape=None, *, stock=False, decode=False, sync=False):
         problems.append("under 6 s: check for an accidental stop or a partial copy")
     if info and info["duration_s"] > 0 and decode:
         cmd = [ffmpeg(), "-v", "error", "-xerror", "-threads", "2", "-i", str(video),
-               "-map", f"0:{info['index']}", "-f", "null", "-"]
+               "-map", f"0:{info['index']}", "-enc_time_base", "1:1000000", "-f", "null", "-"]
         if subprocess.run(cmd).returncode:
             problems.append("decode failed: recopy the original and check playback")
     pcsv = poses_csv(video)
@@ -198,7 +203,7 @@ def check(video, tape=None, *, stock=False, decode=False, sync=False):
             problems.append(f"no {pcsv.name}")
         return take | {"problems": problems}
     try:
-        ns, ok, c, reasons = read_all(pcsv)
+        ns, ok, c, reasons, raw = read_all(pcsv)
         check_sidecars(video, ns, ok, take, problems)
     except (OSError, csv.Error, ValueError, TypeError, KeyError, OverflowError) as exc:
         return take | {"problems": problems + [f"invalid capture log: {exc}"]}
@@ -208,8 +213,9 @@ def check(video, tape=None, *, stock=False, decode=False, sync=False):
     tracked = float(ok.mean())
     tc = c[ok]
     steps = np.linalg.norm(np.diff(tc, axis=0), axis=1)
-    dts = np.diff(t[ok])
-    jumps = int(((steps / np.maximum(dts, 1e-3)) > MAX_SPEED).sum())
+    jumps, largest = tracking_jumps(t[ok], tc)
+    if raw is not None:
+        take["raw_tracking_jumps"], _ = tracking_jumps(t[ok], raw[ok])
     walked = float(steps.sum())
     take.update(pose_rows=len(t), pose_rate_hz=round((len(t) - 1) / t[-1], 1) if t[-1] else 0,
                 pose_span_s=round(float(t[-1]), 2), tracked=round(tracked, 3), lost_reasons=reasons,
@@ -223,7 +229,9 @@ def check(video, tape=None, *, stock=False, decode=False, sync=False):
         i = gaps.argmax()
         problems.append(f"no tracked pose for {gaps[i]:.2f} s from {times[i]:.2f} s")
     if jumps:
-        problems.append(f"{jumps} tracking jumps faster than {MAX_SPEED} m/s")
+        take["largest_jump"] = largest
+        problems.append(f"{jumps} tracking jumps faster than {MAX_SPEED} m/s. Largest step "
+                        f"{largest['step_m']} m in {largest['dt_ms']} ms at {largest['from_s']} s")
     if info and abs(info["duration_s"] - t[-1]) > MAX_SPAN_GAP:
         problems.append(f"the pose log spans {t[-1]:.1f} s but the video is {info['duration_s']:.1f} s")
     if not name_problem(video.stem):
@@ -232,7 +240,7 @@ def check(video, tape=None, *, stock=False, decode=False, sync=False):
         problems.append(f"the phone walked {walked:.2f} m against {tape:.2f} m on the tape ({100 * (walked / tape - 1):+.1f}%)")
     if len(tc) > 1:
         draw(video.with_name(video.stem + "_path.png"), c, ok)
-    if sync and info and not problems:
+    if sync and info and info["duration_s"] > 0 and len(tc) >= 2:
         try:
             take["sync"] = turn_sync(video, info)
             if abs(take["sync"]["video_lag_s"]) > 0.1:
@@ -281,6 +289,8 @@ def main():
         elif "tracked" in k:
             line += (f"; poses {k['pose_rate_hz']} Hz, tracked {100 * k['tracked']:.1f}%, walked {k['walked_m']} m, "
                      f"start-to-end {k['start_to_end_m']} m, marks {k['marks']}")
+        if "raw_tracking_jumps" in k:
+            line += f"; jumps {k['tracking_jumps']} anchored, {k['raw_tracking_jumps']} raw"
         if "sync" in k:
             line += f"; video lag {k['sync']['video_lag_s']:+.3f} s (correlation {k['sync']['correlation']})"
         print(line)

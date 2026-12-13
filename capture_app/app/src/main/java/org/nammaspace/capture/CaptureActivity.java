@@ -39,6 +39,7 @@ import android.util.Size;
 import android.view.Display;
 import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
+import android.view.Surface;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowManager;
@@ -123,7 +124,8 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
     // Only the GL thread reads or updates these values.
     private int width;
     private int height;
-    private int lastRotation = -1;
+    private int lastRotation = Surface.ROTATION_0;
+    private boolean geometryChanged = true;
     private Session textureSession;
 
     @Override
@@ -486,7 +488,7 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
             Log.e(TAG, "Could not finalize take metadata", e);
             error = appendError(error, "Metadata update failed: " + message(e));
         }
-        statusText.setText(error == null ? "Saved " + finished.name
+        statusText.setText(error == null ? "Saved " + finished.name + (finished.jumped() ? " · Check path" : "")
                 : "Take " + finished.name + " incomplete. " + error);
     }
 
@@ -512,7 +514,7 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
         GLES20.glViewport(0, 0, width, height);
         this.width = width;
         this.height = height;
-        lastRotation = -1;
+        geometryChanged = true;
     }
 
     @Override
@@ -526,12 +528,16 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
                 if (textureSession != session) {
                     session.setCameraTextureName(preview.textureId);
                     textureSession = session;
-                    lastRotation = -1;
+                    geometryChanged = true;
                 }
                 Display display = surface.getDisplay();
-                if (display != null && display.getRotation() != lastRotation) {
-                    lastRotation = display.getRotation();
-                    session.setDisplayGeometry(lastRotation, width, height);
+                if (display != null) {
+                    int rotation = display.getRotation();
+                    if (geometryChanged || rotation != lastRotation) {
+                        session.setDisplayGeometry(rotation, width, height);
+                        lastRotation = rotation;
+                        geometryChanged = false;
+                    }
                 }
                 Frame frame = session.update();
                 Camera camera = frame.getCamera();
@@ -542,7 +548,7 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
                     if (session.getRecordingStatus() != RecordingStatus.OK) {
                         throw new IOException("ARCore stopped recording.");
                     }
-                    take.writeFrame(frame, camera);
+                    take.writeFrame(session, frame, camera);
                 }
                 preview.draw(frame);
             } catch (CameraNotAvailableException | IOException | RuntimeException e) {
@@ -583,6 +589,8 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
         int marks;
         TrackingState currentTracking;
         TrackingFailureReason currentFailure;
+        boolean referenceLost;
+        boolean jumped;
         synchronized (cameraLock) {
             active = take != null;
             ready = sessionRunning && !previewFailed && latestTimestamp != 0;
@@ -592,10 +600,15 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
             marks = active ? take.markCount() : 0;
             currentTracking = ready ? tracking : TrackingState.PAUSED;
             currentFailure = ready ? failure : TrackingFailureReason.NONE;
+            referenceLost = active && take.referenceLost();
+            jumped = active && take.jumped();
         }
-        boolean tracked = currentTracking == TrackingState.TRACKING;
-        trackingText.setText(tracked ? "TRACKING" : currentTracking + " · " + currentFailure);
-        trackingText.setTextColor(tracked ? 0xff73e4a1 : 0xffff9393);
+        boolean tracked = currentTracking == TrackingState.TRACKING && !referenceLost;
+        String label = tracked ? "TRACKING" : currentTracking + " · " + currentFailure;
+        if (referenceLost) label = "PAUSED · Waiting for reference";
+        else if (tracked && jumped) label = "TRACKING · Check path";
+        trackingText.setText(label);
+        trackingText.setTextColor(!tracked ? 0xffff9393 : jumped ? 0xffffce73 : 0xff73e4a1);
         File storage = captures != null && captures.isDirectory() ? captures
                 : captures == null ? null : captures.getParentFile();
         String free = storage == null ? "Storage unavailable"

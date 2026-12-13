@@ -1,4 +1,4 @@
-# OnePlus 15R at the hostel, Sunday 13 December
+# OnePlus 15R at the hostel, 14 December
 
 Abhinav films. Siddhant logs the results and checks each copy. Do tests 1 to 3 before the hostel recapture. The walk in a new building is a separate rehearsal, date open. Allow about 2½ hours for the tests, plus the recapture and its map checks.
 
@@ -11,18 +11,18 @@ Abhinav films. Siddhant logs the results and checks each copy. Do tests 1 to 3 b
    $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
    $py = '..\work\.venv\Scripts\python.exe'
    & $adb devices
-   & $adb install -r '..\Deliverables\NammaCapture-marks-12dec-debug.apk'
+   & $adb install -r '..\Deliverables\NammaCapture-anchor-14dec-debug.apk'
    & $py -c 'import numpy, PIL, cv2'
    Get-Command ffmpeg, ffprobe
-   $session = '..\captures\13dec'
+   $session = '..\captures\14dec\field-tests'
    $src = '/sdcard/Android/data/org.nammaspace.capture/files/captures'
    New-Item -ItemType Directory -Force -Path "$session\quality","$session\line","$session\sync","$session\incoming"
    ```
 
-   If several devices appear, select the OnePlus with `$env:ANDROID_SERIAL = 'SERIAL'`. Keep `NammaCapture-marks-debug.apk` as the backup. Pull existing takes before clearing any app data. The phone reserves names already used. For a retry, use a fresh number and change the relevant commands below.
+   If several devices appear, select the OnePlus with `$env:ANDROID_SERIAL = 'SERIAL'`. Keep the 12 Dec APK as a backup. Use fresh take numbers. R96 and R97 already exist on the phone.
 
 3. Open Namma Space Capture while online. Read **ARCore terms and privacy**, check the links, tap **Continue** and allow camera access. Check that **ARCore info** reopens the notice between takes. Wait for green **TRACKING**. Use landscape, fixed focus first, Do Not Disturb, battery saver off and fixed screen brightness. After setup, use airplane mode. Re-enable Bluetooth if the gimbal needs it. Check **Saved** after each stop.
-4. For each test, pull into a **fresh** destination, then copy just that test's files into its check folder. Keep all tests outside the recapture inputs.
+4. Before recording, move sideways a few steps in good light with a textured door in view. Return to the start and settle. A green light alone did not prevent position jumps in R96 and R97. If **Check path** appears, finish the take and run the checker. For each test, pull into a fresh destination and keep test files outside the recapture inputs.
 
 ## 1. Choose the camera
 
@@ -54,15 +54,15 @@ Require 19.4 to 20.6 m walked, closure under 0.30 m, at least 95% tracked, no ju
 
 ## 3. Check the video clock
 
-Record `R96_FF_Sync` while stationary. Face a textured doorway for 5 seconds, turn right 90° in about 1 second, hold for 3 seconds, turn back in 1 second and hold for 3 seconds. Keep the scene clear of moving people.
+Record `R98_FF_Sync` and `R99_FF_Sync` while stationary. Face a textured doorway for 5 seconds, turn right 90° in about 1 second, hold for 3 seconds, turn back in 1 second and hold for 3 seconds. Keep the scene clear of moving people.
 
 ```powershell
 & $adb pull $src "$session\incoming\test3"
-Copy-Item "$session\incoming\test3\R96_FF_Sync*" "$session\sync"
-& $py pipeline/takecheck.py "$session\sync" --sync
+Copy-Item "$session\incoming\test3\R9[89]_FF_Sync*" "$session\sync"
+& $py pipeline/takecheck.py "$session\sync" --sync --decode
 ```
 
-The checker compares image changes to the phone's heading speed at 30 Hz. Positive lag means the image turns later. This is an estimate. Repeat with a fresh take in a separate folder. Require both estimates within ±0.1 s and repeat any unclear result. If tracking or sync still fails, use stock, record place names by hand and keep the failed app takes for diagnosis. Do not apply a guessed offset.
+The checker compares image changes to heading speed at 30 Hz. Positive lag means the image turns later. Require both estimates within ±0.1 s and zero **anchored** jumps. The raw count shows what the older recorder would have seen on those frames. Repeat any unclear test. If tracking or sync still fails, use stock, log names by hand and keep the failed takes. Do not apply a guessed offset.
 
 ## 4. Recapture the hostel
 
@@ -70,7 +70,7 @@ Follow the [capture SOP](sop_round3_draft.md) with the chosen camera. Start with
 
 ## 5. Walk with AR
 
-Use the existing hostel scene on Abhinav's laptop so the walk can happen before the recapture finishes. In another PowerShell at the repo root run `npm.cmd --prefix viewer run dev -- --port 5173 --strictPort`. In the original shell run `& $adb reverse tcp:5173 tcp:5173`. Open `http://localhost:5173/?scene=hostel29-diag` in Chrome on the phone. Wait for **Ready to explore** before tapping Start. If it offers a retry, stay connected. Check the place list. Keep USB connected for setup. Unplug for walking and reconnect to reload if needed.
+Use the private hostel copy on Abhinav's laptop. In another PowerShell at the repo root run `python -m http.server 5173 --bind 127.0.0.1 --directory "../Deliverables/Round 3 rehearsal/hostel"`. In the original shell run `& $adb reverse tcp:5173 tcp:5173`. Open `http://localhost:5173/?scene=hostel29-diag-grid2` in Chrome on the phone. Wait for **Ready to explore** before tapping Start. Check both floors and the place list while connected. Unplug for walking and reconnect to reload if needed.
 
 1. Choose a room upstairs and **Walk with AR**. Stand at a named place, confirm the name and tap **I'm here**. Aim the ring at the floor at another named place about 6 m away and tap **Mark**. Confirm the arrows lie on the floor.
 2. Walk about 20 m without realigning. At a third named spot tap **Check**, select the matching place and aim at its floor point. Record horizontal offset before correcting alignment and compare it with the tape. Target under 0.5 m. Try the ring on polished corridor and common-room floors.

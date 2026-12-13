@@ -13,6 +13,7 @@ import com.google.ar.core.CameraIntrinsics;
 import com.google.ar.core.Config;
 import com.google.ar.core.Frame;
 import com.google.ar.core.Pose;
+import com.google.ar.core.Session;
 import com.google.ar.core.TrackingState;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -29,7 +30,7 @@ import org.json.JSONObject;
 final class Take {
     private static final String HEADER = "timestamp_ns,tracking_state,failure_reason,"
             + "tx,ty,tz,qx,qy,qz,qw,fx,fy,cx,cy,width,height,"
-            + "tex_fx,tex_fy,tex_cx,tex_cy,tex_width,tex_height";
+            + "tex_fx,tex_fy,tex_cx,tex_cy,tex_width,tex_height,raw_tx,raw_ty,raw_tz";
 
     final String name;
     final File video;
@@ -39,6 +40,7 @@ final class Take {
     private final JSONObject metadata;
     private final BufferedWriter csv;
     private final File marksFile;
+    private final TakeFrame reference = new TakeFrame();
     private final float[] translation = new float[3];
     private final float[] quaternion = new float[4];
     private final float[] focalLength = new float[2];
@@ -50,6 +52,8 @@ final class Take {
     private long rows;
     private int marks;
     private boolean previousTracked;
+    private boolean referenceLost;
+    private boolean jumped;
     private double distance;
 
     Take(Context context, File directory, String name, CameraConfig config, Config.FocusMode focus,
@@ -83,6 +87,7 @@ final class Take {
                         .put("depth_sensor_usage", config.getDepthSensorUsage().name())
                         .put("stereo_camera_usage", config.getStereoCameraUsage().name()))
                 .put("focus_mode", focus.name())
+                .put("pose_reference", "local_anchor")
                 .put("start_wall_clock_utc", Instant.now().toString())
                 .put("stop_wall_clock_utc", JSONObject.NULL)
                 .put("mark_count", 0)
@@ -105,14 +110,22 @@ final class Take {
         }
     }
 
-    void writeFrame(Frame frame, Camera camera) throws IOException {
+    void writeFrame(Session session, Frame frame, Camera camera) throws IOException {
         long timestamp = frame.getTimestamp();
         if (timestamp <= lastTimestamp) {
             return;
         }
 
         TrackingState state = camera.getTrackingState();
-        Pose pose = camera.getPose();
+        Pose raw = camera.getPose();
+        Pose pose = state == TrackingState.TRACKING ? reference.cameraPose(session, raw) : null;
+        referenceLost = state == TrackingState.TRACKING && pose == null;
+        if (referenceLost) {
+            state = TrackingState.PAUSED;
+        }
+        if (pose == null) {
+            pose = Pose.IDENTITY;
+        }
         float dx = pose.tx() - translation[0];
         float dy = pose.ty() - translation[1];
         float dz = pose.tz() - translation[2];
@@ -127,7 +140,7 @@ final class Take {
 
         row.setLength(0);
         row.append(timestamp).append(',').append(state.name())
-                .append(',').append(camera.getTrackingFailureReason().name());
+                .append(',').append(referenceLost ? "ANCHOR_UNAVAILABLE" : camera.getTrackingFailureReason().name());
         for (float value : translation) {
             row.append(',').append(value);
         }
@@ -145,14 +158,25 @@ final class Take {
         row.append(',').append(focalLength[0]).append(',').append(focalLength[1])
                 .append(',').append(principalPoint[0]).append(',').append(principalPoint[1])
                 .append(',').append(dimensions[0]).append(',').append(dimensions[1]);
+        row.append(',').append(raw.tx()).append(',').append(raw.ty()).append(',').append(raw.tz());
         csv.write(row.toString());
         csv.newLine();
-        lastTimestamp = timestamp;
         rows++;
         if (tracked && previousTracked) {
-            distance += Math.sqrt(dx * dx + dy * dy + dz * dz);
+            double step = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            distance += step;
+            jumped |= step > 3.0 * (timestamp - lastTimestamp) / 1e9;
         }
+        lastTimestamp = timestamp;
         previousTracked = tracked;
+    }
+
+    boolean referenceLost() {
+        return referenceLost;
+    }
+
+    boolean jumped() {
+        return jumped;
     }
 
     double distanceMeters() {
@@ -177,6 +201,7 @@ final class Take {
 
     /** Close flushes buffered rows. Even if it fails, record the error in the metadata. */
     String finish(String reason, String error) throws IOException, JSONException {
+        reference.detach();
         try {
             csv.close();
         } catch (IOException e) {

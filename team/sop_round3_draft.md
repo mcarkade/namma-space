@@ -1,14 +1,14 @@
 # Round 3 capture SOP
 
-Use this draft for the hostel on Sunday 13 December. Record what works in the [phone session](phone_session_13dec.md). On 16 December use the tested settings and the [venue runbook](runbook_16dec.md) for hand-over and deadlines.
+Use this draft for the hostel rehearsal. Record what works in the [phone session](phone_session_13dec.md). On 16 December use the tested settings and the [venue runbook](runbook_16dec.md) for hand-over and deadlines.
 
 ## 1. Pack and choose the camera
 
-Abhinav films. Siddhant measures, logs, copies and checks. Swap roles during practice. Bring the OnePlus 15R, charged gimbal, power bank, USB cable and SSD, 5090 laptop and charger, tape or laser measure, masking tape, pen and printed markers M1 to M12. Check one black square measures 16.9 cm. Aim for at least 60 GB free on the phone at the venue and check against Sunday's measured recording rate.
+Abhinav films. Siddhant measures, logs, copies and checks. Swap roles during practice. Bring the OnePlus 15R, charged gimbal, power bank, USB cable and SSD, 5090 laptop and charger, tape or laser measure, masking tape, pen and printed markers M1 to M12. Check one black square measures 16.9 cm. Aim for at least 60 GB free on the phone at the venue and check against the measured recording rate.
 
-Fit the phone without its case. Set slow Follow mode, landscape, Do Not Disturb and airplane mode. Restore Bluetooth for the gimbal if needed. Use the camera that passed Sunday's tests.
+Fit the phone without its case. Set slow Follow mode, landscape, Do Not Disturb and airplane mode. Restore Bluetooth for the gimbal if needed. Use the camera that passed the rehearsal.
 
-- With Namma Space Capture, use the tested focus mode. ARCore selects the video settings. Wait for green **TRACKING** before starting. The MP4 and pose log come from the same recording.
+- With Namma Space Capture, use the tested focus mode. Move sideways a few steps facing a detailed surface, return to the start and wait for green **TRACKING**. If **Check path** appears, finish the take and check it before moving on.
 - With the stock camera, use the tested 1× setting, normally 1080p30. Turn off HDR, beauty and electronic stabilisation where possible. Lock focus, exposure and white balance where available. Log places by hand.
 
 ## 2. Survey one floor
@@ -38,7 +38,7 @@ Fit the phone without its case. Set slow Follow mode, landscape, Do Not Disturb 
 
 3. At every doorway, junction, landing and U-turn, keep a door frame, sign, floor tiles or distant corridor in view. Stay about 1 m off the inside wall where space permits. Take 3 to 4 seconds per quarter turn and 6 to 8 seconds per U-turn. Look back over the last 3 to 4 m for 2 to 3 seconds. If a blank wall fills the frame, tilt down to the floor edge. The hostel lobby, common-room doorway and stair landing all lost visual detail here.
 4. Film each room **in the same take as its corridor approach and return**. For a separate room take, start several metres back on the recorded corridor. Enter through the door, circle the perimeter facing inwards, then turn slowly at the centre once level and once tilted down. Pass within 1 to 2 m of each important object. Leave through the same door and repeat the shared corridor stretch.
-5. Once per place, stand where a visitor should arrive, face the door or sign, and hold still. With the capture app and green tracking, press **Mark place** once, or the gimbal button if it passed Sunday's test. Check the count goes up by one. Hold for another second. Log the number and name. With the stock camera, log the name and time instead. Mark stairs from the floor landing. A place mark records the camera position. The numbered floor sheets locate the plan.
+5. Once per place, stand where a visitor should arrive, face the door or sign, and hold still. With tracking active, press **Mark place** once or use the tested gimbal button. Check the count goes up by one. Hold for another second. Log the number and name. With the stock camera, log the name and time instead. Mark stairs from the floor landing. A place mark records a timestamp. The reconstruction supplies its position. The numbered floor sheets locate the plan.
 6. If someone crosses, continue when safe. Note the time. Return for any blocked stretch while the crew is there. End at a logged marker, hold still for 3 seconds, stop and wait for **Saved**.
 
 ## 4. Join adjacent floors

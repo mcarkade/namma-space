@@ -1,8 +1,8 @@
 """Phone motion tracking (ARCore poses from the capture app) as a check on the map and a hint for matching.
 
 The capture app writes `<take>_poses.csv` beside `<take>.mp4`: one row per ARCore frame, camera-to-world,
-metres, Y up, the camera looking down -Z. Each take is its own ARCore session, so each has its own origin
-and heading. ARCore drifts on long walks (about 1-2% of the distance) and can lose tracking in a blank
+metres, Y up, the camera looking down -Z. Each take has its own reference. Reject discontinuous phone
+paths before sampling them at the video frame times. ARCore can drift on long walks or lose tracking in a blank
 corridor, so its poses are never the answer, only:
 
   * a check: over every few seconds of a take, the mapped camera must move as the phone did. A fold moves
@@ -25,6 +25,7 @@ import numpy as np
 from common import log, read_json, write_json
 
 MAX_GAP = 0.25          # s between tracked rows that still interpolates
+MAX_SPEED = 3.0         # m/s between tracked samples on a filming walk
 WINDOWS = (2.0, 5.0, 15.0)   # s over which mapped and phone motion are compared
 TOLERANCE = 0.30        # m, plus SLACK of the distance walked in the window
 SLACK = 0.06
@@ -41,6 +42,18 @@ def poses_csv(video):
 
 def video_seconds(timestamp_ns, first_pose_ns):
     return (int(timestamp_ns) - int(first_pose_ns)) / 1e9
+
+
+def tracking_jumps(t, centres):
+    """Use original tracked samples. Resampling can hide an abrupt change of coordinates."""
+    steps = np.linalg.norm(np.diff(centres, axis=0), axis=1)
+    dt = np.diff(t)
+    jumps = np.flatnonzero(steps > MAX_SPEED * np.maximum(dt, .001))
+    if not len(jumps):
+        return 0, None
+    i = jumps[steps[jumps].argmax()]
+    return len(jumps), dict(from_s=round(float(t[i]), 3), step_m=round(float(steps[i]), 3),
+                            dt_ms=round(float(dt[i]) * 1000, 2))
 
 
 def read_poses(path):
@@ -155,6 +168,11 @@ def phone_frames(meta):
         rows.sort()
         times = np.array([r[0] for r in rows])
         t, c, look = read_poses(path)
+        count, _ = tracking_jumps(t, c)
+        if count:
+            out[clip] = {"poses": path.name, "names": [r[1] for r in rows],
+                         "skip_reason": f"{count} tracking jump(s) above {MAX_SPEED} m/s"}
+            continue
         out[clip] = {"names": [r[1] for r in rows], "times": times,
                      "centres": at(t, c, times), "looks": at(t, look, times), "poses": path.name}
     return out
@@ -168,6 +186,10 @@ def check(scene, frames_json):
     report = {"takes": [], "problems": []}
     for clip, p in sorted(phone_frames(meta).items()):
         video = Path(meta["videos"][clip - 1][0]).name
+        if "skip_reason" in p:
+            report["takes"].append(dict(video=video, poses=p["poses"], frames=len(p["names"]),
+                                        checked=False, skip_reason=p["skip_reason"]))
+            continue
         idx = [i for i, n in enumerate(p["names"]) if n in centre and not np.isnan(p["centres"][i]).any()]
         tracked = float((~np.isnan(p["centres"]).any(1)).mean()) if len(p["names"]) else 0.0
         entry = {"video": video, "poses": p["poses"], "frames": len(p["names"]), "placed": len(idx),
@@ -193,6 +215,8 @@ def loop_pairs(meta, radius=2.0, min_dt=8.0, max_angle=60.0, per_frame=5):
     pairs = set()
     cos = np.cos(np.radians(max_angle))
     for p in phone_frames(meta).values():
+        if "skip_reason" in p:
+            continue
         c, look, t, names = p["centres"], p["looks"], p["times"], p["names"]
         ok = np.flatnonzero(~np.isnan(c).any(1))
         for a in ok:
@@ -218,6 +242,8 @@ def main():
         if e["checked"]:
             log(f"{e['video']}: phone tracked {100 * e['phone_tracked']:.0f}% of frames, "
                 f"{e['phone_metres_per_map_metre']:.3f} phone metres per map metre")
+        elif "skip_reason" in e:
+            log(f"{e['video']}: ignored phone positions ({e['skip_reason']})")
         else:
             log(f"{e['video']}: not checked (phone tracked {100 * e['phone_tracked']:.0f}% of frames, {e['placed']} placed)")
     for p in report["problems"]:
@@ -229,7 +255,7 @@ def main():
     if report["problems"]:
         log("The map disagrees with the phone's own tracking. Not training on this map.")
         sys.exit(DISAGREE)
-    log("The map agrees with the phone's tracking in every checked take")
+    log(f"Phone paths checked: {sum(e['checked'] for e in report['takes'])} of {len(report['takes'])}")
 
 
 if __name__ == "__main__":
