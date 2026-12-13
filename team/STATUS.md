@@ -580,6 +580,12 @@ Siddhant's side does the work until submission; Abhinav's side reviews and submi
 
 ## Siddhant / laptop
 
+13 Dec, 06:00: 5090 laptop check. **Two things to fix before tonight's build: Docker is missing and the drive holding WSL is nearly full.**
+- **GPU:** `nvidia-smi` works in WSL. RTX 5090 Laptop, 24,463 MiB, driver 621.01. 24 threads, 58 GB RAM visible. FFmpeg, ffprobe and Node 22.23.5 are installed.
+- **Docker:** not installed, in WSL or on Windows. Apptainer is not installed either. The ZIP cannot run here yet; the native environment (`work/env`, COLMAP 4.2.1) is still there.
+- **Disk:** WSL's disk file is on D: (HP P900), which has 5.1 GB free. `df` inside WSL shows 732 GB free, but that is the virtual limit. The file is 268 GB with about 225 GB in use, so roughly 43 GB inside it should be reusable, plus the 5 GB. C: has 37 GB free. This is the same cause as the 30 Nov outage. About 143 GB of WSL is old runs; nothing deleted yet, waiting for Siddhant's yes.
+- **Not confirmed yet:** the printed sheets and the measured square. The PDF itself measures 16.9 cm on all 12 pages.
+
 12 Dec: the gimbal is a **DJI Osmo Mobile 7** (no extension rod, no tracking module; DJI lists 170-300 g and 6.9-10 mm thick phones, so the OnePlus 15R fits). Whether its shutter button acts as a volume key for **Mark place** is not tested yet: Sun 13, with the phone and the capture app.
 
 27 Nov, 17:00: the 27 Nov video capture is on the laptop; decisions
