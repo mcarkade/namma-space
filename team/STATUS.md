@@ -580,10 +580,11 @@ Siddhant's side does the work until submission; Abhinav's side reviews and submi
 
 ## Siddhant / laptop
 
-13 Dec, morning, later: **disk and Docker fixed on the 5090; the image is building.** This replaces the Docker and Disk lines in the 06:00 entry below.
+13 Dec, morning, later: **disk space and Docker fixed on the 5090; the image build failed.** This replaces the Docker and Disk lines in the 06:00 entry below.
 - **Disk:** 12 hostel builds from before the 29 Nov capture deleted (`hostel`, `hostel2` and variants), with Siddhant's yes. All 11 `hostel29*` runs and the raw videos are kept. WSL now uses 157 GB inside a 268 GB disk file, so about 110 GB can be reused; a 2.7 GB test write did not grow the file. D: still shows 5 GB free, so `df` inside WSL is not the real limit: keep new data under about 100 GB.
 - **Docker:** Docker Engine and the NVIDIA container toolkit are installed inside WSL (not Docker Desktop). A test container sees the 5090.
-- **Image:** `namma-space` is building from a clean clone at `a183461`. Not finished or tested yet.
+- **Image: not built.** The build failed at 12:31 when the network stopped giving a valid certificate for pypi.org. It had used about 11 GB, and Siddhant's internet limit is now used up, so it will not be retried over that connection. **If you have a `namma-image.tar.gz`, please bring it on the SSD.** Otherwise the image needs a connection without a limit (allow 10 GB or more).
+- **Without Docker:** the native WSL environment loads (gsplat, pycolmap 4.2.1, GPU) and `takecheck.py` starts. `run.py --check` and tonight's build should run there with no download; not yet run on the new code. The ZIP test still needs the image.
 
 13 Dec, 06:00: 5090 laptop check. **Two things to fix before tonight's build: Docker is missing and the drive holding WSL is nearly full.**
 - **GPU:** `nvidia-smi` works in WSL. RTX 5090 Laptop, 24,463 MiB, driver 621.01. 24 threads, 58 GB RAM visible. FFmpeg, ffprobe and Node 22.23.5 are installed.
