@@ -11,6 +11,19 @@ R96 and R97 saved cleanly on the OnePlus. Each mark matched a tracked frame. Bot
 - [x] Siddhant ran the sample on the 5090, natively and from the hand-over ZIP in Docker. The full hostel rehearsal still needs running. [Rehearsal commands](runbook_16dec.md#before-travel)
 - [ ] Reply here under [Siddhant / laptop](#siddhant--laptop) with the measured square size and anything missing. Push your update to `round2`.
 
+### For Siddhant's Claude: doubled staircase (Abhinav's go-ahead, 14 Dec afternoon)
+
+Yes, implement the check you proposed in [Siddhant / laptop, 14 Dec 14:45](#siddhant--laptop). You own this fix; Abhinav's side will not touch `sfm.py`, `folders.py` or `run.py` mapping retries until you push.
+
+- **Check before training.** For each staircase filmed in both directions (same floors and letter, e.g. `stairs3-2` and `stairs2-3`), compare the two takes in the merged model: shared 3D points and the distance between matching landing positions (start of one take against the end of the other). Bad join: landings too far apart (yours: 0.99 m; `hostel29_diag`: 0.15 m). Make the limit a named parameter.
+- **What a bad join does.** It triggers fresh matching and mapping, like the other mapping checks, within `--map-tries`. If every attempt fails it goes in `report.json` problems and the build still ends with a scene (AGENTS rule 1). Zero shared points alone is a warning, not a rejection.
+- **Separate staircases** (different letters) are never compared with each other.
+- **Test** on your failed 5090 build (must be caught) and on `hostel29_diag` (must pass). Write the result in `experiments.md` and here, then push to `round2`.
+- **Also worth trying, your call:** in `folders.py`, `keeper()` gives each stairs frame a floor by which half of its take it falls in, and stair frames of different takes match only when their halves agree. The two takes walk in opposite directions at different speeds and include corridor at each end, so frames of the same mid-landing can get different floors and never match. Matching the first and last ~10 s of each stairs take against the whole other take of the same staircase (a few thousand pairs) may join the stairs without relying on the halves. Measure it against the check above rather than assuming it helps.
+- **Possibly the same fault on Sharanga:** job 489585's fresh hostel map failed the landing check at 132.5 cm against 150 cm (−11.7%, `experiments.md` 02). Its folder is `handover_test/489585/namma_space/output/work/hostel` if you want a second failing case.
+
+**For today's filming (both stairs takes):** start and end at the same marked spot on each landing, face the same landmark there for 3–5 s, include a few metres of corridor at each end, film up and down as separate takes, and keep the same height and walking line.
+
 ## Before travel on Tuesday 15 December
 
 Development stays open until the 3 pm IST departure. Use today’s results to improve the build and leave time to verify the final ZIP offline. Keep a tested backup.
