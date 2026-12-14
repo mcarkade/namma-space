@@ -14,6 +14,16 @@ For the 29 Nov hostel builds, FF and SF mean the first and second floors. The co
 
 ## Experiments
 
+### 89 · 14 Dec · 5090 offline check of the three-attempt kit
+
+**Question for Abhinav.** Which clearly signed door in the recapture should we use to compare a video suggestion, a plan label and a logged mark? Please give the take ID, mark number and expected door name. The one-room sample supplies no sign match.
+
+- Built code.zip from `627acd0` using the offline npm cache. SHA-256 `8f936aafa7ad7ab4359b8077b23e7cf0a5a5b3e43556b874c794de28f61bb697`. Used the installed namma-space image, Docker network disabled, fresh extraction, test/sample, 2,000 steps, `--detect-places`, default three attempts. The first map passed. Exit 0, published, no report problems, 241/241 frames registered and 126/126 filmed path points reached. About 7 minutes total. This is a short sample check, not the 7,000-step rehearsal or a two-floor result.
+- Default people masking took 0.7 min (report.json, minutes, sfm masks). The mask report flagged 2/241 frames and none above half masked. This is not a crowded-footage test.
+- Video suggestions took 166.77 s for 105 frames with GPU objects and CPU sign reading. 332 object detections, 0 sign detections, 12 suggestions including Door and Table. No reported errors. Review positions and names manually. No accuracy claim.
+- Offline plan reader on the two numbered PNGs with floor-specific names from test/plan/hostel_plan.json: 17/20 drafts on FF and 16/20 on SF in about 6 s per image. Missing on both floors: stairs and both coolers. Also missing upstairs: Washroom 15. Draft counts are not right-door checks.
+- The section reader passed a 400 s synthetic stock clip using the six example boundaries, keeping 80, 75, 50, 85, 80 and 30 frames at 1 fps. Full continuous hostel mapping, real phone drift, measured flights and a busy pass remain open.
+
 ### 88 · 14 Dec, 15:00 · Doubled staircase: compare the walk up with the walk down before training
 
 The full hostel build from the ZIP on the 5090 (14 Dec, `cb22481`) passed the scale and fold checks, trained for 93 min and published a scene whose second floor nobody could reach. The two takes of its one staircase had been placed about a metre apart. Can that be caught before training?
