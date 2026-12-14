@@ -24,6 +24,18 @@ Yes, implement the check you proposed in [Siddhant / laptop, 14 Dec 14:45](#sidd
 
 **For today's filming (both stairs takes):** start and end at the same marked spot on each landing, face the same landmark there for 3–5 s, include a few metres of corridor at each end, film up and down as separate takes, and keep the same height and walking line.
 
+### Abhinav · quick checks for the field guide, 14 Dec
+
+Could you reply below or link the results in this file? "Untested" is useful too. Please use take IDs and measurements only, without private footage.
+
+- **Phone.** Which camera and focus won the measured walk and R98/R99 turns? Did the gimbal button add exactly one mark per press? Which tap should the crew use?
+- **Stairs.** For each end of the hostel staircase, which taped cross and which door or sign should we face for 3–5 seconds? Can we keep the same endpoints and include corridor overlap in both directions?
+- **Offline features.** On the intended handover machine, which of people masking, video sign/object suggestions and plan text reading actually worked offline? Which should we enable, given permission and runtime?
+- **Place review.** Did a capture mark, a plan door and a detected sign for the same room give one correct pin? Were any thumbnails or suggestions still visible in the copy intended for visitors?
+- **Phone directions.** Which two real spots worked for alignment? What was the error at the third spot before correction, and did both stair directions reach the right door?
+
+Please flag any other field controls missing from the guide. References include the [capture instructions](sop_round3_draft.md), [phone tests](phone_session_13dec.md) and [venue runbook](runbook_16dec.md).
+
 ## Before travel on Tuesday 15 December
 
 Development stays open until the 3 pm IST departure. Use today’s results to improve the build and leave time to verify the final ZIP offline. Keep a tested backup.
