@@ -1,6 +1,6 @@
 # Namma Space experiment log
 
-Results through 12 December 2026. Dates refer to the measurement. Each entry states what was compared and what decision it supports. Follow-ups stay with the original experiment.
+Results through 14 December 2026. Dates refer to the measurement. Each entry states what was compared and what decision it supports. Follow-ups stay with the original experiment.
 
 For the 29 Nov hostel builds, FF and SF mean the first and second floors. The common input was eight iPhone 13 clips, 4K at 29.97 fps, SDR, with lights on and exposure unlocked. Each floor has a corridor clip, a chest-height common-room clip and a 30° waist pass. Two stair clips join the floors. The build scale used 20 rises and one taped 15 cm riser, giving 3.00 m. The corridor width of 196–200 cm was approximate. 145 cm was an estimated camera height. The door measurements were 96.5 × 208.3 cm and 127 × 211 cm. The capture laptop used an RTX 5090. Viewer checks list the test machine when the source identifies it. The headline video PSNR split held out every 8th frame with neighbours in training. Individual entries give exceptions, paired splits, and colour correction. [Capture record](STATUS.md)
 
@@ -13,6 +13,31 @@ For the 29 Nov hostel builds, FF and SF mean the first and second floors. The co
 - Simulated or emulator results are labelled as such wherever they are quoted, and are not quoted as accuracy.
 
 ## Experiments
+
+### 88 · 14 Dec, 15:00 · Doubled staircase: compare the walk up with the walk down before training
+
+The full hostel build from the ZIP on the 5090 (14 Dec, `cb22481`) passed the scale and fold checks, trained for 93 min and published a scene whose second floor nobody could reach. The two takes of its one staircase had been placed about a metre apart. Can that be caught before training?
+
+- **Setup.** `pipeline/staircheck.py` on every hostel map on the laptop: eight different maps of the same 29 Nov clips, four good and four bad. Whether the stairs really meet was decided separately: the points each take saw on the stairs were slid over the other take's until they overlapped best.
+- **What does not separate them.** Shared 3D points: a good map has 4, a folded one 85. The median camera position on the half-landing: 0.56 to 0.69 m apart in good maps and 0.51 m in the doubled one, because the walker stood in different spots. Each flight alone: 0.4 to 0.8 m in good maps, since the two walks keep to different sides.
+- **What does.** The middle of each path over the half-landing, averaged with its position on the flight below and above. Keeping to one side cancels over a turning staircase; a misplaced take does not.
+
+  | Map | Apart | Shared points | Surfaces agree as placed | Result | Fold check alone |
+  |---|---|---|---|---|---|
+  | **5090 ZIP build, 14 Dec** | **1.17 m** | 0 | 0.12 (0.44 if moved back) | **rejected, exit 8** | passed |
+  | **hostel29_diag** (the shipped map) | **0.13 m** | 99 | 0.63 | **passed** | passed |
+  | hostel29_v8 | 0.12 m | 161 | 0.60 | passed | passed |
+  | hostel29 (v4) | 0.23 m | 4 | 0.43 | passed | rejected, other clips |
+  | `--check` of 14 Dec | 0.13 m | 45 | 0.27 | passed | rejected, other clips |
+  | hostel29_v5 | 2.07 m | 0 | 0.02 | rejected | rejected |
+  | hostel29_v7 | 22.2 m | 85 | 0.01 | rejected | rejected |
+  | `--check` of 29 Nov | 5.51 m | 1 | 0.02 | rejected | not recorded |
+
+- **Rule.** Over `MAX_APART` = 0.5 m the map is matched and mapped again within `--map-tries`, like a jump. Takes over the limit still pass if the steps and walls they saw already lie on each other (a wide straight staircase walked on both sides). No shared points is a warning in `report.json`, never a rejection. So are too few placed frames to compare. Different letters are never compared. If every attempt fails, the last map is built and the problem is in `report.json`, as before. `--check` reports it too, while the stairs can still be filmed again. It adds 2 to 3 s.
+- **Conclusion and repeats.** 8 of 8 right, but the limits were chosen on these same maps, and all are one staircase in one building. Straight stairs, opposite sides, two staircases, repeated takes and a missing floor are covered by synthetic tests only (`test_staircheck.py`). A staircase doubled by less than 0.5 m, or filmed in one direction only, is not found.
+- **Real retry.** Running at the time of writing: `map_until_clean` started on the failed map, in the Docker image with the network off. It rejected that map with exit 8 and began fresh matching. Outcome to follow here.
+- **Open.** Abhinav's idea of matching the ends of each stairs take against the whole opposite take (`folders.keeper`) is not tried yet. It might prevent the fault rather than catch it.
+- **Sources.** `/root/namma-14dec/evidence/stairs/*.json` and `/root/namma-14dec/hostel_full.log` in WSL on the 5090 laptop.
 
 ### 00 · 9 Dec, 07:51 · Faster mapping: fewer refinements, sparser global adjustment, GPU bundle adjustment (Caspar)
 

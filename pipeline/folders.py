@@ -59,6 +59,16 @@ def parse(folder):
     raise SystemExit(f"Folder '{folder}' is not a floor or stairs folder (for example floor1, stairs1-2, stairsB1-2).")
 
 
+def staircase(folder):
+    """(letter, lower floor, upper floor, whether the walk goes up) of a stairs folder, None for a floor.
+    stairs2-3 and stairs3-2 are the two directions of staircase A; stairsB2-3 is another staircase."""
+    k = parse(folder)
+    if k[0] != "stairs":
+        return None
+    a, b = k[1:]
+    return folder[6] if folder[6].isalpha() else "A", min(a, b), max(a, b), b > a
+
+
 def stairs_folder(a, b, letter):
     """Canonical folder for one direction of a staircase."""
     letter = letter.upper()

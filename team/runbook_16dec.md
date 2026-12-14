@@ -66,7 +66,7 @@ python pipeline/takecheck.py "$BATCH" --decode
 bash namma.sh "$BATCH" "$FIELD/measurements.json" --check --id ff01
 ```
 
-Check each result, even when the other succeeds. Inspect path drawings, saves, blur, signs, gaps and the named times on the original. Recopy a faulty transfer before refilming. As soon as the next corridor is ready, check both corridors with their joining stair takes in another batch. A known single rise can be compared with `--floor-to-floor METRES`. Do not apply a single height to unequal floor pairs. Keep the final accepted files directly under `$FIELD/videos/`. Back up the originals.
+Check each result, even when the other succeeds. Inspect path drawings, saves, blur, signs, gaps and the named times on the original. Recopy a faulty transfer before refilming. If the stairs line says the two takes are apart, film both stairs takes again from the same marked spots. Two different staircases between the same floors need different letters (`StairsA`, `StairsB`). As soon as the next corridor is ready, check both corridors with their joining stair takes in another batch. A known single rise can be compared with `--floor-to-floor METRES`. Do not apply a single height to unequal floor pairs. Keep the final accepted files directly under `$FIELD/videos/`. Back up the originals.
 
 While Abhinav films, Siddhant traces the plan at `http://localhost:5173/plan.html` with `python3 -m http.server 5173 --directory viewer/dist` in the extracted folder. Follow [place fitting](plan_places.md). Optional offline labels use the environment with RapidOCR.
 

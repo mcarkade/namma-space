@@ -17,8 +17,9 @@ resume.json. A change restarts at the earliest affected stage.
 
 Gates. Before training: the floors must come out at the taped spacing, no camera path may jump
 (foldcheck.py) or move differently from the phone's own tracking where the capture app recorded it
-(arcore.py), and enough frames must be placed (95% of all, 90% of each video group). A map that fails
-the first two is matched and mapped again, up to --map-tries attempts in all (map_attempts.json records
+(arcore.py), the two takes of a staircase must land on the same stairs (staircheck.py), and enough frames
+must be placed (95% of all, 90% of each video group). A map that fails
+any but the last is matched and mapped again, up to --map-tries attempts in all (map_attempts.json records
 them). Before publishing: the export goes to
 <work>/stage/public/scenes/<id>, and is copied into the viewer only if the walker reaches 95% of the filmed
 path and the landing height is within 10% of the tape. --publish-anyway overrides the placement and
@@ -27,9 +28,9 @@ floor once with lighter settings. Missing scores and failed checks go in report.
 needs at least one usable map, a taped scale and a trained model for each retained floor.
 
 Exit codes: 2 wrong arguments or an incomplete survey, 3 floors mapped at different sizes, 4 a camera
-path jumps (3 and 4 only after every mapping attempt), 5 --check found parts to film again, 6 too few
-frames placed, 7 the finished scene failed its checks and was not published, otherwise the failing
-stage's own code.
+path jumps, 5 --check found parts to film again, 6 too few
+frames placed, 7 the finished scene failed its checks and was not published, 8 a staircase is built twice
+(3, 4 and 8 only after every mapping attempt), otherwise the failing stage's own code.
 
 --check stops after camera poses at low resolution and reports the parts of the capture (clip and time)
 that are blurry, could not be placed or jump, so they can be filmed again before leaving the site.
@@ -152,20 +153,25 @@ def check_survey(ap, args):
 
 
 def check_paths(w, scene, frames_json, publish_anyway=False):
-    """Stop before training if a camera path jumps or disagrees with the phone's tracking."""
-    (w / "arcore_check.json").unlink(missing_ok=True)
-    (w / "path_check.json").unlink(missing_ok=True)
-    for tool, report in (("foldcheck", "path_check.json"), ("arcore", "arcore_check.json")):
+    """Stop before training if a camera path jumps or disagrees with the phone's tracking, or if the two
+    takes of a staircase were placed apart."""
+    for report in PATH_REPORTS.values():
+        (w / report).unlink(missing_ok=True)
+    for tool, report in PATH_REPORTS.items():
         try:
             run([PY, HERE / f"{tool}.py", "--scene", scene, "--frames-json", frames_json,
                  "--out", w / report], w / "pipeline.log")
         except SystemExit as exc:
-            if not publish_anyway or exc.code == 4:
+            if not publish_anyway or exc.code in (4, 8):
                 raise
             NOTES.append(f"{tool} could not check the camera path. See pipeline.log.")
+    if (w / PATH_REPORTS["staircheck"]).exists():
+        NOTES.extend(n for n in read_json(w / PATH_REPORTS["staircheck"])["warnings"] if n not in NOTES)
 
 
-MAP_REJECTED = {3: "the floors came out at different sizes", 4: "a camera path jumps or disagrees with the phone"}
+PATH_REPORTS = {"foldcheck": "path_check.json", "arcore": "arcore_check.json", "staircheck": "stair_check.json"}
+MAP_REJECTED = {3: "the floors came out at different sizes", 4: "a camera path jumps or disagrees with the phone",
+                8: "a staircase is built twice, with the walk up and the walk down placed apart"}
 PLACED_MIN = 0.95        # of all frames; 97.8% on the hostel map (every CPU run alike), 98.9% with GPU matching
 PLACED_PART_MIN = 0.90   # of each video group's frames; the hostel's weakest, floor3, placed 95.7%
 PATH_REACHED_MIN = 0.95  # of the filmed path within 0.7 m of floor the walker reaches; 100% in every shipped scene
@@ -372,7 +378,7 @@ def map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, frames_json):
                 raise
             keep = w / "map_attempts" / str(attempt)
             keep.mkdir(parents=True, exist_ok=True)
-            for f in [w / "sfm" / "sfm_report.json"] + ([w / "path_check.json", w / "arcore_check.json"] if e.code == 4 else []):
+            for f in [w / "sfm" / "sfm_report.json"] + ([w / r for r in PATH_REPORTS.values()] if e.code != 3 else []):
                 if f.exists():
                     shutil.copy(f, keep / f.name)
             tries.append({"attempt": attempt, "how": how(attempt), "rejected": MAP_REJECTED[e.code], "exit": e.code})
@@ -387,9 +393,9 @@ def map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, frames_json):
                         try:
                             check_paths(w, scene, frames_json, args.publish_anyway)
                         except SystemExit as e2:
-                            if e2.code != 4:
+                            if e2.code not in (4, 8):
                                 raise
-                            tries[-1]["path_problem"] = MAP_REJECTED[4]
+                            tries[-1]["path_problem"] = MAP_REJECTED[e2.code]
                     if NOTES:
                         tries[-1]["warnings"] = list(NOTES)
                     write_json(history, tries)
@@ -639,6 +645,12 @@ def check_report(work, floor_to_floor=None):
             print(f"! clip {p['clip']} {fmt(p['from_s'])}-{fmt(p['to_s'])}: the camera path jumps {p['metres']} m, so part of "
                   f"the walk is placed wrongly. Film that area again, with a slow turn and more overlap.")
             problems += 1
+        from staircheck import check as stair_joins, describe
+        for join in stair_joins(work / "sfm" / "scene", work / "frames.json", floor_to_floor):
+            apart = join["result"] == "apart"
+            print(f"{'!' if apart else ' '} {describe(join)}."
+                  + (" Film both takes again, starting and ending on the same spot and facing the same view." if apart else ""))
+            problems += apart
     good = sfm["registered_fraction"] >= PLACED_MIN and sfm["models"] == 1 and not problems
     print("RESULT:", "GOOD - safe to leave." if good else "RE-FILM the parts listed above.")
     print("===============================================\n")
@@ -672,7 +684,7 @@ def main():
                     help="correct brightness and colour differences between frames during training (default on). "
                          "Without it, a stretch filmed twice at different exposures comes out smeared")
     ap.add_argument("--map-tries", type=int, default=3, help="mapping attempts: when the floors come out at "
-                    "different sizes or a camera path jumps, match and map again, up to this many times in all "
+                    "different sizes, a camera path jumps or a staircase is built twice, match and map again, up to this many times in all "
                     "(default 3)")
     ap.add_argument("--publish-anyway", action="store_true", help="train and publish even when too few frames "
                     "were placed or the finished scene fails its checks (report.json still lists the problems)")
@@ -779,8 +791,11 @@ def main():
     walk, checks, rejected = check_export(args, staged)
     sfm = read_json(w / "sfm" / "sfm_report.json")
     rejected.extend(placement_problems(w))
-    if attempts[-1].get("exit") == 4 or attempts[-1].get("path_problem"):
-        rejected.append(f"{MAP_REJECTED[4]}. Built from the last mapping attempt.")
+    path_problem = attempts[-1].get("path_problem")
+    if attempts[-1].get("exit") in (4, 8):
+        path_problem = MAP_REJECTED[attempts[-1]["exit"]]
+    if path_problem:
+        rejected.append(f"{path_problem}. Built from the last mapping attempt.")
     if spread := read_json(scene / "scale.json").get("floors_disagree_pct"):
         rejected.append(f"the floors came out at different sizes (camera heights differ by {spread}%); "
                         "built from the last mapping attempt")

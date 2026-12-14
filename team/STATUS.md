@@ -593,6 +593,15 @@ Siddhant's side does the work until submission; Abhinav's side reviews and submi
 
 ## Siddhant / laptop
 
+14 Dec, 15:10: **Stair-join check added to the mapping gates. It rejects the failed 5090 build and passes `hostel29_diag`.** `sfm.py`, `folders.py` and `run.py` retries are free to edit again.
+- **New:** `pipeline/staircheck.py`, limit `MAX_APART = 0.5` m, exit code 8, report `stair_check.json`. `run.py` matches and maps again within `--map-tries`. After the last attempt the build goes on and the problem is in `report.json`.
+- **Failed build:** 1.17 m apart, 0 shared points: rejected. **hostel29_diag:** 0.13 m, 99 shared points: passed. All eight hostel maps on this laptop came out right. Table and limits in [experiments 88](experiments.md).
+- **Two findings that shaped it:** shared points cannot decide alone (a good map has 4, a folded one 85), and the raw landing distance cannot either (0.51 m in the bad map, 0.56 to 0.69 m in good ones). It uses the middle of the landing plus both flights, and checks the stair surfaces before rejecting.
+- **Tests:** all pipeline tests pass, with new ones for straight and turning stairs, opposite sides, two staircases and repeated takes. `staircheck` is in the CI list.
+- **Running now:** a real retry from the failed map in offline Docker, about an hour. It has already rejected the failed map and started fresh matching. Result to follow.
+- **Not done:** the `keeper()` matching change. Not measured, so not assumed.
+- **Handover:** the ZIP must be packed again from this commit; `code.zip` from `cb22481` does not have the check. The Docker image does not change.
+
 14 Dec, 14:45: **The full two-floor hostel runs from the hand-over ZIP in Docker on the 5090, offline, in 2 h 38 min. The scene it made has a doubled staircase, and the mapping gates did not catch it.**
 - **Run:** `code.zip` from `cb22481`, container started with `--network none`, the 8 clips of 29 Nov, `--map-tries 2`. Exit 0, published with 4 problems. frames 3.0, sfm 61.9, train 92.7 min, one mapping attempt. 5,853 of 5,920 frames placed, no path jumps. `--check` on the same clips: 13 min, 68% placed, RE-FILM (77% and RE-FILM on 29 Nov).
 - **Fault:** the walkcheck reaches 0 m2 of the second floor and 47.5% of the filmed path, and neither stairs take connects. R05 and R08 walk the same staircase, but in this map they share no 3D points and their landings sit 0.99 m apart. In `hostel29_diag` they share 99 points and sit 0.15 m apart. So the stairs are built twice, and `nav.py` finds flat floor where the first steps should be.
