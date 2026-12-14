@@ -580,6 +580,14 @@ Siddhant's side does the work until submission; Abhinav's side reviews and submi
 
 ## Siddhant / laptop
 
+14 Dec, 14:45: **The full two-floor hostel runs from the hand-over ZIP in Docker on the 5090, offline, in 2 h 38 min. The scene it made has a doubled staircase, and the mapping gates did not catch it.**
+- **Run:** `code.zip` from `cb22481`, container started with `--network none`, the 8 clips of 29 Nov, `--map-tries 2`. Exit 0, published with 4 problems. frames 3.0, sfm 61.9, train 92.7 min, one mapping attempt. 5,853 of 5,920 frames placed, no path jumps. `--check` on the same clips: 13 min, 68% placed, RE-FILM (77% and RE-FILM on 29 Nov).
+- **Fault:** the walkcheck reaches 0 m2 of the second floor and 47.5% of the filmed path, and neither stairs take connects. R05 and R08 walk the same staircase, but in this map they share no 3D points and their landings sit 0.99 m apart. In `hostel29_diag` they share 99 points and sit 0.15 m apart. So the stairs are built twice, and `nav.py` finds flat floor where the first steps should be.
+- **Ruled out:** `nav.py` from a87d508 and today's give the same result on this model. Both walk `hostel29_diag` fully (100% of the path). `hostel29_diag` poses with the exposure-grid splats also walk fully. So it is the mapping, not nav or the grid.
+- **Scores:** held-out neutral PSNR 23.5 and 22.9, corrected 25.5 and 24.7. The old grid build had 23.9 and 24.2, corrected 26.5 and 26.5, on different held-out views.
+- **Gap in the gates:** floor heights, path jumps and the 13.8% landing error did not trigger a second mapping attempt. Suggestion: when two takes cover the same stairs, compare them before training, and map again if they share no points or sit too far apart. Not changed yet.
+- **For today's filming:** start and end both stairs takes at the same spot on each landing, and look the same way for a few seconds, so the two takes share views.
+
 14 Dec, 01:35: **Docker image built on the 5090, and the hand-over ZIP passes the sample from an empty folder. The hostel is not filmed yet.**
 - **Image:** `namma-space`, id `sha256:1e31ed33543d`, same commands as `setup/image.sh` but one Docker layer per step, so a dropped connection keeps finished steps. With the container's network off it loads torch, gsplat, pycolmap 4.2.1, RapidOCR and transformers, and sees the GPU.
 - **ZIP:** `code.zip` (31 MB) from `e8ef3b6`, sha256 `0d8457d2...d0d53e`. `run_zip.sh` with the sample at 7,000 steps: exit 0 in 10 min 26 s, published, no problems in `report.json`. This ZIP run had network access. One room only: a full hostel run from the ZIP on the 5090 is still open, and so is the final frozen ZIP.
