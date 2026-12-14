@@ -14,7 +14,7 @@ Choose **two fixed points per floor** you can find on the plan. Use an exact til
 
 - M1 and M3 are **stair approaches** on the lower and upper floors. Stand about 3–5 m from the stairs where space allows. Choose M2 and M4 near the opposite ends with room to turn. Photograph each reference and note which way to face.
 - In the [survey](measurements_template.json), record names by floor, camera height, forward lens offset, corridor and door widths and distances between points in cm. Keep a third landmark and a separate length for checks.
-- Mark the same IDs on the plan and in the [log](capture_log.csv). Use each as a start or end. Walking past a point midway through a take does not record a stand.
+- Mark the same IDs on the plan and in the [log](capture_log.csv). Use each as a start or end. The still frames at the ends locate these points. No button press is needed for M1–M4.
 
 ## 3. Record a connected walk
 
@@ -37,7 +37,9 @@ For this two-floor example, film **six takes**. Type the name without the extens
 
 **Rooms:** corridor → through the door → circle inside looking inward → show the floor and doorway → back through the same door → continue along the corridor. For a separate room take, start and end several metres into the already filmed corridor. A branch can loop back to a known junction. No need to close every loop.
 
-**Places:** keep signs and door frames readable from two positions as you move. Pause where a visitor should stop. Face the entrance, tap **Mark place** once and hold another second. Log the floor, name and mark number, or the original video time on stock. Do not rely on the gimbal shutter until one press gives one mark.
+**Mark destinations.** Prioritize requested places, similar doors and one clearly signed example. Show the doorway from two angles. Stand on the corridor side where a visitor should stop. Face the sign, wait for green tracking, tap **Mark place** once, check the count rose by one and hold another second. Use the gimbal button only if tested. Log the take, floor, mark number and name. With stock video or a missed tap, write the elapsed video time instead.
+
+**Opposite doors.** Mark one on the way out and the other on the return. Move close to each entrance. Turning in place puts both pins near the same spot. For two names sharing one entrance, mark once and log both names. Keep filming if a mark is missed. We can place it by hand.
 
 **Coverage:** walk about 0.5 m/s. Keep a textured edge visible. Turn wide over 3–4 seconds per quarter turn. Angle across the corridor on the return. Add short, overlapping passes only for missed walls, shiny floors, ceiling edges or views blocked by people. Check the footage before moving on.
 
