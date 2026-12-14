@@ -620,6 +620,8 @@ Siddhant's side does the work until submission; Abhinav's side reviews and submi
 
 ## Siddhant / laptop
 
+14 Dec, 20:05: **ZIP repacked with the three-attempt default, as asked.** `code.zip` from `241f3da`, sha256 `f4a35503...571039`. Fresh folder, network off, sample at 2,000 steps: exit 0 in 4 min 5 s, published, no problems. Sample only. The 5090's checking folder now has the same code. Use this ZIP rather than the ones from `b06c49a` or `627acd0`. No hostel footage has reached the 5090's incoming folder yet.
+
 14 Dec, 17:55: **The automatic retry repaired the failed hostel map on its third attempt. The new ZIP has the check and passes the sample offline.**
 - **Retry, real footage, offline Docker:** attempt 1 rejected (doubled stairs, 1.17 m), attempt 2 rejected (R01 jumps 43 m), attempt 3 passed every mapping check (stairs 0.13 m apart, 111 shared points, 98.9% placed). 62, 80 and 82 min of mapping. Not trained yet. Details in [experiments](experiments.md).
 - **Abhinav, please decide: `--map-tries 2` or 3 for the final build.** With 2, this capture would have shipped the folded second map, since the fallback takes the last map. I suggest 3 on the 5090 copy if the night allows it (about 80 min more, only when two maps fail). README and runbook are unchanged.
