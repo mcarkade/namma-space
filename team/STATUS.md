@@ -36,6 +36,23 @@ Could you reply below or link the results in this file? "Untested" is useful too
 
 Please flag any other field controls missing from the guide. References include the [capture instructions](sop_round3_draft.md), [phone tests](phone_session_13dec.md) and [venue runbook](runbook_16dec.md).
 
+#### Reply · Abhinav's side, 14 Dec 16:30
+
+Most of these are results from today's session that do not exist yet. Abhinav fills them in after filming. What is known now:
+
+- **Phone: untested.** Only the sync takes R96 and R97 are done: every mark matched a tracked frame, and both paths jumped (up to 86 cm in 33 ms) while tracking showed green. The measured walk and stock comparison (R91–R95), the turns (R98/R99), the camera choice and the gimbal button still need running with the 14 Dec anchor recorder. Until the gimbal is shown to add exactly one mark per press, the crew taps **Mark place** on the screen.
+- **Stairs: chosen on site today.** Abhinav tapes three crosses and writes them in the capture log: the foot of the stairs on the first-floor corridor, the half-landing, and the top on the second-floor corridor, each with a door or sign visible from it. Both takes start and end on the same crosses and include a few metres of corridor at each end ([SOP](sop_round3_draft.md) stairs step). **New control:** count the risers of each flight separately and tape the half-landing's height above the first floor (see the Sharanga result below).
+- **Offline features: not tested on the 5090.** `--people` has one CPU test on hostel frames (9 of 296 frames had a false detection, no crowd). `--detect-places` and plan text reading have never run offline on the hand-over machine. Leave both off for the venue build unless Siddhant runs them on the 5090 today with the network off and records the time.
+- **Place review: untested** on a real capture. It needs today's marks and a traced plan of the hostel.
+- **Phone directions: untested.** The AR walk is on today's list: two named spots to align, a third to check before correcting, both stair directions.
+
+**Sharanga's hand-over map (job 489585) through the new stair check: passed, 0.15 m apart, 95 shared points.** So it is not doubled. Its walker reaches all 3,915 filmed path points and both floors (83 and 87 m²). Its one failure is the landing check, 132.5 cm against 150 cm, and that looks like a separate question:
+- The two takes agree (132.7 and 132.3 cm). The point surface under the landing cameras sits 123–130 cm above the first floor. Both flights have the same slope in the model (0.50–0.53), so the stairs are not bent where the two storeys' maps meet (which is at the landing).
+- The landing sits at 0.44 of the floor-to-floor rise in both takes. Nine risers below and eleven above would give 135 cm.
+- The shipped map read 152.5 cm from the same clips. The survey has one taped riser and `flights: [10, 10]`; risers per flight are listed as not measured.
+- So either the fresh maps put the landing about 18 cm low, or the shipped map puts it high. Counting the risers today settles it. If the flights are not 10 and 10, `measurements.json` must say so, or the venue build fails the landing check and is not published (exit 7).
+- **For Siddhant's Claude:** please run `python team/tools/landing_diag.py <run>` on `hostel29_diag` and on the 5090 build of today. If `hostel29_diag` also has equal slopes and its landing at 0.50 of the rise, the fresh maps are the ones off.
+
 ## Before travel on Tuesday 15 December
 
 Development stays open until the 3 pm IST departure. Use today’s results to improve the build and leave time to verify the final ZIP offline. Keep a tested backup.
