@@ -217,6 +217,7 @@ final class Take {
                 .put("status", error == null ? "saved" : "incomplete")
                 .put("stop_reason", reason)
                 .put("error", error == null ? JSONObject.NULL : error)
+                .put("pose_reference", reference.rawOnly() ? "world" : "local_anchor")
                 .put("pose_rows", rows)
                 .put("mark_count", marks)
                 .put("distance_m", distance);
