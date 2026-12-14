@@ -146,7 +146,7 @@ Counted flags are explicit options and their generated negative forms. Each comm
 | [run.py:262](../pipeline/run.py#L262) | `--map-every` | `1 full, 4 check` | Thin initial mapping, then register others | 43ba974, 606dae5, PLAN_28-30nov.md:222 | Hostel-derived | Decide by experiment: Mapping |
 | [run.py:263](../pipeline/run.py#L263) | `--floor-to-floor` | `unset` | One taped gap for all quick-check pairs | 43ba974 | Hostel-derived | Generalize: read measured gaps per edge from survey |
 | [run.py:264–265](../pipeline/run.py#L264) | `--measurements` | `required for full run` | Tape survey path | 237d526, e2079e8 | General | Keep |
-| [run.py:266–267](../pipeline/run.py#L266) | `--people` | `false` | Mask people in SfM and training | 5a1ebd6, round3_readiness.md:149–156 | General | Decide by experiment: People |
+| [run.py:266–267](../pipeline/run.py#L266) | `--people` | `true` (since 14 Dec) | Mask people in SfM and training | 5a1ebd6, round3_readiness.md:149–156 | General | Decide by experiment: People |
 | [frames.py:162](../pipeline/frames.py#L162) | `--out` | `required` | Frame directory | 8839b13 | General | Keep |
 | [frames.py:163](../pipeline/frames.py#L163) | `--fps` | `6.0` | Base selected-frame cadence | 13d9512 | General | Decide by experiment: Sampling |
 | [frames.py:164](../pipeline/frames.py#L164) | `--width` | `1920` | Max decoded width before rounding height | 8839b13, exact value no record | General | Decide by experiment: Sampling |

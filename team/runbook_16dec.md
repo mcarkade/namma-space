@@ -88,7 +88,7 @@ sha256sum -c SHA256SUMS
 bash run_zip.sh venue.zip "$DAY/build" --id venue --name "Techfest venue" --map-tries 2 --plan input/plan/plan.json
 ```
 
-Give the operator the same launch line with their fresh destination. Replace the display name. Omit the plan option if the plan is late. Use `--people` or `--detect-places` only if needed, tested, cleared and available on the host. Keep the same inputs and options for the 5090 copy. Record the start time. Do not wait for a queue before starting the local run.
+Give the operator the same launch line with their fresh destination. Replace the display name. Omit the plan option if the plan is late. People masking is on by default; add `--no-people` only if it fails on the host. Use `--detect-places` only if needed, tested, cleared and available on the host. Keep the same inputs and options for the 5090 copy. Record the start time. Do not wait for a queue before starting the local run.
 
 **Time decision.** Subtract upload, place review, AR access and a full offline rehearsal from the actual cutoff. Compare what remains with the first-attempt and retry estimates printed after frames. The old hostel estimate is 3.9 h for one attempt or 6.2 h for two on the reference configuration. It excludes queueing and optional passes. Replace this estimate with the measured hostel build time on the chosen hardware. Do not promise the same duration for CPU matching or a larger venue.
 

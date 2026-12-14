@@ -46,7 +46,7 @@ The quick map checks camera placement, separate from full training. Inspect miss
 
 ## Build and verify
 
-The pipeline samples sharp frames, matches features with COLMAP, solves floors and joins them through stairs. It checks camera motion and scale, trains a model per retained floor, builds the walkable grid and exports compressed models, a manifest and tour. `--people` enables optional person masks with the appropriate weights. Review privacy before sharing any footage or scene.
+The pipeline samples sharp frames, matches features with COLMAP, solves floors and joins them through stairs. It checks camera motion and scale, trains a model per retained floor, builds the walkable grid and exports compressed models, a manifest and tour. People are masked out of matching and training by default (`--no-people` turns it off). Review privacy before sharing any footage or scene.
 
 - Read `output/namma.log`, `output/checks/<id>/` and `output/work/<id>/report.json`. The full launcher attempts to publish usable results with warnings. An exit of zero alone says nothing about missing floors or quality. A failed run can leave an older site. `NAMMA_STRICT=1` or direct `pipeline/run.py` applies the stricter publication checks.
 - Repeating a build resumes saved steps. Changes to inputs and settings can invalidate earlier steps. Use `--redo frames` if a clip was replaced with the same size and timestamp, or use a fresh work folder for an older release. `--redo sfm --reuse-matches` tries another map from unchanged matches. Back up edited destinations before rebuilding.

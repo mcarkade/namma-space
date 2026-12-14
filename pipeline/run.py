@@ -696,8 +696,9 @@ def main():
     ap.add_argument("--names", type=Path, help="organizer place names for capture marks and video detection, one per line")
     ap.add_argument("--detect-places", action="store_true", help="suggest places from mapped frames (objects and "
                     "sign text) for review in the place editor; worth it where the venue has readable signs")
-    ap.add_argument("--people", action="store_true", help="mask people out of feature matching and training "
-                    "(people.py; needs torch and torchvision)")
+    ap.add_argument("--people", action=argparse.BooleanOptionalAction, default=True,
+                    help="mask people out of feature matching and training (people.py, default on). A frame with "
+                         "nobody in it gets an empty mask, so an empty building loses almost nothing; --no-people skips it")
     args = ap.parse_args()
     if not re.fullmatch(r"[a-zA-Z0-9_.-]+", args.id) or args.id.lower() in (".", "..", "index.json"):
         ap.error("--id must be a scene name using letters, digits, underscores, dots or hyphens")
@@ -747,8 +748,14 @@ def main():
         masks = w / "masks"
         if not (masks / "people.json").exists() or forced(args, "sfm"):
             log("=== people (person masks) ===")
-            run([PY, HERE / "people.py", "detect", "--images", images, "--out", masks], w / "pipeline.log")
-        sfm_cmd += ["--masks", masks]
+            (masks / "people.json").unlink(missing_ok=True)
+            try:
+                run([PY, HERE / "people.py", "detect", "--images", images, "--out", masks], w / "pipeline.log")
+            except SystemExit:
+                # Masks only improve a build; without them it goes on, as it did before they were on by default.
+                NOTES.append("People could not be masked, so anyone filmed may show in the model. See pipeline.log.")
+        if (masks / "people.json").exists():
+            sfm_cmd += ["--masks", masks]
     stage("sfm", args, w / "sfm" / "sfm_report.json", sfm_cmd)
     scene = w / "sfm" / "scene"
     # Until the survey sets the scale, poses need only be roughly metric.

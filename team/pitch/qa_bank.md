@@ -28,7 +28,7 @@ The matcher treats the first half of a directional stair sequence as the startin
 
 ### What if people block the view?
 
-Film off-peak if allowed and return for an overlapping pass. With `--people`, Mask R-CNN marks people so matching and training can ignore those regions. It cannot recover a surface hidden in every view. In the earlier CPU test, 9 of 296 frames had a false detection. That test tells us nothing about how often we miss people in a crowd.
+Film off-peak if allowed and return for an overlapping pass. Every build runs Mask R-CNN to mark people so matching and training can ignore those regions. It cannot recover a surface hidden in every view. In the earlier CPU test, 9 of 296 frames had a false detection. That test tells us nothing about how often we miss people in a crowd.
 
 ### How do you decide when to leave?
 
