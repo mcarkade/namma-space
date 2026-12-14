@@ -1,4 +1,4 @@
-# Namma Space | Round 3 decisions, 12 December 2026
+# Namma Space | Round 3 decisions, 14 December 2026
 
 Abhinav and Siddhant · mcarkade · TM-2B1D2B59B4C · in person at IIT Bombay
 
@@ -33,11 +33,11 @@ The older hostel viewer reached all 1,560 ordered trips among 40 manually checke
 
 The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in about 111 minutes before merged scoring failed. A later resume reached the checks but strict publication rejected the landing height. The 12 Dec GPU rehearsal unpacked and published the 40-second sample in 5 min 3 s. A full multi-floor run of the new release still needs verification. See [experiment 02](experiments.md) for the stage breakdown. Simulated AR checks are separate from walking with the OnePlus.
 
-## 5. Decisions before freezing
+## 5. Decisions for the rehearsal
 
-1. Choose the camera from Sunday's side-by-side image, tracking, sync, storage and endurance tests. DJI Osmo Mobile 7 received by Siddhant. Verify its shutter actually records exactly one mark. Use stock footage if tracking or quality fails.
+1. Choose the camera from the side-by-side image, tracking, sync, storage and endurance tests. DJI Osmo Mobile 7 received by Siddhant. Verify its shutter actually records exactly one mark. Use stock footage if tracking or quality fails.
 2. Use real stand measurements and the plan first. Check the fit on a point withheld from the alignment. Use sign detection only where signs are legible. Mark unverified doors by hand. Place names live in the survey by floor.
-3. Protect time for a second mapping attempt, pin review, an offline replay and physical AR. Measure Sunday’s wall time on the 5090. A queue wait is not processing time. Sharanga is a backup, within its shared-account rules and our Namma scratch folder only.
+3. Protect time for a second mapping attempt, pin review, an offline replay and physical AR. Time the full hostel build on the 5090. A queue wait is not processing time. Sharanga is a backup, within its shared-account rules and our Namma scratch folder only.
 4. Keep GPU SIFT as agreed 10 Dec. The organizer rule concerns commercial use and credits. No organizer specified a matcher or container. Review [licences and notices](../docs/licences.md) for the actual handover.
 5. Use the actual plan, access rules and jury instructions to decide which features to show. Enable [lift and building links](../viewer/README.md#optional-venue-features) only for verified connections. Separate wings can share a [surveyed plan](plan_places.md#if-wings-have-to-be-built-separately). A lift pin alone does not establish a step-free route.
 
@@ -58,10 +58,10 @@ The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in abou
 
 ## 7. Day by day
 
-- **Sat 12** Abhinav is away. [Siddhant](STATUS.md) prints the [capture card](print/capture-card.pdf) and [markers](print/markers-M1-M12.pdf) at actual size. Check a 16.9 cm square.
-- **Sun 13** read [the capture steps](sop_round3_draft.md) together and follow [the phone session](phone_session_13dec.md). Tests 1–3 precede the hostel recapture. Reserve about 2½ hours for tests plus filming and mapping checks. Transfer every file that day, keep two copies, start the 5090 build and save the image. Walk the existing hostel in AR and keep recordings. In the evening Abhinav starts the [visual review](runbook_16dec.md#visual-review).
-- **Mon 14** compare results and fix failures. A separate timed rehearsal in an unfamiliar building is still unscheduled. Do it if access allows. Prefer a compact unseen floor, room and stair over another parameter sweep. Save the tested settings as a baseline, finish the visual review, practice questions and time the pitch. Adjust for new organizer instructions and the venue on arrival.
-- **Tue 15** exam and 3 pm departure. Test the frozen ZIP offline from an empty directory before travel. Pack and verify the backup laptop, phone, SSD, hotspot, cables and display.
+- **Mon 14 · Before filming** Read the [capture steps](sop_round3_draft.md) together. Check the printed markers against 16.9 cm. Run [phone tests 1–3](phone_session_13dec.md) with the updated recorder before choosing the camera.
+- **Mon 14 · Recapture** Check each floor and stair join while you can still refilm. Keep two copies of accepted originals, logs and measurements. Start the full 5090 build. Walk the existing hostel in AR, measure drift and save recordings.
+- **Mon 14 evening to Tue 15** Use the results to improve tracking, reconstruction and navigation. Keep a working copy, retest changes and finish the [visual review](runbook_16dec.md#visual-review). Time the pitch twice. If access and time allow, rehearse in an unfamiliar building.
+- **Tue 15 · Departure at 3 pm IST** Allow for the exam. Before leaving, run the final ZIP offline from an empty folder, verify the output and copy the ZIP and container image to the SSD. Pack and check both laptops, phone, hotspot, cables and display adapter.
 - **Wed 16** confirm handover and return access, capture, process, review and deploy locally. Save all evidence from the chosen build. Update the deck and [technical document](../docs/technical_document.html) only with measured venue results.
 - **Thu 17** check the slot and projector, rehearse the live route and the recovery, then present. If awarded a prize, check the portal form deadline of 31 Dec.
 

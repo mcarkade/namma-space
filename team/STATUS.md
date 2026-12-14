@@ -2,16 +2,18 @@
 
 [Master plan](MASTER.md) · [Venue runbook](runbook_16dec.md) · [Experiments](experiments.md)
 
-## Phone retest before recapture
+## Monday 14 December · Tests and hostel recapture
 
-R96 and R97 saved cleanly on the OnePlus. Each mark matched a tracked frame. Both paths jumped while tracking stayed green. The biggest step was 86 cm in 33 ms. The 14 Dec recorder now uses an anchor and saves raw positions for comparison. It passed offline simulation. It still needs the [measured walk and turns](phone_session_13dec.md) on the phone. Chrome opened the AR camera. Alignment, drift and stairs are untested.
+R96 and R97 saved cleanly on the OnePlus. Each mark matched a tracked frame. Both paths jumped while tracking stayed green. The biggest step was 86 cm in 33 ms. The 14 Dec recorder is installed on the OnePlus. It passed offline simulation and logs both raw and anchored positions. It still needs the [measured walk and turns](phone_session_13dec.md) on the phone. Chrome opened the AR camera. Alignment, drift and stairs are untested.
 
 - [ ] Print the [one-page capture card](print/capture-card.pdf) and [M1–M12](print/markers-M1-M12.pdf) on A4 at actual size, one marker per sheet. Measure a black square. It should be 16.9 cm across. Bring the sheets flat.
 - [ ] Charge the DJI Osmo Mobile 7. Set aside the tape, measure, pen, data cable, SSD, laptop and charger.
 - [x] Siddhant ran the sample on the 5090, natively and from the hand-over ZIP in Docker. The full hostel rehearsal still needs running. [Rehearsal commands](runbook_16dec.md#before-travel)
 - [ ] Reply here under [Siddhant / laptop](#siddhant--laptop) with the measured square size and anything missing. Push your update to `round2`.
 
-## Before travel
+## Before travel on Tuesday 15 December
+
+Development stays open until the 3 pm IST departure. Use today’s results to improve the build and leave time to verify the final ZIP offline. Keep a tested backup.
 
 - [x] Registration and both entry passes confirmed by Abhinav on 12 Dec.
 - [x] Both members reported filing the individual finalist form due 13 Dec. In person, team TM-2B1D2B59B4C.

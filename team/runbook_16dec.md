@@ -4,7 +4,7 @@ Abhinav films and drives the demo. Siddhant logs, checks copies and runs the 509
 
 ## Before travel
 
-- Both carry student IDs, entry passes, finalist confirmations and the coordinator’s arrival arrangement. Check WhatsApp for the slot. Pack the tested OnePlus, DJI Osmo Mobile 7, chargers, power banks, tape, measure, pen, printed M1–M12, SSD, HDMI adapter, data cables and both laptops. Size phone storage from Sunday’s recording rate with spare room for retakes.
+- Both carry student IDs, entry passes, finalist confirmations and the coordinator’s arrival arrangement. Check WhatsApp for the slot. Pack the tested OnePlus, DJI Osmo Mobile 7, chargers, power banks, tape, measure, pen, printed M1–M12, SSD, HDMI adapter, data cables and both laptops. Size phone storage from the measured recording rate with spare room for retakes.
 - Keep a clean copy of the repo and [SOP](sop_round3_draft.md) offline. On the 5090 use Linux or WSL2. Verify the intended container, physical disk space, Python dependencies, FFmpeg, ffprobe and Node 22.12+. Check local viewer and phone access without Wi-Fi. Keep USB copying available.
 - Run the commands below from the **repository root** in Bash, on the same Linux filesystem as the working files. Choose a new folder for every rehearsal. Keep field intake separate from accepted files.
 
@@ -31,7 +31,7 @@ Open the sample, confirm it loads and inspect the report. Stop the server with C
 
 ## Visual review
 
-Abhinav reviews the rehearsal build on Sunday evening and Monday before travel. Repeat on the final venue build before sharing it. Use the latest organizer instructions and recheck anything changed on site.
+Abhinav reviews the rehearsal build before leaving at 3 pm IST on 15 December. Repeat on the final venue build before sharing it. Use the latest organizer instructions and recheck anything changed on site.
 
 - [ ] Start in a fresh browser profile on the presentation laptop. Walk every floor, room and stair both ways. Inspect turns, blank walls, reflective floors and the edges of the capture. Check loading, movement, mouse look, pause, resume, settings and the tour.
 - [ ] Search, open labels, jump to a place, set a map waypoint, follow a detour and change floors. Test Guide me, manual takeover and rerouting. Review every destination against the plan and check the exported edits on the second laptop. Where offered, try the [lift, linked entrance, photo and QR code](../viewer/README.md#optional-venue-features).
@@ -90,7 +90,7 @@ bash run_zip.sh venue.zip "$DAY/build" --id venue --name "Techfest venue" --map-
 
 Give the operator the same launch line with their fresh destination. Replace the display name. Omit the plan option if the plan is late. Use `--people` or `--detect-places` only if needed, tested, cleared and available on the host. Keep the same inputs and options for the 5090 copy. Record the start time. Do not wait for a queue before starting the local run.
 
-**Time decision.** Subtract upload, place review, AR access and a full offline rehearsal from the actual cutoff. Compare what remains with the first-attempt and retry estimates printed after frames. The old hostel estimate is 3.9 h for one attempt or 6.2 h for two on the reference configuration. It excludes queueing and optional passes. Replace this estimate with Sunday’s timing on the chosen hardware. Do not promise the same duration for CPU matching or a larger venue.
+**Time decision.** Subtract upload, place review, AR access and a full offline rehearsal from the actual cutoff. Compare what remains with the first-attempt and retry estimates printed after frames. The old hostel estimate is 3.9 h for one attempt or 6.2 h for two on the reference configuration. It excludes queueing and optional passes. Replace this estimate with the measured hostel build time on the chosen hardware. Do not promise the same duration for CPU matching or a larger venue.
 
 **Recovery.** Read `output/namma.log` in `$DAY/build/namma_space`. To resume, enter that folder and repeat the same command starting at `bash namma.sh --id venue ...`, with all original options. Do not unpack over a run. A new name list alone need not retrain. Back up edited pins before rerunning. A replaced clip with unchanged size and time needs `--redo frames`.
 
