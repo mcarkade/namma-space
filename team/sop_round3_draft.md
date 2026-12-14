@@ -43,7 +43,9 @@ Fit the phone without its case. Set slow Follow mode, landscape, Do Not Disturb 
 
 ## 4. Join adjacent floors
 
-Overlap several metres of corridor at both ends of each stair take. Start and end both directions on the same taped cross at each landing, facing the same door or sign for 3 to 5 seconds, so the up and down takes see the same view. Walk slowly, look ahead, pause 2 seconds per landing and keep both halves similar in duration. **Stop on the other floor.** Record the way back separately. The mapper assigns the first half to the starting floor and the rest to the destination. A lift ride cannot provide that link.
+1. Mark the foot, intermediate landing and top where permitted. Count risers on each flight separately. Enter the counts in `flights` and their sum in `steps`. Measure the intermediate landing height independently and log it.
+2. Include several metres of corridor at both ends. Film up and down separately along the same line. At each floor use the same endpoint in both takes and face the same door or sign for 3 to 5 seconds.
+3. Walk slowly, look ahead and pause for 2 seconds on the intermediate landing. Keep the halves similar in duration. **Stop on the other floor.** A lift ride cannot replace the stair footage.
 
 | Example video | Walk |
 |---|---|

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Namma Space | Indoor navigation from phone video | Team mcarkade</title>
+<style>
+@page { size:A4; margin:0 }
+* { box-sizing:border-box }
+body { margin:0; font:10.5pt/1.4 "Segoe UI",Arial,sans-serif; color:#1b293b; print-color-adjust:exact }
+main { width:210mm; margin:auto; padding:14mm 16mm 12mm }
+header, footer { display:flex; justify-content:space-between; align-items:baseline; font-size:9pt }
+header { border-bottom:1.6pt solid #1f4fa3; padding-bottom:6pt; color:#1f4fa3; font-weight:600 }
+footer { border-top:.7pt solid #adb9ca; margin-top:13pt; padding-top:6pt; color:#48596f }
+h1 { margin:12pt 0 0; font-size:29pt; letter-spacing:-.8pt; line-height:1.1 }
+h2 { margin:0 0 4pt; font-size:13pt; line-height:1.23; color:#142e54 }
+p,figure { margin:0 }
+.sub { color:#1f4fa3; font-size:15pt; margin:2pt 0 8pt }
+.lead { font-size:11.6pt; margin-bottom:13pt }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:16pt }
+img { display:block; width:100% }
+figcaption { color:#48596f; font-size:9pt; line-height:1.35; margin-top:4pt }
+.map { margin:13pt 0 }
+.map img { margin:7pt 0 5pt }
+strong { font-weight:650 }
+</style>
+</head>
+<body>
+<main>
+<header><span>TECHFEST IIT BOMBAY 2026</span><span>Round 3 &nbsp; / &nbsp; Project abstract</span></header>
+<h1>Namma Space</h1>
+<p class="sub">Indoor navigation from phone video</p>
+<p class="lead">A visitor can search for a room, see its entrance in 3D and follow directions across floors. In an offline browser, visitors can walk freely or select <strong>Guide me</strong> to follow the route automatically. Both modes use the same map of floors, steps and obstacles.</p>
+<div class="pair">
+  <figure><img src="fig/r2_route.jpg" alt="A blue route climbs the stairs in the reconstructed hostel."><figcaption>The route climbs the hostel staircase.</figcaption></figure>
+  <div><h2>Building the model</h2>
+  <p>We film overlapping walks through corridors and rooms, then record each staircase in both directions. COLMAP estimates camera positions. Tape measurements give the model scale. We train a 3D Gaussian splat model for each floor with gsplat and derive a separate map of walkable surfaces and obstacles.</p></div>
+</div>
+<figure class="map">
+  <h2>A detour to the common room</h2>
+  <p>VK 277 and Common room 06 are 6.86 m apart on the second floor. The straight line crosses blocked cells. The planner finds a path along the corridor and turns into the entrance.</p>
+  <img src="fig/hostel-detour.svg" alt="The computed path in blue follows white walkable cells around the blocked direct line.">
+  <figcaption>Top view of the hostel navigation grid. White shows where the visitor can stand. Blue traces the computed route.</figcaption>
+</figure>
+<div class="pair">
+  <div><h2>Finding the right door</h2>
+  <p>A mark made during filming links a doorway to the reconstructed camera path. The floor plan and readable signs suggest names. We verify each entrance before publishing. A room can then be renamed without rebuilding its floor.</p></div>
+  <div><h2>Testing both directions</h2>
+  <p>On our two-floor hostel model, we checked every trip between 40 hand-verified places. All 1,560 routes reached their destination on the grid, including 800 between floors. These checks establish connectivity within the model.</p></div>
+</div>
+<p style="margin-top:10pt"><strong>On-site navigation.</strong> On compatible phones, two known locations align the route with the camera view. A third point measures drift. The camera opened on a OnePlus 15R. Walking accuracy still needs a field test.</p>
+<footer><span><strong>Abhinav Pullela &amp; Siddhant Singh</strong><br>BITS Pilani, Hyderabad Campus</span><span style="text-align:right">Team mcarkade<br>TM-2B1D2B59B4C</span></footer>
+</main>
+</body>
+</html>

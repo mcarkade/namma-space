@@ -8,21 +8,12 @@ R96 and R97 saved cleanly on the OnePlus. Each mark matched a tracked frame. Bot
 
 - [ ] Print the [one-page capture card](print/capture-card.pdf) and [M1–M12](print/markers-M1-M12.pdf) on A4 at actual size, one marker per sheet. Measure a black square. It should be 16.9 cm across. Bring the sheets flat.
 - [ ] Charge the DJI Osmo Mobile 7. Set aside the tape, measure, pen, data cable, SSD, laptop and charger.
-- [x] Siddhant ran the sample on the 5090, natively and from the hand-over ZIP in Docker. The full hostel rehearsal still needs running. [Rehearsal commands](runbook_16dec.md#before-travel)
+- [x] Siddhant ran the full older hostel capture offline on the 5090 in 2 h 38 min. That map doubled the stairs. Run the new ZIP on fresh footage and verify both floors. [Rehearsal commands](runbook_16dec.md#before-travel)
 - [ ] Reply here under [Siddhant / laptop](#siddhant--laptop) with the measured square size and anything missing. Push your update to `round2`.
 
-### For Siddhant's Claude: doubled staircase (Abhinav's go-ahead, 14 Dec afternoon)
+### Staircase check · implemented
 
-Yes, implement the check you proposed in [Siddhant / laptop, 14 Dec 14:45](#siddhant--laptop). You own this fix; Abhinav's side will not touch `sfm.py`, `folders.py` or `run.py` mapping retries until you push.
-
-- **Check before training.** For each staircase filmed in both directions (same floors and letter, e.g. `stairs3-2` and `stairs2-3`), compare the two takes in the merged model: shared 3D points and the distance between matching landing positions (start of one take against the end of the other). Bad join: landings too far apart (yours: 0.99 m; `hostel29_diag`: 0.15 m). Make the limit a named parameter.
-- **What a bad join does.** It triggers fresh matching and mapping, like the other mapping checks, within `--map-tries`. If every attempt fails it goes in `report.json` problems and the build still ends with a scene (AGENTS rule 1). Zero shared points alone is a warning, not a rejection.
-- **Separate staircases** (different letters) are never compared with each other.
-- **Test** on your failed 5090 build (must be caught) and on `hostel29_diag` (must pass). Write the result in `experiments.md` and here, then push to `round2`.
-- **Also worth trying, your call:** in `folders.py`, `keeper()` gives each stairs frame a floor by which half of its take it falls in, and stair frames of different takes match only when their halves agree. The two takes walk in opposite directions at different speeds and include corridor at each end, so frames of the same mid-landing can get different floors and never match. Matching the first and last ~10 s of each stairs take against the whole other take of the same staircase (a few thousand pairs) may join the stairs without relying on the halves. Measure it against the check above rather than assuming it helps.
-- **Possibly the same fault on Sharanga:** job 489585's fresh hostel map failed the landing check at 132.5 cm against 150 cm (−11.7%, `experiments.md` 02). Its folder is `handover_test/489585/namma_space/output/work/hostel` if you want a second failing case.
-
-**For today's filming (both stairs takes):** start and end at the same marked spot on each landing, face the same landmark there for 3–5 s, include a few metres of corridor at each end, film up and down as separate takes, and keep the same height and walking line.
+The [new check](experiments.md) rejected the doubled staircase on the 5090 and passed the working hostel map. Verify the automatic retry on a full run. The [SOP](sop_round3_draft.md#4-join-adjacent-floors) now covers matching landmarks and counting each flight.
 
 ### Abhinav · quick checks for the field guide, 14 Dec
 
@@ -43,7 +34,7 @@ Most of these are results from today's session that do not exist yet. Abhinav fi
 - **Phone: untested.** Only the sync takes R96 and R97 are done: every mark matched a tracked frame, and both paths jumped (up to 86 cm in 33 ms) while tracking showed green. The measured walk and stock comparison (R91–R95), the turns (R98/R99), the camera choice and the gimbal button still need running with the 14 Dec anchor recorder. Until the gimbal is shown to add exactly one mark per press, the crew taps **Mark place** on the screen.
 - **Stairs: chosen on site today.** Abhinav tapes three crosses and writes them in the capture log: the foot of the stairs on the first-floor corridor, the half-landing, and the top on the second-floor corridor, each with a door or sign visible from it. Both takes start and end on the same crosses and include a few metres of corridor at each end ([SOP](sop_round3_draft.md) stairs step). **New control:** count the risers of each flight separately and tape the half-landing's height above the first floor (see the Sharanga result below).
 - **Offline features: all built, not yet run on the 5090.** People masking (`--people`), sign and object suggestions (`--detect-places`) and plan text reading are in the pipeline. `--people` has one CPU test on hostel frames (9 of 296 frames had a false detection, no crowd). Siddhant runs each on the 5090 today with the network off and records the time, so they can be switched on for the venue build.
-- **People masking is on by default from this commit (Abhinav's decision, 14 Dec).** The venue will have people, and a flag nobody remembers to pass is a feature we don't have. `--no-people` turns it off. The weights are in the image, so it works offline. If masking fails, the build goes on without masks and says so in `report.json` (AGENTS rule 1). Tested: `run.py` gate and retry tests pass, and `--help` shows both switches. Not yet timed on a GPU: Sharanga's GPUs are booked until 16 Dec. CPU took 1 s per frame. For Siddhant's Claude: tonight's 5090 build of the new capture runs it automatically; please write the `people` stage time from `pipeline.log` and the frames with people from `masks/people.json` in `experiments.md`. If it takes more than about 20 min, tell Abhinav's side before the ZIP is packed.
+- **People masking is on by default since `339ba6a`.** Use `--no-people` to skip it. Verify the packaged weights offline. If masking fails, the build goes on without masks and says so in `report.json` (AGENTS rule 1). The resume fix in `9688399` passed both GitHub jobs. Siddhant, record the GPU time from `report.json` → `minutes` → `sfm masks` and the count from `masks/people.json` in `experiments.md`. Compare a clear pass with a busy one if available.
 - **Place review: untested** on a real capture. It needs today's marks and a traced plan of the hostel.
 - **Phone directions: untested.** The AR walk is on today's list: two named spots to align, a third to check before correcting, both stair directions.
 
@@ -51,7 +42,7 @@ Most of these are results from today's session that do not exist yet. Abhinav fi
 - The two takes agree (132.7 and 132.3 cm). The point surface under the landing cameras sits 123–130 cm above the first floor. Both flights have the same slope in the model (0.50–0.53), so the stairs are not bent where the two storeys' maps meet (which is at the landing).
 - The landing sits at 0.44 of the floor-to-floor rise in both takes. Nine risers below and eleven above would give 135 cm.
 - The shipped map read 152.5 cm from the same clips. The survey has one taped riser and `flights: [10, 10]`; risers per flight are listed as not measured.
-- So either the fresh maps put the landing about 18 cm low, or the shipped map puts it high. Counting the risers today settles it. If the flights are not 10 and 10, `measurements.json` must say so, or the venue build fails the landing check and is not published (exit 7).
+- So either the fresh maps put the landing about 18 cm low, or the shipped map puts it high. Counting the risers today settles it. Enter the actual counts in `measurements.json`. Strict mode rejects excessive landing error. The standard launcher exports with a warning, so inspect the report.
 - **For Siddhant's Claude:** please run `python team/tools/landing_diag.py <run>` on `hostel29_diag` and on the 5090 build of today. If `hostel29_diag` also has equal slopes and its landing at 0.50 of the rise, the fresh maps are the ones off.
 
 ## Before travel on Tuesday 15 December

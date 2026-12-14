@@ -14,7 +14,7 @@ Show a visitor finding a real destination in the new venue. Start at a recogniza
 - Contest rules, page 4, [organizer record](reference/rules_and_organizer_answers.md) and [portal FAQ](reference/01_portal_and_group.md) define the weights below. The [illustrated problem statement](reference/problem_statement.pdf) describes the product. Desktop navigation is mandatory. On-site phone AR adds up to 10% and can lead to Juspay consideration. It guarantees neither an interview nor an offer.
 - [Organizer answers](reference/rules_and_organizer_answers.md) allow human POI labelling and WebXR. Expect a rough plan, approximate dimensions and names on site. Construct our own input plan. Expect people and multiple floors. Ask before taping surfaces or filming restricted spaces.
 - [Email guidance](reference/round2_guidelines_email.md) and [submission guidance](reference/round2_submission_guidelines.md) require original work, tool credits and commercial-use permission. No closed reconstruction service. No paid inference API is used. The original five-page limit, Drive layout and public-repository requirement belong to earlier rounds. No final deck format or new public-release requirement is established by the jury email.
-- The organizers proposed running one ZIP plus an unpack-and-run Bash script on their GPUs, with no SSH. Confirm the format, data limit, runtime, transfer route and whether the team build may be shown. Route technical queries through Techfest’s Doubt section. Keep the team repo private, the previous submission unchanged and the new venue local until authorized.
+- Use the [finalist handover](reference/round2_submission_guidelines.md#round-3-note-finalists). The organizers run our ZIP and Bash launcher on their GPUs without giving us SSH access. Follow the delivery and timing instructions they announce. The 5090 is for rehearsal and a backup where allowed. Keep the team repo private, the previous submission unchanged and the new venue local until authorized.
 
 ## 3. What the jury should see
 
@@ -31,13 +31,13 @@ Show a visitor finding a real destination in the new venue. Start at a recogniza
 
 The older hostel viewer reached all 1,560 ordered trips among 40 manually checked places, including 800 across floors. Every route tests the grid. A wrong doorway can still be reachable. In the [plan experiment](plan_places.md), shape alone found 13 correct doors. Two **simulated** markers per floor raised this to 36. Use a third surveyed point as a check and inspect every pin.
 
-The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in about 111 minutes before merged scoring failed. A later resume reached the checks but strict publication rejected the landing height. The 12 Dec GPU rehearsal unpacked and published the 40-second sample in 5 min 3 s. A full multi-floor run of the new release still needs verification. See [experiment 02](experiments.md) for the stage breakdown. Simulated AR checks are separate from walking with the OnePlus.
+The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in about 111 minutes before merged scoring failed. A later resume reached the checks but strict publication rejected the landing height. The 12 Dec GPU rehearsal unpacked and published the 40-second sample in 5 min 3 s. On 14 Dec an offline 5090 build finished in 2 h 38 min but duplicated the staircase. The new stair check flags that map. Verify the revised ZIP on the recapture. See [experiment 02](experiments.md) for the stage breakdown. Simulated AR checks are separate from walking with the OnePlus.
 
 ## 5. Decisions for the rehearsal
 
 1. Choose the camera from the side-by-side image, tracking, sync, storage and endurance tests. DJI Osmo Mobile 7 received by Siddhant. Verify its shutter actually records exactly one mark. Use stock footage if tracking or quality fails.
 2. Use real stand measurements and the plan first. Check the fit on a point withheld from the alignment. Use sign detection only where signs are legible. Mark unverified doors by hand. Place names live in the survey by floor.
-3. Protect time for a second mapping attempt, pin review, an offline replay and physical AR. Time the full hostel build on the 5090. A queue wait is not processing time. Sharanga is a backup, within its shared-account rules and our Namma scratch folder only.
+3. Protect time for a second mapping attempt, pin review, an offline replay and physical AR. Time the full hostel build on the 5090. A queue wait is not processing time. Use Sharanga for additional rehearsal runs when available, within the project scratch folder and cluster rules.
 4. Keep GPU SIFT as agreed 10 Dec. The organizer rule concerns commercial use and credits. No organizer specified a matcher or container. Review [licences and notices](../docs/licences.md) for the actual handover.
 5. Use the actual plan, access rules and jury instructions to decide which features to show. Enable [lift and building links](../viewer/README.md#optional-venue-features) only for verified connections. Separate wings can share a [surveyed plan](plan_places.md#if-wings-have-to-be-built-separately). A lift pin alone does not establish a step-free route.
 
@@ -50,7 +50,7 @@ The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in abou
 | C · Places | Siddhant | Compare logged stands and sheet detections against tape. Reconcile every floor and name in the exported site |
 | D · Routes | Abhinav | Check a detour, wrong-floor search, each stair and return, manual walk and Guide me |
 | E · AR | Abhinav | Record a measured OnePlus walk, drift and recovery. Arrange venue re-entry following export |
-| F · Handover | Siddhant | Jobs 489585 and 492643 failed the full hostel release. Run the exact new archive and image from a clean folder on the 5090. Verify publication, scores and served files |
+| F · Handover | Siddhant | Run the latest archive and image from a clean folder on the 5090 without network access. Verify publication, scores and served files |
 | G · Viewer | Abhinav | Measure phone load and desktop fluidity. Test keyboard, touch, pause and projector with no internet |
 | H · Venue | Both | Rehearse [the runbook](runbook_16dec.md) and adapt it to the actual slot |
 | I · Pitch | Both | Build slides around one route, address all five topics and rehearse twice |

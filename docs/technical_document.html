@@ -130,18 +130,18 @@ li::marker { color: var(--blue); font-weight: 700; }
       <tr><th scope="row">Choose frames</th><td>FFmpeg decodes the video. The default keeps the sharpest frame in each 1/6-second window. The build can sample a difficult turn more densely.</td></tr>
       <tr><th scope="row">Recover camera poses</th><td>COLMAP 4.2.1 uses SIFT image features, matches along the walk, and looks for revisits. Each floor maps with its stair footage. Shared stair frames join floor maps before a final joint adjustment. Per-floor mapping uses one global refinement per trigger. The final adjustment allows 30 iterations.</td></tr>
       <tr><th scope="row">Level and scale</th><td>The pipeline makes the floor horizontal. Mean taped riser height × step count gives floor-to-floor scale. A single-floor build uses the taped lens height. Tape lengths left out of the fit can check scale independently.</td></tr>
-      <tr><th scope="row">Check and retry</th><td>The fold check looks for jumps larger than the greater of 1 m and 1 m/s × elapsed time. Where recorded phone poses are available, compare motion over 2, 5, and 15 seconds. Flag errors greater than 0.30 m plus 6% of travel, or a scale difference over 5%. A suspect map can trigger a retry. Remaining issues appear in the build report.</td></tr>
+      <tr><th scope="row">Check and retry</th><td>The fold check looks for jumps larger than the greater of 1 m and 1 m/s × elapsed time. Where recorded phone poses are available, compare motion over 2, 5, and 15 seconds. Flag errors greater than 0.30 m plus 6% of travel, or a scale difference over 5%. We compare both stair walks at the landing and on each flight. A split staircase can trigger remapping before training.</td></tr>
       <tr><th scope="row">Train and export</th><td>gsplat 1.5.3 fits soft coloured 3D ellipsoids to the images with anti-aliasing. Its MCMC strategy adds splats up to a set budget. Defaults are 30,000 steps and a cap of 1.5 million Gaussians per floor. A per-frame colour grid absorbs exposure changes during training. Export clips distant splats and removes opacity below 0.02 before writing SPZ.</td></tr>
     </tbody>
   </table>
   <div class="cols">
     <div>
       <h3>Phone motion as a second check</h3>
-      <p>The Android recorder writes an MP4 and a timestamped pose log from one ARCore session. It uses the camera and motion sensors. It proposes repeat views within 2 m, at least 8 seconds apart and within 60° of heading. COLMAP checks them against the images.</p>
+      <p>The Android recorder logs raw and anchor-relative ARCore positions. If the path jumps above 3 m/s, the pipeline ignores that take’s position hints. The footage and mark timestamps remain usable.</p>
     </div>
     <div>
       <h3>Moving people</h3>
-      <p>The optional Mask R-CNN pass keeps person detections at confidence 0.5 or higher and grows each mask by 1% of frame width. Feature matching and training both ignore those pixels, so the build can learn the wall from a clear pass.</p>
+      <p>Mask R-CNN runs by default. Matching and training ignore detected people so a clear pass can supply the background. If masking fails, the report warns the operator. Review footage and exports for privacy.</p>
     </div>
   </div>
   <p class="callout"><strong>Visual check.</strong> Review the route views as well as the image scores. On the hostel build, per-frame exposure correction cleared a visible smear where two passes overlapped at different brightnesses. On one floor, using 1,304 instead of 326 training views raised PSNR from 22.10 to 23.21 dB on the same held-out photos. Higher means closer pixel agreement.</p>
@@ -321,7 +321,7 @@ li::marker { color: var(--blue); font-weight: 700; }
     <li><strong>Recover when you move away.</strong> The planner recomputes the route at more than 1.2 m off the line, with a 1.5-second cooldown. <strong>Realign</strong> uses one fresh mark to correct position and keeps the heading. <strong>Exit AR</strong> returns to the phone's last mapped position in the viewer.</li>
   </ol>
   <div class="callout">
-    <p><strong>Emulator and simulation.</strong> In the Android 13 emulator, an immersive Chromium WebXR session using ARCore aligned to two named marks in the virtual test house within 0–6 cm. The session displayed floor chevrons. A simulated walk checked stair cues, realignment and arrival on the correct floor. Physical drift still needs a walk in the real building.</p>
+    <p><strong>Emulator and simulation.</strong> In the Android 13 emulator, an immersive Chromium WebXR session using ARCore aligned to two named marks in the virtual test house within 0–6 cm. The session displayed floor chevrons. A simulated walk checked stair cues, realignment and arrival on the correct floor. Chrome opened the AR camera on a OnePlus 15R. Drift and stair arrival still need a physical walk.</p>
   </div>
   <p class="refs">Source record. <code>viewer/src/ar.js</code> · <code>ar-math.js</code> · <code>viewer/tools/ar_check.mjs</code> · <code>team/phone_session_13dec.md</code></p>
 </section>
@@ -335,18 +335,18 @@ li::marker { color: var(--blue); font-weight: 700; }
     <tbody>
       <tr><th scope="row">Hostel capture</th><td>The 11 December remap placed 5,857 of 5,920 frames across two floors.</td><td>Eight clips filmed on 29 November with an iPhone 13. Registration tells us which views were located, not how accurate each door is.</td></tr>
       <tr><th scope="row">Image quality</th><td>Round 2 floor scores were 27.06 and 26.77 dB PSNR. Structural similarity was 0.942 and 0.938 on a scale where 1 is identical.</td><td>We withheld every eighth photo and compared it with a render from the same pose. Neighbours remained in training, so these scores favour views along the walk.</td></tr>
-      <tr><th scope="row">Dimensions</th><td>In the December remap, floor spacing was 3.019 m against 3.00 m taped. The landing was 17.5 cm low.</td><td>The intermediate landing failed the 10% tolerance. Correct floor spacing alone cannot verify the stair shape.</td></tr>
+      <tr><th scope="row">Dimensions</th><td>In the December remap, floor spacing was 3.019 m against 3.00 m taped. The landing was 17.5 cm below the assumed midpoint.</td><td>The landing failed the 10% tolerance. Count the risers per flight to verify its expected height.</td></tr>
       <tr><th scope="row">Routes</th><td>Every route between the 40 places was reached, including 800 that change floor, with no blocked point.</td><td>All 1,560 ordered pairs of hand-tagged places, each path sampled.</td></tr>
       <tr><th scope="row">Mapping time</th><td>100–132 min, down from 237 min, for the hostel camera map.</td><td>Three remaps on Sharanga reusing the hostel matches: mapping, merging and undistortion.</td></tr>
       <tr><th scope="row">Motion check</th><td>Flagged all 11 bent or folded maps and passed all 8 sound ones.</td><td>Phone pose logs simulated from the clean hostel map, which also judged each map.</td></tr>
-      <tr><th scope="row">Hand-over run</th><td>The launcher unpacked a 40-second capture and produced a verified site in 5 min 3 s.</td><td>12 December, H200, four CPU cores, 7,000 training steps. This single-room timing excludes queue and image preparation.</td></tr>
+      <tr><th scope="row">Hand-over run</th><td>An offline two-floor build on an RTX 5090 took 2 h 38 min. Its stair join failed.</td><td>14 December, before automatic masking. The build placed the up and down walks apart. The revised check flags this map.</td></tr>
       <tr><th scope="row">Web viewer</th><td>First view took 11–16 s. Walking reached 140–144 frames per second on a 144 Hz screen.</td><td>Live Round 2 site in Chrome on an RTX 4050 laptop over Wi-Fi, hostel scene.</td></tr>
     </tbody>
   </table>
 
   <h3>What the route test proves</h3>
   <p>On the first floor, the straight line from VK 177 to Common room 07 intersects a blocked cell. The router found a 7.53 m walk around it. The return trip was also reachable. This checks the navigation grid. At the venue we still need to confirm the obstruction, floor and entrance in person.</p>
-  <div class="callout"><p><strong>From capture to demonstration.</strong> The hostel build took about 111 minutes through training on an H200. Scoring then stopped the run. After recovery, the landing check caught the error above. We now check the actual site against the build, review warnings and test routes again after editing the pins.</p></div>
+  <div class="callout"><p><strong>From capture to demonstration.</strong> The revised stair check measured a 1.17 m separation between the two walks in the failed build and 0.13 m in the working hostel model. We verify each staircase and rerun the routes after editing pins.</p></div>
   <p class="refs">Source record. <code>docs/abstract.html</code> · <code>team/experiments.md</code> · <code>team/STATUS.md</code></p>
 </section>
 
@@ -373,7 +373,7 @@ li::marker { color: var(--blue); font-weight: 700; }
 
   <p>On a hosted site, visitors can scan a place card’s QR code to open directions on a phone. A verified lift route guides the walk to the lift and resumes from the exit after confirmation. These options appear only where configured.</p>
   <h3>Implementation and credits</h3>
-  <p>Our code handles capture checks, per-floor mapping and joins, alignment and scale, walking geometry, plan placement, route planning and the browser controls. COLMAP estimates poses and gsplat trains the scene. The viewer uses three.js and Spark. Optional tools include ARCore, RapidOCR, OWLv2 and Mask R-CNN.</p>
+  <p>Our code handles capture checks, per-floor mapping and joins, alignment and scale, walking geometry, plan placement, route planning and the browser controls. COLMAP estimates poses and gsplat trains the scene. The viewer uses three.js and Spark. Mask R-CNN detects people. ARCore, RapidOCR and OWLv2 support optional capture and labelling steps.</p>
   <p class="refs"><a href="https://namma-space-mcarkade.vercel.app/">Live hostel viewer</a> · <code>viewer/README.md</code> · Tool versions and credits in <code>docs/licences.md</code></p>
 </section>
 
