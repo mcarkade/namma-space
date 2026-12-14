@@ -65,7 +65,7 @@ final class Take {
         marksFile = new File(directory, name + "_marks.csv");
         File jsonFile = new File(directory, name + "_meta.json");
         metadataFile = new AtomicFile(jsonFile);
-        if (video.exists() || csvFile.exists() || jsonFile.exists() || marksFile.exists()) {
+        if (!SavedTakes.files(directory, name).isEmpty()) {
             throw new IOException("A take named " + name + " already exists.");
         }
 
@@ -201,7 +201,12 @@ final class Take {
 
     /** Close flushes buffered rows. Even if it fails, record the error in the metadata. */
     String finish(String reason, String error) throws IOException, JSONException {
-        reference.detach();
+        if (rows == 0 && error == null) error = "No poses recorded. Restart the camera and retry.";
+        try {
+            reference.detach();
+        } catch (RuntimeException e) {
+            if (error == null) error = "Could not release the tracking reference.";
+        }
         try {
             csv.close();
         } catch (IOException e) {

@@ -11,7 +11,7 @@ Abhinav films. Siddhant logs the results and checks each copy. Do tests 1 to 3 b
    $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
    $py = '..\work\.venv\Scripts\python.exe'
    & $adb devices
-   & $adb install -r '..\Deliverables\NammaCapture-anchor-14dec-debug.apk'
+   & $adb install -r '..\Deliverables\NammaCapture-takes-14dec-debug.apk'
    & $py -c 'import numpy, PIL, cv2'
    Get-Command ffmpeg, ffprobe
    $session = '..\captures\14dec\field-tests'
@@ -19,7 +19,7 @@ Abhinav films. Siddhant logs the results and checks each copy. Do tests 1 to 3 b
    New-Item -ItemType Directory -Force -Path "$session\quality","$session\line","$session\sync","$session\incoming"
    ```
 
-   If several devices appear, select the OnePlus with `$env:ANDROID_SERIAL = 'SERIAL'`. Keep the 12 Dec APK as a backup. Use fresh take numbers. R96 and R97 already exist on the phone.
+   If several devices appear, select the OnePlus with `$env:ANDROID_SERIAL = 'SERIAL'`. Keep the previous APK as a backup. Leave R96 and R97 alone. To retry a failed take, tap **Takes → name → Archive**. This frees the name and [keeps the original files](../capture_app/README.md#reuse-a-take-name).
 
 3. Open Namma Space Capture while online. Read **ARCore terms and privacy**, check the links, tap **Continue** and allow camera access. Check that **ARCore info** reopens the notice between takes. Wait for green **TRACKING**. Use landscape, fixed focus first, Do Not Disturb, battery saver off and fixed screen brightness. After setup, use airplane mode. Re-enable Bluetooth if the gimbal needs it. Check **Saved** after each stop.
 4. Before recording, move sideways a few steps in good light with a textured door in view. Return to the start and settle. A green light alone did not prevent position jumps in R96 and R97. If **Check path** appears, finish the take and run the checker. For each test, pull into a fresh destination and keep test files outside the recapture inputs.

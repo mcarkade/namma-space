@@ -65,6 +65,7 @@ import com.google.ar.core.exceptions.RecordingFailedException;
 import com.google.ar.core.exceptions.UnavailableException;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -103,6 +104,7 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
     private Switch autofocus;
     private Button record;
     private Button arInfo;
+    private Button savedTakes;
     private Button mark;
     private Button setup;
     private AlertDialog notice;
@@ -423,6 +425,52 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
         refreshUi();
     }
 
+    private void showTakes() {
+        String[] names = SavedTakes.names(captures);
+        AlertDialog.Builder dialog = new AlertDialog.Builder(this).setTitle("Saved takes")
+                .setNegativeButton("Close", null);
+        if (names.length == 0) {
+            dialog.setMessage("No takes saved yet.");
+        } else {
+            dialog.setItems(names, (d, i) -> manageTake(names[i]));
+        }
+        dialog.show();
+    }
+
+    private void manageTake(String name) {
+        List<File> files = SavedTakes.files(captures, name);
+        long bytes = files.stream().mapToLong(File::length).sum();
+        new AlertDialog.Builder(this).setTitle(name)
+                .setMessage(String.format(Locale.ROOT, "%d files · %.1f MB\n\n", files.size(), bytes / 1e6)
+                        + "Archive keeps this take on the phone and frees its name. "
+                        + "To keep both takes in captures, cancel and edit the name.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Archive", (d, i) -> clearTake(name, false))
+                .setNeutralButton("Delete…", (d, i) -> new AlertDialog.Builder(this)
+                        .setTitle("Delete " + name + "?")
+                        .setMessage("Permanently delete this take’s video and logs from the phone? This cannot be undone.")
+                        .setNegativeButton("Cancel", null)
+                        .setPositiveButton("Delete", (confirm, button) -> clearTake(name, true)).show())
+                .show();
+    }
+
+    private void clearTake(String name, boolean delete) {
+        synchronized (cameraLock) {
+            if (take != null) return;
+            try {
+                File archive = SavedTakes.archive(captures, name);
+                if (delete) {
+                    for (File file : SavedTakes.files(archive, name)) Files.delete(file.toPath());
+                    Files.delete(archive.toPath());
+                }
+                takeName.setText(name);
+                statusText.setText((delete ? "Deleted " : "Archived ") + name + ". Name available.");
+            } catch (IOException | SecurityException e) {
+                showError("Check captures and archive", e);
+            }
+        }
+    }
+
     private void startTake() {
         if (!sessionRunning || previewFailed || latestTimestamp == 0) {
             return;
@@ -434,6 +482,14 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
         }
         if (captures == null || (!captures.isDirectory() && !captures.mkdirs())) {
             statusText.setText("Could not open the captures folder.");
+            return;
+        }
+        if (!SavedTakes.files(captures, name).isEmpty()) {
+            manageTake(name);
+            return;
+        }
+        if (tracking != TrackingState.TRACKING) {
+            statusText.setText("Wait for green TRACKING before recording.");
             return;
         }
 
@@ -558,6 +614,7 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
     }
 
     private void reportPreviewError(Exception e) {
+        Log.e(TAG, "Camera update failed", e);
         previewFailed = true;
         main.post(() -> {
             synchronized (cameraLock) {
@@ -618,6 +675,7 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
         record.setText(active ? "Stop" : "Record");
         record.setEnabled(active || ready);
         arInfo.setVisibility(active ? View.GONE : View.VISIBLE);
+        savedTakes.setVisibility(active ? View.GONE : View.VISIBLE);
         mark.setVisibility(active ? View.VISIBLE : View.GONE);
         takeName.setEnabled(!active);
         autofocus.setEnabled(!active);
@@ -661,7 +719,14 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
         takeName.setHint("Take name");
         takeName.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         takeName.setText(initialName);
-        controls.addView(takeName, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout nameRow = new LinearLayout(this);
+        nameRow.addView(takeName, new LinearLayout.LayoutParams(0, -2, 1));
+        savedTakes = new Button(this);
+        savedTakes.setText("Takes");
+        savedTakes.setAllCaps(false);
+        savedTakes.setOnClickListener(view -> showTakes());
+        nameRow.addView(savedTakes, new LinearLayout.LayoutParams(-2, -2));
+        controls.addView(nameRow, new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.HORIZONTAL);

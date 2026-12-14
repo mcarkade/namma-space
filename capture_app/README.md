@@ -29,6 +29,16 @@ Enable USB debugging and accept the phone's USB authorization prompt. If adb lis
 
 Pull to a fresh folder before uninstalling the app or clearing its data. Keep every take's files together. From the repository root, check an app batch with `python pipeline/takecheck.py ../captures/app-batch-01 --decode`. See the [phone session](../team/phone_session_13dec.md) for the camera comparison, tape and clock tests.
 
+## Reuse a take name
+
+Between recordings, tap **Takes → name → Archive**. The app moves the video and logs together, fills in the freed name and waits for you to tap **Record**. Entering a duplicate name opens the same menu. To keep both in the capture list, tap **Cancel** and change the number.
+
+Archive keeps the files on the phone. Copy them separately before clearing app data or uninstalling. **Delete…** permanently removes the selected take after a second confirmation.
+
+```powershell
+& $adb pull /sdcard/Android/data/org.nammaspace.capture/files/archive/ ..\..\captures\app-archive-01
+```
+
 ## Files and limits
 
 - `<take>.mp4` is the ARCore recording dataset. ARCore controls exposure and decides video resolution and cadence. The app chooses the largest rear GPU texture among 30 fps configurations, preferring 1920 × 1080 when tied, and displays the GPU texture and CPU image sizes.
