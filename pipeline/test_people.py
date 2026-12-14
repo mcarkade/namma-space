@@ -1,4 +1,7 @@
 """Checks for people.py's mask undistortion: python test_people.py"""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 import cv2
 import numpy as np
 import pycolmap
@@ -34,11 +37,13 @@ def test_distorted_point_lands_where_opencv_says():
     assert abs(x - 50) < 0.05 and abs(y - 40) < 0.05, (x, y)
 
 
-def test_mask_grows_and_summary(tmp="/tmp/namma_test_mask.png"):
+def test_mask_grows_and_summary():
     person = np.zeros((100, 200), bool)
     person[40:60, 90:110] = True
-    frac = write_mask(tmp, person)
-    m = cv2.imread(tmp, cv2.IMREAD_GRAYSCALE)
+    with TemporaryDirectory() as tmp:
+        path = Path(tmp) / "mask.png"
+        frac = write_mask(path, person)
+        m = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
     assert m[50, 100] == 0 and m[0, 0] == 255 and frac > person.mean()
     s = summary({"a.jpg": 0.0, "b.jpg": frac, "c.jpg": 0.7})
     assert s["frames_with_people"] == 2 and s["mostly_masked"] == ["c.jpg"]

@@ -59,7 +59,8 @@ def write_mask(path, person):
     if person.any():
         r = max(1, round(GROW * person.shape[1]))
         person = cv2.dilate(person.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))) > 0
-    cv2.imwrite(str(path), np.where(person, 0, 255).astype(np.uint8))
+    if not cv2.imwrite(str(path), np.where(person, 0, 255).astype(np.uint8)):
+        raise OSError(f"Could not save person mask {path}")
     return float(person.mean())
 
 

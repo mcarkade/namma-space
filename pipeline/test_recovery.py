@@ -29,6 +29,7 @@ class Recovery(unittest.TestCase):
         self.published = self.w / "viewer/public/scenes/lab"
         self.calls = []
         self.interrupted = False
+        self.mask_failure = False
 
     def build(self, *extra):
         args = ["run.py", str(self.video), "--id", "lab", "--work", str(self.w),
@@ -46,7 +47,14 @@ class Recovery(unittest.TestCase):
         if stage == "frames":
             write_json(w / "frames.json", {"videos": run.video_inputs([self.video]), "fps": 6, "width": 1920,
                                            "dense": [], "frames": [{"name": "one", "folder": "floor1"}]})
+        elif stage == "people":
+            masks = Path(cmd[cmd.index("--out") + 1])
+            masks.mkdir(exist_ok=True)
+            if self.mask_failure:
+                raise SystemExit(1)
+            write_json(masks / "people.json", {"frames": 1, "frames_with_people": 0})
         elif stage == "sfm":
+            self.assertEqual("--masks" in cmd, (w / "masks/people.json").exists() and "--no-people" not in sys.argv)
             (w / "sfm/scene").mkdir(parents=True, exist_ok=True)
             write_json(w / "sfm/sfm_report.json", {"unregistered": [], "registered_fraction": 1,
                                                   "registered": 1, "images": 1, "models": 1})
@@ -112,12 +120,31 @@ class Recovery(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.build("--publish-anyway")
         self.interrupted = False
+        self.assertEqual(self.calls.count("people"), 1)
         self.calls.clear()
         report = self.build("--publish-anyway")
         self.assertEqual(self.calls, ["export", "checks"])
         self.assertTrue((self.published / "tour.json").is_file())
         self.assertIn("train", report["minutes"])
         self.assertEqual(read_json(self.w / "stage/public/scenes/index.json"), [{"id": "lab", "name": "lab"}])
+
+    def test_failed_masks_stay_reported_until_remapping(self):
+        self.mask_failure = True
+        first = self.build("--publish-anyway")
+        self.assertTrue(first["published"])
+        self.assertTrue(any("People" in p for p in first["problems"]))
+        self.mask_failure = False
+        self.calls.clear()
+        resumed = self.build("--publish-anyway", "--redo", "export")
+        self.assertEqual(self.calls, ["export", "checks"])
+        self.assertTrue(any("People" in p for p in resumed["problems"]))
+        rebuilt = self.build("--publish-anyway", "--redo", "sfm")
+        self.assertIn("people", self.calls)
+        self.assertFalse(any("People" in p for p in rebuilt["problems"]))
+        self.calls.clear()
+        self.build("--publish-anyway", "--no-people")
+        self.assertNotIn("people", self.calls)
+        self.assertIn("sfm", self.calls)
 
     def test_survey_place_names_do_not_restart_reconstruction(self):
         self.build("--publish-anyway")

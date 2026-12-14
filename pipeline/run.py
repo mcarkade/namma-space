@@ -744,19 +744,28 @@ def main():
     sfm_cmd += (["--max-features", 4096] if args.check else
                 ["--train-every", max(1, round(args.fps / TRAIN_FPS)), "--train-max", args.train_max])
     sfm_cmd += ["--reuse-matches"] if args.reuse_matches else []
+    sfm_report = w / "sfm" / "sfm_report.json"
+    mask_warning = None
     if args.people:
         masks = w / "masks"
-        if not (masks / "people.json").exists() or forced(args, "sfm"):
+        mask_report = masks / "people.json"
+        # New masks cannot affect a cached map. Retry detection when remapping.
+        if forced(args, "sfm") or not sfm_report.exists():
             log("=== people (person masks) ===")
-            (masks / "people.json").unlink(missing_ok=True)
+            mask_report.unlink(missing_ok=True)
+            started = time.monotonic()
             try:
                 run([PY, HERE / "people.py", "detect", "--images", images, "--out", masks], w / "pipeline.log")
             except SystemExit:
-                # Masks only improve a build; without them it goes on, as it did before they were on by default.
-                NOTES.append("People could not be masked, so anyone filmed may show in the model. See pipeline.log.")
-        if (masks / "people.json").exists():
+                mask_report.unlink(missing_ok=True)
+            MINUTES["sfm masks"] = (time.monotonic() - started) / 60
+            log(f"People masking took {MINUTES['sfm masks']:.1f} min")
+        if mask_report.exists():
             sfm_cmd += ["--masks", masks]
-    stage("sfm", args, w / "sfm" / "sfm_report.json", sfm_cmd)
+        else:
+            mask_warning = "People masking unavailable. Anyone filmed may appear in the model. Use --redo sfm to retry."
+            log(f"! {mask_warning}")
+    stage("sfm", args, sfm_report, sfm_cmd)
     scene = w / "sfm" / "scene"
     # Until the survey sets the scale, poses need only be roughly metric.
     align_cmd = ["align", "--scene", scene, "--camera-height", PROVISIONAL_HEIGHT, "--frames-json", old,
@@ -774,6 +783,8 @@ def main():
     train = w / "train"
     scale_cmd = ["scale", "--scene", scene, "--frames-json", old, "--measurements", args.measurements.resolve()]
     attempts = map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, old)
+    if mask_warning:
+        NOTES.append(mask_warning)
     if (w / "arcore_check.json").exists():
         for take in read_json(w / "arcore_check.json")["takes"]:
             if "skip_reason" in take:
