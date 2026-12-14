@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.UUID;
 
 /** A video and its logs share a stem, even if recording stopped before the MP4 opened. */
 final class SavedTakes {
@@ -40,11 +41,27 @@ final class SavedTakes {
     }
 
     static File archive(File dir, String name) throws IOException {
+        return moveTake(dir, name, new File(dir.getParentFile(), "archive"));
+    }
+
+    // The first build used owner-only temp folders. Rehouse those takes for USB backup.
+    static void migrateTempArchives(File captures) throws IOException {
+        File root = new File(captures.getParentFile(), "archive");
+        File[] old = root.listFiles(f -> f.isDirectory() && f.getName().matches("R.+-[0-9]+"));
+        if (old == null) return;
+        for (File dir : old) {
+            String[] names = names(dir);
+            if (names.length != 1 || !dir.getName().startsWith(names[0] + "-")) continue;
+            moveTake(dir, names[0], root);
+            Files.delete(dir.toPath());
+        }
+    }
+
+    private static File moveTake(File dir, String name, File root) throws IOException {
         List<File> files = files(dir, name);
         if (files.isEmpty()) throw new IOException("Take no longer exists");
-        File root = new File(dir.getParentFile(), "archive");
         Files.createDirectories(root.toPath());
-        File dest = Files.createTempDirectory(root.toPath(), name + "-").toFile();
+        File dest = Files.createDirectory(root.toPath().resolve(name + "-v" + UUID.randomUUID().toString().replace("-", ""))).toFile();
         List<File> moved = new ArrayList<>();
         try {
             for (File file : files) {

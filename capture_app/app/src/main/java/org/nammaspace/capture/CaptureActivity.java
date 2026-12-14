@@ -143,6 +143,11 @@ public final class CaptureActivity extends Activity implements GLSurfaceView.Ren
         File external = getExternalFilesDir(null);
         if (external != null) {
             captures = new File(external, "captures");
+            try {
+                SavedTakes.migrateTempArchives(captures);
+            } catch (IOException | SecurityException e) {
+                Log.w(TAG, "Could not migrate old archives for USB backup", e);
+            }
         }
         createUi(state == null ? "R01_FF_Corridor" : state.getString("takeName", "R01_FF_Corridor"));
     }

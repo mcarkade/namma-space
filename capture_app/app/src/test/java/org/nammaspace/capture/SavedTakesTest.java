@@ -11,6 +11,20 @@ import org.junit.rules.TemporaryFolder;
 public class SavedTakesTest {
     @Rule public TemporaryFolder root = new TemporaryFolder();
 
+    @Test public void migratesOldArchiveOnceWithoutTouchingTheRetake() throws Exception {
+        File dir = root.newFolder("captures");
+        File old = root.newFolder("archive", "R01_FF_Corridor-1234");
+        String name = "R01_FF_Corridor.mp4";
+        Files.write(new File(old, name).toPath(), new byte[]{1});
+        Files.write(new File(dir, name).toPath(), new byte[]{2});
+        SavedTakes.migrateTempArchives(dir);
+        assertFalse(old.exists());
+        File migrated = old.getParentFile().listFiles()[0];
+        SavedTakes.migrateTempArchives(dir);
+        assertArrayEquals(new byte[]{1}, Files.readAllBytes(migrated.toPath().resolve(name)));
+        assertArrayEquals(new byte[]{2}, Files.readAllBytes(dir.toPath().resolve(name)));
+    }
+
     @Test public void archiveFreesOnlyTheSelectedNameAndKeepsEarlierVersions() throws Exception {
         File dir = root.newFolder("captures");
         String name = "R01_FF_Corridor";
