@@ -1,10 +1,12 @@
 # Namma Space · Field runbook
 
+[Printable field guide](print/round3-field-guide.pdf) · [Recording sequence](sop_round3_draft.md#3-record-a-connected-walk) · [One continuous recording](sop_round3_draft.md#one-continuous-recording)
+
 **Abhinav** films and leads the demo. **Siddhant** measures, logs, checks copies and runs the 5090. Swap when needed.
 
 ## 1. Today · Monday 14 December
 
-1. **Choose the camera.** Read the [SOP](sop_round3_draft.md) together. Measure one black square on the printed markers (16.9 cm). The updated app is installed. Run [phone tests 1–3](phone_session_13dec.md) for image quality, shutter, 10 m out and back with and without the gimbal, and two turn tests. Tap **Mark place** unless the shutter adds one mark per press. Use stock video and log places by hand if tracking or quality fails.
+1. **Choose the camera.** Read the [SOP](sop_round3_draft.md) together. Choose two exact landmarks per floor. Printed sheets are optional. The updated app is installed. Run [phone tests 1–3](phone_session_13dec.md) for image quality, shutter, 10 m out and back with and without the gimbal, and two turn tests. Tap **Mark place** unless the shutter adds one mark per press. Use stock video and log places by hand if tracking or quality fails.
 2. **Recapture the hostel.** Follow the [floor routine](#floor-routine). Keep tests separate. If volunteers are available, repeat an empty stretch with people crossing to test masking.
 3. **Start the [full build](#handover-and-build)** from the [latest ZIP](#before-travel). Leave the 5090 plugged in and awake. Logs save automatically. Use Sharanga for extra tests if available.
 4. **Walk the [existing hostel in AR](phone_session_13dec.md#5-walk-with-ar)** while it builds. Measure drift, test both stair directions and save two or three clips. Log heat, battery and storage.
@@ -13,7 +15,7 @@
 
 - **Siddhant** checks the model against tape, earlier views and [route results](#after-export). Record elapsed time, retries and masking. Retest changes. Run the final ZIP offline in a fresh folder. Copy the ZIP, checksums, launcher, image and verified site to the SSD.
 - **Abhinav** completes the [visual review](#visual-review). Both rehearse twice and practise questions. Try an unfamiliar building if time and access allow.
-- **Both** pack IDs, passes, confirmations, coordinator details, laptops, OnePlus, DJI, SSD, USB and HDMI adapters, chargers, power bank, hotspot, tape, measure, pen and markers. Check physical disk space and phone capacity.
+- **Both** pack IDs, passes, confirmations, coordinator details, laptops, OnePlus, DJI, SSD, USB and HDMI adapters, chargers, power bank, hotspot, tape, measure and pen. Check physical disk space and phone capacity.
 
 ## 3. IIT Bombay · 16–17 December
 
@@ -29,7 +31,7 @@
 ### Floor routine
 
 - **Survey.** Fill the [template](measurements_template.json) in cm. Measure lens height and offset, widths, risers, tread depth and intermediate landing height. Enter actual `flights` counts and total `steps`. Hold back one length for validation.
-- **Film.** Use two separated markers per floor and a third point to check alignment. Use recognizable features if tape is prohibited. Start or finish a kept take on each marker. Hold 3 seconds. Follow the [corridor and room passes](sop_round3_draft.md#3-record-a-connected-walk). Mark each arrival once.
+- **Film.** Follow the [out and back route](sop_round3_draft.md#3-record-a-connected-walk). Use each reference as a section endpoint. Keep the same view across a restart. At each entrance show the sign or object from two positions, mark the arrival once and log its name. With stock video log the time.
 - **Stairs.** Mark foot, middle landing and top. Film up and down separately on the same line. Match each endpoint and landmark for 3–5 seconds. Include several metres of corridor. Give each staircase its own letter in both directions.
 - **Check before leaving.** [Check each floor](#check-commands-on-the-5090), then both corridors with their joining stairs. Recopy bad transfers. Refilm gaps or broken joins with fresh numbers. Keep two copies of originals, sidecars, survey, plan and log.
 
@@ -99,7 +101,7 @@ $incoming = Join-Path (Get-Location) ('incoming-' + (Get-Date -Format yyyyMMdd-H
 & $adb pull /sdcard/Android/data/org.nammaspace.capture/files/captures/ $incoming
 ```
 
-Transfer originals to `$FIELD/incoming`. In Bash choose a fresh ID for each batch. Copy the selected videos and matching `_poses.csv`, `_meta.json` and any `_marks.csv` directly into `$BATCH`.
+Transfer originals to `$FIELD/incoming`. In Bash choose a fresh ID for each batch. Copy the selected videos and matching `_poses.csv`, `_meta.json` and any `_marks.csv` or reviewed `_sections.csv` directly into `$BATCH`.
 
 ```bash
 cd "$KIT/smoke/namma_space"
@@ -108,7 +110,7 @@ BATCH="$FIELD/checks/$ID"
 mkdir "$BATCH"
 ```
 
-Once copied, run both commands. For stock footage add `--stock` to the first.
+For a single recording, verify the [section times](sop_round3_draft.md#one-continuous-recording) first. Keep the same file set in the checked batch and the accepted videos. Run both commands. For stock footage add `--stock` to the first.
 
 ```bash
 python pipeline/takecheck.py "$BATCH" --decode
@@ -138,7 +140,7 @@ Import the draft if used. Save the reviewed plan as `$FIELD/plan/plan.json` alon
 <details>
 <summary>Pack accepted inputs, start the build and recover an interrupted run</summary>
 
-The packer includes videos, matching logs, survey and optional plan JSON. It leaves plan images local. Review the log and retain a private original. Check the transfer size against the announced instructions.
+The packer includes original videos, matching logs and section files, survey and optional plan JSON. It leaves plan images local. Review the log and retain a private original. Check the transfer size against the announced instructions.
 
 ```bash
 cd "$DAY/handover"
@@ -148,10 +150,10 @@ sha256sum venue.zip run_zip.sh > SHA256SUMS
 sha256sum -c SHA256SUMS
 ```
 
-Use a fresh destination for each new build. Give the operator the same launch line with their destination. Replace the example name for the hostel. Omit `--plan input/plan/plan.json` if no plan was packed. People masking runs automatically. Check the report for failures. Use `--no-people` for a deliberate fallback and `--detect-places` only where tested and useful.
+Use a fresh destination for each new build. Give the operator the same launch line with their destination. Replace the example name for the hostel. Omit `--plan input/plan/plan.json` if no plan was packed. People masking runs automatically. Check the report for failures. Use `--no-people` for a deliberate fallback. For the rehearsal add `--detect-places` to test sign and object detection. At the venue keep it if the image and runtime allow. The rehearsal command below includes all three. Omit the detection flag if the host cannot run it.
 
 ```bash
-bash run_zip.sh venue.zip "$DAY/build" --id venue --name "Techfest venue" --map-tries 2 --plan input/plan/plan.json
+bash run_zip.sh venue.zip "$DAY/build" --id venue --name "Techfest venue" --map-tries 2 --plan input/plan/plan.json --detect-places
 ```
 
 Record the start time. If interrupted, inspect `$DAY/build/namma_space/output/namma.log`. From `$DAY/build/namma_space` resume with `bash namma.sh` and the original flags. Keep the existing extraction. Back up edited pins before rerunning. For a replaced clip with unchanged size and time add `--redo frames`.
@@ -174,7 +176,7 @@ export SCENE="$SITE/scenes/venue"
 cat "$RUN/report.json"
 ```
 
-Check publication, floors, stair joins, independent tape lengths, markers and warnings. A published scene can still have disconnected floors. If the plan arrived late or needs a permitted local image overlay, run `python pipeline/places.py --scene "$SCENE" --plan "$FIELD/plan/plan.json"` **before manual edits**. Check `plan_fit.json`.
+Check `place_detection` and `place_marks` in the report. Save one real example with the source view, proposed name, corrected entrance and route. Distinguish video detections from plan labels and manual taps. Check publication, floors, stair joins, independent tape lengths, markers and warnings. A published scene can still have disconnected floors. If the plan arrived late or needs a permitted local image overlay, run `python pipeline/places.py --scene "$SCENE" --plan "$FIELD/plan/plan.json"` **before manual edits**. Check `plan_fit.json`.
 
 Run `bash namma.sh --serve` and open `http://localhost:8080/?scene=venue&edit=1`. Press **T**. Review suggestions, **Still to place** and every door by floor. Export the reviewed `pois.json` and replace the file in `$SCENE`. Browser edits alone stay on that device. Stop the server with Ctrl+C.
 

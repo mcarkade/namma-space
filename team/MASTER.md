@@ -16,6 +16,8 @@ Show a visitor finding a real destination in the new venue. Start at a recogniza
 - [Email guidance](reference/round2_guidelines_email.md) and [submission guidance](reference/round2_submission_guidelines.md) require original work, tool credits and commercial-use permission. No closed reconstruction service. No paid inference API is used. The original five-page limit, Drive layout and public-repository requirement belong to earlier rounds. No final deck format or new public-release requirement is established by the jury email.
 - Use the [finalist handover](reference/round2_submission_guidelines.md#round-3-note-finalists). The organizers run our ZIP and Bash launcher on their GPUs without giving us SSH access. Follow the delivery and timing instructions they announce. The 5090 is for rehearsal and a backup where allowed. Keep the team repo private, the previous submission unchanged and the new venue local until authorized.
 
+The [10 December jury email](https://mail.google.com/mail/u/?authuser=f20251199%40hyderabad.bits-pilani.ac.in#all/1a2608ee7149264f) asks how POIs are detected, labelled and placed. Show a real example and explain any human correction. The [field guide](print/round3-field-guide.pdf) covers both recording modes.
+
 ## 3. What the jury should see
 
 | Scored area | Demonstration | Required evidence |
@@ -36,7 +38,7 @@ The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in abou
 ## 5. Decisions for the rehearsal
 
 1. Choose the camera from the side-by-side image, tracking, sync, storage and endurance tests. DJI Osmo Mobile 7 received by Siddhant. Verify its shutter actually records exactly one mark. Use stock footage if tracking or quality fails.
-2. Use real stand measurements and the plan first. Check the fit on a point withheld from the alignment. Use sign detection only where signs are legible. Mark unverified doors by hand. Place names live in the survey by floor.
+2. Use real stand measurements and the plan first. Check the fit on a point withheld from the alignment. Test video detection on signs or objects from different viewpoints. Keep detection, labelling and placement evidence separate. Mark unverified doors by hand. Place names live in the survey by floor.
 3. Protect time for a second mapping attempt, pin review, an offline replay and physical AR. Time the full hostel build on the 5090. A queue wait is not processing time. Use Sharanga for additional rehearsal runs when available, within the project scratch folder and cluster rules.
 4. Keep GPU SIFT as agreed 10 Dec. The organizer rule concerns commercial use and credits. No organizer specified a matcher or container. Review [licences and notices](../docs/licences.md) for the actual handover.
 5. Use the actual plan, access rules and jury instructions to decide which features to show. Enable [lift and building links](../viewer/README.md#optional-venue-features) only for verified connections. Separate wings can share a [surveyed plan](plan_places.md#if-wings-have-to-be-built-separately). A lift pin alone does not establish a step-free route.
@@ -58,7 +60,7 @@ The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in abou
 
 ## 7. Day by day
 
-- **Mon 14 · Before filming** Read the [capture steps](sop_round3_draft.md) together. Check the printed markers against 16.9 cm. Run [phone tests 1–3](phone_session_13dec.md) with the updated recorder before choosing the camera.
+- **Mon 14 · Before filming** Read the [capture steps](sop_round3_draft.md) together. Choose fixed landmarks. Printed targets are optional. Run [phone tests 1–3](phone_session_13dec.md) with the updated recorder before choosing the camera.
 - **Mon 14 · Recapture** Check each floor and stair join while you can still refilm. Keep two copies of accepted originals, logs and measurements. Start the full 5090 build. Walk the existing hostel in AR, measure drift and save recordings.
 - **Mon 14 evening to Tue 15** Use the results to improve tracking, reconstruction and navigation. Keep a working copy, retest changes and finish the [visual review](runbook_16dec.md#visual-review). Time the pitch twice. If access and time allow, rehearse in an unfamiliar building.
 - **Tue 15 · Departure at 3 pm IST** Allow for the exam. Before leaving, run the final ZIP offline from an empty folder, verify the output and copy the ZIP and container image to the SSD. Pack and check both laptops, phone, hotspot, cables and display adapter.

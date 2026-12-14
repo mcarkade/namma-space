@@ -8,7 +8,7 @@ For a question about IIT Bombay, open the evidence for the [live demo](pitch_out
 
 ### Could another two-person team repeat this?
 
-One person films. The other traces the plan, tapes landmarks, logs each take and checks copies while there is time to repeat them. We walk the floor first, mark doors and difficult turns, measure the camera height and stair rise, then work through connected rooms and corridors. Show a take from the log and the matching dimensions on the survey.
+One person films. The other traces the plan, records landmarks, logs each take and checks copies while there is time to repeat them. We walk the floor first, mark doors and difficult turns, measure the camera height and stair rise, then work through connected rooms and corridors. Show a take from the log and the matching dimensions on the survey.
 
 ### What camera and sensors were necessary?
 
@@ -116,7 +116,7 @@ With the recorder's timestamp log, the pipeline looks up the camera's mapped pos
 
 ### Can you detect a place nobody marked?
 
-With the optional models installed and frame detection enabled, optical character recognition reads signs and OWLv2 looks for objects. Camera poses turn image locations into viewing rays. Agreeing views can locate a candidate in 3D. A single view offers a weaker estimate from the floor or walkable boundary. Review each suggestion against the room and official list. Quote results only if this stage ran.
+With the optional models installed and frame detection enabled, optical character recognition reads signs and OWLv2 looks for objects. Camera poses turn image locations into viewing rays. Agreeing views can locate a candidate in 3D. The standard video detector needs at least two views from different positions. A timestamped tap is a separate, human-assisted method. Review each suggestion against the room and official list. Quote results only if this stage ran.
 
 ### How good is automatic placement?
 

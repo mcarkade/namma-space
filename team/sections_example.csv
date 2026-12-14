@@ -1,0 +1,7 @@
+start_s,take
+0,R01_FF_Corridor
+80,R02_FF_CorridorBack
+155,R03_Stairs_FF-SF
+205,R04_SF_Corridor
+290,R05_SF_CorridorBack
+370,R06_Stairs_SF-FF

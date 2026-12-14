@@ -4,12 +4,16 @@
 
 ## Monday 14 December · Tests and hostel recapture
 
+**Siddhant, pull the latest round2 before packing.** [Start and stop guide](print/round3-field-guide.pdf) · [One-page checklist](print/field-checklist.pdf) · [Abstract](print/round3-abstract.pdf) · [Technical brief](print/technical-document.pdf)
+
+Prefer six linked sections, two corridor passes per floor and one trip each way on the stairs. For one recording, note the five time boundaries and use the [section list](sop_round3_draft.md#one-continuous-recording). The new reader passed a timed test video and kept both OnePlus test marks on their original clock. Full multi-floor reconstruction with sections still needs a field trial. Run the rehearsal with `--detect-places` and keep a real suggestion or a documented miss alongside the reviewed door.
+
 R96 and R97 saved cleanly on the OnePlus. Each mark matched a tracked frame. Both paths jumped while tracking stayed green. The biggest step was 86 cm in 33 ms. The 14 Dec recorder is installed on the OnePlus. It passed offline simulation and logs both raw and anchored positions. It still needs the [measured walk and turns](phone_session_13dec.md) on the phone. Chrome opened the AR camera. Alignment, drift and stairs are untested.
 
-- [ ] Print the [one-page capture card](print/capture-card.pdf) and [M1–M12](print/markers-M1-M12.pdf) on A4 at actual size, one marker per sheet. Measure a black square. It should be 16.9 cm across. Bring the sheets flat.
+- [ ] Use the [field guide](print/round3-field-guide.pdf). Identify two natural landmarks per floor. [Printed sheets](print/markers-M1-M12.pdf) are optional. If using them, print at actual size and check a 16.9 cm black square.
 - [ ] Charge the DJI Osmo Mobile 7. Set aside the tape, measure, pen, data cable, SSD, laptop and charger.
 - [x] Siddhant ran the full older hostel capture offline on the 5090 in 2 h 38 min. That map doubled the stairs. Run the new ZIP on fresh footage and verify both floors. [Rehearsal commands](runbook_16dec.md#before-travel)
-- [ ] Reply here under [Siddhant / laptop](#siddhant--laptop) with the measured square size and anything missing. Push your update to `round2`.
+- [ ] Siddhant, log section endpoints and times. For one continuous recording include the reviewed `_sections.csv` in the checked batch and in the ZIP. Use the new packer and archive together.
 
 ### Staircase check · implemented
 
@@ -20,7 +24,7 @@ The [new check](experiments.md) rejected the doubled staircase on the 5090 and p
 Could you reply below or link the results in this file? "Untested" is useful too. Please use take IDs and measurements only, without private footage.
 
 - **Phone.** Which camera and focus won the measured walk and R98/R99 turns? Did the gimbal button add exactly one mark per press? Which tap should the crew use?
-- **Stairs.** For each end of the hostel staircase, which taped cross and which door or sign should we face for 3–5 seconds? Can we keep the same endpoints and include corridor overlap in both directions?
+- **Stairs.** For each end of the hostel staircase, which landmark and which door or sign should we face for 3–5 seconds? Can we keep the same endpoints and include corridor overlap in both directions?
 - **Offline features.** On the intended handover machine, which of people masking, video sign/object suggestions and plan text reading actually worked offline? Which should we enable, given permission and runtime?
 - **Place review.** Did a capture mark, a plan door and a detected sign for the same room give one correct pin? Were any thumbnails or suggestions still visible in the copy intended for visitors?
 - **Phone directions.** Which two real spots worked for alignment? What was the error at the third spot before correction, and did both stair directions reach the right door?
@@ -32,7 +36,7 @@ Please flag any other field controls missing from the guide. References include 
 Most of these are results from today's session that do not exist yet. Abhinav fills them in after filming. What is known now:
 
 - **Phone: untested.** Only the sync takes R96 and R97 are done: every mark matched a tracked frame, and both paths jumped (up to 86 cm in 33 ms) while tracking showed green. The measured walk and stock comparison (R91–R95), the turns (R98/R99), the camera choice and the gimbal button still need running with the 14 Dec anchor recorder. Until the gimbal is shown to add exactly one mark per press, the crew taps **Mark place** on the screen.
-- **Stairs: chosen on site today.** Abhinav tapes three crosses and writes them in the capture log: the foot of the stairs on the first-floor corridor, the half-landing, and the top on the second-floor corridor, each with a door or sign visible from it. Both takes start and end on the same crosses and include a few metres of corridor at each end ([SOP](sop_round3_draft.md) stairs step). **New control:** count the risers of each flight separately and tape the half-landing's height above the first floor (see the Sharanga result below).
+- **Stairs: chosen on site today.** Abhinav identifies three fixed points and writes them in the capture log: the foot of the stairs on the first-floor corridor, the half-landing, and the top on the second-floor corridor, each with a door or sign visible from it. Both takes start and end on the same crosses and include a few metres of corridor at each end ([SOP](sop_round3_draft.md) stairs step). **New control:** count the risers of each flight separately and tape the half-landing's height above the first floor (see the Sharanga result below).
 - **Offline features: all built, not yet run on the 5090.** People masking (`--people`), sign and object suggestions (`--detect-places`) and plan text reading are in the pipeline. `--people` has one CPU test on hostel frames (9 of 296 frames had a false detection, no crowd). Siddhant runs each on the 5090 today with the network off and records the time, so they can be switched on for the venue build.
 - **People masking is on by default since `339ba6a`.** Use `--no-people` to skip it. Verify the packaged weights offline. If masking fails, the build goes on without masks and says so in `report.json` (AGENTS rule 1). The resume fix in `9688399` passed both GitHub jobs. Siddhant, record the GPU time from `report.json` → `minutes` → `sfm masks` and the count from `masks/people.json` in `experiments.md`. Compare a clear pass with a busy one if available.
 - **Place review: untested** on a real capture. It needs today's marks and a traced plan of the hostel.
@@ -52,7 +56,7 @@ Development stays open until the 3 pm IST departure. Use today’s results to im
 - [x] Registration and both entry passes confirmed by Abhinav on 12 Dec.
 - [x] Both members reported filing the individual finalist form due 13 Dec. In person, team TM-2B1D2B59B4C.
 - [x] Siddhant has the DJI Osmo Mobile 7. The shutter action remains untested.
-- [ ] Read the [SOP](sop_round3_draft.md) together. Bring a charged OnePlus with at least 20 GB free for the tests, USB debugging enabled, the gimbal, measure, marker pen, floor tape, numbered sheets, 5090 and SSD.
+- [ ] Read the [SOP](sop_round3_draft.md) together. Bring a charged OnePlus with at least 20 GB free for the tests, USB debugging enabled, the gimbal, measure, marker pen, floor tape, 5090 and SSD.
 - [ ] Run [phone tests 1–3](phone_session_13dec.md) before recapture. Check image quality, tracking, mark button, measured line and sync. Choose the camera.
 - [ ] Abhinav films, Siddhant logs and checks. Measure the lens, markers, stairs and a separate control length. Check every floor and join before leaving. Transfer originals, pose and mark CSVs, metadata, survey, log and plan to two copies the same day.
 - [ ] Walk the hostel in AR, measure drift, check stair arrival and save 2–3 recordings. Measure storage and heat. Start the 5090 build. Pick a slot for a timed unfamiliar-site rehearsal if feasible.

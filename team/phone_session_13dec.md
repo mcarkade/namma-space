@@ -4,8 +4,8 @@ Abhinav films. Siddhant logs the results and checks each copy. Do tests 1 to 3 b
 
 ## Set up
 
-1. Bring the [marker sheets](print/markers-M1-M12.pdf) and [capture card](print/capture-card.pdf) Siddhant prints at 100%. Check one black square measures 16.9 cm. Tape M1 and M2 flat on the first-floor corridor centre line, centres exactly 10.00 m apart. Mark both stair landings. Measure lens height and how far the lens sits ahead of your feet when holding the gimbal normally.
-2. Charge the phone and gimbal. Start with 20 GB free for the tests. Install or update Google Play Services for AR while online. Enable USB debugging, connect the phone and accept the prompt. Use the signed rehearsal APK on Abhinav’s laptop. On a fresh checkout, follow the [recorder build instructions](../capture_app/README.md#build-and-install) instead of installing from Deliverables. In PowerShell from the repository root on Abhinav’s laptop, run
+1. Find two repeatable floor points exactly 10.00 m apart for the line test. Call them T1 and T2. Tile joints work. Printed sheets are optional. Use the [field guide](print/round3-field-guide.pdf) for the separate hostel route.
+2. Charge the phone and gimbal. Start with 20 GB free for the tests. Install or update Google Play Services for AR while online. Enable USB debugging, connect the phone and accept the prompt. The 14 December update is installed. Skip the install command unless restoring the app. On a fresh checkout, follow the [recorder build instructions](../capture_app/README.md#build-and-install) instead of installing from Deliverables. In PowerShell from the repository root on Abhinav’s laptop, run
 
    ```powershell
    $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
@@ -42,7 +42,7 @@ Check that the app line has poses and the expected mark count. The review compar
 
 ## 2. Check the gimbal and the tape
 
-Record `R94_FF_Line` on the gimbal. Stand over M1 for 3 seconds, walk to M2 at 0.5 m/s, hold 3 seconds, turn and return to M1. Face the original direction and hold 3 seconds. Keep the lens over each endpoint during turns as closely as possible. Film both sheets on approach. Repeat handheld as `R95_FF_Hand`.
+Record `R94_FF_Line` on the gimbal. Stand over T1 for 3 seconds, walk to T2 at 0.5 m/s, hold 3 seconds, turn and return to T1. Face the original direction and hold 3 seconds. Keep the lens over each endpoint during turns as closely as possible. Repeat handheld as `R95_FF_Hand`.
 
 ```powershell
 & $adb pull $src "$session\incoming\test2"
@@ -66,7 +66,7 @@ The checker compares image changes to heading speed at 30 Hz. Positive lag means
 
 ## 4. Recapture the hostel
 
-Follow the [capture SOP](sop_round3_draft.md) with the chosen camera. Start with `R01_FF_Corridor`. At the lobby turn that folded in the old recording, stay wide and keep the doorway in view. Return to the start marker facing the same way. Start or end a second accepted take at M2. A loop back to M1 captures only one stand, even if you passed M2. Check the copy immediately. For app footage require ≥95% tracking and closure under 0.5 m on this loop. Check every floor and stair join before leaving. Confirm the fold and phone-motion results on the mapped build when available. Copy all originals and the survey the same day.
+Use the [six connected sections](sop_round3_draft.md#3-record-a-connected-walk) with the chosen camera. These use M1–M4, separate from the 10 m test points. For [one continuous video](sop_round3_draft.md#one-continuous-recording) record the boundary times. Keep the lobby doorway in view while turning. Check the full route before leaving. Only compare closure for a walk that actually returns to its start. Keep two copies of the originals and survey.
 
 ## 5. Walk with AR
 

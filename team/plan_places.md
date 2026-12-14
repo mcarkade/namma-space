@@ -1,10 +1,10 @@
 # Places from the floor plan
 
-The organizers give a rough floor plan, basic dimensions and the place names. They ask teams to construct the floor plan their model accepts and allow human labelling. We read the labels on their image, confirm the names and doors in the plan editor, and use taped markers to fit the plan to the walkable model. Hand tagging on the model remains available if the fit fails.
+The organizers give a rough floor plan, basic dimensions and the place names. They ask teams to construct the floor plan their model accepts and allow human labelling. We read the labels on their image, confirm the names and doors in the plan editor, and use recorded reference points to fit the plan to the walkable model. Hand tagging on the model remains available if the fit fails.
 
 ## Flow on 16 Dec
 
-1. **While one of us films, the other** tapes the markers and builds `plan.json` in the plan editor (`/plan.html`). Load one photo per floor. Set the scale using two clicks and a given distance. Trace corridors and open areas, and mark stairs, lifts and taped markers. Import the OCR draft using the steps below. Check each pin against the plan and drag it to its door where needed. Click any missing places by hand. Download `plan.json` after tracing and review.
+1. **While one of us films, the other** logs the landmarks and builds `plan.json` in the plan editor (`/plan.html`). Load one photo per floor. Set the scale using two clicks and a given distance. Trace corridors and open areas, and mark stairs, lifts and reference points. Import the OCR draft using the steps below. Check each pin against the plan and drag it to its door where needed. Click any missing places by hand. Download `plan.json` after tracing and review.
 2. **After the build, or inside it:** `pipeline/places.py --scene <scene dir> --plan plan.json` fits each floor's plan to the model and writes `pois.json` and `plan_fit.json` in seconds. `run.py --plan` runs it after export. It never stops a build (`AGENTS.md` rule 1): a floor it cannot fit is reported and left for hand tagging.
 3. **In the viewer:** the plan is drawn under the floor map from `plan_fit.json`; a person checks the places and drags any that are off with the existing place editor.
 
@@ -22,7 +22,7 @@ Add these optional fields to `measurements.json`. Replace the examples with what
 
 The build writes the official names and zero-based scene floor indices to `place_names.json`. Each sign, object query and capture mark uses its floor's list. A separate `--names names.txt` overrides that matching with one list shared by every floor. Use the survey if two floors share room numbers.
 
-Measure the horizontal distance from the cross under your feet to the point under the camera, looking straight ahead. Record it as `hold_offset_cm`. Use 0 only for a camera directly over the cross. Name every marker once across the building. Stand facing forward on the cross for three seconds at both ends. Save `capture_log.csv` beside `measurements.json`. Use one row per take. Leave unknown markers blank.
+Measure the horizontal distance from the chosen floor point under your feet to the point under the camera, looking straight ahead. Record it as `hold_offset_cm`. Use 0 only for a camera directly over the cross. Name every marker once across the building. Stand facing forward on the point for three seconds at both ends. Save `capture_log.csv` beside `measurements.json`. Use one row per take. Leave unknown markers blank. Printed sheets are optional. For a [continuous recording](sop_round3_draft.md#one-continuous-recording), log one row per section and use its logical take name. Place marks keep their original numbers and times.
 
 ```csv
 take,floor,area,start_marker,end_marker,original_file,pose_file,notes,verdict
