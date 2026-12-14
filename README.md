@@ -12,11 +12,11 @@ Use a fresh Linux folder. Allow at least 40 GB free for working files plus space
 2. Prepare the inputs below. Use a unique ID per venue. Add `--plan input/plan.json` only when the reviewed plan is ready.
 
 ```bash
-bash namma.sh --id venue --name "Techfest venue" --map-tries 2
+bash namma.sh --id venue --name "Techfest venue"
 bash namma.sh --serve
 ```
 
-Open `http://localhost:8080/?scene=venue`. The server exposes the site on network interfaces. Use a trusted network. For a prefilled ZIP the operator can instead run `bash run_zip.sh venue.zip new-folder --id venue --name "Techfest venue" --map-tries 2` with the separate launcher. To resume, enter the extracted folder and repeat the original `namma.sh` command.
+Open `http://localhost:8080/?scene=venue`. The server exposes the site on network interfaces. Use a trusted network. For a prefilled ZIP the operator can instead run `bash run_zip.sh venue.zip new-folder --id venue --name "Techfest venue"` with the separate launcher. To resume, enter the extracted folder and repeat the original `namma.sh` command.
 
 **Installation check** from the extracted folder, before processing a venue
 

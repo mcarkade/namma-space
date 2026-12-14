@@ -153,7 +153,7 @@ sha256sum -c SHA256SUMS
 Use a fresh destination for each new build. Give the operator the same launch line with their destination. Replace the example name for the hostel. Omit `--plan input/plan/plan.json` if no plan was packed. People masking runs automatically. Check the report for failures. Use `--no-people` for a deliberate fallback. For the rehearsal add `--detect-places` to test sign and object detection. At the venue keep it if the image and runtime allow. The rehearsal command below includes all three. Omit the detection flag if the host cannot run it.
 
 ```bash
-bash run_zip.sh venue.zip "$DAY/build" --id venue --name "Techfest venue" --map-tries 2 --plan input/plan/plan.json --detect-places
+bash run_zip.sh venue.zip "$DAY/build" --id venue --name "Techfest venue" --plan input/plan/plan.json --detect-places
 ```
 
 Record the start time. If interrupted, inspect `$DAY/build/namma_space/output/namma.log`. From `$DAY/build/namma_space` resume with `bash namma.sh` and the original flags. Keep the existing extraction. Back up edited pins before rerunning. For a replaced clip with unchanged size and time add `--redo frames`.
