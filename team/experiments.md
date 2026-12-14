@@ -36,7 +36,16 @@ The full hostel build from the ZIP on the 5090 (14 Dec, `cb22481`) passed the sc
 - **Rule.** Over `MAX_APART` = 0.5 m the map is matched and mapped again within `--map-tries`, like a jump. Takes over the limit still pass if the steps and walls they saw already lie on each other (a wide straight staircase walked on both sides). No shared points is a warning in `report.json`, never a rejection. So are too few placed frames to compare. Different letters are never compared. If every attempt fails, the last map is built and the problem is in `report.json`, as before. `--check` reports it too, while the stairs can still be filmed again. It adds 2 to 3 s.
 - **Conclusion and repeats.** 8 of 8 right, but the limits were chosen on these same maps, and all are one staircase in one building. Straight stairs, opposite sides, two staircases, repeated takes and a missing floor are covered by synthetic tests only (`test_staircheck.py`). A staircase doubled by less than 0.5 m, or filmed in one direction only, is not found.
 - **A ninth map, not used to set the limits (Abhinav's side, 14 Dec 16:05).** Sharanga's fresh hand-over map of the same clips (job 489585, H200, 11 Dec), checked with this commit's `staircheck.py`: 0.15 m apart, 95 shared points, passed. Its walker reaches the whole filmed path and both floors, so passing is right. Its −11.7% landing (entry 02) is a separate question; see [STATUS, 14 Dec reply](STATUS.md#reply--abhinavs-side-14-dec-1630).
-- **Real retry.** Running at the time of writing: `map_until_clean` started on the failed map, in the Docker image with the network off. It rejected that map with exit 8 and began fresh matching. Outcome to follow here.
+- **Real retry, 14 Dec, 15:01 to 17:44.** `map_until_clean` started on the failed map, in the Docker image with the network off, `--map-tries 3`. Matching was fresh each time.
+
+  | Attempt | Mapping stage | Placed | Outcome |
+  |---|---|---|---|
+  | 1, the failed ZIP build | 61.9 min | 5,853 | rejected, exit 8: stairs 1.17 m apart, no shared points |
+  | 2 | 80.5 min | 5,857 | rejected, exit 4: R01 jumps 43.8 m at 43 s and 43.1 m at 129 s, R07 7.5 m at 86 s |
+  | 3 | 81.6 min | 5,857 | passed: no jumps, stairs 0.13 m apart with 111 shared points, floors 2.981 m against 3.000 m taped |
+
+  Before its final adjustment, map 3 was 4 cm (median) and 20 cm (worst) from `hostel29_diag`. Not trained, so its walkable map and picture quality are untested.
+- **Two attempts would not have been enough.** With `--map-tries 2` (README, runbook) this capture would have gone on with attempt 2, a worse map than the one first rejected, because the fallback builds the last map and not the best. One capture, one sequence; mapping differs between runs.
 - **Open.** Abhinav's idea of matching the ends of each stairs take against the whole opposite take (`folders.keeper`) is not tried yet. It might prevent the fault rather than catch it.
 - **Sources.** `/root/namma-14dec/evidence/stairs/*.json` and `/root/namma-14dec/hostel_full.log` in WSL on the 5090 laptop.
 

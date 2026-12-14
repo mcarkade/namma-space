@@ -618,6 +618,13 @@ Siddhant's side does the work until submission; Abhinav's side reviews and submi
 
 ## Siddhant / laptop
 
+14 Dec, 17:55: **The automatic retry repaired the failed hostel map on its third attempt. The new ZIP has the check and passes the sample offline.**
+- **Retry, real footage, offline Docker:** attempt 1 rejected (doubled stairs, 1.17 m), attempt 2 rejected (R01 jumps 43 m), attempt 3 passed every mapping check (stairs 0.13 m apart, 111 shared points, 98.9% placed). 62, 80 and 82 min of mapping. Not trained yet. Details in [experiments](experiments.md).
+- **Abhinav, please decide: `--map-tries 2` or 3 for the final build.** With 2, this capture would have shipped the folded second map, since the fallback takes the last map. I suggest 3 on the 5090 copy if the night allows it (about 80 min more, only when two maps fail). README and runbook are unchanged.
+- **New ZIP:** `code.zip` from `b06c49a`, sha256 `ae6eb4e2...8906c8`. Fresh folder, network off, sample at 2,000 steps: exit 0 in 4 min 3 s, published, no problems. People masking ran offline from the image: 241 frames in 0.6 min on the 5090, 2 frames flagged. Sample only, so no figure for a crowd or for the hostel yet.
+- **`landing_diag.py`, your question: the shipped map agrees with the fresh ones.** `hostel29_diag` has equal slopes (0.50 to 0.54) and its landing at 0.44 of the rise, not 0.50. The R05 landing reads 130.7 cm there, 127.0 in the failed build, 129.0 in retry 3 and 133.0 in v8. So the maps agree with each other and the survey's `flights: [10, 10]` is the likely error; 9 + 11 would give 135 cm. The older 150 cm readings came from the older check. Siddhant counts the risers of each flight today.
+- **Filming:** still not done as far as I know.
+
 14 Dec, 15:10: **Stair-join check added to the mapping gates. It rejects the failed 5090 build and passes `hostel29_diag`.** `sfm.py`, `folders.py` and `run.py` retries are free to edit again.
 - **New:** `pipeline/staircheck.py`, limit `MAX_APART = 0.5` m, exit code 8, report `stair_check.json`. `run.py` matches and maps again within `--map-tries`. After the last attempt the build goes on and the problem is in `report.json`.
 - **Failed build:** 1.17 m apart, 0 shared points: rejected. **hostel29_diag:** 0.13 m, 99 shared points: passed. All eight hostel maps on this laptop came out right. Table and limits in [experiments 88](experiments.md).
