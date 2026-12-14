@@ -12,20 +12,24 @@ Bring the phone, charged gimbal, tape measure, pen, laptop, USB cable and SSD. C
 
 Choose **two fixed points per floor** you can find on the plan. Use an exact tile joint by a named door, or a threshold corner you can stand on safely. Printed sheets are optional. Use a small tape cross only where permitted.
 
-- M1 and M3 are in the lower and upper corridors, about 3–5 m back from the stairs. M2 and M4 are the respective far ends. Photograph each reference and note which door or sign to face.
+- M1 and M3 are **stair approaches** on the lower and upper floors. Stand about 3–5 m from the stairs where space allows. Choose M2 and M4 near the opposite ends with room to turn. Photograph each reference and note which way to face.
 - In the [survey](measurements_template.json), record names by floor, camera height, forward lens offset, corridor and door widths and distances between points in cm. Keep a third landmark and a separate length for checks.
 - Mark the same IDs on the plan and in the [log](capture_log.csv). Use each as a start or end. Walking past a point midway through a take does not record a stand.
 
 ## 3. Record a connected walk
 
-For the two-floor hostel, film these **six short takes**. Type the name without the extension in the app. For stock video keep the original, log its filename and give the working copy the listed name. FF and SF mean first and second floors.
+**Stairs in the middle, as at the hostel.** Start at M1 on the shorter side. Walk to the near end, turn wide, retrace past M1 and the stairs, then continue to M2. Keep recording through the turn. Return from M2 to M1 in the next clip. Repeat upstairs from M3. Measure the straight distance between references, excluding the detour.
+
+**Stairs at one end.** Cover the approach, then walk straight to the far reference and back. For a junction, film each branch out and back through the same junction. On a single floor omit the stair clips. Follow the actual plan and permitted areas.
+
+For this two-floor example, film **six takes**. Type the name without the extension in the app. For stock video keep the original, log its filename and give the working copy the listed name. FF and SF mean first and second floors.
 
 | Take | Start → end | What to film |
 |---|---|---|
-| `R01_FF_Corridor` | M1 → M2 | Walk out on one side. Include rooms that open on this side. |
+| `R01_FF_Corridor` | M1 → near end → M2 | Turn before the wall. Pass the stairs and continue to the far end. |
 | `R02_FF_CorridorBack` | M2 → M1 | Restart facing the same view. Turn slowly and return on the other side. |
 | `R03_Stairs_FF-SF` | M1 → M3 | Repeat the lower approach, climb once and walk into the upper corridor. |
-| `R04_SF_Corridor` | M3 → M4 | Continue from the upper approach. Cover doors and rooms. |
+| `R04_SF_Corridor` | M3 → near end → M4 | Cover both arms of the upper corridor. Include signs and rooms. |
 | `R05_SF_CorridorBack` | M4 → M3 | Return on the other side. Cover missed views. |
 | `R06_Stairs_SF-FF` | M3 → M1 | Descend the same stairs and finish at the original lower reference. |
 
