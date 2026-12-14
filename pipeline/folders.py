@@ -13,6 +13,8 @@ Floor codes: GF, FF, SF, TF are floors 1 to 4; <n>F is floor n + 1
 the only link between floors: a lift ride has no view that ties two floors together. Frames are matched
 along the walk and by image retrieval, and `keeper` then drops the pairs this rule does not allow.
 """
+import csv
+import math
 import re
 from collections import defaultdict
 
@@ -86,6 +88,32 @@ def video_folder(stem):
     if m := VIDEO_FLOOR.fullmatch(stem):
         return f"floor{floor_number(m[1])}"
     return None
+
+
+def sections(video):
+    """Reviewed boundaries in seconds on the original camera clock, never inferred from motion."""
+    path = video.with_name(video.stem + "_sections.csv")
+    if not path.is_file():
+        return [(0., video.stem, video_folder(video.stem))]
+    parts = []
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        if reader.fieldnames != ["start_s", "take"]:
+            raise ValueError(f"{path.name}: expected start_s,take")
+        for row in reader:
+            take = (row["take"] or "").strip()
+            folder = video_folder(take)
+            if not folder or any(c in take for c in "/\\.") or None in row:
+                raise ValueError(f"{path.name} row {reader.line_num}: use a take name without an extension")
+            start = float(row["start_s"])
+            if not math.isfinite(start) or (start <= parts[-1][0] if parts else start != 0):
+                raise ValueError(f"{path.name}: start at 0 and increase the times in seconds")
+            if parts and parse(parts[-1][2])[-1] != parse(folder)[1]:
+                raise ValueError(f"{path.name}: {parts[-1][1]} and {take} do not meet on the same floor")
+            parts.append((start, take, folder))
+    if len(parts) < 2 or len({name.casefold() for _, name, _ in parts}) != len(parts):
+        raise ValueError(f"{path.name}: give each section a distinct take name, or omit the file for one take")
+    return parts
 
 
 def keeper(names, folder_of, window=STAIR_WINDOW):

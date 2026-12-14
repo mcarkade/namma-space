@@ -77,7 +77,7 @@ def configure_resume(args, videos, width, survey):
         poses = video.with_name(video.stem + "_poses.csv")
         stamps.append(poses.stat().st_mtime_ns if poses.exists() else None)
     args.settings = {
-        "frames": [p.stat().st_mtime_ns for p in videos],
+        "frames": [p.stat().st_mtime_ns for p in videos] + args.sections,
         "sfm": [args.people, stamps, os.environ.get("NAMMA_COLMAP_CPU") == "1", args.map_every, args.train_max],
         "align": {k: survey.get(k) for k in ("floor_names", "camera_height_cm", "stairs")},
         "train": [args.steps, args.cap_max, args.data_factor, args.patch_size, args.grid],
@@ -708,12 +708,16 @@ def main():
         ap.error("training needs positive steps and data factor, at least four Gaussians and nonnegative frame and patch limits")
     if args.floor_to_floor is not None and (not math.isfinite(args.floor_to_floor) or args.floor_to_floor <= 0):
         ap.error("--floor-to-floor must be a positive height in metres")
-    from folders import video_folder
-    named = {Path(p): video_folder(Path(p).stem) for p, _ in video_inputs(args.videos)}
-    if unnamed := [p.name for p, f in named.items() if not f]:
+    from folders import sections
+    try:
+        named = {Path(p): sections(Path(p)) for p, _ in video_inputs(args.videos)}
+    except (ValueError, OSError) as exc:
+        ap.error(str(exc))
+    if unnamed := [p.name for p, rows in named.items() if not rows[0][2]]:
         ap.error("name every video R<nn>_<floor>_<Room> or R<nn>_Stairs[letter]_<from>-<to>, with <from> and <to> "
                  f"adjacent floors: {', '.join(unnamed)}")
-    args.floors = sorted({f for f in named.values() if f.startswith("floor")})
+    args.sections = [[str(p), *map(list, rows)] for p, rows in named.items() if len(rows) > 1]
+    args.floors = sorted({f for rows in named.values() for _, _, f in rows if f.startswith("floor")})
     if not args.floors:
         ap.error("no floor video found. Name a floor take R<nn>_<floor>_<Room>")
     survey = {}

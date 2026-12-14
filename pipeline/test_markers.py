@@ -47,6 +47,11 @@ class MarkerTests(unittest.TestCase):
                 found = read_json(root / "markers.json")
                 self.assertEqual(found["M2"]["floor"], 1)
                 np.testing.assert_allclose(found["M3"]["position"], [2, 3, 11])
+                combined = [dict(f, take=Path(videos[f["clip"] - 1][0]).stem,
+                                 time=f["time"] + (11 if f["clip"] == 2 else 0), clip=1) for f in frames]
+                write_json(meta, {"videos": [["R00_FF_Walk.mp4", 0]], "frames": combined})
+                self.assertEqual(locate_markers(root, root, meta, survey)["markers"], found)
+                write_json(meta, {"videos": videos, "frames": frames})
                 for t in (0., .5, 1.):
                     poses[f"2-{t}.jpg"][0][0] += 2
                 report = locate_markers(root, root, meta, survey)

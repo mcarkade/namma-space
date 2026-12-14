@@ -115,6 +115,17 @@ class Recovery(unittest.TestCase):
         self.build("--publish-anyway", "--redo", "export")
         self.assertIn("frames", self.calls)
 
+    def test_reviewed_section_times_invalidate_old_frame_assignments(self):
+        path = self.w / "R01_GF_Lab_sections.csv"
+        path.write_text("start_s,take\n0,R02_GF_Corridor\n30,R03_GF_Lab\n")
+        self.build("--publish-anyway")
+        self.calls.clear()
+        self.build("--publish-anyway")
+        self.assertNotIn("frames", self.calls)
+        path.write_text("start_s,take\n0,R02_GF_Corridor\n35,R03_GF_Lab\n")
+        self.build("--publish-anyway")
+        self.assertIn("frames", self.calls)
+
     def test_interrupted_export_resumes_without_training(self):
         self.interrupted = True
         with self.assertRaises(SystemExit):

@@ -1,6 +1,6 @@
 # Namma Space
 
-Team mcarkade · IIT Bombay Techfest 2026
+Team mcarkade Â· IIT Bombay Techfest 2026
 
 A visitor can look around a building, search for a place and follow directions to its entrance. The browser draws Gaussian splats for appearance and uses a separate height grid for walking, collision and routing. See [viewer controls](viewer/README.md).
 
@@ -29,8 +29,9 @@ This 40-second clip checks one room through export. Every full run replaces `out
 ## Input
 
 - Put only accepted landscape takes in `input/videos/`. Use `R01_GF_Corridor.mp4`, `R02_GF_Lab.mp4`, `R03_Stairs_GF-FF.mp4`, `R04_Stairs_FF-GF.mp4`. Film each direction and join both corridors. Use `StairsB` for a second staircase. Codes ascend from B2, B1, GF, FF, SF, TF to 4F and above. Adjacent floors must share stair views. A lift ride cannot join them.
-- Copy any recorded `_poses.csv`, `_marks.csv` and `_meta.json` beside the same video stem. In `input/capture_log.csv`, identify takes by stem and stands by unique marker ID. Never mix rejected clips into the inputs.
-- Copy `input/measurements_template.json` to `input/measurements.json`. Supply real `floor_names`, official `place_names` by floor and taped lengths in centimetres. Record the camera height even for multiple floors. It sets scale for a single floor. Multiple floors use mean riser height × step count for each stair connection. For a half-landing check include actual step counts in `flights`. Use `staircase` for B or later. Use `hold_offset_cm` for the horizontal distance from stand to lens. Delete unused examples.
+- One continuous recording can span floors with a reviewed `<stem>_sections.csv` beside it. List `start_s,take` from zero in increasing seconds, using the same floor and staircase naming rules for each section. The final section runs to the end. See the [filming example](team/sop_round3_draft.md#one-continuous-recording). Run the field checks before packing. The default without this file is one take per video.
+- Copy any recorded `_poses.csv`, `_marks.csv` and `_meta.json` beside the same video stem. In `input/capture_log.csv`, use the section name (otherwise the video stem) for each take. Stand IDs can refer to existing landmarks. Never mix rejected clips into the inputs.
+- Copy `input/measurements_template.json` to `input/measurements.json`. Supply real `floor_names`, official `place_names` by floor and taped lengths in centimetres. Record the camera height even for multiple floors. It sets scale for a single floor. Multiple floors use mean riser height Ã— step count for each stair connection. For a half-landing check include actual step counts in `flights`. Use `staircase` for B or later. Use `hold_offset_cm` for the horizontal distance from stand to lens. Delete unused examples.
 - Use `/plan.html` to trace the supplied sketch. Optional offline OCR with the image's Python environment, `python pipeline/plan_read.py plan_GF.jpg --floor GF --names input/measurements.json`, drafts labels. Verify each door before exporting the plan. The build uses the survey names by default. `--detect-places` adds optional sign and object suggestions where the image has the weights. A person reviews the final destinations.
 
 ## Before leaving the venue
@@ -79,4 +80,4 @@ Built on open-source software. We thank the authors.
 
 Every tool with its version and licence: `docs/licences.md`.
 
-Methods: 3D Gaussian Splatting (Kerbl et al., SIGGRAPH 2023); 3DGS as MCMC (Kheradmand et al., NeurIPS 2024); bilateral grids for appearance (Wang et al., 2024); the Crété-Roffet no-reference blur metric (2007). All scenes are from our own captures.
+Methods: 3D Gaussian Splatting (Kerbl et al., SIGGRAPH 2023); 3DGS as MCMC (Kheradmand et al., NeurIPS 2024); bilateral grids for appearance (Wang et al., 2024); the CrÃ©tÃ©-Roffet no-reference blur metric (2007). All scenes are from our own captures.

@@ -5,10 +5,11 @@ Each video is decoded once at a few times the target rate. In every window of
 motion-blurred frames are skipped without leaving gaps. Kept frames that are
 still blurred are reported using a no-reference blur score that, unlike the
 Laplacian, does not mistake a plain wall for blur. HDR (HLG or PQ) video
-is tone-mapped to SDR. Frames are named c<clip>_<index>.jpg so that sorting by
-name keeps each clip in time order, which the sequential matcher relies on.
+is tone-mapped to SDR. Frame names use c<take>_<index>.jpg in filming order.
+If a file has several takes, clip and time still identify the original video.
 """
 import argparse
+from bisect import bisect_right
 import subprocess
 from pathlib import Path
 
@@ -16,7 +17,7 @@ import cv2
 import numpy as np
 
 from common import ffmpeg, log, video_inputs, write_json
-from folders import video_folder
+from folders import sections
 from video_probe import probe
 
 SDR_FILTERS = ("zscale=t=linear:npl=100", "format=gbrpf32le", "zscale=p=bt709",
@@ -60,8 +61,12 @@ def parse_dense(specs):
     return out
 
 
-def extract_clip(video, clip, out_dir, fps, width, dense=()):
+def extract_clip(video, clip, out_dir, fps, width, dense=(), first_take=None, parts=None):
     info = probe(video)
+    parts = parts or sections(video)
+    starts = [start for start, _, _ in parts]
+    if starts[-1] >= info["duration"]:
+        raise SystemExit(f"{video.name}: last section starts beyond the recording")
     if info["height"] > info["width"]:
         log(f"WARNING: {video.name} is portrait. Landscape gives the reconstruction a wider view.")
     w = min(width, info["width"])
@@ -93,10 +98,15 @@ def extract_clip(video, clip, out_dir, fps, width, dense=()):
 
     def flush():
         if best is not None:
-            name = f"c{clip:02d}_{len(kept):05d}.jpg"
+            # Tour and stair checks use the filename prefix. Marks and poses use the original clip clock.
+            i = bisect_right(starts, round(best_time, 3)) - 1
+            take = (first_take or clip) + i
+            name = f"c{take:02d}_{len(kept):05d}.jpg"
             cv2.imwrite(str(out_dir / name), cv2.cvtColor(best, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 95])
             kept.append({"name": name, "clip": clip, "time": round(best_time, 3), "sharpness": round(best_score, 1),
-                         "blur": round(blur_score(best), 3)})
+                         "blur": round(blur_score(best), 3), "folder": parts[i][2]})
+            if len(parts) > 1:
+                kept[-1]["take"] = parts[i][1]
 
     window = window_of(0.0)
     best_time = 0.0
@@ -152,16 +162,18 @@ def main():
     files = [Path(p) for p, _ in inputs]
     if not files:
         raise SystemExit("No videos found.")
-    named = {f: video_folder(f.stem) for f in files}
-    if not all(named.values()):
+    try:
+        parts = [sections(f) for f in files]
+    except (ValueError, OSError) as exc:
+        ap.error(str(exc))
+    invalid = [f.name for f, rows in zip(files, parts) if not rows[0][2]]
+    if invalid:
         raise SystemExit("Name every video R<nn>_<floor>_<Room> or R<nn>_Stairs[letter]_<from>-<to>, "
                          "with <from> and <to> adjacent floors: "
-                         + ", ".join(f.name for f, v in named.items() if not v))
-    stairs = [named[f] for f in files if named[f].startswith("stairs")]
+                         + ", ".join(invalid))
+    stairs = [folder for rows in parts for _, _, folder in rows if folder.startswith("stairs")]
     if len(stairs) != len(set(stairs)):
         raise SystemExit("Two videos of the same stairs in the same direction. Keep one per staircase per direction.")
-    for f, v in named.items():
-        log(f"{f.name}: {v}")
     unknown = set(dense) - {f.stem for f in files}
     if unknown:
         raise SystemExit(f"--dense names no input video: {', '.join(sorted(unknown))}")
@@ -169,10 +181,13 @@ def main():
     for old in args.out.glob("c*_*.jpg"):
         old.unlink()
     frames = []
-    for clip, video in enumerate(files, 1):
-        frames += extract_clip(video, clip, args.out, args.fps, args.width, dense.get(video.stem, ()))
-    for fr in frames:
-        fr["folder"] = named[files[fr["clip"] - 1]]
+    first_take = 1
+    for clip, (video, rows) in enumerate(zip(files, parts), 1):
+        kept = extract_clip(video, clip, args.out, args.fps, args.width, dense.get(video.stem, ()), first_take, rows)
+        if len(rows) > 1 and len({f["take"] for f in kept}) != len(rows):
+            raise SystemExit(f"{video.name}: a section has no frames. Check its start time.")
+        frames.extend(kept)
+        first_take += len(rows)
     spans = blurry_spans(frames, args.fps)
     for clip, a, b in spans:
         log(f"Blurry: clip {clip} from {a // 60:.0f}:{a % 60:04.1f} to {b // 60:.0f}:{b % 60:04.1f}")

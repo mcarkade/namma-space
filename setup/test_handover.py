@@ -74,11 +74,13 @@ echo '[{"id":"venue"}]' > "$ROOT/output/work/venue/stage/public/scenes/index.jso
         with self.assertRaisesRegex(ValueError, "R02"):
             prepare(base, field, output)
         stray.unlink()
+        (field / "videos/R01_GF_Lab_sections.csv").write_text("start_s,take\n0,R02_GF_A\n10,R03_GF_B\n")
         prepare(base, field, output)
         with zipfile.ZipFile(output) as z:
             self.assertCountEqual(z.namelist(), ["namma_space/namma.sh", "namma_space/input/measurements.json",
                                                    "namma_space/input/capture_log.csv",
                                                    "namma_space/input/videos/R01_GF_Lab.mp4",
+                                                   "namma_space/input/videos/R01_GF_Lab_sections.csv",
                                                    "namma_space/input/videos/R01_GF_Lab_poses.csv"])
             self.assertEqual(z.read("namma_space/input/capture_log.csv"), b"reviewed")
 

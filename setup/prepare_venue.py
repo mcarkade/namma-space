@@ -24,7 +24,7 @@ def prepare(base, field, output):
             continue
         inputs["videos/" + video.name] = video
         diagnostics.add(video.with_name(video.stem + "_path.png"))
-        for suffix in ("_poses.csv", "_marks.csv", "_meta.json"):
+        for suffix in ("_poses.csv", "_marks.csv", "_meta.json", "_sections.csv"):
             sidecar = video.with_name(video.stem + suffix)
             if sidecar.is_file():
                 inputs["videos/" + sidecar.name] = sidecar

@@ -25,7 +25,7 @@ def camera_poses(poses):
 
 def stand(frames, cameras, end, offset, y, eye):
     # Use the extracted clip boundary even if COLMAP lost every frame of the stand.
-    boundary = max(f["time"] for f in frames) if end else 0.
+    boundary = (max if end else min)(f["time"] for f in frames)
     samples = []
     for frame in frames:
         if abs(frame["time"] - boundary) > 2 or frame["name"] not in cameras:
@@ -87,12 +87,13 @@ def logged_stands(path, poses, meta, manifest, survey, problems):
     floors = with_codes(manifest["floors"], survey.get("floor_names"))
     indices = floor_indices(floors)
     clips, frames, observations = defaultdict(list), defaultdict(list), defaultdict(list)
-    for clip, (video, _) in enumerate(meta["videos"], 1):
-        stem = Path(video).stem
+    for frame in meta["frames"]:
+        clip = frame["clip"]
+        stem = frame.get("take") or Path(meta["videos"][clip - 1][0]).stem
+        frames[clip, stem].append(frame)
+    for clip, stem in frames:
         for key in {stem, stem.split("_")[0]}:
             clips[key.casefold()].append((clip, stem))
-    for frame in meta["frames"]:
-        frames[frame["clip"]].append(frame)
     cameras = camera_poses(poses)
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
@@ -113,7 +114,7 @@ def logged_stands(path, poses, meta, manifest, survey, problems):
                     [(clip, stem)] = matches
                     segment = parse(video_folder(stem) or "")
                     index = indices[segment[-1 if end else 1]]
-                    pos = stand(frames[clip], cameras, end, offset, floors[index]["y"], manifest["eyeHeight"])
+                    pos = stand(frames[clip, stem], cameras, end, offset, floors[index]["y"], manifest["eyeHeight"])
                     observations[key].append((index, pos))
                 except (ValueError, KeyError, SystemExit) as exc:
                     problems.append(f"{take} {field} {key}: {exc}")

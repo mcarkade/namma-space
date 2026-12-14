@@ -99,13 +99,14 @@ def check(scene, frames_json, floor_to_floor=None):
     meta = read_json(frames_json)
     by = {f["name"]: f for f in meta["frames"]}
     rec = pycolmap.Reconstruction(scene / "sparse")
-    takes, floors, take_of = {}, {}, {}
+    takes, floors, take_of, labels = {}, {}, {}, {}
     for im in rec.images.values():
         f = by.get(im.name)
         if not im.has_pose or not f or not f.get("folder"):
             continue
         if key := staircase(f["folder"]):
             take = (*key, f["clip"])
+            labels[take] = f.get("take") or Path(meta["videos"][f["clip"] - 1][0]).name
             takes.setdefault(take, []).append((f["time"], *im.projection_center()))
             take_of[im.image_id] = take
         else:
@@ -128,7 +129,7 @@ def check(scene, frames_json, floor_to_floor=None):
         letter, low, high = a[:3]
         lower, upper = level[low], level[high]
         info = {"staircase": letter, "floors": [low, high],
-                "videos": [Path(meta["videos"][k[4] - 1][0]).name for k in (a, b)]}
+                "videos": [labels[a], labels[b]]}
         if upper <= lower:
             out.append({**info, "result": "not compared", "shared_points": shared[a, b]})
             continue

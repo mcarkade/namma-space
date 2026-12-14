@@ -181,9 +181,22 @@ def turn_sync(video, info):
 
 def check(video, tape=None, *, stock=False, decode=False, sync=False):
     take = {"take": video.stem}
-    problems = [p for p in [name_problem(video.stem)] if p]
+    problems = []
     info = probe(video)
     take["video"] = info
+    try:
+        parts = folders.sections(video)
+    except (OSError, ValueError, csv.Error, SystemExit) as exc:
+        return take | {"problems": [f"Check the section list: {exc}"]}
+    if len(parts) == 1:
+        if problem := name_problem(video.stem):
+            problems.append(problem)
+    else:
+        take["sections"] = [name for _, name, _ in parts]
+        for i, (start, name, _) in enumerate(parts):
+            end = parts[i+1][0] if i+1 < len(parts) else (info or {}).get("duration_s", 0)
+            if end - start < 2 * END_HOLD:
+                problems.append(f"{name}: section shorter than 6 s or beyond the video. Check times.")
     if not info or info["duration_s"] <= 0:
         problems.append("the video is missing, empty or unreadable")
     elif info["duration_s"] < 2 * END_HOLD:
@@ -234,8 +247,11 @@ def check(video, tape=None, *, stock=False, decode=False, sync=False):
                         f"{largest['step_m']} m in {largest['dt_ms']} ms at {largest['from_s']} s")
     if info and abs(info["duration_s"] - t[-1]) > MAX_SPAN_GAP:
         problems.append(f"the pose log spans {t[-1]:.1f} s but the video is {info['duration_s']:.1f} s")
-    if not name_problem(video.stem):
-        problems += stairs_problems(video.stem, tc[:, 1])
+    for i, (start, name, folder) in enumerate(parts):
+        if folder and folder.startswith("stairs"):
+            end = parts[i+1][0] if i+1 < len(parts) else np.inf
+            heights = c[ok & (t >= start) & (t < end), 1]
+            problems.extend(f"{name}: {p}" for p in stairs_problems(name, heights))
     if tape and not np.isclose(walked, tape, rtol=TAPE_TOLERANCE, atol=1e-8):
         problems.append(f"the phone walked {walked:.2f} m against {tape:.2f} m on the tape ({100 * (walked / tape - 1):+.1f}%)")
     if len(tc) > 1:
@@ -274,16 +290,19 @@ def main():
         if stem not in {v.stem for v in videos} or not np.isfinite(tape[stem]) or tape[stem] <= 0:
             ap.error(f"--tape needs an existing video stem and positive metres: {spec}")
     takes = [check(v, tape.get(v.stem), stock=args.stock, decode=args.decode, sync=args.sync) for v in videos]
-    dup = duplicate_stairs([v.stem for v in videos])
+    dup = duplicate_stairs([s for k in takes for s in k.get("sections", [k["take"]])])
     for k in takes:
-        if k["take"] in dup:
-            k["problems"].append(dup[k["take"]])
+        for name in k.get("sections", [k["take"]]):
+            if name in dup:
+                k["problems"].append(dup[name])
     (args.folder / "takecheck.json").write_text(json.dumps(takes, indent=1), encoding="utf-8")
     bad = 0
     for k in takes:
         v = k.get("video") or {}
         details = f"{v['width']}x{v['height']} {v['fps']} fps {v['duration_s']:.2f} s" if v else "unreadable video"
         line = f"{k['take']}: {details}"
+        if "sections" in k:
+            line += " | " + " -> ".join(k["sections"])
         if k.get("stock"):
             line += " (stock, verify path and stair direction by hand)"
         elif "tracked" in k:

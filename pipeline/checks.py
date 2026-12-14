@@ -22,7 +22,7 @@ import pycolmap
 from scipy.spatial import cKDTree
 
 from common import log, read_json, write_json
-from folders import floor_pair, parse, stairs_folder, video_folder
+from folders import floor_number, floor_pair, parse, stairs_folder
 
 
 def walls_apart(points, cams, floor_y, step=0.5, band=(0.5, 2.0), reach=2.5):
@@ -144,8 +144,10 @@ def main():
         if "corridor width" not in L.get("what", ""):
             continue
         for k, nm in name.items():
-            cl = [i for i, v in enumerate(video) if video_folder(v) == f"floor{k}" and "corridor" in v.lower()]
-            c = np.array([pose[n] for n in pose if by[n]["clip"] - 1 in cl])
+            if L.get("floor") and floor_number(L["floor"]) != k:
+                continue
+            c = np.array([pose[n] for n in pose if by[n].get("folder") == f"floor{k}"
+                          and "corridor" in (by[n].get("take") or video[by[n]["clip"] - 1]).lower()])
             if len(c) < 20:
                 continue
             w, n = walls_apart(points, c, level[k])

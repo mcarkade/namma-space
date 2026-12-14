@@ -1,5 +1,6 @@
 """Take names the pipeline can place, and stairs takes that go one way only.  python pipeline/test_takecheck.py"""
 import json
+import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import frames
 import takecheck
 import video_probe
+from common import ffmpeg
 from ingest import room_and_floor
 from takecheck import duplicate_stairs, name_problem, stairs_problems
 
@@ -60,7 +62,10 @@ with TemporaryDirectory() as tmp:
         with patch.object(sys, "argv", ["frames.py", *map(str, files), "--out", str(root / "frames")]):
             frames.main()
 
-    with patch.object(frames, "extract_clip", side_effect=lambda video, clip, *args: [{"clip": clip, "blur": 0}]):
+    def fake_clip(video, clip, out, fps, width, dense, first_take, parts):
+        return [{"clip": clip, "blur": 0, "folder": parts[0][2]}]
+
+    with patch.object(frames, "extract_clip", side_effect=fake_clip):
         extract(plain, b, b_reverse)
     kept = json.loads((root / "frames.json").read_text(encoding="utf-8"))["frames"]
     assert [f["folder"] for f in kept] == ["stairs2-3", "stairsB2-3", "stairsB3-2"]
@@ -146,3 +151,25 @@ with patch.object(takecheck, "read_poses", return_value=(t, None, look)), patch.
     run.return_value.stdout = np.repeat(levels, 90 * 160).tobytes()
     assert takecheck.turn_sync(Path("R96_FF_Sync.mp4"), {"index": 1})["video_lag_s"] == .2
 print("takecheck: turn lag sign and magnitude OK")
+
+# Keep the original clock for marks while separating the two stair walks for the tour.
+with TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    video = root / "R00_FF_Walk.mp4"
+    subprocess.run([ffmpeg(), "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=160x90:rate=6:duration=32",
+                    "-c:v", "mpeg4", str(video)], check=True)
+    sections = root / "R00_FF_Walk_sections.csv"
+    sections.write_text("start_s,take\n0,R01_FF_Corridor\n8,R02_Stairs_FF-SF\n16,R03_SF_Corridor\n24,R04_Stairs_SF-FF\n")
+    assert not takecheck.check(video, stock=True)["problems"]
+    with patch.object(sys, "argv", ["frames.py", str(video), "--fps", "1", "--out", str(root / "frames")]):
+        frames.main()
+    kept = json.loads((root / "frames.json").read_text())["frames"]
+    assert len(kept) == 32 and {f["clip"] for f in kept} == {1}
+    for f in kept:
+        i = int(f["time"] // 8)
+        assert f["folder"] == ["floor2", "stairs2-3", "floor3", "stairs3-2"][i]
+        assert f["name"].startswith(f"c{i+1:02d}_") and f["take"].startswith(f"R{i+1:02d}_")
+    for row in ("8,R02_SF_Corridor", "0,R02_Stairs_FF-SF", "33,R02_Stairs_FF-SF", "nan,R02_FF_Room"):
+        sections.write_text(f"start_s,take\n0,R01_FF_Corridor\n{row}\n")
+        assert takecheck.check(video, stock=True)["problems"], row
+print("takecheck: continuous walk, original timestamps and separate stair directions OK")
