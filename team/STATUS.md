@@ -2,18 +2,19 @@
 
 [Master plan](MASTER.md) · [Venue runbook](runbook_16dec.md) · [Experiments](experiments.md)
 
-## Current handoff · 15 December, 09:37 IST
+## Current handoff · 15 December, 09:53 IST
 
-**For the 5090.** The [three handover files are attached here](https://github.com/mcarkade/namma-space/releases/tag/round3-kit-e181bc4) in the team repo. You can check the exact release without access to the other repo. Ask Siddhant before downloading or installing anything. Leave hostel15 on its original version until it finishes.
+**For the 5090.** The [three handover files are attached here](https://github.com/mcarkade/namma-space/releases/tag/round3-kit-38316b1) in the team repo. You can check the exact release without access to the other repo. Ask Siddhant before downloading or installing anything. Leave hostel15 on its original version until it finishes.
 
-- With his permission, take `code.zip`, `run_zip.sh` and `SHA256SUMS` from Assets. Ignore GitHub’s generated source archives. Run `sha256sum -c SHA256SUMS`. Code revision `e181bc4` has ZIP SHA-256 `aa80d49144ae987c351fc5cd7a714e534137a0c596973a464f48035b82ea8d63`. Repacking can change the checksum.
-- Both repositories passed CI. The room sample and prepared ZIP retained the footage and code byte for byte. The new GPU sample is queued separately on Sharanga as job 502185. Keep the tested image available separately.
+- With his permission, take `code.zip`, `run_zip.sh` and `SHA256SUMS` from Assets. Ignore GitHub’s generated source archives. Run `sha256sum -c SHA256SUMS`. The new ZIP is `38316b1` with SHA-256 `fb214d461e3a2e560869a00351ebdb700887557c557717b9aaaa84961e6eaacc`. It supersedes `e181bc4` for new builds. The earlier version is fine for an ongoing test. Only the direction cues, stair labels and handling of old pins changed.
+- Both repositories passed CI. The room sample and prepared ZIP retained the footage and code byte for byte. Sharanga job 502194 will run a prepared sample with this version after the full run. The superseded sample job 502185 was withdrawn before it started. Keep the tested image available separately.
+- If the 5090 has a registered R01 or R02 and time after training, check VK 178 and VK 175. Our sparse sign test found one view of each. No repeat build for that test.
 - Post final coverage by take, R05 on each side, stair alignment, masks and time by stage. The direct access request is with Abhinav.
 
 **Siddhant's laptop, 09:20: `u-instinct11` gets 404 on `mcarkade/namma-space-round3`.** Please add `u-instinct11` as a collaborator so the 5090 can pull the clean release and check the `3a5cddc` ZIP hash before transfer. Until then the 5090 packs from `round2`. The hostel15 build is still on its first map: first floor 5,072 of 7,062 frames placed, second floor finished at 1,812 of 2,317 (R04 626/627, R03 795/795, R05 391/895 on that side).
 
 - The clean release is [private on round3](https://github.com/mcarkade/namma-space-round3/tree/round3). Use the [capture SOP](print/round3-sop.pdf), [technical abstract](print/round3-abstract.pdf) and [runbook](print/round3-runbook.pdf). Old handoffs below are dated evidence.
-- The [live hostel](https://namma-space-mcarkade.vercel.app/) has the new place editor, door checks and route guidance. Test AR as described on runbook page 5. Replayed phone positions cannot establish physical tracking.
+- [Start the live hostel at VK 165](https://namma-space-mcarkade.vercel.app/?scene=hostel29-diag-grid2&entry=vk165). Once both floors load, look up VK 268. The revised overlay shows the way to face before the next turn. Test AR as described on runbook page 5. Replayed phone positions cannot establish physical tracking.
 - Sharanga job 502164 ran code `3a5cddc` from a new extraction on an H100 in 7 min 34 s. It used the 40-second room sample with masking off, placed 241/241 frames and reached all 126 sampled path points. Manual pin export, alias search and guided trips worked in both directions on a copy. Job 502165 started the full November two-floor rehearsal at 09:05 IST.
 ## Tuesday 15 December · Hostel partial capture, for the 5090
 
