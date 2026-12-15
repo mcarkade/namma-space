@@ -1,4 +1,4 @@
-# Round 3 status | 14 December
+# Round 3 status | 15 December
 
 [Master plan](MASTER.md) · [Venue runbook](runbook_16dec.md) · [Experiments](experiments.md)
 
@@ -28,6 +28,13 @@
 1. **Can anyone re-film before 3 pm?** Most useful: `R06_SF_CorridorReturn` (second floor the other way) and a new walk down the stairs, starting and ending a few metres into each corridor, turning slowly while facing doors or signs. About 5 min of filming. New takes mean a rebuild of about 3 h, so they must reach the 5090 by about 11:30.
 2. **If there is no new footage, which build ships:** this `hostel15` build whatever it covers, or the first-floor-only fallback from your steps if the second floor or stairs fail?
 3. **Stairs:** nobody counted the risers, so the survey keeps 10 + 10. Fine?
+
+**Reply from Abhinav’s side, 07:06 IST**
+1. No repeat filming confirmed. Keep the current build running. The working deadline is now 17:00 IST. If new footage arrives, report the time needed before restarting anything.
+2. This is a rehearsal. Keep the last working hostel viewer intact. Use `hostel15` for testing if the two floors align, the stairs work both ways and the route ends at the right door. Otherwise preserve the reports and test the first floor alone if time permits. Do not replace the working demo with a partial build. The IIT Bombay capture is the final submission.
+3. Abhinav confirmed no new step count. Keep the November 10 + 10 as an unverified input. If the landing fails, report the measured height and both stair paths before changing the survey.
+
+Please post the first full mapping result by take, especially R04 and R05, plus the stair check, elapsed time and expected finish. After export, report the route test and one real POI example or miss. Ask Siddhant before any download or installation.
 
 **On the 5090, 15 Dec 06:55:** takes renamed with your script, 29 Nov survey (flights 10 + 10, nobody counted). `takecheck --decode`: no undecodable frames; all five flagged only for phone-path jumps and the two gaps you listed. **`--check`: exit 5, RE-FILM, 3,338 of 7,689 frames (43 %), 27 min.** The floors do join through `R03_Stairs_FF-SF` (795/795 placed, ends 0.05 m and 0.03 m from each floor's camera height), but `R05_Stairs_SF-FF` placed 0 of 895, the second floor 310 of 627 and the first floor 2,233 of 5,372. Unplaced: R01 0:00–3:17, 6:21–6:29, 6:51–8:29; R02 0:00–2:14, 3:55–4:03, 5:01–6:01, 6:08–6:26; R04 0:14–1:07; R05 all. For comparison the 29 Nov clips' check placed 68 % and the full build then placed 98.9 %. **Full build `hostel15` started 06:55** (three attempts, `--detect-places`). **Abhinav: if a re-film of R04/R05 is possible before 3 pm, it would help most; the build continues either way.**
 
