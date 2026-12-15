@@ -1,10 +1,10 @@
 # OnePlus 15R · 15 December
 
-Use the [stock camera comparison](runbook_16dec.md) and [physical AR walk](#5-walk-with-ar) today. Sections 1–4 below are optional recorder diagnostics from 14 December. The current recorder uses world poses. The old anchored APK failed on this phone.
+Use the [live visitor site](https://namma-space-mcarkade.vercel.app/) and [physical AR walk](#5-walk-with-ar) today. Stock capture is fixed at 0.6×. The earlier recorder checks below are optional diagnostics. They are outside the venue procedure. The [capture SOP](print/round3-sop.pdf) and [runbook](print/round3-runbook.pdf) take precedence.
 
 ## Set up
 
-1. Find two repeatable floor points exactly 10.00 m apart for the line test. Call them T1 and T2. Tile joints work. Printed sheets are optional. Use the [field guide](print/round3-field-guide.pdf) for the separate hostel route.
+1. Find two repeatable floor points exactly 10.00 m apart for the line test. Call them T1 and T2. Tile joints work. Printed sheets are optional. Use the [field guide](print/round3-sop.pdf) for the separate hostel route.
 2. Charge the phone and gimbal. Check storage, AR services and USB debugging. Keep the working 15 December installation. From the repository root in PowerShell set up the test folders.
 
    ```powershell
@@ -60,11 +60,11 @@ The checker compares image changes to heading speed at 30 Hz. Positive lag means
 
 ## 4. Recapture the hostel
 
-Use the [six connected sections](sop_round3_draft.md#3-record-a-connected-walk) with the chosen camera. These use M1–M4, separate from the 10 m test points. For [one continuous video](sop_round3_draft.md#one-continuous-recording) record the boundary times. Keep the lobby doorway in view while turning. Check the full route before leaving. Only compare closure for a walk that actually returns to its start. Keep two copies of the originals and survey.
+Use [the connected walk](sop_round3_draft.md#3-record-a-connected-walk) with the stock camera. Keep the phone names. The gimbal is optional. For a single multi-floor video follow [the timed procedure](sop_round3_draft.md#one-continuous-recording).
 
 ## 5. Walk with AR
 
-Use the private hostel copy on Abhinav's laptop. From the repo root run `python -m http.server 5173 --bind 127.0.0.1 --directory "../Deliverables/Round 3 rehearsal/hostel"`. In another PowerShell run `& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:5173 tcp:5173`. Open `http://localhost:5173/?scene=hostel29-diag-grid2` in Chrome on the phone. Wait for **Ready to explore**, tap **Start** and check both floors. Keep USB connected until directions load. Reconnect before reloading.
+Open [the hosted rehearsal](https://namma-space-mcarkade.vercel.app/). For a USB fallback use the private copy on Abhinav's laptop. From the repo root run `python -m http.server 5173 --bind 127.0.0.1 --directory "../Deliverables/Round 3 Final/hostel"`. In another PowerShell run `& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:5173 tcp:5173`. Open `http://localhost:5173/?scene=hostel29-diag-grid2` in Chrome on the phone. Wait for **Ready to explore**, tap **Start** and check both floors. Keep USB connected until directions load. Reconnect before reloading.
 
 1. Search for **VK 268** on the Second floor. Tap **Directions**, then **Walk with AR**. At **VK 165** on the First floor, select that name under **You are at**. Stand on its floor point, aim by your feet and tap **I'm here**.
 2. Under **Point at**, select **VK 167** on the First floor, 6.65 m away in the map. Aim the ring at its floor point and tap **Mark**. Move closer if needed. If the spacing or height check fails, repeat both marks. Confirm the arrows lie on the floor before walking.

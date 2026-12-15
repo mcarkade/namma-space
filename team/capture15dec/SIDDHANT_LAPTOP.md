@@ -32,7 +32,7 @@ The measurements are the 29 Nov hostel survey. If Siddhant counted the steps per
 
 ## 2. Quick check (10–20 min)
 
-Use the extracted kit from the `241f3da` ZIP (14 Dec, 20:05, sha256 `f4a35503...571039`). The pipeline has not changed since, so it needs no repacking.
+Use the extracted kit from the `241f3da` ZIP (14 Dec, 20:05, sha256 `f4a35503...571039`). This is the historical kit for the 06:55 run. Use the [current runbook](../print/round3-runbook.pdf) for the venue.
 
 ```bash
 cd "$KIT/smoke/namma_space"

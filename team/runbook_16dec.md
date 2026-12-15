@@ -1,201 +1,58 @@
-# Namma Space · Field runbook
+# Finale operations
 
-[Printable field guide](print/round3-field-guide.pdf) · [Recording sequence](sop_round3_draft.md#3-record-a-connected-walk) · [One continuous recording](sop_round3_draft.md#one-continuous-recording)
+Use the [prep and venue runbook](print/round3-runbook.pdf) with the [capture SOP](print/round3-sop.pdf). The two PDFs include the full procedure. Use this page to copy commands into Bash. Replace example names and verify the folder before running them.
 
-**Abhinav** films and leads the demo. **Siddhant** measures, logs, checks copies and runs the 5090. Swap when needed.
+## Before travel
 
-## 1. Test before travel · 15 December, by 17:00 IST
-
-- **Abhinav** films the same short walk twice in the stock camera, once at 1× and once at 0.6× if available. Include a readable sign, a tight corner and a landing. Review text, motion blur and overlapping detail. Compare mapping separately if time permits. Prefer 1× unless the wider view wins. Never mix lenses in a build.
-- **Siddhant** lets the 5090 finish the five-take rehearsal. Report missing areas by clip, elapsed time, stairs in both directions and one door checked against the footage. Retain the previous working viewer.
-- **Together** [walk the existing hostel in AR](phone_session_13dec.md#5-walk-with-ar) while it builds. Measure the error at a third point, try recovery and record the arrival.
-
-## 2. Before departure
-
-Review the [site and PDFs](#visual-review), time the pitch twice and check the offline ZIP, launcher, image, hashes and verified site on the SSD. Pack IDs and passes, both laptops, phone, gimbal, tape measure, chargers, adapters and cables.
-
-## 3. IIT Bombay · 16–17 December
-
-**Wednesday 16** · Follow the on-site instructions for access, filming, delivery, processing and re-entry. Leave time for retakes, one mapping retry and review.
-
-1. Walk the assigned area. Photograph the plan where permitted. Note restricted areas, official names by floor, stairs and three AR points. Find a route with a blocked shortcut.
-2. Follow the [floor routine](#floor-routine). Abhinav reviews the accepted footage, survey, log and outgoing files before handover.
-3. Plan for the organizers to run the main build on their GPU. Siddhant prepares the [ZIP and launcher](#handover-and-build) and runs a 5090 backup where allowed.
-4. [Check the returned site](#after-export), do the [phone walk](#phone-walk) if allowed and repeat the [visual review](#visual-review). Save reports, clips and the build timeline. Use measured venue results in the pitch.
-
-**Thursday 17** · Check slot, projector, power, scaling, keyboard and offline reload. Rehearse the route. Both should cover capture, reconstruction, places, navigation and scaling. Allow 10 minutes live and 5 for questions.
-
-### Floor routine
-
-- **Survey.** Fill the [template](measurements_template.json) in cm. Measure lens height and offset, widths, risers, tread depth and intermediate landing height. Enter actual `flights` counts and total `steps`. Hold back one length for validation.
-- **Film.** Follow the [out and back route](sop_round3_draft.md#3-record-a-connected-walk). Use each reference as a section endpoint. Keep the same view across a restart. At each entrance show the sign or object from two positions, mark the arrival once and log its name. With stock video log the time.
-- **Stairs.** Mark foot, middle landing and top. Film up and down separately on the same line. Match each endpoint and landmark for 3–5 seconds. Include several metres of corridor. Give each staircase its own letter in both directions.
-- **Check before leaving.** [Check each floor](#check-commands-on-the-5090), then both corridors with their joining stairs. Recopy bad transfers. Refilm gaps or broken joins with fresh numbers. Keep two copies of originals, sidecars, survey, plan and log.
-
-### Visual review
-
-Abhinav checks the rehearsal before travel and the venue version before sharing. Keep the repo private.
-
-- [ ] Laptop offline, fresh browser profile. Check load time, frame rate, WASD, mouse, Escape, resume, settings, tour, rooms, turns, shiny surfaces and stairs.
-- [ ] Search by floor and name. Test labels, jumps, waypoints, detours, **Guide me**, takeover, rerouting and [applicable extras](../viewer/README.md#optional-venue-features).
-- [ ] Phone in portrait. Check marks, gestures, alignment, drift, stairs, recovery and arrival.
-- [ ] Read all PDF pages and slides. Watch recordings with sound. Test the backup laptop. Review privacy and approve the exact files before submission or public release.
-
-## Command reference · Siddhant
-
-### Before travel
-
-<details>
-<summary>Pack a committed revision and test an offline launch</summary>
-
-Start in the repository root in Linux or WSL Bash on the 5090. Use a fresh kit folder for each revision, then reuse that tested extraction on site. Build while dependencies are available. Check [licences and notices](../docs/licences.md). Include an image with `--image FILE` only when allowed. Otherwise use the tested local image. Keep its ID or checksum.
+The clean kit contains `code.zip`, `run_zip.sh` and `SHA256SUMS`. It includes the built viewer and image recipes. Prepare Docker with NVIDIA Container Toolkit and the tested `namma-space` image, or set `NAMMA_SIF` to the absolute path of the tested Apptainer image. Confirm disk space and image ID. Ask Siddhant before any download or install on his laptop.
 
 ```bash
-export REPO="$PWD"
-export KIT="$HOME/namma-$(git rev-parse --short HEAD)"
-mkdir -p "$KIT"
-bash setup/make_handover.sh "$KIT/code.zip"
-cp setup/run_zip.sh "$KIT/"
+sha256sum -c SHA256SUMS
+nvidia-smi
+df -h .
 docker image inspect namma-space --format '{{.Id}}'
+python3 -m zipfile -e code.zip .
 ```
 
-Disconnect the network for the rehearsal. This sample tests launch. Use the hostel for stairs.
+## Check commands on the 5090
+
+Copy the ordinary videos directly to `incoming/`. A batch uses one lens. Enter a floor such as `0` or `1`, a staircase such as `0 1 B`, or `skip`. A person appearing in the accepted clips is the reason to turn on masking. The default is off. For a continuous multi-floor file use runbook page 3 in place of the guided import.
 
 ```bash
-cd "$KIT"
-sha256sum code.zip run_zip.sh > SHA256SUMS
-sha256sum -c SHA256SUMS
-bash run_zip.sh code.zip "$KIT/smoke" test/sample test/sample/measurements.json --id sample --name Sample --steps 7000
-cd "$KIT/smoke/namma_space"
-cat output/work/sample/report.json
+python3 namma_space/pipeline/ingest.py incoming --field field --guide
+python3 namma_space/pipeline/takecheck.py field/videos --stock --decode
+bash namma_space/namma.sh field/videos field/measurements.json --check --id visit
+```
+
+Use the correct Python environment with NumPy, OpenCV and FFmpeg. Use a different ID for the next batch. Check the combined set before packing. A damaged transfer needs a new copy. A missing view needs a connecting pass. A quick map can miss valid footage. Keep the originals.
+
+## Handover and build
+
+Include only the approved takes. The packer validates the survey. The launcher uses a reviewed `field/plan/plan.json` automatically when included. Retain plan images separately.
+
+```bash
+python3 namma_space/setup/prepare_venue.py code.zip field venue.zip
+sha256sum venue.zip run_zip.sh > venue.sha256
+sha256sum -c venue.sha256
+bash run_zip.sh venue.zip build --id venue --name "Venue"
+```
+
+The organizer runs the last line in a new folder. Use the 5090 in parallel if allowed. If the processing window is known, append `--budget-minutes` followed by the available processing time in minutes. The allowance protects training time when a usable map exists. Keep separate time for review and transfer. Use `--detect-places` only for suggestions. For a restart repeat `bash namma.sh --id venue --name "Venue"` in `build/namma_space` with the original options.
+
+## After export
+
+```bash
+cd build/namma_space
+python3 -m json.tool output/work/venue/report.json
 bash namma.sh --serve
 ```
 
-Open `http://localhost:8080/?scene=sample`. Stop the server with Ctrl+C. In new shells restore `REPO`, `KIT`, `DAY` and `FIELD` to their original paths.
-
-</details>
-
-### Check commands on the 5090
-
-<details>
-<summary>Set up each visit, copy takes, check one floor or a join, and trace the plan</summary>
-
-In Bash use a fresh `DAY` per visit. Include the visit date in batch IDs if reusing the smoke extraction.
+Inspect the selected attempt, floors, placement, stairs, people masks, scale and warnings. Open [Edit places](http://localhost:8080/?scene=venue&edit=1), press Start and T. Verify the walkable side of each entrance. Save, check in 3D and export the reviewed file. Put it at `output/site/scenes/venue/pois.json`. Keep a separate copy. Open the [visitor site](http://localhost:8080/?scene=venue) in a fresh browser. From another shell in the extraction with Node 22.12+ installed, run
 
 ```bash
-export DAY="$HOME/namma-16dec"
-export FIELD="$DAY/field"
-mkdir -p "$FIELD"/{incoming,checks,videos,plan} "$DAY"/{evidence,handover}
-cp -n "$REPO/team/measurements_template.json" "$FIELD/measurements.json"
-cp -n "$REPO/team/capture_log.csv" "$FIELD/capture_log.csv"
+python3 pipeline/acceptance.py output/site/scenes/venue --run output/work/venue > acceptance.json
 ```
 
-For stock video copy originals from DCIM/Camera to `$FIELD/incoming`. Keep the phone names. The laptop operator records the actual floor, direction, endpoints and any rejected takes. For the optional app, copy every matching file from Android/data/org.nammaspace.capture/files/captures using ADB.
+## Visual review
 
-For each stock batch, put the accepted filenames and working names in `$FIELD/$ID.txt`, separated by two spaces. Use unique numbers across the visit. Fill the field log beside the survey from the real stand notes. The importer's file list is separate.
-
-```bash
-ID=16dec-ff01
-BATCH="$FIELD/checks/$ID"
-# Example line in $FIELD/$ID.txt: VID_20261216_093000.mp4  R01_FF_Walk
-mkdir "$BATCH" && python3 "$REPO/pipeline/ingest.py" "$FIELD/incoming" --names "$FIELD/$ID.txt" --out "$BATCH" --locked unknown --lighting unknown &&
-  mv "$BATCH/capture_log.csv" "$FIELD/checks/$ID-files.csv"
-cd "$KIT/smoke/namma_space"
-```
-
-Check every checksum. For app takes instead, copy the named videos and matching pose, metadata and mark files together into a fresh batch folder.
-
-For a single recording, verify the [section times](sop_round3_draft.md#one-continuous-recording) first. Keep the same file set in the checked batch and the accepted videos. Run both commands. Omit `--stock` for app recordings.
-
-```bash
-python pipeline/takecheck.py "$BATCH" --stock --decode
-bash namma.sh "$BATCH" "$FIELD/measurements.json" --check --id "$ID"
-```
-
-Check marks, paths, blur, missing frames and stair separation at the reported times. Log both verdicts. Copy only accepted sets into `$FIELD/videos` with no subfolders.
-
-While Abhinav films, serve the [plan editor](plan_places.md) in another terminal.
-
-```bash
-python3 -m http.server 5173 --bind 127.0.0.1 --directory "$KIT/smoke/namma_space/viewer/dist"
-```
-
-Open `http://localhost:5173/plan.html`. Set scale, trace each floor, mark staircases and move names to doors. To read labels from a photo, use the tested RapidOCR environment in the extracted folder. This example uses the ground floor.
-
-```bash
-python pipeline/plan_read.py "$FIELD/plan/plan_GF.jpg" --floor GF --names "$FIELD/measurements.json" --output "$FIELD/plan/GF-draft.json"
-```
-
-Import the draft if used. Save the reviewed plan as `$FIELD/plan/plan.json` alongside its source images.
-
-</details>
-
-### Handover and build
-
-<details>
-<summary>Pack accepted inputs, start the build and recover an interrupted run</summary>
-
-The packer includes original videos, matching logs and section files, survey and optional plan JSON. It leaves plan images local. Review the log and retain a private original. Check the transfer size against the announced instructions.
-
-```bash
-cd "$DAY/handover"
-python3 "$REPO/setup/prepare_venue.py" "$KIT/code.zip" "$FIELD" venue.zip
-cp "$KIT/run_zip.sh" .
-sha256sum venue.zip run_zip.sh > SHA256SUMS
-sha256sum -c SHA256SUMS
-```
-
-Use a fresh destination for each new build. Give the operator the same launch line with their destination. Replace the example name for the hostel. Omit `--plan input/plan/plan.json` if no plan was packed. People masking runs automatically. Check the report for failures. Use `--no-people` for a deliberate fallback. For the rehearsal add `--detect-places` to test sign and object detection. At the venue keep it if the image and runtime allow. The rehearsal command below includes all three. Omit the detection flag if the host cannot run it.
-
-```bash
-bash run_zip.sh venue.zip "$DAY/build" --id venue --name "Techfest venue" --plan input/plan/plan.json --detect-places
-```
-
-Record the start time. If interrupted, inspect `$DAY/build/namma_space/output/namma.log`. From `$DAY/build/namma_space` resume with `bash namma.sh` and the original flags. Keep the existing extraction. Back up edited pins before rerunning. For a replaced clip with unchanged size and time add `--redo frames`.
-
-If a floor fails, check disk, memory and the smaller training retry. Keep verified connected areas and disclose missing sections. Show isolated floors separately. Never route across a missing join.
-
-</details>
-
-### After export
-
-<details>
-<summary>Verify the returned site, correct pins and check routes</summary>
-
-Use the actual returned extraction and matching report. The example uses the local backup path. Preserve a clean copy first.
-
-```bash
-cd "$DAY/build/namma_space"
-export SITE="$PWD/output/site" RUN="$PWD/output/work/venue"
-export SCENE="$SITE/scenes/venue"
-cat "$RUN/report.json"
-```
-
-Check `place_detection` and `place_marks` in the report. Save one real example with the source view, proposed name, corrected entrance and route. Distinguish video detections from plan labels and manual taps. Check publication, floors, stair joins, independent tape lengths, markers and warnings. A published scene can still have disconnected floors. If the plan arrived late or needs a permitted local image overlay, run `python pipeline/places.py --scene "$SCENE" --plan "$FIELD/plan/plan.json"` **before manual edits**. Check `plan_fit.json`.
-
-Run `bash namma.sh --serve` and open `http://localhost:8080/?scene=venue&edit=1`. Press **T**. Review suggestions, **Still to place** and every door by floor. Export the reviewed `pois.json` and replace the file in `$SCENE`. Browser edits alone stay on that device. Stop the server with Ctrl+C.
-
-```bash
-python pipeline/acceptance.py "$SCENE" --run "$RUN" > "$DAY/evidence/acceptance.json"
-cat "$DAY/evidence/acceptance.json"
-cp "$RUN/report.json" "$DAY/evidence/"
-```
-
-Resolve reported issues and repeat. Check every reachable floor, both directions of each staircase and a real obstruction from `routes.examples.detours`. Preserve the verified site separately from the working copy. Keep suggestion thumbnails out of the visitor copy.
-
-</details>
-
-### Phone walk
-
-<details>
-<summary>Open the venue in Android Chrome over USB</summary>
-
-From the verified extraction run `bash namma.sh --serve`. Forward the port from Windows PowerShell on the USB host.
-
-```powershell
-& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:8080 tcp:8080
-```
-
-Open `http://localhost:8080/?scene=venue`. Wait for **Ready to explore** and check all floors before unplugging. Choose **Walk with AR**. Align at two visible named points on one floor about 6 m apart. Tap **Check** at a third point before realigning. With a spotter verify both stair directions and arrival at the correct door. Record drift and recovery. If alignment fails, keep desktop navigation live and label any backup recording by place and date.
-
-</details>
+Read the problems list. Verify search, a close pair of doors, a blocked shortcut, the correct floor, each staircase both ways, Guide me, manual takeover, pause and offline reload. Use the [phone test](phone_session_13dec.md#5-walk-with-ar). After tuning, rehearse the assigned venue twice on the evening of 16 December. On the 17th test the equipment actually provided. Keep a local copy of the approved site on both laptops.

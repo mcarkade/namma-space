@@ -1,16 +1,11 @@
-# Round 3 | Start here
+# Namma Space · Finale
 
-**Siddhant, 12 December** · [Printing and kit checklist](STATUS.md#siddhant-today)
+The [private Round 3 repository](https://github.com/mcarkade/namma-space-round3/tree/round3) holds the clean release. This branch is the team's working record. Keep captures, trained scenes and models outside Git.
 
-[Master plan](MASTER.md) holds decisions, organizer sources and the schedule. [Status](STATUS.md) tracks the next checks and the dated record.
-
-| Task | Open |
+| When | Open |
 |---|---|
-| Print at actual size | [Capture card](print/capture-card.pdf) · [M1–M12 on A4](print/markers-M1-M12.pdf) |
-| Film and log | [Capture steps](sop_round3_draft.md) · [Survey template](measurements_template.json) · [Take log](capture_log.csv) |
-| Test on Sunday | [Phone, gimbal and AR](phone_session_13dec.md) |
-| Build and demonstrate | [Venue runbook](runbook_16dec.md) · [Place fitting](plan_places.md) · [Launcher](../README.md) |
-| Rehearse | [Pitch](pitch/pitch_outline.md) · [Q&A](pitch/qa_bank.md) · [Technical document](../docs/technical_document.html) |
-| Check a claim | [Experiments](experiments.md) · [Component terms](../docs/licences.md) · [Organizer answers](reference/rules_and_organizer_answers.md) |
+| Walking an unfamiliar building | [Capture SOP](print/round3-sop.pdf) · page 1 is the walk, page 2 covers rooms and stairs, pages 3–4 cover the laptop |
+| Understanding the product | [Technical abstract](print/round3-abstract.pdf) · one page per jury topic |
+| Preparing, testing and presenting | [Prep and venue runbook](print/round3-runbook.pdf) · schedules on pages 1–2, operator notes on 3–4, AR on 5, pitch and evidence on 6–7 |
 
-Use the private `round2` branch for current work. Keep recordings, scenes and models outside Git. Older handoffs, build plans, audits and the [Round 2 work log](WORKLOG_since_round2.md) are historical records.
+For the latest 5090 and Sharanga runs see [Status](STATUS.md). The [master plan](MASTER.md) records decisions and sources. [Experiments](experiments.md) and [component terms](../docs/licences.md) support the technical claims.

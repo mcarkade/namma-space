@@ -2,6 +2,14 @@
 
 [Master plan](MASTER.md) · [Venue runbook](runbook_16dec.md) · [Experiments](experiments.md)
 
+## Current handoff · 15 December, 09:12 IST
+
+- The clean release is [private on round3](https://github.com/mcarkade/namma-space-round3/tree/round3). Use the [capture SOP](print/round3-sop.pdf), [technical abstract](print/round3-abstract.pdf) and [runbook](print/round3-runbook.pdf). Old handoffs below are dated evidence.
+- The [live hostel](https://namma-space-mcarkade.vercel.app/) has the new place editor, door checks and route guidance. Test AR as described on runbook page 5. Replayed phone positions cannot establish physical tracking.
+- Sharanga job 502164 ran code `3a5cddc` from a new extraction on an H100 in 7 min 34 s. It used the 40-second room sample with masking off, placed 241/241 frames and reached all 126 sampled path points. Manual pin export, alias search and guided trips worked in both directions on a copy. Job 502165 started the full November two-floor rehearsal at 09:05 IST.
+- Siddhant's side, keep the current five-clip run on its original code. Post coverage by take, the staircase check, mask time and count, finish time and a real place suggestion or miss. Ask Siddhant before downloading or installing anything on his laptop. No additional filming is scheduled during the exam.
+- The test ZIP hash for `3a5cddc` is `46d5a216e855e5a051f2ac2b1f9a05fae60bc95c6f056d1dbdcedd17f2848e3b`. Check the current `SHA256SUMS` before transfer. Keep the tested local image available. The clean ZIP excludes footage and the image.
+
 ## Tuesday 15 December · Hostel partial capture, for the 5090
 
 **08:46 IST · Venue launcher.** Leave the in-progress rehearsal alone. For the next run, use the updated ZIP. Allow up to three mapping attempts, including the first. If a processing window is announced, add `--budget-minutes N` to the launcher, where N is processing time left after setup and a review allowance. The runner weighs a rematch against estimated training and export time. There is no guaranteed completion time.
@@ -48,11 +56,11 @@ Please post the first full mapping result by take, especially R04 and R05, plus 
 
 **Next on the 5090** · Post the full mapping result and stair gap in [experiments](experiments.md). The existing run uses the 29 November survey. Do not restart it for the documentation update.
 
-**Venue camera plan** · Stock OnePlus camera at 0.6× throughout, landscape 1080p30, HDR off. Leave filenames alone. The gimbal is optional. Use `python pipeline/ingest.py incoming --field field`, fill in `field/walk.csv` and repeat the command. The laptop test preserved the original 40-second sample and the log through import, full decode and packaging. The physical AR walk remains open.
+**Venue camera plan** · Stock OnePlus camera at 0.6× throughout, landscape 1080p30, HDR off. Leave filenames alone. The gimbal is optional. Use `python pipeline/ingest.py incoming --field field --guide` and answer the prompts. The laptop test preserved the original 40-second sample and the log through import, full decode and packaging. The physical AR walk remains open.
 
-## Monday 14 December · Tests and hostel recapture
+## Monday 14 December · Earlier rehearsal record
 
-**Siddhant, pull the latest round2 before packing.** [Start and stop guide](print/round3-field-guide.pdf) · [One-page checklist](print/field-checklist.pdf) · [Abstract](print/round3-abstract.pdf) · [Technical brief](print/technical-document.pdf)
+The current [capture SOP](print/round3-sop.pdf), [abstract](print/round3-abstract.pdf) and [runbook](print/round3-runbook.pdf) supersede the earlier sheets.
 
 **14 Dec evening · 5090 handoff.** Once you have the new footage and log locally, use the [runbook](runbook_16dec.md#check-commands-on-the-5090) to check each floor and the stair joins. Flag gaps while we can refilm. Use the actual route and times, even if they differ from the example. Keep originals off Git. Run the accepted batch with `--detect-places`. In [experiments](experiments.md), post the commit, batch ID, checks, build time, report warnings and whether both floors and stairs line up. Compare one signed door against its logged mark and the plan. Include the take, mark number and expected name. If no sign is readable, say so.
 
@@ -60,7 +68,7 @@ Prefer six linked sections, two corridor passes per floor and one trip each way 
 
 R96 and R97 saved cleanly on the OnePlus. Each mark matched a tracked frame. Both paths jumped while tracking stayed green. The biggest step was 86 cm in 33 ms. The 14 Dec recorder is installed on the OnePlus. It passed offline simulation and logs both raw and anchored positions. It still needs the [measured walk and turns](phone_session_13dec.md) on the phone. Chrome opened the AR camera. Alignment, drift and stairs are untested.
 
-- [ ] Use the [field guide](print/round3-field-guide.pdf). Identify two natural landmarks per floor. [Printed sheets](print/markers-M1-M12.pdf) are optional. If using them, print at actual size and check a 16.9 cm black square.
+- [ ] Use the [capture SOP](print/round3-sop.pdf). Printed sheets are optional and outside the venue procedure.
 - [ ] Charge the DJI Osmo Mobile 7. Set aside the tape, measure, pen, data cable, SSD, laptop and charger.
 - [x] Siddhant ran the full older hostel capture offline on the 5090 in 2 h 38 min. That map doubled the stairs. Run the new ZIP on fresh footage and verify both floors. [Rehearsal commands](runbook_16dec.md#before-travel)
 - [ ] Siddhant, log section endpoints and times. For one continuous recording include the reviewed `_sections.csv` in the checked batch and in the ZIP. Use the new packer and archive together.
@@ -99,7 +107,7 @@ Most of these are results from today's session that do not exist yet. Abhinav fi
 - So either the fresh maps put the landing about 18 cm low, or the shipped map puts it high. Counting the risers today settles it. Enter the actual counts in `measurements.json`. Strict mode rejects excessive landing error. The standard launcher exports with a warning, so inspect the report.
 - **For Siddhant's Claude:** please run `python team/tools/landing_diag.py <run>` on `hostel29_diag` and on the 5090 build of today. If `hostel29_diag` also has equal slopes and its landing at 0.50 of the rise, the fresh maps are the ones off.
 
-## Before travel on Tuesday 15 December
+## Earlier pre-travel checklist · superseded by the runbook
 
 Development stays open until the 3 pm IST departure. Use today’s results to improve the build and leave time to verify the final ZIP offline. Keep a tested backup.
 

@@ -2,53 +2,288 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Namma Space | Indoor navigation from phone video | Team mcarkade</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Namma Space | Round 3 technical abstract | TM-2B1D2B59B4C</title>
 <style>
-@page { size:A4; margin:0 }
-* { box-sizing:border-box }
-body { margin:0; font:10.5pt/1.4 "Segoe UI",Arial,sans-serif; color:#1b293b; print-color-adjust:exact }
-main { width:210mm; margin:auto; padding:14mm 16mm 12mm }
-header, footer { display:flex; justify-content:space-between; align-items:baseline; font-size:9pt }
-header { border-bottom:1.6pt solid #1f4fa3; padding-bottom:6pt; color:#1f4fa3; font-weight:600 }
-footer { border-top:.7pt solid #adb9ca; margin-top:13pt; padding-top:6pt; color:#48596f }
-h1 { margin:12pt 0 0; font-size:29pt; letter-spacing:-.8pt; line-height:1.1 }
-h2 { margin:0 0 4pt; font-size:13pt; line-height:1.23; color:#142e54 }
-p,figure { margin:0 }
-.sub { color:#1f4fa3; font-size:15pt; margin:2pt 0 8pt }
-.lead { font-size:11.6pt; margin-bottom:13pt }
-.pair { display:grid; grid-template-columns:1fr 1fr; gap:16pt }
-img { display:block; width:100% }
-figcaption { color:#48596f; font-size:9pt; line-height:1.35; margin-top:4pt }
-.map { margin:13pt 0 }
-.map img { margin:7pt 0 5pt }
-strong { font-weight:650 }
+@page {
+  size: A4;
+  margin: 14mm 15mm 16mm;
+  @bottom-left { content: "Namma Space   /   Team mcarkade   /   TM-2B1D2B59B4C"; }
+  @bottom-right { content: counter(page) "   /   " counter(pages); }
+  color: #4b5c72;
+  font: 8.5pt "Segoe UI", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+:root { --ink: #1b293b; --navy: #142e54; --blue: #194e9d; --muted: #475d79; --pale: #edf3fb; --rule: #c3cfdf; }
+body { margin: 0; color: var(--ink); font: 10.6pt/1.41 "Segoe UI", Arial, sans-serif; }
+main { max-width: 180mm; margin: 32px auto; }
+section + section { margin-top: 32pt; }
+header { display: flex; justify-content: space-between; gap: 14pt; color: var(--blue); font-size: 9.2pt; font-weight: 650; letter-spacing: .2pt; border-bottom: 1.5pt solid var(--blue); padding-bottom: 6pt; margin-bottom: 11pt; }
+header span:last-child { text-align: right; }
+h1, h2, h3, p, figure { margin: 0; }
+h1 { font-size: 29pt; line-height: 1.1; letter-spacing: -.8pt; }
+h2 { font-size: 20pt; color: var(--navy); line-height: 1.15; letter-spacing: -.3pt; margin: 0 0 7pt; }
+h3 { font-size: 12.5pt; line-height: 1.25; margin: 11pt 0 4pt; color: var(--navy); }
+p + p { margin-top: 6pt; }
+strong { font-weight: 650; }
+code { font: .93em Consolas, "Cascadia Mono", monospace; overflow-wrap: anywhere; }
+.subtitle { color: var(--blue); font-size: 15pt; margin: 2pt 0 5pt; }
+.byline { color: var(--muted); font-size: 9.8pt; margin: 0 0 11pt; }
+.lead { font-size: 11.5pt; line-height: 1.4; margin-bottom: 10pt; }
+.small { color: var(--muted); font-size: 9.1pt; line-height: 1.36; }
+.pair, .trio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13pt; }
+.trio { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9pt; }
+.pair h3:first-child { margin-top: 0; }
+.hero { margin-bottom: 13pt; align-items: center; }
+.hero p { font-size: 11.3pt; }
+.hero .small { font-size: 9.7pt; }
+.trio .screen { aspect-ratio: 1.65; object-fit: cover; }
+.shots { margin: 9pt 0 11pt; }
+img { width: 100%; display: block; border-radius: 2pt; }
+figcaption { margin-top: 4pt; color: var(--muted); font-size: 9.2pt; line-height: 1.34; }
+ol { margin: 5pt 0 9pt; padding-left: 17pt; }
+li { margin-bottom: 5pt; padding-left: 3pt; }
+li::marker { color: var(--blue); font-weight: 700; }
+table { border-collapse: collapse; width: 100%; font-size: 10pt; line-height: 1.36; margin: 7pt 0 8pt; font-variant-numeric: tabular-nums; }
+th, td { padding: 5.5pt 7pt; text-align: left; vertical-align: top; border-bottom: .65pt solid var(--rule); }
+thead th { background: var(--pale); color: var(--navy); border-top: .7pt solid #8da7cc; }
+tbody th { color: var(--navy); font-weight: 650; }
+.note { margin: 10pt 0 0; padding: 7pt 9pt; background: var(--pale); border-left: 2pt solid var(--blue); }
+.note strong { color: var(--navy); }
+.source { color: var(--muted); font-size: 9pt; line-height: 1.37; border-top: .75pt solid var(--rule); margin-top: 11pt; padding-top: 6pt; }
+.illustration { margin: 10pt 0; }
+.diagram { display: block; width: 100%; height: auto; background: #f7f9fc; border: .7pt solid var(--rule); border-radius: 2pt; }
+.diagram text { font: 13px "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+.diagram .label { font-size: 14px; font-weight: 650; fill: var(--navy); }
+.diagram .small { font-size: 12.5px; fill: var(--muted); }
+.diagram .path { stroke: var(--blue); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.diagram .dot { fill: white; stroke: var(--blue); stroke-width: 2; }
+.diagram .floor { fill: #e4edfc; stroke: #95a9c8; }
+.crop { position: relative; overflow: hidden; aspect-ratio: 1.65; border-radius: 2pt; }
+.crop img { position: absolute; width: 305%; left: -102.5%; top: 50%; transform: translateY(-50%); }
+@media screen and (max-width: 740px) {
+  main { margin: 20px 16px; }
+  .pair { grid-template-columns: 1fr; }
+  .trio { gap: 5pt; }
+  th, td { padding: 5pt 3pt; }
+  table { font-size: 9.5pt; }
+  .diagram, .illustration img { min-width: 510px; }
+  .illustration { overflow-x: auto; }
+}
+@media print {
+  html { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  main { max-width: none; margin: 0; }
+  section + section { break-before: page; margin: 0; }
+  figure, tr, .note, .pair, .trio, li { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}
 </style>
 </head>
 <body>
 <main>
-<header><span>TECHFEST IIT BOMBAY 2026</span><span>Round 3 &nbsp; / &nbsp; Project abstract</span></header>
-<h1>Namma Space</h1>
-<p class="sub">Indoor navigation from phone video</p>
-<p class="lead">A visitor can search for a room, see its entrance in 3D and follow directions across floors. In an offline browser, visitors can walk freely or select <strong>Guide me</strong> to follow the route automatically. Both modes use the same map of floors, steps and obstacles.</p>
-<div class="pair">
-  <figure><img src="fig/r2_route.jpg" alt="A blue route climbs the stairs in the reconstructed hostel."><figcaption>The route climbs the hostel staircase.</figcaption></figure>
-  <div><h2>Building the model</h2>
-  <p>We film overlapping walks through corridors and rooms, then record each staircase in both directions. COLMAP estimates camera positions. Tape measurements give the model scale. We train a 3D Gaussian splat model for each floor with gsplat and derive a separate map of walkable surfaces and obstacles.</p></div>
-</div>
-<figure class="map">
-  <h2>A detour to the common room</h2>
-  <p>VK 277 and Common room 06 are 6.86 m apart on the second floor. The straight line crosses blocked cells. The planner finds a path along the corridor and turns into the entrance.</p>
-  <img src="fig/hostel-detour.svg" alt="The computed path in blue follows white walkable cells around the blocked direct line.">
-  <figcaption>Top view of the hostel navigation grid. White shows where the visitor can stand. Blue traces the computed route.</figcaption>
-</figure>
-<div class="pair">
-  <div><h2>Finding the right door</h2>
-  <p>A mark made during filming links a doorway to the reconstructed camera path. The floor plan and readable signs suggest names. We verify each entrance before publishing. A room can then be renamed without rebuilding its floor.</p></div>
-  <div><h2>Testing both directions</h2>
-  <p>On our two-floor hostel model, we checked every trip between 40 hand-verified places. All 1,560 routes reached their destination on the grid, including 800 between floors. These checks establish connectivity within the model.</p></div>
-</div>
-<p style="margin-top:10pt"><strong>On-site navigation.</strong> On compatible phones, two known locations align the route with the camera view. A third point measures drift. The camera opened on a OnePlus 15R. Walking accuracy still needs a field test.</p>
-<footer><span><strong>Abhinav Pullela &amp; Siddhant Singh</strong><br>BITS Pilani, Hyderabad Campus</span><span style="text-align:right">Team mcarkade<br>TM-2B1D2B59B4C</span></footer>
+
+<section aria-labelledby="capture">
+  <header><span>TECHFEST IIT BOMBAY 2026</span><span>Round 3 &nbsp; / &nbsp; Technical abstract</span></header>
+  <h1>Namma Space</h1>
+  <p class="subtitle">Indoor navigation from phone video</p>
+  <p class="byline"><strong>Abhinav Pullela and Siddhant Singh</strong> &nbsp; / &nbsp; Team mcarkade · TM-2B1D2B59B4C<br>BITS Pilani, Hyderabad Campus · Second year, M.Sc. Physics and B.E. Mechanical Engineering</p>
+  <div class="pair hero">
+    <div>
+      <p>Visitors can explore a building in a browser, search for a room and jump to its entrance. They can also follow directions around obstacles and up stairs.</p>
+      <p class="small">In our two-floor hostel model, all 1,560 directed routes between 40 places reached their pins. These results describe the hostel rehearsal.</p>
+    </div>
+    <figure>
+      <img src="fig/r2_walk.jpg" alt="First-person view of the reconstructed hostel corridor with room labels, a stair entrance and a corner map.">
+      <figcaption>Hostel viewer. The dashes trace the camera walk. Selecting a destination replaces them with a route.</figcaption>
+    </figure>
+  </div>
+  <h2 id="capture">1. Capturing a connected walk</h2>
+  <p>We use a stock phone camera and a tape measure. A gimbal is optional. The operator can use existing doorways to join clips without installing an app or placing printed targets.</p>
+  <ol>
+    <li><strong>Survey the route.</strong> List doors by floor and name. Measure lens height, door and corridor widths, and several risers. Count steps on each flight. Save a separate tape measurement to check scale.</li>
+    <li><strong>Use one lens.</strong> Record at 0.6× in landscape at 1080p and 30 fps, with HDR off. The mapper uses one calibration across all clips. Approach signs for a closer view.</li>
+    <li><strong>Cover both sides.</strong> Walk at about 0.5 m/s, keeping a door frame or floor edge in view through wide turns. Return on the other side. Film each entrance from two positions. Circle each room, showing the floor and doorway. Include several metres of corridor on entry and exit.</li>
+    <li><strong>Connect floors.</strong> Film each staircase up and down, including both approaches and the landing. Hold still for three seconds at each end. Log the floor, direction and clip or section times.</li>
+  </ol>
+  <div class="trio shots">
+    <figure><img src="fig/r2_thumb_corridor.jpg" alt="Light reflecting off the hostel corridor floor."><figcaption>Glare. Aim across the corridor to keep the doors in view.</figcaption></figure>
+    <figure><img src="fig/r2_thumb_corner.jpg" alt="The common room corner with floor and doorway visible."><figcaption>Plain walls. Keep a floor edge and doorway in the turn.</figcaption></figure>
+    <figure><img src="fig/r2_thumb_stairs.jpg" alt="A flight of stairs seen from the landing."><figcaption>Stairs. Repeat the landing view on the return trip.</figcaption></figure>
+  </div>
+  <p><strong>Check while refilming is possible.</strong> Decode each clip and build a low-resolution camera map. Inspect gaps in each take, especially where people blocked the view. Repeat the missing stretch with overlap.</p>
+  <p class="source">Siddhant Singh filmed the hostel on 29 November 2026. Eight iPhone 13 clips totalled 16 min 27 s at 4K and about 30 fps. The 0.6× setting above is our choice for Round 3.</p>
+</section>
+
+<section aria-labelledby="model">
+  <header><span>NAMMA SPACE</span><span>Round 3 &nbsp; / &nbsp; Technical abstract</span></header>
+  <h2 id="model">2. Reconstructing the building</h2>
+  <p class="lead">One reconstruction supports two tasks. Gaussian splats reproduce the view as the visitor moves. A separate height grid lets the browser test where a person can stand or walk.</p>
+  <figure class="illustration">
+    <svg class="diagram" viewBox="0 0 680 189" role="img" aria-label="Video and survey data produce a camera map in metres, then one Gaussian model per floor. The build exports compressed models and a walkable grid. An operator adds reviewed places to the site for search and directions.">
+      <defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#194e9d"/></marker></defs>
+      <g stroke="#9aafca" fill="#fff">
+        <rect x="15" y="14" width="183" height="55" rx="3"/>
+        <rect x="248" y="14" width="184" height="55" rx="3"/>
+        <rect x="482" y="14" width="183" height="55" rx="3"/>
+        <rect x="482" y="118" width="183" height="55" rx="3" fill="#e4edfc"/>
+        <rect x="248" y="118" width="184" height="55" rx="3" fill="#e4edfc"/>
+        <rect x="15" y="118" width="183" height="55" rx="3" fill="#e4edfc"/>
+      </g>
+      <g stroke="#194e9d" stroke-width="1.8" fill="none" marker-end="url(#arr)">
+        <path d="M198 41H245"/><path d="M432 41H479"/><path d="M574 69V115"/>
+        <path d="M482 146H435"/><path d="M248 146H201"/>
+      </g>
+      <g text-anchor="middle">
+        <text class="label" x="106" y="37">Capture and survey</text><text class="small" x="106" y="55">Video and measurements</text>
+        <text class="label" x="340" y="37">Camera map</text><text class="small" x="340" y="55">COLMAP, level and scale</text>
+        <text class="label" x="574" y="37">Model per floor</text><text class="small" x="574" y="55">gsplat training</text>
+        <text class="label" x="574" y="141">Scene export</text><text class="small" x="574" y="159">Splats and height grid</text>
+        <text class="label" x="340" y="141">Place editor</text><text class="small" x="340" y="159">Names and checked pins</text>
+        <text class="label" x="106" y="141">Browser</text><text class="small" x="106" y="159">Explore, search and route</text>
+      </g>
+      <path d="M106 69V93H340V115" fill="none" stroke="#194e9d" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+      <text class="small" x="135" y="88">Official names by floor</text>
+    </svg>
+    <figcaption>The dashed path shows why a change of name requires only a pin edit. The 3D model stays the same.</figcaption>
+  </figure>
+  <h3>How we recover scale and appearance</h3>
+  <ol>
+    <li><strong>Choose sharp frames.</strong> We decode video with FFmpeg and keep the sharpest frame in each sixth of a second. Masking is off by default. For occupied spaces we can exclude detected people from matching and training. Mask R-CNN flagged 25 of 257 hostel frames sampled, including a false detection on a grille.</li>
+    <li><strong>Recover camera positions.</strong> COLMAP matches SIFT features along each walk and on revisits. We map floors separately with their adjoining stair footage. Shared stair frames join the maps. A joint adjustment refines camera positions and 3D points.</li>
+    <li><strong>Scale the model.</strong> We level the map. Mean riser height multiplied by the step count gives the floor spacing. A single floor uses measured lens height. A separate taped length checks the fit.</li>
+    <li><strong>Fit the images.</strong> Using gsplat, we fit coloured 3D ellipsoids to the images, normally for 30,000 steps per floor. A colour correction grid for each image reduces smearing where two passes differ in brightness. Spark compresses the result into SPZ files for the viewer.</li>
+  </ol>
+  <h3>What the hostel tests showed</h3>
+  <table aria-label="Hostel mapping and image checks">
+    <thead><tr><th scope="col">Test</th><th scope="col">Result and interpretation</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Camera map</th><td>COLMAP placed 5,857 of 5,920 selected frames in a two-floor hostel run. This counts recovered camera positions. Each entrance needs a separate check.</td></tr>
+      <tr><th scope="row">Image quality</th><td>We withheld every eighth view. Colour-corrected PSNR, a measure of pixel agreement, reached 27.06 dB on 141 first-floor views and 26.77 dB on 143 second-floor views. Nearby training frames favour the recorded path. White walls sometimes showed colour tints.</td></tr>
+      <tr><th scope="row">Viewer</th><td>On an earlier hostel build, the first view took 11 to 16 s over Wi-Fi. Chrome drew 140 to 144 frames per second at 1600 × 900 on an RTX 4050 laptop with a 144 Hz display.</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><strong>Why we check both stair walks.</strong> An RTX 5090 rebuild took 2 h 38 min and split a staircase into two. We measured a 1.17 m mismatch, against 0.13 m in the working model. The runner now allows up to three mapping attempts before training and retains a usable map if a later attempt fails.</p>
+</section>
+
+<section aria-labelledby="places">
+  <header><span>NAMMA SPACE</span><span>Round 3 &nbsp; / &nbsp; Technical abstract</span></header>
+  <h2 id="places">3. Locating and labelling places</h2>
+  <p class="lead">A door sign identifies the room. The route should end on open floor in front of the door. Each point of interest (POI) stores the name, floor and position where a visitor can stand.</p>
+  <h3>Placing an entrance by hand</h3>
+  <p>We find the entrance in the footage using its name, floor and neighbouring doors. After export, we open the viewer in edit mode and select <strong>Edit places</strong>. We choose the floor, click open space at the entrance and enter the official name, category and aliases.</p>
+  <p>We save each pin, check its position in 3D and correct any errors. We reconcile each floor with the official list, export <code>pois.json</code> to the site and check the visitor view in a fresh session.</p>
+  <p class="note"><strong>Example.</strong> Searching for “277” or “room 277” ranks VK 277 first. The detour on page 4 starts at this pin.</p>
+  <h3>Optional suggestions for the editor</h3>
+  <div class="pair">
+    <div>
+      <p><strong>From video.</strong> RapidOCR reads signs and OWLv2 detects objects. We match names by floor and triangulate a point from at least two views. The build proposes a nearby spot on open floor for review in the editor.</p>
+    </div>
+    <div>
+      <p><strong>From a plan.</strong> We trace doors and corridors on a sketch. Two shared points set rotation, scale and position. A third checks the fit. Corridors with similar outlines can confuse the alignment.</p>
+    </div>
+  </div>
+  <figure class="illustration">
+    <svg class="diagram" viewBox="0 0 680 170" role="img" aria-label="A door point on a rough plan is moved inward. Two corresponding points align the plan with the model, where the point snaps to an open grid cell.">
+      <defs>
+        <pattern id="place-grid" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M13 0H0V13" fill="none" stroke="#b2c3dc" stroke-width="1"/></pattern>
+        <marker id="place-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1f4fa3"/></marker>
+      </defs>
+      <text class="label" x="24" y="28">Traced plan</text>
+      <text class="label" x="418" y="28">Walkable floor in the model</text>
+      <rect class="floor" x="24" y="73" width="237" height="57" rx="3"/>
+      <path d="M111 73V48H171V73" fill="white" stroke="#95a9c8"/>
+      <circle class="dot" cx="141" cy="73" r="5"/>
+      <path d="M141 81V101" stroke="#1f4fa3" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#place-arrow)"/>
+      <path d="M38 111h12m-6-6v12m191-6h12m-6-6v12" stroke="#566072" stroke-width="2"/>
+      <text class="small" x="36" y="150">A</text><text class="small" x="231" y="150">B</text>
+      <text class="small" x="116" y="61">Door</text>
+      <text class="small" x="278" y="87">Align A and B</text>
+      <path d="M271 104H404" stroke="#1f4fa3" stroke-width="1.6" marker-end="url(#place-arrow)"/>
+      <rect class="floor" x="418" y="73" width="237" height="57" rx="3"/>
+      <rect x="418" y="73" width="237" height="57" fill="url(#place-grid)"/>
+      <path d="M432 111h12m-6-6v12m191-6h12m-6-6v12" stroke="#566072" stroke-width="2"/>
+      <text class="small" x="430" y="150">A</text><text class="small" x="625" y="150">B</text>
+      <rect x="533" y="99" width="13" height="13" fill="#1f4fa3" stroke="white"/>
+      <path d="M539 95V65H565" fill="none" stroke="#1f4fa3"/>
+      <text class="small" x="569" y="69">Destination</text>
+    </svg>
+    <figcaption>Optional plan fit. A and B represent features visible on the plan and in the scene. The proposed destination moves to the corridor side of the door. A person checks the final position.</figcaption>
+  </figure>
+  <h3>Comparing suggestions with hand-labelled places</h3>
+  <table aria-label="Placement compared with the hand-labelled hostel model">
+    <thead><tr><th scope="col">Hostel experiment</th><th scope="col">Matches</th><th scope="col">What counted as a match</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Plan shape alone</th><td>13 of 40</td><td>The nearest hand-labelled pin had the expected identity.</td></tr>
+      <tr><th scope="row">Two simulated points per floor</th><td>36 of 40</td><td>The same test gave 32 of 36 after excluding the four reference points. The four mismatches paired washrooms with nearby water coolers.</td></tr>
+      <tr><th scope="row">Video, 120 frames</th><td>2 of 40</td><td>Only the two stair pins matched within 1 m on the correct floor. None of the 28 numbered rooms matched.</td></tr>
+    </tbody>
+  </table>
+  <p class="source">We tested two hostel sketches against hand labels. The video test used a different camera map aligned to the hostel tour. We matched suggestions one-to-one by name or object type, using distances in the model.</p>
+</section>
+
+<section aria-labelledby="routes">
+  <header><span>NAMMA SPACE</span><span>Round 3 &nbsp; / &nbsp; Technical abstract</span></header>
+  <h2 id="routes">4. Walking and planning routes</h2>
+  <p class="lead">In the hostel, searching for "common room" finds one on each floor. A visitor can choose <strong>Go there</strong> to jump near the entrance or <strong>Directions</strong> to plan a walk from their current position.</p>
+  <div class="trio shots">
+    <figure><div class="crop"><img src="fig/r2_search.jpg" alt="A search for common room lists Common room 07 on the first floor and Common room 06 on the second."></div><figcaption>Search by room name, alias, category or floor.</figcaption></figure>
+    <figure><img class="screen" src="fig/r2_map.jpg" alt="The first-floor map shows a cyan line around a turn."><figcaption>Pick a waypoint or inspect another floor on the map.</figcaption></figure>
+    <figure><img class="screen" src="fig/r2_route.jpg" alt="A cyan line leads upstairs towards Common room 06."><figcaption>Follow the line and floor cue to climb the stairs.</figcaption></figure>
+  </div>
+  <h3>How the grid represents the building</h3>
+  <p>Camera height and nearby splats locate the floor under the filmed walk. The map expands into 5 cm cells up to 3 m away where splats indicate a similar floor height. High total opacity from 25 cm to 1.70 m above the floor suggests an obstacle. Layers separate overlapping floors and stairs.</p>
+  <h3>How the planner chooses a path</h3>
+  <p>A* considers eight neighbours per cell. It uses 3D distance and adds a cost near walls to favour clearance. Each move checks the virtual walker's 11 cm radius, including at diagonal corners. The maximum step height is 30 cm.</p>
+  <figure class="illustration">
+    <img src="fig/hostel-detour.svg" alt="The dashed shortcut from VK 277 to Common room 06 crosses blocked cells. The blue path stays on the white corridor and turns up into the room.">
+    <figcaption>Hostel, second floor. The dashed 6.86 m shortcut crosses blocked cells. The 7.59 m route in blue stays inside the open corridor and turns towards the entrance.</figcaption>
+  </figure>
+  <p><strong>Desktop controls.</strong> Explore with WASD and the mouse or select <strong>Guide me</strong>. Both use the same collision checks. Arrival requires a clear final step within 1 m, the correct floor and the intended pin nearest. A partial route ends at a reachable point.</p>
+  <p class="note"><strong>What the test covers.</strong> All 1,560 trips reached their pins, including 800 between floors. No sampled route point was blocked. A separate test found 5.07 m² of open floor the virtual walker could not reach from the start. Even a reachable pin can be at the wrong door.</p>
+  <p class="source">On the November hostel export, <code>check_routes.mjs</code> tested every pair of pins in both directions. The <code>walkcheck.mjs</code> test used the viewer's collision rules.</p>
+</section>
+
+<section aria-labelledby="scale">
+  <header><span>NAMMA SPACE</span><span>Round 3 &nbsp; / &nbsp; Technical abstract</span></header>
+  <h2 id="scale">5. Scaling to a building or campus</h2>
+  <p class="lead">One building can share a walking grid across floors. Separate buildings can use smaller scenes linked at entrances, so visitors only load the building they are exploring.</p>
+  <h3>What a larger deployment needs</h3>
+  <table aria-label="Scaling constraints and deployment plan">
+    <thead><tr><th scope="col">Stage</th><th scope="col">Current design and limits</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Survey and capture</th><td>Time the survey, filming, checks and retakes on a representative floor. Budget separately for stairs and confirm which areas visitors can enter.</td></tr>
+      <tr><th scope="row">Processing</th><td>We can map floors in parallel. After the maps join, one NVIDIA GPU trains floors in sequence. Measure processing time and peak memory per floor. Allow time for retries and stair checks.</td></tr>
+      <tr><th scope="row">Web delivery</th><td>A static server sends the scene to a WebGL 2 browser. The hostel floor files occupy 20.5 and 20.7 MB, plus 3.1 MB for the grid. Other floors load after the starting floor and still use memory.</td></tr>
+      <tr><th scope="row">Campus links</th><td>An exit link opens the next scene after confirmation. Continuous outdoor routing would need surveyed paths and a planner linking buildings. Campus use remains untested.</td></tr>
+      <tr><th scope="row">Changes</th><td>Edit a pin to rename a room. If walls move, survey and rebuild the affected space, then retest its entrances and routes in both directions.</td></tr>
+    </tbody>
+  </table>
+  <h3>On-site directions with augmented reality</h3>
+  <p>On compatible Android phones, <strong>Walk with AR</strong> uses WebXR to draw the route over the camera view. The visitor confirms one known place, then aims a ring at a second one on the same floor. These points determine heading and position. The model keeps its surveyed scale.</p>
+  <figure class="illustration">
+    <svg class="diagram" viewBox="0 0 680 177" role="img" aria-label="Two places define a heading and origin in phone coordinates. They are paired with the same places in model coordinates. The fitted translation and rotation let the model route appear on the floor.">
+      <defs><marker id="ar-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1f4fa3"/></marker></defs>
+      <text class="label" x="23" y="28">Places seen by the phone</text>
+      <text class="label" x="405" y="28">Same places in the model</text>
+      <path d="M31 121L122 44L269 101L183 154Z" fill="#e8effb" stroke="#95a9c8"/>
+      <path class="path" d="M88 107L191 76" marker-end="url(#ar-arrow)"/>
+      <circle class="dot" cx="88" cy="107" r="6"/><circle class="dot" cx="195" cy="75" r="6"/>
+      <text x="72" y="132">A</text><text x="201" y="68">B</text>
+      <path d="M276 101H382" stroke="#1f4fa3" stroke-width="1.6" marker-end="url(#ar-arrow)"/>
+      <text class="small" x="280" y="86">Rotate and shift</text>
+      <rect class="floor" x="405" y="52" width="252" height="78" rx="4"/>
+      <path class="path" d="M434 111H512" marker-end="url(#ar-arrow)"/>
+      <circle class="dot" cx="434" cy="111" r="6"/><circle class="dot" cx="519" cy="111" r="6"/>
+      <text x="428" y="151">A</text><text x="513" y="151">B</text>
+      <path d="M527 111H553L568 78H630" fill="none" stroke="#1f4fa3" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#ar-arrow)"/>
+      <text class="small" x="548" y="151">Route to destination</text>
+    </svg>
+    <figcaption>Alignment requires at least 3 m between the two model points. The phone spacing must agree within 12%. A third point checks horizontal offset without changing the alignment.</figcaption>
+  </figure>
+  <p>If the visitor strays more than 1.2 m, the phone recalculates the route. <strong>Realign</strong> corrects position at a known place. We saw arrows in an Android emulator and opened the camera on a OnePlus 15R. A physical walk is still needed to measure drift and verify arrival across floors.</p>
+  <p class="source"><strong>Contributions and credits.</strong> We built the capture checks, floor joins, walking grid, place editor, routing and viewer controls. We use FFmpeg, OpenCV, COLMAP, PyTorch, gsplat, three.js and Spark. Optional tools include Mask R-CNN, RapidOCR, OWLv2 and WebXR on ARCore. The training code adapts gsplat examples and Yuehao Wang's bilateral grid.</p>
+</section>
+
 </main>
 </body>
 </html>
