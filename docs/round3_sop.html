@@ -66,7 +66,7 @@
     <li><strong>Down.</strong> Top → stairs → landing → stairs → Bottom. Walk forwards and watch your footing. Repeat the same line and the same corridor approaches. Have the second person watch for hazards.</li>
   </ol>
   <p class="note"><strong>More stairs?</strong> Call the first staircase A, the next B, and use the same letter both ways. Split a longer climb at each full floor. Give every floor its own corridor clip. A lift ride cannot link the camera maps.</p>
-  <p><strong>If the camera keeps rolling,</strong> stay still for six seconds each time the floor or stair section changes. Record the time halfway through the pause. Keep the file intact and use the timed instructions on runbook page 3.</p>
+  <p><strong>If the camera keeps rolling,</strong> stay still for six seconds each time the floor or stair section changes. Record the time halfway through the pause. Keep the file intact. Type <code>multi</code> for that clip on the laptop. Enter each change as elapsed minutes and seconds, for example <code>1:20</code>.</p>
   <p class="summary"><strong>Log example</strong> &nbsp; 09:42, first floor, red door → left end → red door. &nbsp; 09:48, stairs B, first → second floor. Record the actual flight counts and riser readings beside that staircase.</p>
 </section>
 
@@ -87,11 +87,12 @@ python3 namma_space/pipeline/ingest.py incoming --field field --guide</pre>
       <tr><th>Other floors</th><td><code>1</code> &nbsp; <code>2</code> &nbsp; <code>B1</code></td><td>First, second or first basement. Enter one.</td></tr>
       <tr><th>Staircase A</th><td><code>0 1</code> &nbsp; or &nbsp; <code>1 0</code></td><td>Start floor first. Give each direction its own clip.</td></tr>
       <tr><th>Staircase B</th><td><code>0 1 B</code> or <code>1 0 B</code></td><td>Repeat with the same letter on the return.</td></tr>
+      <tr><th>Several floors in one video</th><td><code>multi</code></td><td>Enter the first floor, then each change time and next floor or staircase. Press Enter at the end.</td></tr>
       <tr><th>Rejected take</th><td><code>skip</code></td><td>Keep the original and leave it out of the build.</td></tr>
     </tbody>
   </table>
-  <p>Enter floor-to-lens height in cm. Press Enter for no people, or type <code>y</code> if people appear. Give each floor its display name and the official places, separated by commas. Enter the flight counts in uphill order, then the measured heights of individual risers. Use spaces between readings.</p>
-  <p class="small">The guide copies and checks the footage, then writes the log and survey. For additional files or a different set of accepted clips, use a fresh field folder. Keep the same lens across every batch.</p>
+  <p>Enter floor-to-lens height in cm. Answer <code>n</code> for an empty walk or <code>y</code> to mask people. Give each floor its display name and the official places, separated by commas. Enter the flight counts in uphill order, then the measured heights of individual risers. Use spaces between readings.</p>
+  <p class="small">The guide checks copies and writes the timing, log and survey. Use a fresh field folder if the file list changes.</p>
   <h3>3. Check the files and the map</h3>
   <pre>python3 namma_space/pipeline/takecheck.py field/videos --stock --decode
 bash namma_space/namma.sh field/videos field/measurements.json --check --id visit</pre>

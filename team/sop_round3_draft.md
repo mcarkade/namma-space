@@ -16,7 +16,7 @@ Record the corridor approach, ascent, landing and upper approach. Film the rever
 
 ## One continuous recording
 
-Out-and-back footage on one floor needs no cuts. For a recording that crosses levels, hold six seconds at each change. Note the midpoint in seconds. Follow the timed example on [runbook page 3](print/round3-runbook.pdf). Keep the video unmodified.
+Out-and-back footage on one floor needs no cuts. For a recording that crosses levels, hold six seconds at each change. Note the midpoint in elapsed minutes and seconds. Type `multi` in the guided import. Follow the timed example on [runbook page 3](print/round3-runbook.pdf). Keep the video unmodified.
 
 ## Before leaving the venue
 

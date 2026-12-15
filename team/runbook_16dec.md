@@ -16,7 +16,7 @@ python3 -m zipfile -e code.zip .
 
 ## Check commands on the 5090
 
-Copy the ordinary videos directly to `incoming/`. A batch uses one lens. Enter a floor such as `0` or `1`, a staircase such as `0 1 B`, or `skip`. A person appearing in the accepted clips is the reason to turn on masking. The default is off. For a continuous multi-floor file use runbook page 3 in place of the guided import.
+Copy the ordinary videos directly to `incoming/`. A batch uses one lens. Enter a floor such as `0` or `1`, a staircase such as `0 1 B`, or `skip`. A person appearing in the accepted clips is the reason to turn on masking. The default is off. For a continuous multi-floor video type `multi` in the guide and enter each section time. See runbook page 3.
 
 ```bash
 python3 namma_space/pipeline/ingest.py incoming --field field --guide

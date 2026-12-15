@@ -65,19 +65,23 @@ python3 -c "import cv2, numpy" &amp;&amp; ffmpeg -version</pre>
     <thead><tr><th>What arrived</th><th>How to handle it</th></tr></thead>
     <tbody>
       <tr><th>Ordinary clips</th><td>Use the guided import on SOP page 3. A continuous out-and-back on one floor is one clip. The phone filenames can stay unchanged.</td></tr>
-      <tr><th>One video across floors</th><td>Use a separate field folder. At each change, hold for six seconds. Note the midpoint and verify it on the original recording.</td></tr>
+      <tr><th>One video across floors</th><td>Type <code>multi</code> at the video prompt. At each change, hold for six seconds. Note the midpoint and verify it on the original recording.</td></tr>
       <tr><th>Retakes</th><td>Keep one version per stair direction. Mark superseded takes <code>skip</code>. Keep a connecting pass if both clips need it. Use a new field folder after changing the selection.</td></tr>
     </tbody>
   </table>
-  <h3>Only for one recording that changes floors</h3>
-  <p>Copy the original into <code>field/videos/</code> as <code>R00_GF_Walk.mp4</code>, retaining its real extension. Beside it create <code>R00_GF_Walk_sections.csv</code>. Example times are seconds from the beginning of the file.</p>
-  <pre>start_s,take
-0,R01_GF_Walk
-80,R02_StairsA_GF-FF
-135,R03_FF_Walk
-220,R04_StairsA_FF-GF
-275,R05_GF_Walk</pre>
-  <p>Replace the times and floors. Each section needs at least six seconds. Copy the survey and log templates from <code>namma_space/input/</code> into <code>field/</code>. Rename the survey <code>measurements.json</code>. Fill the real measurements and floor names, remove unused rows and enter one log row per section. Keep stand fields blank. Continue with the checks on SOP page 3.</p>
+  <h3>A continuous walk, from ground floor to first and back</h3>
+  <p>Enter the following answers only if they match your walk. Use elapsed times from zero. Allow six seconds per section. Type <code>back</code> to correct an answer.</p>
+  <table>
+    <thead><tr><th>Change time</th><th>Part of the walk</th><th>Enter</th></tr></thead>
+    <tbody>
+      <tr><th>Start</th><td>Ground corridor</td><td><code>0</code></td></tr>
+      <tr><th>1:20</th><td>Staircase A going up</td><td><code>0 1</code></td></tr>
+      <tr><th>2:15</th><td>First-floor corridor</td><td><code>1</code></td></tr>
+      <tr><th>3:40</th><td>Same staircase going down</td><td><code>1 0</code></td></tr>
+      <tr><th>4:35</th><td>Ground corridor through the end</td><td><code>0</code>, then Enter for no more changes</td></tr>
+    </tbody>
+  </table>
+  <p>The importer keeps the original bytes and writes a <code>_sections.csv</code> beside the working copy. Each section has its own entry in the capture log. The pipeline uses those times while extracting frames. There is no need to split, convert or join the video.</p>
 </section>
 
 <section aria-labelledby="recovery" class="tight">
@@ -94,7 +98,7 @@ python3 -c "import cv2, numpy" &amp;&amp; ffmpeg -version</pre>
       <tr><th>Time is tight</th><td>With a usable map, it compares another attempt against the time left. It reserves an estimated 40 minutes per floor and 10 for the finish. It cannot stop a slow stage or guarantee a cutoff.</td></tr>
       <tr><th>No clean result</th><td>It prefers the scaled map retaining more floors, then fewer failed geometry checks and smaller errors. The report names the chosen attempt. If there is no usable geometry, it cannot train.</td></tr>
       <tr><th>Training stops</th><td>If a floor has no finished model, retry it once with half the Gaussian allowance and half the image dimensions. Keep a completed model if only scoring failed.</td></tr>
-      <tr><th>Optional steps</th><td>Use <code>--people</code> for occupied footage or answer yes during import. Use <code>--detect-places</code> for candidate labels if time permits. Failures are reported. Place missing entrances manually.</td></tr>
+      <tr><th>Optional steps</th><td>Use <code>--detect-places</code> for suggestions if time permits. Mask people with <code>--people</code> or answer yes during import. Review the report and place missing entrances by hand.</td></tr>
     </tbody>
   </table>
   <h3>After a power loss or interruption</h3>
@@ -163,7 +167,7 @@ python3 -m json.tool output/work/venue/report.json</pre>
       <tr><th>November hostel</th><td>The working export has two floors and 40 pins. All 1,560 directed routes reached their pins, including 800 between floors. Test a real doorway separately. The 3D model and the grid can share the same mistake.</td></tr>
       <tr><th>Staircase failure</th><td>One 5090 rebuild took 2 h 38 min and duplicated a staircase. Comparing both stair walks found a 1.17 m separation. The working scene measured 0.13 m. That is why the new runner checks the join before training.</td></tr>
       <tr><th>People masking</th><td>The CPU test sampled 257 frames from five clips. It flagged 25 frames, including a false detection on a grille, and excluded 0.31% of pixels overall. This does not establish visual improvement or anonymisation.</td></tr>
-      <tr><th>Place suggestions</th><td>The 120-frame video test matched two stair pins and missed numbered doors. A separate rough-plan test matched 13 of 40, rising to 36 with simulated references. Keep human review. A plan is optional.</td></tr>
+      <tr><th>Place suggestions</th><td>In 257 frames we read VK 178 and VK 175. Each sign appeared in one accepted view. Placement needs two. An earlier test placed two stair pins. A sketch matched 13 of 40 places, or 36 with simulated references.</td></tr>
       <tr><th>AR</th><td>Replayed positions test the arrows and routing logic. Only the phone walk can demonstrate physical tracking, drift, the right floor and a correct arrival. Keep the measurement from before realignment.</td></tr>
     </tbody>
   </table>
