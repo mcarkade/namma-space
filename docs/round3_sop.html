@@ -43,6 +43,7 @@
   <p><strong>Clip 1 · Home → room → Home.</strong> Walk in and follow the perimeter. Use open aisles to see the front, back and both sides. Keep a wall, door or row end beside repeated seats. Return through the same door to Home. Turn slowly to face the door again.</p>
   <p><strong>Clip 2 · Home → door → corridor → Home.</strong> Repeat the first few metres into the room. Turn slowly and walk out. Cover one end and return, then the other end and any branches. Finish at Home. If filming continuously on one floor, simply carry on between the walks.</p>
   <p class="note"><strong>How to move.</strong> Walk at about 0.5 m/s. Keep the floor edge and doors visible. Take 3–4 seconds over a quarter turn. Keep recording through doorways. Before stopping, hold still for three seconds. Restart on that view, hold three seconds and repeat 3–5 m of the walk.</p>
+  <p><strong>At a plain doorway,</strong> walk a small arc as you turn. Hold the door frame and a second feature in view together, such as a corner or the end of a seat row. If the door fills the screen, step back before the turn.</p>
   <p class="summary"><strong>Keep the original filenames.</strong> Note floor, start, end, signs and gaps. No printed markers or app buttons are needed. If only one floor is assigned, skip the staircase procedure.</p>
 </section>
 
@@ -93,7 +94,7 @@ python3 namma_space/pipeline/ingest.py incoming --field field --guide</pre>
       <tr><th>Rejected take</th><td><code>skip</code></td><td>Keep the original and leave it out of the build.</td></tr>
     </tbody>
   </table>
-  <p>Enter floor-to-lens height in cm. Answer <code>n</code> for an empty walk or <code>y</code> to mask people. Give each floor its display name and the official places, separated by commas. Enter the flight counts in uphill order, then the measured heights of individual risers. Use spaces between readings.</p>
+  <p>Enter floor-to-lens height in cm. Answer <code>n</code> for an empty walk or <code>y</code> to mask people. Give each floor its display name and the official places, separated by commas. For stairs only, enter uphill flight counts, then individual riser heights. Separate readings with spaces.</p>
   <p class="small">The guide checks copies and writes the timing, log and survey. Use a fresh field folder if the file list changes.</p>
   <h3>3. Check the files and the map</h3>
   <pre>python3 namma_space/pipeline/takecheck.py field/videos --stock --decode

@@ -24,6 +24,8 @@ The laptop check passed on the exact ZIP with a third-floor stock clip. The map 
 - Attempt 2 started 11:37 with fresh matching. At attempt 1's pace it maps by about 16:00 and trains by about 17:30, past the 17:00 deadline.
 - **Proposed:** stop the retry and train attempt 1's saved merged map (copy kept before the retry overwrote it) after re-running the adjustment: done about 13:30–14:00 with the two jumps listed as problems, then route, stairs and the VK 178 / VK 173 doors. Siddhant decides; reply here if you object.
 
+**Capture note.** We checked the video at all three 5090 jumps. Each was a turn close to a plain door. The phone logs stayed continuous locally. Keep the frame and a second distinctive feature in view. Walk a small arc through each turn. The new H100 build also passed all 1,560 routes with the old pins aligned to the new scene in a private test copy. It is not the live demo.
+
 **Follow-up on the 5090.** Keep the installed runtime available separately. The ZIP contains source, viewer and build recipes. Verify offline access, free disk and a backup before leaving.
 
 - Correction from the sign test. R01 at 1:17.5 reads VK 178. R02 at 6:17.5 gave a single VK 175 reading, but five nearby frames read VK 173. Check the door against neighbours if the mapped frames are available. Do not enter an unverified name. No additional build needed.
