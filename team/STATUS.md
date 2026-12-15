@@ -4,7 +4,9 @@
 
 ## Tuesday 15 December · Hostel partial capture, for the 5090
 
-**Siddhant: Abhinav is bringing you the eYantra pendrive. The footage is in `CAPTURE15DEC`.** It was filmed between 04:30 and 05:10 and is only a partial capture: the crew ran out of time. It has five app takes, 19 files, about 5.8 GB:
+**Siddhant's Claude: follow [capture15dec/SIDDHANT_LAPTOP.md](capture15dec/SIDDHANT_LAPTOP.md). It covers copying, verifying, renaming, the check, the full build and what to report. Ask Siddhant before downloading or installing anything.** The takes get renamed to `R01_FF_Corridor`, `R02_FF_CorridorReturn`, `R03_Stairs_FF-SF`, `R04_SF_Corridor` and `R05_Stairs_SF-FF`, because two takes shared `R01`.
+
+**Siddhant: the footage is on the eYantra pendrive, in `CAPTURE15DEC`.** It was filmed between 04:30 and 05:10 and is only a partial capture: the crew ran out of time. It has five app takes, 19 files, about 5.8 GB:
 
 | Take | Walk | Marks |
 |---|---|---|
