@@ -24,6 +24,8 @@
 - Short tracking gaps: 2.0 s in `R01_FF_Corridor_Forward` at 414 s and 2.9 s in `R05_Stairs_SF-FF` at 68 s.
 - **What this means for the build:** the pipeline skips the phone-path comparison for any take with jumps (`arcore.py`). So these maps rely on the fold check and the stair check alone, with no phone check and no matching hints. Mapping and training are not blocked.
 
+**On the 5090, 15 Dec 05:50:** all 19 files copied from the pendrive and match `SHA256SUMS`. Frame decoding and `--check` on all five takes are running offline in Docker (ZIP code `241f3da`, 29 Nov survey). Results and the build follow here.
+
 **Please run, and post the results in [experiments](experiments.md):**
 1. `python pipeline/takecheck.py <copy> --decode`, which confirms every frame decodes.
 2. The [5090 check](runbook_16dec.md#check-commands-on-the-5090) per floor and for the stair joins (`--check`), then the full build if the check passes. Use the 14 Dec hostel measurements unless Abhinav sends new ones.
