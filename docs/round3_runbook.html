@@ -14,12 +14,11 @@
   <table class="schedule">
     <thead><tr><th>IST</th><th>Action and result to keep</th><th>Lead</th></tr></thead>
     <tbody>
-      <tr><th>Until 1 pm</th><td>Exams and background builds. Keep the working November scene for the AR walk.</td><td>Both</td></tr>
-      <tr><th>1–1:20 pm</th><td>The 5090 placed 99.2% but found three jumps. Save its report. Keep the working hostel for the phone walk.</td><td>Siddhant</td></tr>
-      <tr><th>1:20–2:10 pm</th><td>Walk the <a href="https://namma-space-mcarkade.vercel.app/?scene=hostel29-diag-grid2&amp;entry=vk165">VK 165 route</a> on page 5. Record the independent error before realigning, the upstairs arrival and the return downstairs. One person spots on stairs.</td><td>Abhinav<br>+ spotter</td></tr>
-      <tr><th>2:10–3 pm</th><td>Try the closest opposite doors, a detour, changing floors and Guide me. Add a test entrance in a local copy. Export it, then verify it in a fresh visitor session.</td><td>Both</td></tr>
-      <tr><th>3–4 pm</th><td>Practise the import with a room and a corridor, both on floor 3. Verify the ZIP, launcher and runtime. Check the handover on the 5090.</td><td>Siddhant</td></tr>
-      <tr><th>4–5 pm</th><td>Copy the tested kit, launcher, three PDFs, working viewer and checksums to both laptops and the SSD. Verify the offline runtime and open the local demo.</td><td>Both</td></tr>
+      <tr><th>First walk<br>30–40 min</th><td>Open <a href="https://namma-space-mcarkade.vercel.app/?scene=hostel29-diag-grid2&amp;entry=vk165">VK 165</a> on the OnePlus. Let both floors load. Follow page 5. Record the offset at Stairs before correcting, the door at VK 268 and the return. Keep a spotter on stairs.</td><td>Abhinav<br>+ spotter</td></tr>
+      <tr><th>In parallel</th><td>Keep the 5090 report and its three map warnings. Confirm the GPU image, free disk and release access. Keep the working hostel for the walk. Ask Siddhant before any downloads.</td><td>Siddhant</td></tr>
+      <tr><th>By 3:30 pm</th><td>Choose opposite doors. Test search, a detour, Guide me and taking control mid-route. On a local copy, place one entrance, export it and verify it from a fresh visitor session.</td><td>Both</td></tr>
+      <tr><th>By 4 pm</th><td>Practise importing a room and corridor as two clips on floor 3. Confirm each clip is listed. Compare a separate taped span with Measure. Recheck the latest slot instructions.</td><td>Both</td></tr>
+      <tr><th>4–5 pm</th><td>Verify the ZIP, launcher and checksums. Copy the kit, three PDFs and working viewer to both laptops and the SSD. Check the offline runtime and open the local demo.</td><td>Both</td></tr>
       <tr><th>5–6 pm</th><td>Pack, charge and leave. Save the meeting details, passes, confirmations and slot card offline. Check the latest reporting instructions.</td><td>Both</td></tr>
     </tbody>
   </table>
@@ -38,16 +37,16 @@
   <table class="two">
     <thead><tr><th>Elapsed time</th><th>Abhinav films · Siddhant logs names, gaps and time</th></tr></thead>
     <tbody>
-      <tr><th>0–2 min</th><td>Find the main door, open aisles and allowed exits. Check 0.6×, landscape, 1080p30, HDR off. Measure floor to lens and a separate level span between clear landmarks.</td></tr>
+      <tr><th>0–2 min</th><td>Find the door, signs and allowed aisles. Check a moving clip through the light change at 0.6×, landscape, 1080p30, HDR off. Measure lens height and one level span.</td></tr>
       <tr><th>2–9 min</th><td><strong>Auditorium.</strong> Start 3–5 m outside, enter and walk the perimeter. Include both sides, the front, back, seating and door frames. Keep a distinctive edge beside repeated rows.</td></tr>
-      <tr><th>9–16 min</th><td>Use open aisles to see the seats and front from different positions. Walk the return in the other direction. Include floor edges. Keep off restricted areas and the stage unless allowed.</td></tr>
+      <tr><th>9–16 min</th><td>Use open aisles to see the seats and front from different positions. Walk back facing the other way. Show floor edges and any changes in height. Stay off the stage unless allowed.</td></tr>
       <tr><th>16–20 min</th><td>Cover missed corners and signs. Return to the starting view outside, facing the door. Check the saved clip. Finish the interior within 20 minutes.</td></tr>
       <tr><th>20–27 min</th><td><strong>Outer floor.</strong> Restart at that view. Walk in a few metres and back out. Cover the accessible branches out and back. Include turns, signs and a real obstacle that forces a detour.</td></tr>
       <tr><th>27–30 min</th><td>Return to the starting view. Check the saved clip and the doorway overlap. Fill a short gap if time permits. Stop on time and report back on floor 2.</td></tr>
     </tbody>
   </table>
   <p><strong>If only 20 minutes are allowed,</strong> follow the assigned scope. For both areas, keep 13 minutes for the hall, five for the outer route and two for the join and check. If hall only, use the first four rows.</p>
-  <p><strong>Use the slot for coverage.</strong> Walk a small arc past plain doors. Keep a corner or row end in view. Stay close enough to read signs without letting the door fill the screen. Stop during discussions. There is no minimum video length in the current briefing.</p>
+  <p><strong>Use the slot for coverage.</strong> Keep moving through turns with a door frame and another landmark visible. If a blank wall fills the view, widen the arc and repeat that stretch. Stop during discussions. Finish early if you have both walks.</p>
   <p><strong>After check-out,</strong> copy and verify the originals. Enter <code>3, auditorium</code> and <code>3, outer corridor</code> in the guide. Mask only if people appear. The reporting floor needs no footage unless assigned. Process elsewhere. Follow the organizer’s delivery instructions.</p>
   <p class="summary"><strong>16th evening</strong> &nbsp; Verify the new scene and walk a route from outside to a real entrance. Test AR where permitted. Update results and rehearse twice. &nbsp; <strong>17th</strong> &nbsp; Demonstrate the assigned venue live, then take questions.</p>
 </section>
@@ -96,9 +95,9 @@ python3 -c "import cv2, numpy" &amp;&amp; ffmpeg -version</pre>
   <table class="two">
     <thead><tr><th>Decision</th><th>What the launcher does</th></tr></thead>
     <tbody>
-      <tr><th>Camera map</th><td>Up to three attempts in total. A missing floor, path jump, scale mismatch, doubled stairs or insufficient placement can trigger fresh matching. The first clean map goes to training.</td></tr>
+      <tr><th>Camera map</th><td>Up to three attempts. Retry below 95% placement overall or 90% per clip or timed section. A missing floor, path jump, scale mismatch or doubled stairs can also trigger a retry.</td></tr>
       <tr><th>Time is tight</th><td>With a usable map, it compares another attempt against the time left. It reserves an estimated 40 minutes per floor and 10 for the finish. It cannot stop a slow stage or guarantee a cutoff.</td></tr>
-      <tr><th>No clean result</th><td>It prefers the scaled map retaining more floors, then fewer failed geometry checks and smaller errors. The report names the chosen attempt. If there is no usable geometry, it cannot train.</td></tr>
+      <tr><th>No clean result</th><td>Prefer more floors, then fewer geometry failures and smaller errors. With equal geometry, prioritise a weak section over extra views of the same area. Training needs a usable map.</td></tr>
       <tr><th>Training stops</th><td>If a floor has no finished model, retry it once with half the Gaussian allowance and half the image dimensions. Keep a completed model if only scoring failed.</td></tr>
       <tr><th>Optional steps</th><td>Use <code>--detect-places</code> for suggestions if time permits. Mask people with <code>--people</code> or answer yes during import. Review the report and place missing entrances by hand.</td></tr>
     </tbody>
@@ -108,7 +107,7 @@ python3 -c "import cv2, numpy" &amp;&amp; ffmpeg -version</pre>
   <pre>cd build/namma_space
 bash namma.sh --id venue --name "Venue"
 python3 -m json.tool output/work/venue/report.json</pre>
-  <p class="note"><strong>Inspect the result.</strong> Compare placed and sampled frames, each floor, stairs, masks, scale checks, warnings and the selected map. Check that <code>published</code> is true. Verify <code>output/site</code> visually. A previous site can survive a failed run. Keep the finished site and its matching report together.</p>
+  <p class="note"><strong>Inspect the result.</strong> Check <code>frames_by_take</code> for each passage. Review path jumps, scale, stairs, masks, warnings and the selected map. Check that <code>published</code> is true. Verify <code>output/site</code> visually. A previous site can survive a failed run. Keep the finished site and its matching report together.</p>
 </section>
 
 <section aria-labelledby="ar" class="tight">
@@ -131,7 +130,7 @@ python3 -m json.tool output/work/venue/report.json</pre>
   <p>Pick two verified landmarks on the same level, ideally 6 m apart, at least 3 m. Walk closer before marking each one. Choose a third point farther along the route for Check. Try an outer-corridor start and the auditorium entrance. Use level ground for alignment.</p>
   <p>AR requires Android Chrome with compatible AR services and HTTPS or localhost. For a private site on the laptop, start <code>bash namma.sh --serve</code>. With USB debugging approved, run <code>adb reverse tcp:8080 tcp:8080</code> on the laptop and open <code>http://localhost:8080/?scene=venue</code> on the phone. Load all floors before disconnecting.</p>
   <p class="note"><strong>If arrows drift,</strong> stop walking. Aim at the floor and wait for tracking. Use <strong>Realign</strong> for a shift. For a wrong heading use <strong>Realign → Start over</strong> and repeat both marks. Use the desktop route if alignment remains unreliable. Report the failure and any correction.</p>
-  <p><strong>Before presenting,</strong> open a fresh session on both laptops. Check the search result, opposite door, route around an obstacle, floor change, pause, manual takeover and offline reload.</p>
+  <p><strong>Before presenting,</strong> open a fresh session on both laptops. Check the search result, opposite door, detour, pause, manual takeover and offline reload. Check floor changes if applicable.</p>
   <p class="summary"><strong>Record</strong> &nbsp; Device __________ &nbsp; Walk ____ m &nbsp; Error ____ m &nbsp; Corrections ____ &nbsp; Door and floor __________</p>
 </section>
 

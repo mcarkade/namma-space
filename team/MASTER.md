@@ -22,16 +22,22 @@ The [10 December jury email](https://mail.google.com/mail/u/?authuser=f20251199%
 
 Abhinav relayed today's rolling organizer messages. They called teams to New SAC opposite DSSE at 11:30 am, with reporting on floor 2 before and after filming. The auditorium is on floor 3. The earlier 20-minute room limit became 30 minutes total for both areas. Reconstruction quality is judged in the auditorium. The outer third-floor area counts toward navigation. Record within the slot and process afterwards. Nothing here confirms tomorrow’s time. Keep the 09:30 team plan until our slot is announced. See the [timed plan on page 2](print/round3-runbook.pdf#page=2).
 
+[Venue sources and public finalist checks](reference/new_sac_15dec.md) do not establish the hall layout. Check the signs before choosing a route.
+
 ## 3. What the jury should see
 
-| Scored area | Demonstration | Required evidence |
-|---|---|---|
-| Capture · 20% | Show a difficult turn, reflective floor or stair join and the decision to repeat or keep it | Plan, take log, matching video frame and on-site check |
-| Reconstruction · 20% | Move sideways past the same doorway in 3D | Independent taped length, registration and build time from this run, visible limitations |
-| Viewer · 20% | Walk freely, open a label, change floors, recover from pause | Test the actual demonstration equipment offline. Record cold start and frame rate on that machine |
-| Search and routing · 20% | Search a real name, show a blocked straight line and walk the route | Verify entrance and obstacle in person. Test all directed pairs and both directions of each stair |
-| Pitch and questions · 20% | Explain capture, reconstruction, POI detection and review, walkability and routing, then building and campus scaling | Two timed runs and both people able to answer each topic |
-| AR bonus | Walk a verified route in the same physical venue | Show alignment, drift at a third point, route recovery and arrival on the correct floor |
+**Internal rehearsal estimate, 15 December at 14:20 IST · 77/110.** The [published weights](reference/01_portal_and_group.md) still apply. Today's message identifies where to show quality and navigation. It gives no numerical split between the two spaces. Reassess after the slot instructions, the physical walk and the actual export.
+
+| Area | Now | What earns confidence at New SAC |
+|---|---:|---|
+| Capture | 16/20 | Follow the SOP within the slot. Show the short moving camera test, two overlapping passes and how the operator recognised and repeated a weak turn. |
+| Reconstruction | 14/20 | Move sideways in the auditorium. Compare seats, stage edge, a sign and doorway with the footage. Check a taped span, each clip's placement, all jumps and processing time. |
+| Viewer | 17/20 | Open the assigned scene on the demo laptop, navigate freely, recover from a pause and repeat offline. Measure load and frame rate. Show floor controls only if relevant. |
+| Search and routes | 17/20 | Verify all official places at their entrances. Follow a real detour from an outer landmark through the door and back. Check opposite doors, collisions and all directed pairs. |
+| Pitch and questions | 13/20 | Two timed rehearsals after tuning. Both people explain capture, reconstruction, how places are found and checked, walkability and routing, and what scaling would cost. |
+| AR bonus | 0/10 | Credit follows a physical walk. Show two-point alignment, offset at a third known point before correcting, recovery and the right arrival. |
+
+The internal target is 106 or more. The estimate is based on rehearsals, including an untested physical walk and untimed pitch. It does not predict a jury result. Use the hall and outer passages if assigned. Preserve the hostel as supporting evidence for multiple floors.
 
 ## 4. Evidence boundary
 
