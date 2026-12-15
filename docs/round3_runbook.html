@@ -167,7 +167,7 @@ python3 -m json.tool output/work/venue/report.json</pre>
       <tr><th>November hostel</th><td>The working export has two floors and 40 pins. All 1,560 directed routes reached their pins, including 800 between floors. Test a real doorway separately. The 3D model and the grid can share the same mistake.</td></tr>
       <tr><th>Staircase failure</th><td>One 5090 rebuild took 2 h 38 min and duplicated a staircase. Comparing both stair walks found a 1.17 m separation. The working scene measured 0.13 m. That is why the new runner checks the join before training.</td></tr>
       <tr><th>People masking</th><td>The CPU test sampled 257 frames from five clips. It flagged 25 frames, including a false detection on a grille, and excluded 0.31% of pixels overall. This does not establish visual improvement or anonymisation.</td></tr>
-      <tr><th>Place suggestions</th><td>In 257 frames we read VK 178 and VK 175. Each sign appeared in one accepted view. Placement needs two. An earlier test placed two stair pins. A sketch matched 13 of 40 places, or 36 with simulated references.</td></tr>
+      <tr><th>Place suggestions</th><td>One frame read VK 175. Five views of that same door read VK 173. Both are real rooms. Check the neighbouring signs and the entrance before saving. A separate sketch test matched 13 of 40 places, or 36 with simulated references.</td></tr>
       <tr><th>AR</th><td>Replayed positions test the arrows and routing logic. Only the phone walk can demonstrate physical tracking, drift, the right floor and a correct arrival. Keep the measurement from before realignment.</td></tr>
     </tbody>
   </table>

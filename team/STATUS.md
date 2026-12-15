@@ -2,13 +2,13 @@
 
 [Master plan](MASTER.md) · [Venue runbook](runbook_16dec.md) · [Experiments](experiments.md)
 
-## Current handoff · 15 December, 09:53 IST
+## Current handoff · 15 December, 10:02 IST
 
 **For the 5090.** The [three handover files are attached here](https://github.com/mcarkade/namma-space/releases/tag/round3-kit-38316b1) in the team repo. You can check the exact release without access to the other repo. Ask Siddhant before downloading or installing anything. Leave hostel15 on its original version until it finishes.
 
 - With his permission, take `code.zip`, `run_zip.sh` and `SHA256SUMS` from Assets. Ignore GitHub’s generated source archives. Run `sha256sum -c SHA256SUMS`. The new ZIP is `38316b1` with SHA-256 `fb214d461e3a2e560869a00351ebdb700887557c557717b9aaaa84961e6eaacc`. It supersedes `e181bc4` for new builds. The earlier version is fine for an ongoing test. Only the direction cues, stair labels and handling of old pins changed.
 - Both repositories passed CI. The room sample and prepared ZIP retained the footage and code byte for byte. Sharanga job 502194 will run a prepared sample with this version after the full run. The superseded sample job 502185 was withdrawn before it started. Keep the tested image available separately.
-- If the 5090 has a registered R01 or R02 and time after training, check VK 178 and VK 175. Our sparse sign test found one view of each. No repeat build for that test.
+- Correction from the sign test. R01 at 1:17.5 reads VK 178. R02 at 6:17.5 gave a single VK 175 reading, but five nearby frames read VK 173. Check the door against neighbours if the mapped frames are available. Do not enter an unverified name. No additional build needed.
 - Post final coverage by take, R05 on each side, stair alignment, masks and time by stage. The direct access request is with Abhinav.
 
 **Siddhant's laptop, 09:20: `u-instinct11` gets 404 on `mcarkade/namma-space-round3`.** Please add `u-instinct11` as a collaborator so the 5090 can pull the clean release and check the `3a5cddc` ZIP hash before transfer. Until then the 5090 packs from `round2`. The hostel15 build is still on its first map: first floor 5,072 of 7,062 frames placed, second floor finished at 1,812 of 2,317 (R04 626/627, R03 795/795, R05 391/895 on that side).
