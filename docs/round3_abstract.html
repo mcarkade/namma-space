@@ -100,17 +100,17 @@ tbody th { color: var(--navy); font-weight: 650; }
   <h2 id="capture">1. Capturing a connected walk</h2>
   <p>We use a stock phone camera and a tape measure. A gimbal is optional. The operator can use existing doorways to join clips without installing an app or placing printed targets.</p>
   <ol>
-    <li><strong>Survey the route.</strong> List doors by floor and name. Measure lens height, door and corridor widths, and several risers. Count steps on each flight. Save a separate tape measurement to check scale.</li>
+    <li><strong>Survey the route.</strong> List each entrance and official name. Measure lens height and a separate level span between landmarks. On a multi-floor route, also count the rises and measure riser heights.</li>
     <li><strong>Use one lens.</strong> Record at 0.6× in landscape at 1080p and 30 fps, with HDR off. The mapper uses one calibration across all clips. Approach signs for a closer view.</li>
-    <li><strong>Cover both sides.</strong> Walk at about 0.5 m/s, keeping a door frame or floor edge in view through wide turns. Return on the other side. Film each entrance from two positions. Circle each room, showing the floor and doorway. Include several metres of corridor on entry and exit.</li>
-    <li><strong>Connect floors.</strong> Film each staircase up and down, including both approaches and the landing. Hold still for three seconds at each end. Log the floor, direction and clip or section times.</li>
+    <li><strong>Cover both sides.</strong> At about 0.5 m/s, follow the perimeter and aisles. Keep a wall or row end beside repeated seats. Show each sign from two positions. Film through the doorway in both directions with several metres of overlap.</li>
+    <li><strong>Connect the route.</strong> Hold shared views for three seconds at each end. Record the floor and clip order. Film stairs both ways only when they connect assigned floors.</li>
   </ol>
   <div class="trio shots">
     <figure><img src="fig/r2_thumb_corridor.jpg" alt="Light reflecting off the hostel corridor floor."><figcaption>Glare. Aim across the corridor to keep the doors in view.</figcaption></figure>
     <figure><img src="fig/r2_thumb_corner.jpg" alt="The common room corner with floor and doorway visible."><figcaption>Plain walls. Keep a floor edge and doorway in the turn.</figcaption></figure>
     <figure><img src="fig/r2_thumb_stairs.jpg" alt="A flight of stairs seen from the landing."><figcaption>Stairs. Repeat the landing view on the return trip.</figcaption></figure>
   </div>
-  <p><strong>Check while refilming is possible.</strong> Decode each clip and build a low-resolution camera map. Inspect gaps in each take, especially where people blocked the view. Repeat the missing stretch with overlap.</p>
+  <p><strong>Check coverage.</strong> Review entrances on the phone before leaving. Decode each clip and inspect a quick camera map when processing is allowed. Refilm a gap with overlap if access permits.</p>
   <p class="source">Siddhant Singh filmed the hostel on 29 November 2026. Eight iPhone 13 clips totalled 16 min 27 s at 4K and about 30 fps. The 0.6× setting above is our choice for Round 3.</p>
 </section>
 
@@ -150,15 +150,15 @@ tbody th { color: var(--navy); font-weight: 650; }
   <ol>
     <li><strong>Choose sharp frames.</strong> We decode video with FFmpeg and keep the sharpest frame in each sixth of a second. Masking is off by default. For occupied spaces we can exclude detected people from matching and training. Mask R-CNN flagged 25 of 257 hostel frames sampled, including a false detection on a grille.</li>
     <li><strong>Recover camera positions.</strong> COLMAP matches SIFT features along each walk and on revisits. We map floors separately with their adjoining stair footage. Shared stair frames join the maps. A joint adjustment refines camera positions and 3D points.</li>
-    <li><strong>Scale the model.</strong> We level the map. Mean riser height multiplied by the step count gives the floor spacing. A single floor uses measured lens height. A separate taped length checks the fit.</li>
+    <li><strong>Scale the model.</strong> We level the map. Mean riser height multiplied by the step count gives the floor spacing. A single floor uses measured lens height. We check a second length with the editor’s map ruler.</li>
     <li><strong>Fit the images.</strong> Using gsplat, we fit coloured 3D ellipsoids to the images, normally for 30,000 steps per floor. A colour correction grid for each image reduces smearing where two passes differ in brightness. Spark compresses the result into SPZ files for the viewer.</li>
   </ol>
   <h3>What the hostel tests showed</h3>
   <table aria-label="Hostel mapping and image checks">
     <thead><tr><th scope="col">Test</th><th scope="col">Result and interpretation</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Camera map</th><td>COLMAP placed 5,857 of 5,920 selected frames in a two-floor hostel run. This counts recovered camera positions. Each entrance needs a separate check.</td></tr>
-      <tr><th scope="row">Image quality</th><td>We withheld every eighth view. Colour-corrected PSNR, a measure of pixel agreement, reached 27.06 dB on 141 first-floor views and 26.77 dB on 143 second-floor views. Nearby training frames favour the recorded path. White walls sometimes showed colour tints.</td></tr>
+      <tr><th scope="row">Camera map</th><td>An H100 run took 3 h 24 min and placed 5,857 of 5,920 frames. Its landing estimate was 1.30 m against an assumed 1.50 m. We need an independent measurement.</td></tr>
+      <tr><th scope="row">Image quality</th><td>In an earlier test we withheld every eighth view. Colour-corrected PSNR, a pixel agreement score, reached 27.06 dB on 141 first-floor views and 26.77 dB on 143 second-floor views. Neighbouring training frames favour views near the walk. White walls sometimes showed colour tints.</td></tr>
       <tr><th scope="row">Viewer</th><td>On an earlier hostel build, the first view took 11 to 16 s over Wi-Fi. Chrome drew 140 to 144 frames per second at 1600 × 900 on an RTX 4050 laptop with a 144 Hz display.</td></tr>
     </tbody>
   </table>

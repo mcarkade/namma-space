@@ -18,6 +18,10 @@ Show a visitor finding a real destination in the new venue. Start at a recogniza
 
 The [10 December jury email](https://mail.google.com/mail/u/?authuser=f20251199%40hyderabad.bits-pilani.ac.in#all/1a2608ee7149264f) asks how POIs are detected, labelled and placed. Show a real example and explain any human correction. Use the [capture SOP](print/round3-sop.pdf), [technical abstract](print/round3-abstract.pdf) and [prep and venue runbook](print/round3-runbook.pdf). The first two pages of the runbook cover travel and the venue separately.
 
+### New SAC update · 15 December
+
+Abhinav relayed today's rolling organizer messages. They called teams to New SAC opposite DSSE at 11:30 am, with reporting on floor 2 before and after filming. The auditorium is on floor 3. The earlier 20-minute room limit became 30 minutes total for both areas. Reconstruction quality is judged in the auditorium. The outer third-floor area counts toward navigation. Record within the slot and process afterwards. Nothing here confirms tomorrow’s time. Keep the 09:30 team plan until our slot is announced. See the [timed plan on page 2](print/round3-runbook.pdf#page=2).
+
 ## 3. What the jury should see
 
 | Scored area | Demonstration | Required evidence |
@@ -33,7 +37,7 @@ The [10 December jury email](https://mail.google.com/mail/u/?authuser=f20251199%
 
 The older hostel viewer reached all 1,560 ordered trips among 40 manually checked places, including 800 across floors. Every route tests the grid. A wrong doorway can still be reachable. In the [plan experiment](plan_places.md), shape alone found 13 correct doors. Two **simulated** markers per floor raised this to 36. Use a third surveyed point as a check and inspect every pin.
 
-The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in about 111 minutes before merged scoring failed. A later resume reached the checks but strict publication rejected the landing height. The 12 Dec GPU rehearsal unpacked and published the 40-second sample in 5 min 3 s. On 14 Dec an offline 5090 build finished in 2 h 38 min but duplicated the staircase. The new stair check flags that map. On 15 Dec a prepared room ZIP from clean source 3a5cddc passed in 7 min 34 s on an H100. All 241 frames were placed. The two-floor verification is separate. See [experiment 02](experiments.md) for the stage breakdown. Simulated AR checks are separate from walking with the OnePlus.
+The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in about 111 minutes before merged scoring failed. A later resume reached the checks but strict publication rejected the landing height. The 12 Dec GPU rehearsal unpacked and published the 40-second sample in 5 min 3 s. On 14 Dec an offline 5090 build finished in 2 h 38 min but duplicated the staircase. The new stair check flags that map. On 15 Dec the H100 placed 241/241 room frames in the 7 min 13 s rehearsal of code `38316b1`. The earlier clean release placed 5,857/5,920 frames on the two-floor walk and published in 3 h 24 min. The rechecked landing was 1.30 m against the survey assumption of 1.50 m. The fresh 5090 map placed 99.2% of frames but jumped three times. See [experiment 02](experiments.md) for the stage breakdown. Simulated AR checks are separate from walking with the OnePlus.
 
 ## 5. Decisions for the rehearsal
 
