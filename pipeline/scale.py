@@ -12,8 +12,7 @@ too high and the model too small. The taped height between floors does not have 
      shifted so the lowest floor is at y = 0, and the camera height is the plane-to-surface distance.
   4. The camera heights of all floors must agree within 10%. If they do not, the floors were mapped at
      different sizes; the scene is left unchanged and the script exits with code 3. With --keep-anyway
-     (the last mapping attempt of a final build, which cannot be filmed again) the scene is scaled
-     anyway and scale.json records the spread.
+     the scene is scaled for possible recovery, and scale.json records the spread.
 
 A single floor has no stairs, so there is no floor-to-floor height. Its scale comes from the taped camera
 height (camera_height_cm, floor to lens with the phone held as when filming): one uniform scale makes the

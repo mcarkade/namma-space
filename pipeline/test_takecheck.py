@@ -49,6 +49,22 @@ assert room_and_floor("R03_Stairs_FF-SF") == room_and_floor("R03_StairsA_FF-SF")
 assert room_and_floor("R06_Stairsb_SF-FF_2") == ("Staircase B", "Second to First")
 
 with TemporaryDirectory() as tmp:
+    root, field = Path(tmp), Path(tmp) / "field"
+    for i in range(5):
+        (root / f"VID_{i}.mp4").write_bytes(bytes([i]))
+    answers = ["0, lobby", "0 2", "0 1", "1", "1 0", "skip", "145", "", "Lobby level", "Entrance, Café",
+               "", "Office", "9 10", "15 15.2"]
+    with patch("builtins.input", side_effect=answers):
+        stock_walk(root, field, guide=True)
+    meas = json.loads((field / "measurements.json").read_text(encoding="utf-8"))
+    assert meas["people_present"] is False and meas["floor_names"]["GF"] == "Lobby level"
+    assert meas["place_names"]["GF"] == ["Entrance", "Café"]
+    assert meas["stairs"] == [{"between": "GF-FF", "staircase": "A", "steps": 19, "flights": [9, 10], "riser_cm": [15, 15.2]}]
+    with patch("builtins.input", side_effect=[""] * 6 + ["y"] + [""] * 6):
+        stock_walk(root, field, guide=True)
+    assert json.loads((field / "measurements.json").read_text(encoding="utf-8")) == {**meas, "people_present": True}
+
+with TemporaryDirectory() as tmp:
     root = Path(tmp)
     field = root / "field"
     for i in (1, 2, 3, 5, 10):

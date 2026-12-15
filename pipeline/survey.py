@@ -19,6 +19,8 @@ def taped_spacing(meas):
         a, b = floor_pair(stair["between"])
         name = f"Stairs {stair['between']} {stair.get('staircase', 'A')}"
         risers, steps = stair.get("riser_cm"), stair.get("steps")
+        if isinstance(risers, list):
+            risers = [r for r in risers if r is not None]
         if not isinstance(risers, list) or not risers or not all(positive(r) for r in risers):
             raise ValueError(f"{name}: fill riser_cm with the measured heights in centimetres and remove unused entries.")
         if type(steps) is not int or steps < 1:

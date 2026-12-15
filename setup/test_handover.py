@@ -156,6 +156,15 @@ echo '[{"id":"venue"}]' > "$ROOT/output/work/venue/stage/public/scenes/index.jso
         self.launch(expected=1)
         self.assertEqual(previous.read_text(), "previous build")
 
+    def test_successful_rebuild_keeps_previous_pins(self):
+        pins = self.root / "output/site/scenes/venue/pois.json"
+        pins.parent.mkdir(parents=True)
+        pins.write_text("checked entrances")
+        args = self.launch("--budget-minutes", "180")
+        self.assertEqual(args[args.index("--budget-minutes") + 1], "180")
+        self.assertEqual((self.root / "output/site.previous/scenes/venue/pois.json").read_text(), "checked entrances")
+        self.assertTrue((self.root / "output/site/scenes/venue/manifest.json").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

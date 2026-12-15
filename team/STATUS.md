@@ -4,6 +4,10 @@
 
 ## Tuesday 15 December · Hostel partial capture, for the 5090
 
+**08:46 IST · Venue launcher.** Leave the in-progress rehearsal alone. For the next run, use the updated ZIP. Allow up to three mapping attempts, including the first. If a processing window is announced, add `--budget-minutes N` to the launcher, where N is processing time left after setup and a review allowance. The runner weighs a rematch against estimated training and export time. There is no guaranteed completion time.
+
+The stock import now asks for each clip's actual floor and direction, the measured heights, destination names and whether anyone was visible. From the project root use `python pipeline/ingest.py incoming --field field --guide`. The release ZIP excludes the old room recording. Bring the sample and the tested Docker image separately for the offline rehearsal. The new viewer is live with only the existing November scene. Use the [visitor view](https://namma-space-mcarkade.vercel.app/) to test physical AR. Use the editor on a copy of the site to review new entrances.
+
 **08:16 IST · Keep the 06:55 build on its original checkout.** Do not switch code under a running job. When it finishes, post the per-take counts, the stair check, mask time and count, the best sign suggestion or a miss, and the finish time. Keep the previous working scene. Ask Siddhant before any download or installation.
 
 For the reserved venue slot we expect empty corridors. Leave masking off unless someone appears. For a fresh build with people, set `"people_present": true` in the survey or use `--people` on the updated runner. On today's five hostel clips a local CPU sample flagged 25 of 257 frames, including a false detection at the stair grille. We have no paired visual comparison yet. No evidence that masking explains the missed descent.

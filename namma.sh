@@ -26,7 +26,7 @@ if [ "${1:-}" = "--serve" ]; then
   [ -f "$OUT/site/index.html" ] || die "no output/site yet; run the pipeline first"
   port="${2:-8080}"
   say "Viewer at http://localhost:$port/ (Ctrl+C to stop)"
-  exec python3 -m http.server "$port" --directory "$OUT/site"
+  exec python3 -m http.server "$port" --bind 127.0.0.1 --directory "$OUT/site"
 fi
 
 VIDEOS="$ROOT/input/videos"; MEAS="$ROOT/input/measurements.json"
@@ -159,5 +159,11 @@ mkdir "$SITE/scenes" &&
   cp -r "$ROOT/viewer/public/scenes/$ID" "$SITE/scenes/$ID" &&
   cp "$WORK/stage/public/scenes/index.json" "$SITE/scenes/" &&
   [ -f "$SITE/scenes/$ID/manifest.json" ] || die "could not assemble the scene in output/site"
-rm -rf "$OUT/site" && mv "$SITE" "$OUT/site" || die "could not publish output/site"
+if [ -d "$OUT/site" ]; then
+  rm -rf "$OUT/site.previous" && mv "$OUT/site" "$OUT/site.previous" || die "could not keep the previous site"
+fi
+if ! mv "$SITE" "$OUT/site"; then
+  if [ -d "$OUT/site.previous" ]; then mv "$OUT/site.previous" "$OUT/site"; fi
+  die "could not publish output/site"
+fi
 say "Scene ready: output/site (bash namma.sh --serve, then open /?scene=$ID). Report: output/work/$ID/report.json"

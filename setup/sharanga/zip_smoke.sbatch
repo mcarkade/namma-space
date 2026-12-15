@@ -11,7 +11,8 @@ set -euo pipefail
 : "${NAMMA_SIF:?Set NAMMA_SIF to the prebuilt image}"
 test -s "$NAMMA_SIF"
 sha256sum -c SHA256SUMS
-bash run_zip.sh "$1" "$SLURM_JOB_ID" test/sample test/sample/measurements.json --id sample --name Sample --steps 7000
+# Prepare the sample ZIP with setup/prepare_venue.py. The clean archive contains no recordings.
+bash run_zip.sh "$1" "$SLURM_JOB_ID" --id sample --name Sample --steps 7000
 cd "$SLURM_JOB_ID/namma_space/output"
 python3 - <<'PY'
 from pathlib import Path

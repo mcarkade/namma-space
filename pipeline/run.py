@@ -19,8 +19,8 @@ Gates. Before training: the floors must come out at the taped spacing, no camera
 (foldcheck.py) or move differently from the phone's own tracking where the capture app recorded it
 (arcore.py), the two takes of a staircase must land on the same stairs (staircheck.py), and enough frames
 must be placed (95% of all, 90% of each video group). A map that fails
-any but the last is matched and mapped again, up to --map-tries attempts in all (map_attempts.json records
-them). Before publishing: the export goes to
+these checks is matched again up to --map-tries times in all. Use --budget-minutes to avoid spending
+the training allowance on another mapping attempt once a usable map exists. Before publishing, the export goes to
 <work>/stage/public/scenes/<id>, and is copied into the viewer only if the walker reaches 95% of the filmed
 path and the landing height is within 10% of the tape. --publish-anyway overrides the placement and
 publishing gates, keeps the best available scaled map if every attempt was rejected, and retries a failed
@@ -190,30 +190,52 @@ def expected_minutes(frames_json, map_tries):
     floors = {parse(f["folder"])[1] for f in frames if f["folder"].startswith("floor")}
     match = 39 * len(frames) / 5920
     mapping = 100 * max(storey.values()) / 3466
-    once = 5 + match + mapping + 40 * len(floors) + 10
+    once = 5 + match + mapping + finish_allowance(len(floors))
     return once, once + (map_tries - 1) * (match + mapping)
+
+
+def finish_allowance(floors):
+    """Planning allowance in minutes, per-floor training plus navigation and export."""
+    return 40 * floors + 10
+
+
+def retry_fits(args, previous_minutes, now):
+    """Never interrupt a running stage. Leave time to train when a scaled map is already usable."""
+    if not getattr(args, "budget_minutes", None):
+        return True
+    remaining = args.budget_minutes - (now - args.started) / 60
+    reserve = finish_allowance(len(args.floors))
+    if remaining >= previous_minutes + reserve:
+        return True
+    log(f"About {remaining:.1f} minutes left. A rematch took {previous_minutes:.1f} minutes. "
+        f"Reserving {reserve} minutes for training and export.")
+    return False
 
 
 def how(attempt):
     return "first mapping" if attempt == 1 else "matching and mapping again"
 
 
-def placement_problems(w):
-    """Frames left out of the map are parts of the building missing from the scene. The count depends on
-    the capture, not on chance (it was the same in all four CPU runs), so this does not map again."""
+def placement_problems(w, coverage_only=False):
+    """Identify missing floors, video groups and individual takes, even in a large map."""
     sfm = read_json(w / "sfm" / "sfm_report.json")
     frames = read_json(w / "frames.json")
     lost = set(sfm["unregistered"])
-    problems = list(sfm.get("problems", []))
+    problems = [] if coverage_only else list(sfm.get("problems", []))
     if sfm["registered_fraction"] < PLACED_MIN:
         problems.append(f"placed {100 * sfm['registered_fraction']:.1f}% of frames (at least {100 * PLACED_MIN:.0f}% needed)")
     if sfm["models"] > 1:
         problems.append(f"the map broke into {sfm['models']} pieces")
-    groups = {}
+    groups, takes = {}, {}
     for f in frames["frames"]:
+        placed = f["name"] not in lost
         g = groups.setdefault(f.get("folder") or "?", [0, 0])
-        g[0] += f["name"] not in lost
+        g[0] += placed
         g[1] += 1
+        key = f.get("take") or f.get("clip")
+        if key is not None:
+            takes[key] = takes.get(key, 0) + placed
+    problems.extend(f"no frames placed for take {key}" for key, count in takes.items() if not count)
     for folder, (placed, n) in sorted(groups.items()):
         if placed < PLACED_PART_MIN * n:
             problems.append(f"{folder}: placed {placed} of {n} frames (at least {100 * PLACED_PART_MIN:.0f}% needed)")
@@ -369,8 +391,8 @@ def complete_map(w):
         return False
 
 
-def previous_attempts(w):
-    file = w / "map_attempts.json"
+def previous_attempts(w, file=None):
+    file = file or w / "map_attempts.json"
     if file.exists():
         try:
             rows = read_json(file)
@@ -381,6 +403,22 @@ def previous_attempts(w):
             pass
         log("Incomplete mapping history. Checking the current map again.")
     return []
+
+
+def recover_map(w):
+    """Recover a parked map and its own reports together if a retry was interrupted."""
+    rows = previous_attempts(w)
+    if not rows:
+        for backup in sorted((w / "map_attempts").glob("*/saved/history.json"), reverse=True):
+            if not (backup.parent / "scene").is_dir():
+                continue
+            known = previous_attempts(w, backup)
+            if known and str(chosen_map(known)["attempt"]) == backup.parent.parent.name:
+                rows = known
+                write_json(w / "map_attempts.json", rows)
+                break
+    if rows and chosen_map(rows).get("selected"):
+        move_map(w, chosen_map(rows), restore=True)
 
 
 def chosen_map(rows):
@@ -411,6 +449,7 @@ def move_map(w, row, restore=False):
         map_reports(w, row, restore=True)
     else:
         saved.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(w / "map_attempts.json", saved / "history.json")
     items = ("scene", "sparse", "train_list.txt")
     for name in reversed(items) if restore else items:
         src, dst = (saved / name, live / name) if restore else (live / name, saved / name)
@@ -418,6 +457,8 @@ def move_map(w, row, restore=False):
             if restore:
                 remove(dst)
             src.rename(dst)
+    if restore:
+        (saved / "history.json").unlink(missing_ok=True)
 
 
 def fallback_rank(w, row):
@@ -455,6 +496,12 @@ def check_map(args, w, scene, scale_cmd, frames_json, row):
             return
         # Make this map usable if a later attempt fails and measure its path errors too.
         stage("scale", args, scene / "scale.json", [*scale_cmd, "--keep-anyway"])
+    inspect_scaled(args, w, scene, frames_json, row)
+
+
+def inspect_scaled(args, w, scene, frames_json, row):
+    if read_json(scene / "scale.json").get("floors_disagree_pct"):
+        row.update(exit=3, rejected=MAP_REJECTED[3])
     missing = set(args.floors) - {f["folder"] for f in read_json(scene / "alignment.json")["floors"]}
     if missing:
         row["missing_floors"] = sorted(missing)
@@ -472,8 +519,36 @@ def check_map(args, w, scene, scale_cmd, frames_json, row):
             failures.append(exc.code)
         if row["exit"] not in (4, 8) or len(failures) > 1:
             row["path_problem"] = ". ".join(MAP_REJECTED[code] for code in failures)
+    if gaps := placement_problems(w, coverage_only=True):
+        row["coverage"] = gaps
+        if not row["rejected"]:
+            row.update(exit=6, rejected=gaps[0])
     if row["rejected"]:
         row["failed_checks"] = len(failures) + (row["exit"] == 3) + bool(missing)
+
+
+def recheck_map(args, w, scene, frames_json, current):
+    """A partial report must never turn into a clean verdict or a lost fallback."""
+    missing = set(args.floors) - {f.get("folder") for f in read_json(scene / "alignment.json")["floors"]}
+    complete = all(map_json_ok(w / name, PATH_FIELDS[tool]) for tool, name in PATH_REPORTS.items())
+    if (complete and current.get("missing_floors", []) == sorted(missing)
+            and current.get("coverage", []) == placement_problems(w, coverage_only=True) and not current.get("warnings")):
+        return
+    log(f"Rechecking the scaled map from attempt {current['attempt']}.")
+    new = {"attempt": current["attempt"], "how": how(current["attempt"]), "rejected": None}
+    start = len(NOTES)
+    inspect_scaled(args, w, scene, frames_json, new)
+    if len(NOTES) > start:
+        new["warnings"] = NOTES[start:]
+        del NOTES[start:]
+    for key in ("selected", "time_limited", "stopped_at_limit"):
+        if key in current:
+            new[key] = current[key]
+    if new["rejected"]:
+        fallback_rank(w, new)
+    current.clear()
+    current.update(new)
+    map_reports(w, current)
 
 
 def map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, frames_json):
@@ -490,14 +565,12 @@ def map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, frames_json):
         write_json(temp, tries)
         temp.replace(history)
 
-    best = recheck = None
+    best = None
     if tries:
         current = chosen_map(tries)
-        incomplete = not all(map_json_ok(w / name, PATH_FIELDS[tool]) for tool, name in PATH_REPORTS.items())
-        if not current["rejected"] and (incomplete or current.get("warnings")):
-            log("Rechecking the saved map because a path check was incomplete or had warnings.")
-            recheck = tries.pop()["attempt"]
-        elif not current["rejected"] or len(tries) >= args.map_tries or tries[-1].get("stopped_at_limit", 0) >= args.map_tries:
+        recheck_map(args, w, scene, frames_json, current)
+        save()
+        if not current["rejected"] or len(tries) >= args.map_tries or tries[-1].get("stopped_at_limit", 0) >= args.map_tries:
             if current["rejected"] and not args.publish_anyway:
                 raise SystemExit(current["exit"])
             log(f"Reusing mapping attempt {current['attempt']} and its path checks.")
@@ -511,9 +584,19 @@ def map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, frames_json):
             save()
     else:
         history.unlink(missing_ok=True)
+        # Never pair a new attempt's reports with an older parked scene.
+        stored = w / "map_attempts"
+        if any(stored.glob("*/saved/scene")):
+            stored.rename(w / f"interrupted_maps_{time.time_ns()}")
 
     start = len(NOTES)
-    for attempt in range(len(tries) + 1, max(args.map_tries, recheck or 0) + 1):
+    previous_minutes = read_json(w / "sfm" / "sfm_report.json").get("minutes", 0) if best else 0
+    for attempt in range(len(tries) + 1, args.map_tries + 1):
+        started = time.monotonic()
+        if best and not retry_fits(args, previous_minutes, started):
+            best["time_limited"] = True
+            tries[-1]["stopped_at_limit"] = args.map_tries
+            break
         row = {"attempt": attempt, "how": how(attempt), "rejected": None}
         active = args
         if best:
@@ -521,15 +604,14 @@ def map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, frames_json):
             active = copy(args)
             active.retrying_map = True
         try:
-            if attempt == 1 and not recheck:
-                stage("sfm", active, w / "sfm" / "sfm_report.json", sfm_cmd)
-                stage("align", active, scene / "alignment.json", align_cmd)
-            elif attempt != recheck:
+            if attempt > 1:
                 log("Matching and mapping again.")
                 args.ran = active.ran = True
-                stage("sfm", active, w / "sfm" / "sfm_report.json", rematch)
-                stage("align", active, scene / "alignment.json", align_cmd)
+            stage("sfm", active, w / "sfm" / "sfm_report.json", sfm_cmd if attempt == 1 else rematch)
+            stage("align", active, scene / "alignment.json", align_cmd)
             check_map(active, w, scene, scale_cmd, frames_json, row)
+            previous_minutes = max(previous_minutes, (time.monotonic() - started) / 60,
+                                   read_json(w / "sfm" / "sfm_report.json").get("minutes", 0))
         except SystemExit as exc:
             if exc.code == NO_GEOMETRY:
                 row.update(exit=NO_GEOMETRY, failed=True, rejected="no usable reconstruction. See pipeline.log.")
@@ -850,9 +932,9 @@ def main():
     ap.add_argument("--grid", action=argparse.BooleanOptionalAction, default=True,
                     help="correct brightness and colour differences between frames during training (default on). "
                          "Without it, a stretch filmed twice at different exposures comes out smeared")
-    ap.add_argument("--map-tries", type=int, default=3, help="mapping attempts: when the floors come out at "
-                    "different sizes, a camera path jumps or a staircase is built twice, match and map again, up to this many times in all "
-                    "(default 3)")
+    ap.add_argument("--map-tries", type=int, default=3, help="total mapping attempts for coverage, geometry or scale problems (default 3)")
+    ap.add_argument("--budget-minutes", type=float, help="time available when processing starts. Avoid rematching a usable "
+                    "map if it would consume the estimated training and export time. This does not stop a running stage.")
     ap.add_argument("--publish-anyway", action="store_true", help="train and publish even when too few frames "
                     "were placed or the finished scene fails its checks (report.json still lists the problems)")
     ap.add_argument("--map-every", type=int, help="map every Nth frame, then place the rest (default 1, and 4 for --check)")
@@ -866,6 +948,9 @@ def main():
     ap.add_argument("--people", action=argparse.BooleanOptionalAction,
                     help="mask people during matching and training. Off unless --people or people_present is true in the survey")
     args = ap.parse_args()
+    args.started = time.monotonic()
+    if args.budget_minutes is not None and (not math.isfinite(args.budget_minutes) or args.budget_minutes <= 0):
+        ap.error("--budget-minutes must be positive")
     if not re.fullmatch(r"[a-zA-Z0-9_.-]+", args.id) or args.id.lower() in (".", "..", "index.json"):
         ap.error("--id must be a scene name using letters, digits, underscores, dots or hyphens")
     if not math.isfinite(args.fps) or args.fps <= 0 or args.map_tries < 1 or args.map_every is not None and args.map_every < 1:
@@ -922,8 +1007,8 @@ def main():
                 ["--train-every", max(1, round(args.fps / TRAIN_FPS)), "--train-max", args.train_max])
     sfm_cmd += ["--reuse-matches"] if args.reuse_matches else []
     sfm_report = w / "sfm" / "sfm_report.json"
-    if not args.check and (previous := previous_attempts(w)) and chosen_map(previous).get("selected"):
-        move_map(w, chosen_map(previous), restore=True)
+    if not args.check and not forced(args, "sfm"):
+        recover_map(w)
     if sfm_report.exists() and not forced(args, "sfm") and not complete_map(w):
         log("The cached reconstruction is incomplete. Rebuilding it from the frames.")
         args.redo = "sfm"
@@ -1009,6 +1094,8 @@ def main():
     if attempts[-1].get("failed"):
         rejected.append(f"Mapping attempt {len(attempts)} failed (exit {attempts[-1]['exit']}). See pipeline.log.")
     path_problem = mapped.get("path_problem")
+    if mapped.get("time_limited"):
+        NOTES.append(f"Skipped another mapping attempt to reserve time for training and export. {source}")
     if mapped.get("missing_floors"):
         rejected.append(f"Missing from this scene: {', '.join(mapped['missing_floors'])}. {source}")
     if not path_problem and mapped.get("exit") in (4, 8):
@@ -1035,6 +1122,7 @@ def main():
         "map_attempts": attempts,
         "people_masking": masking,
         "selected_map_attempt": mapped["attempt"],
+        "budget_minutes": args.budget_minutes,
         "scale": read_json(scene / "scale.json"),
         "scale_error": checks,
         "held_out": {f"storey{k}": r["neutral"] for k, r in scores.items()},

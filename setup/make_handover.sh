@@ -28,7 +28,7 @@ trap 'rm -rf "$STAGE"' EXIT
 D="$STAGE/namma_space"
 mkdir -p "$D"
 
-sources=(namma.sh README.md requirements.txt pipeline setup viewer test/sample docs/licences.md team/measurements_template.json)
+sources=(namma.sh README.md requirements.txt pipeline setup viewer docs/licences.md team/measurements_template.json)
 revision=$(git -C "$REPO" rev-parse HEAD)
 if [ "$PREVIEW" = 1 ] || git -C "$REPO" cat-file -e "$revision:team/capture_log.csv" 2>/dev/null; then
   sources+=(team/capture_log.csv)
@@ -44,11 +44,15 @@ if [ "$PREVIEW" = 1 ]; then
 fi
 git -C "$REPO" -c core.autocrlf=false archive "$revision" "${sources[@]}" | tar -x -C "$D"
 rm -rf "$D/setup/sharanga"
+rm -f "$D/pipeline/eval_places.py" "$D/setup/windows.md" "$D/setup/wsl2.md" "$D/viewer/tools/stage_release.mjs"
 printf '%s\n' "$revision" > "$D/REVISION"
 mkdir -p "$D/input/videos"
 mv "$D/team/"* "$D/input/"
 rmdir "$D/team"
-# Keep only the synthetic navigation fixtures that npm test reads. No models or indexed scenes.
+# Generate the test grid on a clean checkout. No captured rooms or model files go in the ZIP.
+if [[ ! -f "$D/viewer/public/scenes/test-house/nav.bin" ]]; then
+  node "$D/viewer/tools/make_test_scene.mjs"
+fi
 mv "$D/viewer/public/scenes/test-house" "$STAGE/fixture"
 rm -rf "$D/viewer/public/scenes"
 mkdir -p "$D/viewer/public/scenes/test-house"
@@ -62,7 +66,8 @@ mv "$D/viewer/node_modules/@sparkjsdev" "$D/viewer/node_modules/three" "$STAGE/k
 rm -rf "$D/viewer/node_modules"; mkdir -p "$D/viewer/node_modules"
 mv "$STAGE/keep/"* "$D/viewer/node_modules/"
 cat > "$D/input/README.txt" <<'EOF'
-Put the capture videos in input/videos and the taped survey in input/measurements.json, then run: bash namma.sh
+For a prepared ZIP, run bash namma.sh. For an empty ZIP, supply input/videos and input/measurements.json first.
+For a time limit, pass --budget-minutes with the processing minutes remaining. It limits extra mapping attempts.
 Video names give the floor: R01_FF_Corridor.mp4, R02_Stairs_FF-SF.mp4 (README.md, "Input").
 Keep R01_FF_Corridor_poses.csv, R01_FF_Corridor_meta.json and R01_FF_Corridor_marks.csv beside the corresponding video if recorded.
 For logged stands, put capture_log.csv beside measurements.json and include the measured hold_offset_cm in the survey.

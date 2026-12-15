@@ -1,8 +1,9 @@
 """Prepare stock videos after filming. Keep the original files and names.
 
-    python pipeline/ingest.py PHONE_FOLDER --field field
+    python pipeline/ingest.py PHONE_FOLDER --field field --guide
 
-First run lists the videos in field/walk.csv. Add the floor for each clip, the
+Answer the questions or omit --guide for a spreadsheet. With the spreadsheet,
+the first run lists the videos in field/walk.csv. Add the floor for each clip, the
 destination floor for stairs and any notes. Write skip for rejected takes.
 Repeat the command to create videos/, capture_log.csv and a survey to fill in.
 
@@ -26,6 +27,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -115,7 +117,94 @@ def floor_code(value):
     return list(FLOORS)[level] if 0 <= level < len(FLOORS) else code
 
 
-def stock_walk(source, field):
+def prompt(label, default="", parse=str):
+    while True:
+        answer = input(label + (f" [{default}]" if default else "") + ": ").strip()
+        try:
+            return parse(answer or default)
+        except (ValueError, SystemExit) as exc:
+            print(f"  {exc}")
+
+
+def guide_clips(sheet, columns, rows):
+    print("\nFor each video enter the floor (0 ground, 1 first, B1 basement) or skip.")
+    print("For stairs enter start and end, e.g. 0 1 for up, 1 0 for down. Add B for a second staircase.")
+    print("Add an optional note after a comma, e.g. 0, lobby to library and back.\n")
+
+    def route(text):
+        data, _, notes = text.partition(",")
+        parts = data.upper().split()
+        if not 1 <= len(parts) <= 3 or (len(parts) == 3 and not re.fullmatch("[A-Z]", parts[2])):
+            raise ValueError("Enter a floor, two adjacent floors with an optional staircase letter, or skip.")
+        if parts == ["SKIP"]:
+            return "skip", "", "", notes.strip()
+        a = floor_code(parts[0])
+        b = floor_code(parts[1]) if len(parts) >= 2 else ""
+        if b and abs(floor_number(a) - floor_number(b)) != 1:
+            raise ValueError("A staircase clip must join adjacent floors.")
+        return a, b, parts[2] if len(parts) == 3 else "", notes.strip()
+
+    for row in rows:
+        previous = " ".join(filter(None, (row["floor"], row["to_floor"], row["staircase"])))
+        if row["notes"]:
+            previous += ", " + row["notes"]
+        row["floor"], row["to_floor"], row["staircase"], row["notes"] = prompt(row["video"], previous, route)
+        temp = sheet.with_suffix(".tmp")
+        with temp.open("w", encoding="utf-8-sig", newline="") as stream:
+            writer = csv.DictWriter(stream, columns)
+            writer.writeheader()
+            writer.writerows(rows)
+        temp.replace(sheet)
+
+
+def guide_survey(path):
+    from survey import validate
+
+    def numbers(text, kind=float):
+        values = [kind(n) for n in text.replace(",", " ").split()]
+        if not values or not all(math.isfinite(n) and n > 0 for n in values):
+            raise ValueError("Use positive numbers separated by spaces.")
+        return values
+
+    def height(text):
+        values = numbers(text)
+        if len(values) != 1:
+            raise ValueError("Enter one height in centimetres.")
+        return values[0]
+
+    def yes_no(text):
+        if text.lower() not in ("y", "yes", "n", "no"):
+            raise ValueError("Enter y or n.")
+        return text.lower().startswith("y")
+
+    meas = json.loads(path.read_text(encoding="utf-8-sig"))
+    print("\nUse your measurements. Press Enter to accept a value in brackets.")
+    meas["camera_height_cm"] = prompt("Floor to camera lens, cm", str(meas.get("camera_height_cm") or ""), height)
+    meas["people_present"] = prompt("Were people visible? y enables masking", "y" if meas.get("people_present") else "n", yes_no)
+    for code, name in meas["floor_names"].items():
+        meas["floor_names"][code] = prompt(f"Display name for {code}", name)
+        names = prompt(f"{code} destinations, separated by commas (can add later)", ", ".join(meas["place_names"][code]))
+        meas["place_names"][code] = [n.strip() for n in names.split(",") if n.strip()]
+    for stair in meas["stairs"]:
+        print(f"\nStaircase {stair['staircase']} between {stair['between']}. Count rises starting downstairs.")
+        flights = stair.get("flights") or [stair.get("steps")]
+        counts = prompt("Rises per flight, separated by spaces, or the total", " ".join(str(n) for n in flights if n),
+                        lambda s: numbers(s, int))
+        stair["steps"] = sum(counts)
+        if len(counts) > 1:
+            stair["flights"] = counts
+        else:
+            stair.pop("flights", None)
+        stair["riser_cm"] = prompt("Height of one rise in cm, or several readings",
+                                   " ".join(str(n) for n in stair["riser_cm"] if n), numbers)
+    validate(meas, [f"floor{floor_number(code)}" for code in meas["floor_names"]], packing=True)
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(meas, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    temp.replace(path)
+    log(f"Saved {path}. People masking is {'on' if meas['people_present'] else 'off'}.")
+
+
+def stock_walk(source, field, guide=False):
     """Use the filmed order, not handwritten file names. A fresh field directory is one batch."""
     files = {p.name: p for p in sorted(source.iterdir(), key=natural_key)
              if p.is_file() and p.suffix.lower() in VIDEO_EXT}
@@ -129,9 +218,10 @@ def stock_walk(source, field):
             writer = csv.DictWriter(stream, columns)
             writer.writeheader()
             writer.writerows({"video": name} for name in files)
-        log(f"Fill in {sheet}. Use 0 for ground, 1 for first, B1 for basement, or skip. "
-            "For stairs add to_floor and a letter if needed. Save and run the same command again.")
-        return
+        if not guide:
+            log(f"Fill in {sheet}. Use 0 for ground, 1 for first, B1 for basement, or skip. "
+                "For stairs add to_floor and a letter if needed. Save and run the same command again.")
+            return
 
     with sheet.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
@@ -140,6 +230,8 @@ def stock_walk(source, field):
         rows = list(reader)
     if len(rows) != len(files) or {r["video"] for r in rows} != set(files):
         raise SystemExit("The video list has changed. Use a fresh field folder or list each source once in walk.csv.")
+    if guide:
+        guide_clips(sheet, columns, rows)
     takes, floors, links, directions = [], set(), {}, set()
     for i, row in enumerate(rows, 1):
         src = files[row["video"]]
@@ -198,14 +290,19 @@ def stock_walk(source, field):
         data = dict(camera_height_cm=None, people_present=False, stairs=list(links.values()),
                     floor_names=names, place_names={k: [] for k in names}, lengths=[])
         survey.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    log(f"Review {survey}. Fill heights in cm, stair counts and place names. "
-        "Does anyone appear? Set people_present to true to mask people during the build.")
+    if guide:
+        guide_survey(survey)
+        print(f'Next, check all clips with python pipeline/takecheck.py "{videos}" --stock --decode')
+    else:
+        log(f"Review {survey}. Fill heights in cm, stair counts and place names. "
+            "Does anyone appear? Set people_present to true to mask people during the build.")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("source", type=Path, help="folder with the files copied off the phone")
     ap.add_argument("--field", type=Path, help="prepare a field folder from stock camera clips")
+    ap.add_argument("--guide", action="store_true", help="ask for the walk and measurements without editing files")
     ap.add_argument("--names", type=Path, help="phone file name -> submission name, one per line")
     ap.add_argument("--out", type=Path, help="raw_capture folder to fill")
     ap.add_argument("--device", help="device name when the files do not record it (some Android phones)")
@@ -216,7 +313,14 @@ def main():
     if args.field:
         if args.names or args.out:
             ap.error("Use --field alone or supply --names and --out together.")
-        return stock_walk(args.source, args.field)
+        try:
+            return stock_walk(args.source, args.field, args.guide)
+        except (EOFError, KeyboardInterrupt):
+            raise SystemExit("Stopped. Repeat the same command to resume from the walk log.")
+        except (OSError, ValueError) as exc:
+            ap.error(str(exc))
+    if args.guide:
+        ap.error("Use --guide with --field and a new folder name.")
     if not args.names or not args.out:
         ap.error("Choose --field or supply both --names and --out.")
 

@@ -150,7 +150,8 @@ def main():
     parser.add_argument("--tesseract", default="tesseract", help="Tesseract executable")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    fixtures = [*hostel_sketches(), *synthetic_plans(args.output)]
+    sketches = hostel_sketches() if (REPO / "team/floorplan.json").is_file() else []
+    fixtures = [*sketches, *synthetic_plans(args.output)]
     print("| Engine | Plan | Labels read / written | Correct / roster | False matches | Seconds |", flush=True)
     print("|---|---|---:|---:|---:|---:|", flush=True)
     for engine, recognize in [("RapidOCR", rapid_ocr()), ("Tesseract", tesseract(args.tesseract))]:

@@ -83,6 +83,7 @@ class ReadFixtures(unittest.TestCase):
                     self.assertIsNone(floor["metres_per_unit"])
                     self.assertIn("NOT TO SCALE", [item["text"] for item in floor["unmatched_labels"]])
 
+    @unittest.skipUnless((REPO / "team/floorplan.json").is_file(), "private rehearsal sketches are separate")
     def test_numbered_and_unnumbered_sketches(self):
         engine = rapid_ocr()
         for path, names, truth in hostel_sketches():

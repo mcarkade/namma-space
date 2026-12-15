@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run as R
 
 
-def trial(codes, tries=3, anyway=False, resume=None):
+def trial(codes, tries=3, anyway=False, resume=None, budget=None):
     """codes: the guard's exit code on each attempt (0 = clean). Returns (result or exit code, calls, w)."""
     w = resume or Path(tempfile.mkdtemp())
     scene = w / "sfm" / "scene"
@@ -25,7 +25,9 @@ def trial(codes, tries=3, anyway=False, resume=None):
         for model in ["cameras.bin", "images.bin", "points3D.bin"]:
             (scene / "sparse" / model).write_text(str(n))
         (w / "sfm" / "train_list.txt").write_text("frame.jpg\n")
-        R.write_json(w / "sfm" / "sfm_report.json", {"registered": 100 + n, "attempt": n, "training_images": 1})
+        R.write_json(w / "frames.json", {"frames": [{"name": "frame.jpg", "folder": "floor1"}]})
+        R.write_json(w / "sfm" / "sfm_report.json", {"registered": 100 + n, "attempt": n, "training_images": 1,
+                                                         "models": 1, "registered_fraction": 1.0, "unregistered": [], "minutes": 10})
         R.write_json(scene / "alignment.json", {"floors": [{"folder": "floor1"}, {"folder": "floor2"}]})
 
     def command(cmd, logfile):
@@ -41,6 +43,10 @@ def trial(codes, tries=3, anyway=False, resume=None):
             if codes and codes[0] == 3:
                 codes.pop(0)
                 raise SystemExit(3)
+            if codes and codes[0] == "poor":
+                codes.pop(0)
+                file = w / "sfm" / "sfm_report.json"
+                R.write_json(file, dict(R.read_json(file), registered_fraction=0.43, registered=43))
             if codes and codes[0] == "partial":
                 codes.pop(0)
                 R.write_json(scene / "alignment.json", {"floors": [{"folder": "floor1"}]})
@@ -64,6 +70,8 @@ def trial(codes, tries=3, anyway=False, resume=None):
         make_map(1)
     args = SimpleNamespace(work=w, settings={}, check=False, redo=None, map_tries=tries, ran=False, publish_anyway=anyway)
     args.floors = ["floor1", "floor2"]
+    args.started = R.time.monotonic()
+    args.budget_minutes = budget
     R.NOTES.clear()
     with patch.object(R, "run", command):
         try:
@@ -153,6 +161,31 @@ def main():
     assert not calls and "takes" in R.read_json(w / "arcore_check.json")
     tries, _, w = trial([8, R.NO_GEOMETRY, R.NO_GEOMETRY], anyway=True)
     assert R.chosen_map(tries)["attempt"] == 1 and R.complete_map(w)
+    (w / "arcore_check.json").write_text("{}")
+    checked, calls, w = trial([8], resume=w, anyway=True)
+    assert not calls and R.chosen_map(checked)["attempt"] == 1 and len(checked) == 3
+    assert "takes" in R.read_json(w / "arcore_check.json")
+    R.move_map(w, R.chosen_map(checked))
+    (w / "map_attempts.json").write_text("[")
+    (w / "map_attempts/1/arcore_check.json").write_text("{")
+    R.recover_map(w)
+    checked, calls, _ = trial([8], resume=w, anyway=True)
+    assert len(checked) == 3 and R.chosen_map(checked)["attempt"] == 1 and not calls
+    assert R.read_json(w / "sfm/sfm_report.json")["registered"] == 101
+    assert (w / "sfm/scene/images/frame.jpg").read_text() == "1"
+    tries, _, w = trial([0], anyway=True)
+    R.write_json(w / "sfm/scene/alignment.json", {"floors": [{"folder": "floor1"}]})
+    renewed, calls, _ = trial([0, 0], resume=w, anyway=True)
+    assert renewed[0]["missing_floors"] == ["floor2"] and R.chosen_map(renewed)["attempt"] == 2
+    tries, calls, w = trial(["poor", 0, 0], anyway=True)
+    assert R.chosen_map(tries)["attempt"] == 2 and "43.0%" in tries[0]["coverage"][0]
+    tries, calls, w = trial([8, 0], anyway=True, budget=95)
+    assert len(tries) == 1 and tries[0]["time_limited"] and not any(t == "sfm" for t, _ in calls)
+    assert trial([], anyway=True, resume=w, budget=95)[0] == tries
+    tries, calls, w = trial([8, 0], anyway=True, budget=110)
+    assert R.chosen_map(tries)["attempt"] == 2
+    tries, _, w = trial([R.NO_GEOMETRY, 0], anyway=True, budget=1)
+    assert R.chosen_map(tries)["attempt"] == 2
     code, _, _ = trial([R.NO_GEOMETRY] * 3, anyway=True)
     assert code == R.NO_GEOMETRY
     code, _, _ = trial([4, 4, 3])   # without it (NAMMA_STRICT=1) the build stops
