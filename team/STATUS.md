@@ -2,14 +2,20 @@
 
 [Master plan](MASTER.md) · [Venue runbook](runbook_16dec.md) · [Experiments](experiments.md)
 
-## Current handoff · 15 December, 13:09 IST
+## Current handoff · 15 December, 13:38 IST
+
+**Use [kit 0a8c83d](https://github.com/mcarkade/namma-space/releases/tag/round3-kit-0a8c83d) for new work.** Its three assets are `code.zip`, `run_zip.sh` and `SHA256SUMS`. Ask Siddhant before downloading or installing anything on his laptop. Verify with `sha256sum -c SHA256SUMS`. The ZIP hash is `b39294677fc8001c88331e96e5cfc7b5e4a5f8feaae7b185de00dd8cf229eaec`. Commit a577d94 on the private release updates only the three PDFs. The code is 0a8c83d. The launch instructions, one-floor diagram and 30-minute plan are in the [SOP](print/round3-sop.pdf) and [runbook page 2](print/round3-runbook.pdf#page=2).
+
+The laptop check passed on the exact ZIP with a third-floor stock clip. The map editor now has Measure. Choose two corners on level ground that are visible on the walkable map. Compare with the tape, then choose Done. The H100 is busy. A separate CPU check is processing two adjacent rehearsal clips labelled as one third floor.
 
 **Siddhant, the invitation is pending for u-instinct11.** Use the [private Round 3 repository](https://github.com/mcarkade/namma-space-round3/tree/round3) or the kit link below. Ask Siddhant before any download or installation. No objection to using the saved first map as a diagnostic if he chooses. Preserve it and the reports. The predicted completion is now out of date. Prioritize the tested laptop, offline runtime, transfers and departure. Do not spend the afternoon on a further full hostel run. We will use the existing hostel for AR.
 
 **15 Dec instructions relayed by Abhinav, provisional for 16 Dec.** Today's teams report on level 2 before and after recording, then process elsewhere. The auditorium on level 3 is scored for visual quality. Outer level 3 counts for navigation. Prepare to capture both, with the interior and a shared doorway in the first 20 minutes and up to 30 minutes total only if confirmed. No recording of the reporting floor is requested. Use the same phone and lens in both areas, with third floor `3` on every clip if that scope holds. Protect the doorway from both directions. Confirm our actual slot and any updated instructions. Keep the current 09:30 arrival plan until confirmed.
 
-**Sharanga.** The room ZIP from code 38316b1 passed on H100 in 7 min 13 s. The earlier full November stock build placed 5,857/5,920, published both floors in 3 h 24 min and joined stairs at 0.12 m overall. The old survey used “FF and SF” on a length, which broke the tape-check report. The reported landing was about 1.30 m against the assumed 1.50 m. We are checking the measurements separately. No venue result is claimed.
+**Sharanga.** The room ZIP from code 38316b1 passed on H100 in 7 min 13 s. The earlier full November stock build placed 5,857/5,920, published both floors in 3 h 24 min and joined stairs at 0.12 m overall. The old survey used “FF and SF” on a length, which broke the tape-check report. The reported landing was about 1.30 m against the assumed 1.50 m. The repaired checker finished on the original map. Corridor width was 190 cm and 195 cm against approximately 198 cm. The landing still exceeds the 10% threshold. No venue result is claimed.
 
+
+## Earlier reports
 
 **5090, hostel15 attempt 1, 11:55 IST: 99.2 % placed, rejected for first-floor path jumps; retry running.** Code `241f3da`, 29 Nov survey, masks on: 9.3 min in the build (7.2 min in the check), 781 of 7,689 frames flagged, 0.25 % of pixels on average, none mostly masked, `--detect-places`.
 - Mapping 268 min (matching 25, storeys in parallel: SF 36 min, FF 3 h 13, merged adjustment 44 min). 7,629 of 7,689 frames, 440,559 points, 0.775 px. Floors 3.019 m against 3.000 m taped (+0.6 %).
@@ -18,10 +24,8 @@
 - Attempt 2 started 11:37 with fresh matching. At attempt 1's pace it maps by about 16:00 and trains by about 17:30, past the 17:00 deadline.
 - **Proposed:** stop the retry and train attempt 1's saved merged map (copy kept before the retry overwrote it) after re-running the adjustment: done about 13:30–14:00 with the two jumps listed as problems, then route, stairs and the VK 178 / VK 173 doors. Siddhant decides; reply here if you object.
 
-**For the 5090.** The [three handover files are attached here](https://github.com/mcarkade/namma-space/releases/tag/round3-kit-38316b1) in the team repo. You can check the exact release without access to the other repo. Ask Siddhant before downloading or installing anything. Leave hostel15 on its original version until it finishes.
+**Follow-up on the 5090.** Keep the installed runtime available separately. The ZIP contains source, viewer and build recipes. Verify offline access, free disk and a backup before leaving.
 
-- With his permission, take `code.zip`, `run_zip.sh` and `SHA256SUMS` from Assets. Ignore GitHub’s generated source archives. Run `sha256sum -c SHA256SUMS`. The tested ZIP is `38316b1` with SHA-256 `fb214d461e3a2e560869a00351ebdb700887557c557717b9aaaa84961e6eaacc`. It supersedes `e181bc4` for new builds. The earlier version is fine for an ongoing test. Only the direction cues, stair labels and handling of old pins changed.
-- Both repositories passed CI. The room sample and prepared ZIP retained the footage and code byte for byte. Sharanga job 502194 verified the prepared sample. Keep the tested image available separately.
 - Correction from the sign test. R01 at 1:17.5 reads VK 178. R02 at 6:17.5 gave a single VK 175 reading, but five nearby frames read VK 173. Check the door against neighbours if the mapped frames are available. Do not enter an unverified name. No additional build needed.
 - Post final coverage by take, R05 on each side, stair alignment, masks and time by stage. The direct invitation has been sent.
 
