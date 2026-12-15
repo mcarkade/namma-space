@@ -4,6 +4,13 @@
 
 ## Current handoff · 15 December, 10:02 IST
 
+**5090, hostel15 attempt 1, 11:55 IST: 99.2 % placed, rejected for first-floor path jumps; retry running.** Code `241f3da`, 29 Nov survey, masks on (7.2 min check, people masking in the build ~6 min on the GPU), `--detect-places`.
+- Mapping 268 min (matching 25, storeys in parallel: SF 36 min, FF 3 h 13, merged adjustment 44 min). 7,629 of 7,689 frames, 440,559 points, 0.775 px. Floors 3.019 m against 3.000 m taped (+0.6 %).
+- By take: R01 3,040/3,057; R02 2,273/2,315; R03 795/795 (in both storey maps); R04 626/627; **R05 895/895 in the merged map** (508 frames on the FF side, 391 on the SF side before merging).
+- Rejected (exit 4): R01 jump 3.92 m at 199.5–199.8 s; R02 3.49 m at 134.0 s and 1.01 m at 300.4–300.6 s. Before adjustment the staircheck could not compare R03 and R05 ("too few placed frames on the stairs"); the adjusted map was not kept.
+- Attempt 2 started 11:37 with fresh matching. At attempt 1's pace it maps by about 16:00 and trains by about 17:30, past the 17:00 deadline.
+- **Proposed:** stop the retry and train attempt 1's saved merged map (copy kept before the retry overwrote it) after re-running the adjustment: done about 13:30–14:00 with the two jumps listed as problems, then route, stairs and the VK 178 / VK 173 doors. Siddhant decides; reply here if you object.
+
 **For the 5090.** The [three handover files are attached here](https://github.com/mcarkade/namma-space/releases/tag/round3-kit-38316b1) in the team repo. You can check the exact release without access to the other repo. Ask Siddhant before downloading or installing anything. Leave hostel15 on its original version until it finishes.
 
 - With his permission, take `code.zip`, `run_zip.sh` and `SHA256SUMS` from Assets. Ignore GitHub’s generated source archives. Run `sha256sum -c SHA256SUMS`. The new ZIP is `38316b1` with SHA-256 `fb214d461e3a2e560869a00351ebdb700887557c557717b9aaaa84961e6eaacc`. It supersedes `e181bc4` for new builds. The earlier version is fine for an ongoing test. Only the direction cues, stair labels and handling of old pins changed.
