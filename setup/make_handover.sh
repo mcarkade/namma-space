@@ -66,7 +66,8 @@ Put the capture videos in input/videos and the taped survey in input/measurement
 Video names give the floor: R01_FF_Corridor.mp4, R02_Stairs_FF-SF.mp4 (README.md, "Input").
 Keep R01_FF_Corridor_poses.csv, R01_FF_Corridor_meta.json and R01_FF_Corridor_marks.csv beside the corresponding video if recorded.
 For logged stands, put capture_log.csv beside measurements.json and include the measured hold_offset_cm in the survey.
-Enter official place_names by floor in measurements.json. For a traced plan run bash namma.sh --plan input/plan.json
+Enter official place_names by floor in measurements.json. A prepared input/plan/plan.json is used automatically.
+Leave people_present false for empty areas. Set it to true if people appear, or pass --people when launching.
 EOF
 chmod +x "$D/namma.sh" "$D/setup/"*.sh
 mkdir -p "$(dirname "$OUT")"

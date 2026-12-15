@@ -4,15 +4,20 @@ from copy import copy
 import json
 from pathlib import Path
 import shutil
+import sys
 import tempfile
 import zipfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
+from folders import sections
+from survey import validate
 
 
 def prepare(base, field, output):
     if output.exists():
         raise ValueError(f"Choose a new filename. {output} already exists.")
     survey = field / "measurements.json"
-    json.loads(survey.read_text(encoding="utf-8-sig"))
+    measurements = json.loads(survey.read_text(encoding="utf-8-sig"))
     inputs = {"measurements.json": survey}
     for name in ("capture_log.csv", "plan/plan.json"):
         if (field / name).is_file():
@@ -33,6 +38,20 @@ def prepare(base, field, output):
     extra = [p.name for p in videos.iterdir() if p not in diagnostics and "videos/" + p.name not in inputs]
     if extra:
         raise ValueError("Move unmatched files and subfolders outside field/videos/: " + ", ".join(extra))
+    floors = set()
+    try:
+        for video in videos.iterdir():
+            if video.suffix.lower() not in {".mp4", ".mov", ".m4v", ".avi", ".mkv"} or not video.is_file():
+                continue
+            for _, _, folder in sections(video):
+                if not folder:
+                    raise ValueError(f"{video.name}: use the stock import or a valid floor or staircase name.")
+                if folder.startswith("floor"):
+                    floors.add(folder)
+        validate(measurements, floors, packing=True)
+    except SystemExit as exc:
+        raise ValueError(str(exc)) from exc
+    print("People masking:", "on" if measurements.get("people_present") else "off")
     prefix = "namma_space/input/"
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         packed = Path(tmp) / "venue.zip"
@@ -56,7 +75,7 @@ def prepare(base, field, output):
         packed.rename(output)
     print(f"Verified {output} with {len(inputs)} input files")
     if "plan/plan.json" in inputs:
-        print("Pass --plan input/plan/plan.json to run_zip.sh")
+        print("Included input/plan/plan.json. The launcher will use it for place suggestions.")
 
 
 if __name__ == "__main__":

@@ -14,6 +14,13 @@ REPO = Path(__file__).resolve().parents[1]
 WORK = Path(os.environ.get("NAMMA_WORK", REPO.parent / "work"))
 # Keep downloaded model weights (LPIPS) with the other tools instead of the user profile.
 os.environ.setdefault("TORCH_HOME", str(WORK / "cache" / "torch"))
+NO_GEOMETRY = 9
+
+
+def no_geometry(message):
+    """Let the runner distinguish a failed solve from a bad input or unavailable tool."""
+    log(message)
+    raise SystemExit(NO_GEOMETRY)
 
 
 def find_tool(name, env_var, candidates=()):
@@ -156,4 +163,4 @@ def write_json(path, data):
 
 
 def read_json(path):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    return json.loads(Path(path).read_text(encoding="utf-8-sig"))

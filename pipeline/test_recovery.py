@@ -30,6 +30,7 @@ class Recovery(unittest.TestCase):
         self.calls = []
         self.interrupted = False
         self.mask_failure = False
+        self.people_frames = 0
 
     def build(self, *extra):
         args = ["run.py", str(self.video), "--id", "lab", "--work", str(self.w),
@@ -52,9 +53,9 @@ class Recovery(unittest.TestCase):
             masks.mkdir(exist_ok=True)
             if self.mask_failure:
                 raise SystemExit(1)
-            write_json(masks / "people.json", {"frames": 1, "frames_with_people": 0})
+            write_json(masks / "people.json", {"frames": 1, "frames_with_people": self.people_frames})
         elif stage == "sfm":
-            self.assertEqual("--masks" in cmd, (w / "masks/people.json").exists() and "--no-people" not in sys.argv)
+            self.assertEqual("--masks" in cmd, bool(self.people_frames))
             (w / "sfm/scene").mkdir(parents=True, exist_ok=True)
             write_json(w / "sfm/sfm_report.json", {"unregistered": [], "registered_fraction": 1,
                                                   "registered": 1, "images": 1, "models": 1})
@@ -62,6 +63,8 @@ class Recovery(unittest.TestCase):
             write_json(w / "sfm/scene/alignment.json", {"floors": [{"folder": "floor1"}]})
         elif stage == "scale":
             write_json(w / "sfm/scene/scale.json", {})
+        elif stage in run.PATH_REPORTS:
+            write_json(w / run.PATH_REPORTS[stage], {key: [] for key in run.PATH_FIELDS[stage]})
         elif stage == "storeys":
             if cmd[2] == "split":
                 (w / "storey1/scene").mkdir(parents=True, exist_ok=True)
@@ -131,7 +134,7 @@ class Recovery(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.build("--publish-anyway")
         self.interrupted = False
-        self.assertEqual(self.calls.count("people"), 1)
+        self.assertNotIn("people", self.calls)
         self.calls.clear()
         report = self.build("--publish-anyway")
         self.assertEqual(self.calls, ["export", "checks"])
@@ -140,9 +143,11 @@ class Recovery(unittest.TestCase):
         self.assertEqual(read_json(self.w / "stage/public/scenes/index.json"), [{"id": "lab", "name": "lab"}])
 
     def test_failed_masks_stay_reported_until_remapping(self):
+        write_json(self.meas, {**read_json(self.meas), "people_present": True})
         self.mask_failure = True
         first = self.build("--publish-anyway")
         self.assertTrue(first["published"])
+        self.assertEqual(first["people_masking"]["status"], "unavailable")
         self.assertTrue(any("People" in p for p in first["problems"]))
         self.mask_failure = False
         self.calls.clear()
@@ -156,6 +161,50 @@ class Recovery(unittest.TestCase):
         self.build("--publish-anyway", "--no-people")
         self.assertNotIn("people", self.calls)
         self.assertIn("sfm", self.calls)
+
+    def test_empty_capture_skips_masks_and_an_explicit_override_rebuilds(self):
+        survey = read_json(self.meas)
+        write_json(self.meas, {**survey, "people_present": False})
+        first = self.build("--publish-anyway")
+        self.assertNotIn("people", self.calls)
+        self.assertEqual(first["people_masking"]["status"], "off")
+        self.calls.clear()
+        again = self.build("--publish-anyway", "--people")
+        self.assertIn("people", self.calls)
+        self.assertIn("sfm", self.calls)
+        self.assertEqual(again["people_masking"]["frames_with_people"], 0)
+        self.calls.clear()
+        self.build("--publish-anyway")
+        self.assertNotIn("people", self.calls)
+        self.assertIn("sfm", self.calls)
+
+    def test_survey_enables_masking_for_detected_people(self):
+        write_json(self.meas, {**read_json(self.meas), "people_present": True})
+        self.people_frames = 1
+        result = self.build("--publish-anyway")
+        self.assertEqual(result["people_masking"]["status"], "applied")
+        self.assertEqual(result["people_masking"]["frames_with_people"], 1)
+        self.people_frames = 0
+        self.calls.clear()
+        self.assertEqual(self.build("--publish-anyway", "--no-people")["people_masking"]["status"], "off")
+        self.assertNotIn("people", self.calls)
+        self.assertIn("sfm", self.calls)
+
+    def test_unresolved_first_solve_retries_only_geometry_errors(self):
+        command = self.command
+        for failing in ("sfm", "align", "scale"):
+            with self.subTest(stage=failing):
+                failed = []
+                def first_pass(cmd, logfile):
+                    if Path(cmd[1]).stem == failing and not failed:
+                        failed.append(failing)
+                        raise SystemExit(run.NO_GEOMETRY)
+                    command(cmd, logfile)
+                with patch.object(self, "command", first_pass):
+                    report = self.build("--publish-anyway", "--redo", "sfm")
+                self.assertEqual(report["selected_map_attempt"], 2)
+                self.assertEqual(report["map_attempts"][0]["exit"], run.NO_GEOMETRY)
+                self.assertTrue(report["published"])
 
     def test_survey_place_names_do_not_restart_reconstruction(self):
         self.build("--publish-anyway")

@@ -25,7 +25,7 @@ import cv2
 import numpy as np
 import pycolmap
 
-from common import log, read_json, write_json
+from common import log, no_geometry, read_json, write_json
 
 
 def unit(v):
@@ -164,7 +164,7 @@ def main():
     floors = local_floors(c, p, 0.6 * rough, 0.3 * rough, seen)
     ok = ~np.isnan(floors)
     if ok.sum() < max(5, 0.2 * len(c)):
-        raise SystemExit("Could not find the floor under enough cameras. Film the floor more (the second, tilted-down round).")
+        no_geometry("Could not find the floor under enough cameras. Keep more floor in view on the return walk.")
     heights = c[ok, 1] - floors[ok]
     unit_h = np.median(heights)
 

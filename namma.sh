@@ -35,6 +35,9 @@ if [ $# -gt 0 ] && [[ $1 != --* ]]; then
   VIDEOS="$1"; MEAS="$2"; shift 2
 fi
 ID=venue; NAME=""; CHECK=0; PLAN=""; NAMES=""; PASS=()
+if [ "$MEAS" = "$ROOT/input/measurements.json" ] && [ -f "$ROOT/input/plan/plan.json" ]; then
+  PLAN="$ROOT/input/plan/plan.json"
+fi
 while [ $# -gt 0 ]; do
   case "$1" in
     --id|--name|--plan|--names)

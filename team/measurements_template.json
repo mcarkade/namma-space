@@ -1,6 +1,7 @@
 {
   "_how": "Replace floor codes and names to match the clips. Use centimetres. Delete unused rows. Measure floor to lens and the forward distance from the stand mark to the lens. Copy official place names by floor, including repeats. For one floor use stairs: []. For two flights add \"flights\": [10, 10] to that stair row using actual counts. Steps count all risers. For a line between stands use the exact marker IDs from capture_log.csv.",
   "camera_height_cm": null,
+  "people_present": false,
   "stairs": [
     {
       "between": "GF-FF",

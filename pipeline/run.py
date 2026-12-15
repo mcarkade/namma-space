@@ -23,14 +23,14 @@ any but the last is matched and mapped again, up to --map-tries attempts in all 
 them). Before publishing: the export goes to
 <work>/stage/public/scenes/<id>, and is copied into the viewer only if the walker reaches 95% of the filmed
 path and the landing height is within 10% of the tape. --publish-anyway overrides the placement and
-publishing gates, builds the last map when every mapping attempt was rejected, and retries a failed
+publishing gates, keeps the best available scaled map if every attempt was rejected, and retries a failed
 floor once with lighter settings. Missing scores and failed checks go in report.json. Building still
 needs at least one usable map, a taped scale and a trained model for each retained floor.
 
 Exit codes: 2 wrong arguments or an incomplete survey, 3 floors mapped at different sizes, 4 a camera
 path jumps, 5 --check found parts to film again, 6 too few
 frames placed, 7 the finished scene failed its checks and was not published, 8 a staircase is built twice
-(3, 4 and 8 only after every mapping attempt), otherwise the failing stage's own code.
+and 9 no usable geometry. The on-site check does one solve. Full builds retry geometry failures.
 
 --check stops after camera poses at low resolution and reports the parts of the capture (clip and time)
 that are blurry, could not be placed or jump, so they can be filmed again before leaving the site.
@@ -48,9 +48,10 @@ import shutil
 import subprocess
 import sys
 import time
+from copy import copy
 from pathlib import Path
 
-from common import REPO, WORK, log, read_json, remove, run, video_inputs, write_json
+from common import NO_GEOMETRY, REPO, WORK, log, read_json, remove, run, video_inputs, write_json
 
 PY = sys.executable
 HERE = Path(__file__).resolve().parent
@@ -62,6 +63,8 @@ TRAIN_FPS = 3.0   # frames per second of video kept for training; poses use more
 
 def resume_from(args, name):
     """Keep downstream outputs invalid after an interruption, even during an explicit --redo."""
+    if getattr(args, "retrying_map", False):
+        name = "train"  # the saved map is still usable if the fresh match is interrupted
     path = args.work / "resume.json"
     temporary = path.with_suffix(".tmp")
     write_json(temporary, {"settings": args.settings, "redo": name, "minutes": MINUTES})
@@ -103,16 +106,20 @@ def configure_resume(args, videos, width, survey):
 def stage(name, args, done, cmd):
     """Run a stage unless its output exists. Once a stage runs, every later stage runs too."""
     if done.exists() and not forced(args, name):
-        log(f"{name}: already done ({done})")
-        return
+        if name not in ("align", "scale") or map_json_ok(done, ("floors",) if name == "align" else ()):
+            log(f"{name}: already done ({done})")
+            return
+        log(f"Rebuilding incomplete {done.name}.")
     args.ran = True
     resume_from(args, name)
-    if name == "sfm":
+    if name == "sfm" and not getattr(args, "retrying_map", False):
         (args.work / "map_attempts.json").unlink(missing_ok=True)
     log(f"=== {name} ===")
     t = time.time()
-    run([PY, HERE / f"{cmd[0]}.py", *cmd[1:]], args.work / "pipeline.log")
-    MINUTES[name] = MINUTES.get(name, 0) + (time.time() - t) / 60
+    try:
+        run([PY, HERE / f"{cmd[0]}.py", *cmd[1:]], args.work / "pipeline.log")
+    finally:
+        MINUTES[name] = MINUTES.get(name, 0) + (time.time() - t) / 60
     last = "align" if args.check else "export"
     resume_from(args, None if name == last else STAGES[STAGES.index(name) + 1])
     log(f"{name} took {(time.time() - t) / 60:.1f} min")
@@ -123,38 +130,22 @@ def forced(args, name):
 
 
 def check_survey(ap, args):
-    """Refuse a capture the survey cannot scale, before hours of processing. No height is assumed."""
-    from folders import floor_number
+    """Check the same measurements that the laptop checks when packing."""
+    from survey import validate
     if not args.measurements:
         ap.error("--measurements (the taped survey) is needed")
     meas = read_json(args.measurements)
-    names = {f"floor{floor_number(k)}" for k, v in (meas.get("floor_names") or {}).items()
-             if isinstance(v, str) and v.strip()}
-    if missing := [f for f in args.floors if f not in names]:
-        ap.error(f"floor_names in {args.measurements} has no name for {', '.join(missing)}")
-    height = meas.get("camera_height_cm")
-    if height is not None and (type(height) not in (int, float) or not math.isfinite(height) or height <= 0):
-        ap.error("camera_height_cm must be a positive number")
-    if len(args.floors) < 2 and not height:
-        ap.error(f"one floor has no floor-to-floor height: add the taped camera_height_cm to {args.measurements}")
-    if meas.get("stairs") or len(args.floors) > 1:
-        from scale import taped_spacing
-        try:
-            spacing = taped_spacing(meas)
-        except (SystemExit, KeyError, TypeError, ValueError) as exc:
-            ap.error(f"invalid stairs in {args.measurements} ({exc})")
-        if not spacing and not height:
-            ap.error("no scale measurement. Add taped riser_cm and steps for the stairs")
-        if any(not math.isfinite(h) or h <= 0 for h in spacing.values()):
-            ap.error("taped stairs heights must be positive numbers")
-        if not height:
-            log("No taped camera_height_cm. A disconnected single floor will have no scale.")
+    try:
+        validate(meas, args.floors)
+    except (ValueError, SystemExit) as exc:
+        ap.error(f"{args.measurements}: {exc}")
     return meas
 
 
-def check_paths(w, scene, frames_json, publish_anyway=False):
+def check_paths(w, scene, frames_json, publish_anyway=False, failures=None):
     """Stop before training if a camera path jumps or disagrees with the phone's tracking, or if the two
     takes of a staircase were placed apart."""
+    failed = [] if failures is None else failures
     for report in PATH_REPORTS.values():
         (w / report).unlink(missing_ok=True)
     for tool, report in PATH_REPORTS.items():
@@ -162,14 +153,22 @@ def check_paths(w, scene, frames_json, publish_anyway=False):
             run([PY, HERE / f"{tool}.py", "--scene", scene, "--frames-json", frames_json,
                  "--out", w / report], w / "pipeline.log")
         except SystemExit as exc:
-            if not publish_anyway or exc.code in (4, 8):
+            if not publish_anyway:
                 raise
+            if exc.code in (4, 8):
+                if exc.code not in failed:
+                    failed.append(exc.code)
+                continue
+            (w / report).unlink(missing_ok=True)
             NOTES.append(f"{tool} could not check the camera path. See pipeline.log.")
     if (w / PATH_REPORTS["staircheck"]).exists():
         NOTES.extend(n for n in read_json(w / PATH_REPORTS["staircheck"])["warnings"] if n not in NOTES)
+    if failed:
+        raise SystemExit(failed[0])
 
 
 PATH_REPORTS = {"foldcheck": "path_check.json", "arcore": "arcore_check.json", "staircheck": "stair_check.json"}
+PATH_FIELDS = {"foldcheck": ("problems",), "arcore": ("takes", "problems"), "staircheck": ("staircases", "warnings")}
 MAP_REJECTED = {3: "the floors came out at different sizes", 4: "a camera path jumps or disagrees with the phone",
                 8: "a staircase is built twice, with the walk up and the walk down placed apart"}
 PLACED_MIN = 0.95        # of all frames; 97.8% on the hostel map (every CPU run alike), 98.9% with GPU matching
@@ -340,76 +339,244 @@ def publish_suggestions(staged, published):
     return []
 
 
-def map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, frames_json):
-    """Scale the map and check it; if a guard rejects it, match and map again from the frames.
+def map_json_ok(path, lists=()):
+    try:
+        data = read_json(path)
+        return isinstance(data, dict) and all(isinstance(data.get(key), list) for key in lists)
+    except (OSError, ValueError):
+        return False
 
-    Mapping is not repeatable, but a fold mostly lives in the matches. On the hostel capture, fresh
-    matching gave a clean map in 3 of 6 runs; remapping a folded run's saved matches gave one in 1 of 4
-    (three remaps of fresh1's matches repeated its folds exactly, 8 Dec). Matching is about 35 min of a
-    5 h attempt on a GPU, so reusing it saves little. Every attempt is recorded in map_attempts.json,
-    and the rejected ones' reports are kept in map_attempts/<n>/."""
+
+def complete_map(w):
+    """The SfM report is written last, but it can outlive the undistorted images or sparse model."""
+    scene = w / "sfm" / "scene"
+    try:
+        sfm = read_json(w / "sfm" / "sfm_report.json")
+        if not sfm["registered"]:
+            return False
+        if "training_images" in sfm:
+            for name in ("cameras.bin", "images.bin", "points3D.bin"):
+                if not (scene / "sparse" / name).stat().st_size:
+                    return False
+            images = scene / "images"
+            listing = w / "sfm" / "train_list.txt"
+            names = (listing.read_text(encoding="utf-8").splitlines() if listing.exists()
+                     else [p.name for p in images.iterdir()])
+            if len(names) != sfm["training_images"] or not all((images / name).stat().st_size for name in names):
+                return False
+        return True
+    except (OSError, ValueError, TypeError, KeyError):
+        return False
+
+
+def previous_attempts(w):
+    file = w / "map_attempts.json"
+    if file.exists():
+        try:
+            rows = read_json(file)
+            if isinstance(rows, list) and rows and all(r["attempt"] == n and (r["rejected"] is None or "exit" in r)
+                                                       for n, r in enumerate(rows, 1)):
+                return rows
+        except (ValueError, TypeError, KeyError):
+            pass
+        log("Incomplete mapping history. Checking the current map again.")
+    return []
+
+
+def chosen_map(rows):
+    return next((r for r in rows if r.get("selected")), rows[-1])
+
+
+def map_reports(w, row, restore=False):
+    keep = w / "map_attempts" / str(row["attempt"])
+    keep.mkdir(parents=True, exist_ok=True)
+    for file in [w / "sfm" / "sfm_report.json", *(w / name for name in PATH_REPORTS.values())]:
+        src, dst = file, keep / file.name
+        if restore:
+            src, dst = dst, src
+        if src.exists():
+            shutil.copyfile(src, dst)
+        else:
+            dst.unlink(missing_ok=True)
+
+
+def move_map(w, row, restore=False):
+    """Park one scaled map while rematching. Move its images on the same disk, never duplicate them."""
+    keep = w / "map_attempts" / str(row["attempt"])
+    saved = keep / "saved"
+    if (saved / "scene").exists() != restore:
+        return
+    live = w / "sfm"
+    if restore:
+        map_reports(w, row, restore=True)
+    else:
+        saved.mkdir(parents=True, exist_ok=True)
+    items = ("scene", "sparse", "train_list.txt")
+    for name in reversed(items) if restore else items:
+        src, dst = (saved / name, live / name) if restore else (live / name, saved / name)
+        if src.exists():
+            if restore:
+                remove(dst)
+            src.rename(dst)
+
+
+def fallback_rank(w, row):
+    """Compare rejected maps only. Prefer more floors, fewer failed checks, then smaller measured errors."""
+    scene = w / "sfm" / "scene"
+    gaps = []
+    spread = read_json(scene / "scale.json").get("floors_disagree_pct") or 0
+    for name in PATH_REPORTS.values():
+        file = w / name
+        if file.exists():
+            report = read_json(file)
+            for problem in report.get("problems", []):
+                if "metres" in problem:
+                    gaps.append(problem["metres"])
+                elif "phone_metres_per_map_metre" in problem:
+                    spread = max(spread, round(100 * abs(1 - problem["phone_metres_per_map_metre"]), 1))
+            gaps.extend(j["apart_m"] for j in report.get("staircases", []) if j["result"] == "apart")
+    row["floors"] = len(read_json(scene / "alignment.json")["floors"])
+    row["largest_gap_m"] = max(gaps, default=0)
+    row["spread_pct"] = spread
+    row["registered"] = read_json(w / "sfm" / "sfm_report.json")["registered"]
+    return (-row["floors"], row.get("failed_checks", 1), row["largest_gap_m"], spread, -row["registered"])
+
+
+def check_map(args, w, scene, scale_cmd, frames_json, row):
+    try:
+        stage("scale", args, scene / "scale.json", scale_cmd)
+    except SystemExit as exc:
+        if exc.code != 3:
+            raise
+        row.update(exit=3, rejected=MAP_REJECTED[3])
+        if not args.publish_anyway:
+            for report in PATH_REPORTS.values():
+                (w / report).unlink(missing_ok=True)
+            return
+        # Make this map usable if a later attempt fails and measure its path errors too.
+        stage("scale", args, scene / "scale.json", [*scale_cmd, "--keep-anyway"])
+    missing = set(args.floors) - {f["folder"] for f in read_json(scene / "alignment.json")["floors"]}
+    if missing:
+        row["missing_floors"] = sorted(missing)
+        if not row["rejected"]:
+            row.update(exit=6, rejected="missing floor footage in the map: " + ", ".join(sorted(missing)))
+    failures = []
+    try:
+        check_paths(w, scene, frames_json, args.publish_anyway, failures)
+    except SystemExit as exc:
+        if exc.code not in (4, 8):
+            raise
+        if not row["rejected"]:
+            row.update(exit=exc.code, rejected=MAP_REJECTED[exc.code])
+        if not failures:
+            failures.append(exc.code)
+        if row["exit"] not in (4, 8) or len(failures) > 1:
+            row["path_problem"] = ". ".join(MAP_REJECTED[code] for code in failures)
+    if row["rejected"]:
+        row["failed_checks"] = len(failures) + (row["exit"] == 3) + bool(missing)
+
+
+def map_until_clean(args, w, sfm_cmd, align_cmd, scale_cmd, frames_json):
+    """Stop at the first clean map. Fresh matches worked on 3 of 6 hostel runs vs 1 of 4 remaps."""
     scene = w / "sfm" / "scene"
     rematch = [c for c in sfm_cmd if c != "--reuse-matches"]
     history = w / "map_attempts.json"
-    tries = []
-    if history.exists() and (scene / "scale.json").exists() and not forced(args, "scale"):
-        previous = read_json(history)
-        if previous[-1]["rejected"] is None and not previous[-1].get("warnings"):
-            log("Reusing the previous mapping attempts and path checks.")
-            return previous
-        if previous[-1]["rejected"] and len(previous) >= args.map_tries:
-            if not args.publish_anyway:
-                raise SystemExit(previous[-1]["exit"])
-            NOTES.extend(previous[-1].get("warnings", []))
-            return previous
-        if previous[-1]["rejected"]:
-            tries = previous
-    history.unlink(missing_ok=True)
-    for attempt in range(len(tries) + 1, args.map_tries + 1):
-        if attempt > 1:
-            args.ran = True   # every later stage runs again on the new map
-            stage("sfm", args, w / "sfm" / "sfm_report.json", rematch)
-            stage("align", args, scene / "alignment.json", align_cmd)
+    cached = (not forced(args, "scale") and map_json_ok(scene / "scale.json")
+              and map_json_ok(scene / "alignment.json", ("floors",)))
+    tries = previous_attempts(w) if cached else []
+
+    def save():
+        temp = history.with_suffix(".tmp")
+        write_json(temp, tries)
+        temp.replace(history)
+
+    best = recheck = None
+    if tries:
+        current = chosen_map(tries)
+        incomplete = not all(map_json_ok(w / name, PATH_FIELDS[tool]) for tool, name in PATH_REPORTS.items())
+        if not current["rejected"] and (incomplete or current.get("warnings")):
+            log("Rechecking the saved map because a path check was incomplete or had warnings.")
+            recheck = tries.pop()["attempt"]
+        elif not current["rejected"] or len(tries) >= args.map_tries or tries[-1].get("stopped_at_limit", 0) >= args.map_tries:
+            if current["rejected"] and not args.publish_anyway:
+                raise SystemExit(current["exit"])
+            log(f"Reusing mapping attempt {current['attempt']} and its path checks.")
+            NOTES.extend(current.get("warnings", []))
+            return tries
+        elif args.publish_anyway:
+            best = current
+            rank = fallback_rank(w, best)
+            best["selected"] = True
+            map_reports(w, best)
+            save()
+    else:
+        history.unlink(missing_ok=True)
+
+    start = len(NOTES)
+    for attempt in range(len(tries) + 1, max(args.map_tries, recheck or 0) + 1):
+        row = {"attempt": attempt, "how": how(attempt), "rejected": None}
+        active = args
+        if best:
+            move_map(w, best)
+            active = copy(args)
+            active.retrying_map = True
         try:
-            stage("scale", args, scene / "scale.json", scale_cmd)
-            check_paths(w, scene, frames_json, args.publish_anyway)
-        except SystemExit as e:
-            if e.code not in MAP_REJECTED:
+            if attempt == 1 and not recheck:
+                stage("sfm", active, w / "sfm" / "sfm_report.json", sfm_cmd)
+                stage("align", active, scene / "alignment.json", align_cmd)
+            elif attempt != recheck:
+                log("Matching and mapping again.")
+                args.ran = active.ran = True
+                stage("sfm", active, w / "sfm" / "sfm_report.json", rematch)
+                stage("align", active, scene / "alignment.json", align_cmd)
+            check_map(active, w, scene, scale_cmd, frames_json, row)
+        except SystemExit as exc:
+            if exc.code == NO_GEOMETRY:
+                row.update(exit=NO_GEOMETRY, failed=True, rejected="no usable reconstruction. See pipeline.log.")
+                tries.append(row)
+                save()
+                log(f"Attempt {attempt} found no usable geometry.")
+                continue
+            if not best:
                 raise
-            keep = w / "map_attempts" / str(attempt)
-            keep.mkdir(parents=True, exist_ok=True)
-            for f in [w / "sfm" / "sfm_report.json"] + ([w / r for r in PATH_REPORTS.values()] if e.code != 3 else []):
-                if f.exists():
-                    shutil.copy(f, keep / f.name)
-            tries.append({"attempt": attempt, "how": how(attempt), "rejected": MAP_REJECTED[e.code], "exit": e.code})
-            write_json(history, tries)
-            if attempt == args.map_tries:
-                # The final build cannot film again, so it always goes on with the last map. Floors at
-                # different sizes (3) are scaled anyway from the taped floor heights; report.json says so.
-                if args.publish_anyway:
-                    log(f"All {args.map_tries} mapping attempts were rejected; --publish-anyway: building the last one.")
-                    if e.code == 3:
-                        stage("scale", args, scene / "scale.json", [*scale_cmd, "--keep-anyway"])
-                        try:
-                            check_paths(w, scene, frames_json, args.publish_anyway)
-                        except SystemExit as e2:
-                            if e2.code not in (4, 8):
-                                raise
-                            tries[-1]["path_problem"] = MAP_REJECTED[e2.code]
-                    if NOTES:
-                        tries[-1]["warnings"] = list(NOTES)
-                    write_json(history, tries)
-                    return tries
-                log(f"All {args.map_tries} mapping attempts were rejected. Film the parts named above again, "
-                    f"or raise --map-tries.")
-                raise
-            log(f"Mapping attempt {attempt} rejected: {MAP_REJECTED[e.code]}. {how(attempt + 1).capitalize()}.")
-            continue
-        tries.append({"attempt": attempt, "how": how(attempt), "rejected": None})
-        if NOTES:
-            tries[-1]["warnings"] = list(NOTES)
-        write_json(history, tries)
-        return tries
+            row.update(exit=exc.code, failed=True, stopped_at_limit=args.map_tries,
+                       rejected=f"mapping failed (exit {exc.code}). See pipeline.log.")
+            tries.append(row)
+            log(f"Attempt {attempt} failed (exit {exc.code}). Keeping the saved map.")
+            break
+        tries.append(row)
+        if len(NOTES) > start:
+            row["warnings"] = NOTES[start:]
+            del NOTES[start:]
+        if row["rejected"]:
+            map_reports(w, row)
+            log(f"Mapping attempt {attempt} rejected: {row['rejected']}.")
+            if not args.publish_anyway:
+                save()
+                continue
+            candidate = fallback_rank(w, row)
+            if best and candidate >= rank:
+                save()
+                continue
+            rank = candidate
+            row["selected"] = True
+        if best:
+            best.pop("selected", None)
+        save()
+        if best:
+            remove(w / "map_attempts" / str(best["attempt"]) / "saved")
+        if not row["rejected"]:
+            NOTES.extend(row.get("warnings", []))
+            return tries
+        best = row
+    if not best:
+        raise SystemExit(tries[-1]["exit"])
+    move_map(w, best, restore=True)
+    del NOTES[start:]
+    NOTES.extend(best.get("warnings", []))
+    save()
+    log(f"No clean map. Building from attempt {best['attempt']} of {len(tries)}.")
+    return tries
 
 
 def used_lighter_settings(out, args):
@@ -696,9 +863,8 @@ def main():
     ap.add_argument("--names", type=Path, help="organizer place names for capture marks and video detection, one per line")
     ap.add_argument("--detect-places", action="store_true", help="suggest places from mapped frames (objects and "
                     "sign text) for review in the place editor; worth it where the venue has readable signs")
-    ap.add_argument("--people", action=argparse.BooleanOptionalAction, default=True,
-                    help="mask people out of feature matching and training (people.py, default on). A frame with "
-                         "nobody in it gets an empty mask, so an empty building loses almost nothing; --no-people skips it")
+    ap.add_argument("--people", action=argparse.BooleanOptionalAction,
+                    help="mask people during matching and training. Off unless --people or people_present is true in the survey")
     args = ap.parse_args()
     if not re.fullmatch(r"[a-zA-Z0-9_.-]+", args.id) or args.id.lower() in (".", "..", "index.json"):
         ap.error("--id must be a scene name using letters, digits, underscores, dots or hyphens")
@@ -721,11 +887,17 @@ def main():
     if not args.floors:
         ap.error("no floor video found. Name a floor take R<nn>_<floor>_<Room>")
     survey = {}
-    if not args.check:
-        try:
+    try:
+        if not args.check:
             survey = check_survey(ap, args)
-        except (OSError, ValueError, AttributeError) as exc:
+        elif args.measurements:
+            survey = read_json(args.measurements)
+    except (OSError, ValueError, AttributeError) as exc:
+        if not args.check:
             ap.error(f"cannot read the taped survey ({exc})")
+        log(f"Checking without the unfinished survey ({exc}).")
+    if args.people is None:
+        args.people = survey.get("people_present") is True
     args.ran = False
     args.work = args.work or WORK / "runs" / (args.id + ("_check" if args.check else ""))
     args.work.mkdir(parents=True, exist_ok=True)
@@ -743,13 +915,22 @@ def main():
     if not args.check:
         once, worst = expected_minutes(old, args.map_tries)
         log(f"Fresh build estimate on an H100 with 12 CPU cores: {once / 60:.1f} h for one attempt, "
-            f"{worst / 60:.1f} h for {args.map_tries} mapping attempts. Based on hostel defaults, excluding optional stages.")
+            f"{worst / 60:.1f} h for {args.map_tries} mapping attempts. "
+            "Based on hostel defaults, excluding optional stages and training retries.")
     sfm_cmd = ["sfm", "--images", images, "--work", w / "sfm", "--map-every", args.map_every, "--frames-json", old]
     sfm_cmd += (["--max-features", 4096] if args.check else
                 ["--train-every", max(1, round(args.fps / TRAIN_FPS)), "--train-max", args.train_max])
     sfm_cmd += ["--reuse-matches"] if args.reuse_matches else []
     sfm_report = w / "sfm" / "sfm_report.json"
+    if not args.check and (previous := previous_attempts(w)) and chosen_map(previous).get("selected"):
+        move_map(w, chosen_map(previous), restore=True)
+    if sfm_report.exists() and not forced(args, "sfm") and not complete_map(w):
+        log("The cached reconstruction is incomplete. Rebuilding it from the frames.")
+        args.redo = "sfm"
     mask_warning = None
+    masking = {"status": "off"}
+    if not args.people:
+        log("Skipping people masking. Use --people if anyone is visible in the recordings.")
     if args.people:
         masks = w / "masks"
         mask_report = masks / "people.json"
@@ -764,18 +945,28 @@ def main():
                 mask_report.unlink(missing_ok=True)
             MINUTES["sfm masks"] = (time.monotonic() - started) / 60
             log(f"People masking took {MINUTES['sfm masks']:.1f} min")
-        if mask_report.exists():
-            sfm_cmd += ["--masks", masks]
-        else:
+        try:
+            detected = read_json(mask_report)
+            count = detected["frames_with_people"]
+            masking = {"status": "applied" if count else "none detected",
+                       "frames": detected["frames"], "frames_with_people": count,
+                       "mean_masked_fraction": detected.get("mean_masked_fraction"),
+                       "over_half_masked": len(detected.get("mostly_masked", []))}
+            if count:
+                sfm_cmd += ["--masks", masks]
+            log(f"People masking: {count} of {detected['frames']} frames flagged, "
+                f"{masking['over_half_masked']} more than half covered.")
+        except (OSError, ValueError, KeyError, TypeError):
+            masking = {"status": "unavailable"}
             mask_warning = "People masking unavailable. Anyone filmed may appear in the model. Use --redo sfm to retry."
             log(f"! {mask_warning}")
-    stage("sfm", args, sfm_report, sfm_cmd)
     scene = w / "sfm" / "scene"
     # Until the survey sets the scale, poses need only be roughly metric.
     align_cmd = ["align", "--scene", scene, "--camera-height", PROVISIONAL_HEIGHT, "--frames-json", old,
                  "--levels-from-cameras"]
-    stage("align", args, scene / "alignment.json", align_cmd)
     if args.check:
+        stage("sfm", args, sfm_report, sfm_cmd)
+        stage("align", args, scene / "alignment.json", align_cmd)
         if not check_report(w, args.floor_to_floor):
             raise SystemExit(5)
         return
@@ -813,14 +1004,19 @@ def main():
     walk, checks, rejected = check_export(args, staged)
     sfm = read_json(w / "sfm" / "sfm_report.json")
     rejected.extend(placement_problems(w))
-    path_problem = attempts[-1].get("path_problem")
-    if attempts[-1].get("exit") in (4, 8):
-        path_problem = MAP_REJECTED[attempts[-1]["exit"]]
+    mapped = chosen_map(attempts)
+    source = f"Built from mapping attempt {mapped['attempt']} of {len(attempts)}."
+    if attempts[-1].get("failed"):
+        rejected.append(f"Mapping attempt {len(attempts)} failed (exit {attempts[-1]['exit']}). See pipeline.log.")
+    path_problem = mapped.get("path_problem")
+    if mapped.get("missing_floors"):
+        rejected.append(f"Missing from this scene: {', '.join(mapped['missing_floors'])}. {source}")
+    if not path_problem and mapped.get("exit") in (4, 8):
+        path_problem = MAP_REJECTED[mapped["exit"]]
     if path_problem:
-        rejected.append(f"{path_problem}. Built from the last mapping attempt.")
+        rejected.append(f"{path_problem}. {source}")
     if spread := read_json(scene / "scale.json").get("floors_disagree_pct"):
-        rejected.append(f"the floors came out at different sizes (camera heights differ by {spread}%); "
-                        "built from the last mapping attempt")
+        rejected.append(f"the floors came out at different sizes (camera heights differ by {spread}%). {source}")
     scores = read_json(train / "metrics.json")["storeys"]
     for k, result in scores.items():
         if used_lighter_settings(w / f"storey{k}" / "train", args):
@@ -837,6 +1033,8 @@ def main():
         "minutes": {k: round(v, 1) for k, v in MINUTES.items()},
         "frames_placed": {"placed": sfm["registered"], "of": sfm["images"]},
         "map_attempts": attempts,
+        "people_masking": masking,
+        "selected_map_attempt": mapped["attempt"],
         "scale": read_json(scene / "scale.json"),
         "scale_error": checks,
         "held_out": {f"storey{k}": r["neutral"] for k, r in scores.items()},

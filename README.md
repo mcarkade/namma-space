@@ -9,7 +9,7 @@ A visitor can look around a building, search for a place and follow directions t
 Use a fresh Linux folder. Allow at least 40 GB free for working files plus space for videos and images. Check physical disk space under WSL. Use a supported NVIDIA GPU (compute capability 7.5+, driver 570+ for CUDA 12.8) and either Apptainer/Singularity or Docker with NVIDIA Container Toolkit. The host needs Bash and Python 3. The ZIP includes the built viewer.
 
 1. Extract the ZIP and enter `namma_space/`. If supplied separately, put `namma.sif` or `namma-image.tar.gz` beside `namma.sh`. Verify the checksums. An existing Docker tag `namma-space` takes precedence over an archive. Check the installed version or use a clean host. Without a local image the first build requires internet, time and sufficient privileges.
-2. Prepare the inputs below. Use a unique ID per venue. Add `--plan input/plan.json` only when the reviewed plan is ready.
+2. Prepare the inputs below. Use a unique ID per venue. The launcher reads a reviewed `input/plan/plan.json` if present.
 
 ```bash
 bash namma.sh --id venue --name "Techfest venue"
@@ -47,7 +47,7 @@ The quick map checks camera placement, separate from full training. Inspect miss
 
 ## Build and verify
 
-The pipeline samples sharp frames, matches features with COLMAP, solves floors and joins them through stairs. It checks camera motion and scale, trains a model per retained floor, builds the walkable grid and exports compressed models, a manifest and tour. People are masked out of matching and training by default (`--no-people` turns it off). Review privacy before sharing any footage or scene.
+The pipeline samples sharp frames, matches features with COLMAP, solves floors and joins them through stairs. It checks camera motion and scale, trains a model per retained floor, builds the walkable grid and exports compressed models, a manifest and tour. Masking is off by default. When people appear, set `"people_present": true` in the survey or pass `--people` to exclude detected people from matching and training. `--no-people` overrides the survey. Review privacy before sharing any footage or scene.
 
 - Read `output/namma.log`, `output/checks/<id>/` and `output/work/<id>/report.json`. The full launcher attempts to publish usable results with warnings. An exit of zero alone says nothing about missing floors or quality. A failed run can leave an older site. `NAMMA_STRICT=1` or direct `pipeline/run.py` applies the stricter publication checks.
 - Repeating a build resumes saved steps. Changes to inputs and settings can invalidate earlier steps. Use `--redo frames` if a clip was replaced with the same size and timestamp, or use a fresh work folder for an older release. `--redo sfm --reuse-matches` tries another map from unchanged matches. Back up edited destinations before rebuilding.

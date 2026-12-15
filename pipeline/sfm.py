@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pycolmap
 
-from common import colmap, log, read_json, remove, run, vocab_tree, write_json
+from common import NO_GEOMETRY, colmap, log, no_geometry, read_json, remove, run, vocab_tree, write_json
 
 IMAGE_EXT = {".jpg", ".jpeg", ".png"}
 # Pairs of frames far apart in the walk need this many verified matches: joins through a few weak
@@ -100,7 +100,7 @@ def pieces(sparse_dir):
     found = [(d, sorted(im.name for im in pycolmap.Reconstruction(d).images.values()))
              for d in sorted(p for p in sparse_dir.iterdir() if p.is_dir())]
     if not found:
-        raise SystemExit("COLMAP did not reconstruct anything. Check that the frames overlap and are sharp.")
+        no_geometry("COLMAP did not reconstruct anything. Check that the frames overlap and are sharp.")
     return sorted(found, key=lambda p: -len(p[1]))
 
 
@@ -283,16 +283,19 @@ def storey_mapping(c, db, args, names, w, logf, sparse, problems):
         link.close()
     for k in floors:
         shutil.copyfile(db, w / f"database_storey{k}.db")
-    models = {}
+    models, failures = {}, []
     with ThreadPoolExecutor(len(floors)) as pool:
         jobs = {k: pool.submit(one, k) for k in floors}
         for k, job in jobs.items():
             try:
                 models[k] = job.result()
             except SystemExit as exc:
+                failures.append(exc.code)
                 problems.append(f"Could not map floor{k} ({exc}). See colmap_storey{k}.log.")
                 log(problems[-1])
     if not models:
+        if all(code == NO_GEOMETRY for code in failures):
+            no_geometry("No floor reconstructed. Check overlap, focus and the per-floor logs.")
         raise SystemExit("COLMAP did not reconstruct any floor. Check the per-floor logs.")
     # Stairs join only adjacent floors, so merging in floor order joins every storey that is connected.
     # model_merger exits 0 even when it cannot merge and then writes one input only; a storey that did

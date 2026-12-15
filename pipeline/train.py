@@ -161,6 +161,9 @@ class Scene:
                 # pixel is ignored too. This avoids mixing a person into valid RGB.
                 coverage = cv2.resize((original_mask != 0).astype(np.float32), (width, height), interpolation=cv2.INTER_AREA)
                 mask = np.ascontiguousarray(coverage >= 1 - 1e-7)
+                if not mask.any():
+                    log(f"Skipping fully masked frame {image.name}")
+                    continue
                 if mask.all():
                     mask = None
             view = dict(name=image.name, rgb=torch.from_numpy(rgb),
@@ -189,10 +192,8 @@ class Scene:
         self.signature = signature.hexdigest()
         centers = np.array([np.linalg.inv(v["w2c"].numpy())[:3, 3] for v in self.views])
         self.scale = max(float(np.linalg.norm(centers - centers.mean(0), axis=1).max()) * 1.1, 1e-4)
-        for i in self.train_ids:
-            mask = self.views[i]["mask"]
-            if mask is not None and not mask.any():
-                raise ValueError(f"Training view is fully masked: {self.views[i]['name']}")
+        if not self.train_ids:
+            raise ValueError("No training images left after masking and holdout. Check coverage and holdout settings.")
         log(f"Cached {len(self.train_ids)} training / {len(self.test_ids)} test images on CPU; {len(self.xyz):,} SfM points; scene LR scale {self.scale:.4g}")
 
 

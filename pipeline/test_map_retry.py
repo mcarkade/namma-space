@@ -1,37 +1,75 @@
-"""map_until_clean: a map the guards reject is matched and mapped afresh, and nothing else is retried. Stages are faked, so this needs no COLMAP.  python pipeline/test_map_retry.py"""
+"""Exercise the mapping runner without COLMAP. Run with python pipeline/test_map_retry.py."""
 import json
 import sys
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run as R
 
 
-def trial(codes, tries=3, anyway=False):
+def trial(codes, tries=3, anyway=False, resume=None):
     """codes: the guard's exit code on each attempt (0 = clean). Returns (result or exit code, calls, w)."""
-    w = Path(tempfile.mkdtemp())
-    (w / "sfm").mkdir()
-    (w / "sfm" / "sfm_report.json").write_text("{}")
-    (w / "path_check.json").write_text("{}")
-    (w / "stair_check.json").write_text("{}")
+    w = resume or Path(tempfile.mkdtemp())
+    scene = w / "sfm" / "scene"
     calls, codes = [], list(codes)
+    first = max(1, len(R.previous_attempts(w)))
 
-    def stage(name, args, done, cmd):
-        calls.append((name, "--reuse-matches" in cmd) if "--keep-anyway" not in cmd else ("scale anyway", False))
+    def make_map(n):
+        R.remove(scene)
+        (scene / "images").mkdir(parents=True)
+        (scene / "images" / "frame.jpg").write_text(str(n))
+        (scene / "sparse").mkdir()
+        for model in ["cameras.bin", "images.bin", "points3D.bin"]:
+            (scene / "sparse" / model).write_text(str(n))
+        (w / "sfm" / "train_list.txt").write_text("frame.jpg\n")
+        R.write_json(w / "sfm" / "sfm_report.json", {"registered": 100 + n, "attempt": n, "training_images": 1})
+        R.write_json(scene / "alignment.json", {"floors": [{"folder": "floor1"}, {"folder": "floor2"}]})
 
-    def check(*_):
-        code = codes.pop(0) if codes else 0
-        if code:
-            raise SystemExit(code)
+    def command(cmd, logfile):
+        tool = Path(cmd[1]).stem
+        n = first + calls.count(("sfm", False))
+        if tool in ("sfm", "align", "scale"):
+            calls.append((tool, "--reuse-matches" in cmd) if "--keep-anyway" not in cmd else ("scale anyway", False))
+        if tool == "sfm":
+            make_map(n + 1)
+        if codes and tool == codes[0]:
+            raise SystemExit(1)
+        elif tool == "scale":
+            if codes and codes[0] == 3:
+                codes.pop(0)
+                raise SystemExit(3)
+            if codes and codes[0] == "partial":
+                codes.pop(0)
+                R.write_json(scene / "alignment.json", {"floors": [{"folder": "floor1"}]})
+            if codes and codes[0] == R.NO_GEOMETRY:
+                raise SystemExit(codes.pop(0))
+            R.write_json(scene / "scale.json", {"attempt": n, "floors_disagree_pct": 13 if "--keep-anyway" in cmd else None})
+        elif tool in R.PATH_REPORTS:
+            if tool == "foldcheck":
+                command.current = codes.pop(0) if codes else 0
+            code = command.current
+            if code == "both":
+                code = 4 if tool == "foldcheck" else 8
+            problem = [{"metres": 43.8 if n == 2 else 1.2}] if tool == "foldcheck" and code == 4 else []
+            stair = [{"result": "apart", "apart_m": 1.17}] if tool == "staircheck" and code == 8 else []
+            R.write_json(w / R.PATH_REPORTS[tool], {"attempt": n, "problems": problem, "staircases": stair,
+                                                   "warnings": [], "takes": []})
+            if (tool == "foldcheck" and code in (1, 4)) or (tool == "staircheck" and code == 8):
+                raise SystemExit(code)
 
-    R.stage, R.check_paths = stage, check
-    args = SimpleNamespace(map_tries=tries, ran=False, publish_anyway=anyway)
-    try:
-        return R.map_until_clean(args, w, ["sfm", "--reuse-matches"], ["align"], ["scale"], w / "frames.json"), calls, w
-    except SystemExit as e:
-        return e.code, calls, w
+    if not resume:
+        make_map(1)
+    args = SimpleNamespace(work=w, settings={}, check=False, redo=None, map_tries=tries, ran=False, publish_anyway=anyway)
+    args.floors = ["floor1", "floor2"]
+    R.NOTES.clear()
+    with patch.object(R, "run", command):
+        try:
+            return R.map_until_clean(args, w, ["sfm", "--reuse-matches"], ["align"], ["scale"], w / "frames.json"), calls, w
+        except SystemExit as e:
+            return e.code, calls, w
 
 
 def main():
@@ -62,8 +100,32 @@ def main():
     code, calls, _ = trial([4], tries=1)
     assert code == 4 and len(calls) == 1
 
-    # --publish-anyway (the final build) always goes on with the last map. One whose floors disagree is
-    # scaled again with --keep-anyway.
+    # A fold can place more frames than a less damaged map. Keep the selected poses and their own reports.
+    for last in [4, "sfm", "align", "scale"]:
+        tries, calls, w = trial([8, 4, last], anyway=True)
+        assert isinstance(tries, list), tries
+        assert (w / "sfm/scene/images/frame.jpg").read_text() == "1", tries
+        assert all(R.read_json(w / name)["attempt"] == 1 for name in
+                   ("sfm/sfm_report.json", "sfm/scene/scale.json", "stair_check.json", "path_check.json"))
+        assert [t["attempt"] for t in tries] == [1, 2, 3]
+        assert R.read_json(w / "map_attempts.json") == tries
+        assert R.read_json(w / "resume.json")["redo"] == "train"
+        assert R.chosen_map(tries)["attempt"] == 1 and R.complete_map(w)
+        resumed, calls, _ = trial([], anyway=True, resume=w)
+        assert resumed == tries and not calls
+    tries, _, w = trial([8, 4], tries=2, anyway=True)
+    assert R.chosen_map(tries)["attempt"] == 1
+    tries, calls, w = trial([0], anyway=True, resume=w)
+    assert calls.count(("sfm", False)) == 1 and R.chosen_map(tries)["attempt"] == 3
+    assert not list(w.glob("map_attempts/*/saved/scene"))
+    (w / "arcore_check.json").unlink()
+    resumed, calls, _ = trial([0], anyway=True, resume=w)
+    assert resumed == tries and not calls and (w / "arcore_check.json").exists()
+    (w / "map_attempts.json").write_text("[")
+    tries, calls, _ = trial([0], anyway=True, resume=w)
+    assert not calls and R.chosen_map(tries)["rejected"] is None
+    (w / "sfm/scene/images/frame.jpg").unlink()
+    assert not R.complete_map(w)
     tries, calls, _ = trial([4, 4, 4], anyway=True)
     assert [t["exit"] for t in tries] == [4, 4, 4], tries
     tries, calls, _ = trial([4, 4, 3], anyway=True)
@@ -73,10 +135,31 @@ def main():
     assert [t["exit"] for t in tries] == [4, 8, 8], tries
     tries, _, _ = trial([4, 8, 3, 8], anyway=True)   # floors disagree, and once scaled the stairs are doubled too
     assert tries[-1]["exit"] == 3 and tries[-1]["path_problem"] == R.MAP_REJECTED[8], tries
+    tries, _, w = trial(["both", 4, "partial", 0], anyway=True)
+    assert tries[0]["failed_checks"] == 2 and R.MAP_REJECTED[8] in tries[0]["path_problem"]
+    assert tries[2]["missing_floors"] == ["floor2"]
+    assert R.chosen_map(tries)["attempt"] == 2 and (w / "sfm/scene/images/frame.jpg").read_text() == "2"
+    tries, _, w = trial([8, "sfm"], anyway=True)
+    assert R.chosen_map(tries)["attempt"] == 1
+    assert trial([], resume=w, anyway=True)[0] == tries
+    tries, _, w = trial([0], tries=4, resume=w, anyway=True)
+    assert R.chosen_map(tries)["attempt"] == 3
+    for name in R.PATH_REPORTS.values():
+        (w / name).unlink()
+    resumed, calls, _ = trial([0], resume=w, anyway=True)
+    assert resumed == tries and not calls and all((w / name).exists() for name in R.PATH_REPORTS.values())
+    R.write_json(w / "arcore_check.json", {})
+    resumed, calls, _ = trial([0], resume=w, anyway=True)
+    assert not calls and "takes" in R.read_json(w / "arcore_check.json")
+    tries, _, w = trial([8, R.NO_GEOMETRY, R.NO_GEOMETRY], anyway=True)
+    assert R.chosen_map(tries)["attempt"] == 1 and R.complete_map(w)
+    code, _, _ = trial([R.NO_GEOMETRY] * 3, anyway=True)
+    assert code == R.NO_GEOMETRY
     code, _, _ = trial([4, 4, 3])   # without it (NAMMA_STRICT=1) the build stops
     assert code == 3, code
     print("map retry: all checks passed")
 
 
 if __name__ == "__main__":
-    main()
+    with tempfile.TemporaryDirectory() as root, patch.object(tempfile, "tempdir", root):
+        main()
