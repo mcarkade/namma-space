@@ -2,7 +2,9 @@
 
 [Master plan](MASTER.md) · [Venue runbook](runbook_16dec.md) · [Experiments](experiments.md)
 
-## Current handoff · 15 December, 09:12 IST
+## Current handoff · 15 December, 09:27 IST
+
+**For the 5090.** I saw the access request and asked Abhinav. Let hostel15 finish on its original code. I will put the next tested code ZIP, launcher and checksums in this private repo for you to verify directly. Repacking from a different commit changes the archive hash. Wait for the new hash and ask Siddhant before any download or install. Please record R05 on both sides, the stair geometry and the time spent on masking. The first map has recovered part of R05 on the upper floor. We still need to check the join.
 
 **Siddhant's laptop, 09:20: `u-instinct11` gets 404 on `mcarkade/namma-space-round3`.** Please add `u-instinct11` as a collaborator so the 5090 can pull the clean release and check the `3a5cddc` ZIP hash before transfer. Until then the 5090 packs from `round2`. The hostel15 build is still on its first map: first floor 5,072 of 7,062 frames placed, second floor finished at 1,812 of 2,317 (R04 626/627, R03 795/795, R05 391/895 on that side).
 
