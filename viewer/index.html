@@ -62,7 +62,7 @@
     <!-- Loading / start -->
     <section id="loading" class="screen" aria-live="polite">
       <div class="card">
-        <p class="eyebrow">Namma Space</p>
+        <p class="eyebrow"><svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M7 24V8l18 16V8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2"/><circle cx="7" cy="24" r="3" fill="currentColor"/><circle cx="25" cy="8" r="3" fill="currentColor"/></svg>Namma Space</p>
         <h1 id="scene-name">Loading…</h1>
         <div class="bar" role="progressbar" aria-label="Scene loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <div id="bar-fill"></div>
@@ -70,15 +70,15 @@
         <p id="bar-text" class="muted">Starting…</p>
         <button id="start" class="primary" type="button" disabled>Loading…</button>
         <div class="controls">
-          <div><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>to move, or arrow keys to walk and turn</span></div>
-          <div><span class="keys"><kbd>Mouse</kbd></span><span>to look around</span></div>
-          <div><span class="keys"><kbd>Shift</kbd></span><span>to walk faster</span></div>
-          <div><span class="keys"><kbd>M</kbd></span><span>for the map</span></div>
-          <div id="wayfinding-start-hint" hidden><span class="keys"><kbd>/</kbd><kbd>E</kbd></span><span>search places, details of the place in view</span></div>
-          <div><span class="keys"><kbd>Esc</kbd></span><span>to pause or resume</span></div>
+          <div><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Walk, or use the arrow keys</span></div>
+          <div><span class="keys"><kbd>Mouse</kbd></span><span>Look around</span></div>
+          <div id="wayfinding-start-hint" hidden><span class="keys"><kbd>/</kbd></span><span>Find a place and get directions</span></div>
+          <div><span class="keys"><kbd>M</kbd></span><span>Open the map</span></div>
+          <div class="edit-only"><span class="keys"><kbd>T</kbd></span><span>Edit places on the map</span></div>
+          <div><span class="keys"><kbd>Esc</kbd></span><span>Pause or resume</span></div>
         </div>
         <p class="walk-note muted" hidden>The dotted white line shows where the camera walked.</p>
-        <p class="touch-note">Touch: left thumb moves, right thumb looks.</p>
+        <p class="touch-note">Drag on the left to walk. Drag on the right to look around.</p>
         <nav id="scene-list" class="scene-list" aria-label="Places" hidden></nav>
       </div>
     </section>
@@ -124,6 +124,9 @@
         </header>
         <canvas id="map-canvas" aria-describedby="map-help"></canvas>
         <footer class="map-footer">
+          <div class="wayfinding-actions edit-only">
+            <button id="map-editor" type="button">Edit places <kbd>T</kbd></button>
+          </div>
           <ul class="legend" aria-label="Pin colours">
             <li data-category="room" style="--dot: #e6e8ec">Rooms</li>
             <li data-category="facility" style="--dot: #6cb6ff">Facilities</li>
@@ -150,6 +153,12 @@
     <dialog id="place-dialog" aria-labelledby="place-title">
       <header>
         <h2 id="place-title"></h2>
+        <div id="poi-tools" class="wayfinding-actions">
+          <button id="poi-undo" type="button" disabled>Undo</button>
+          <button id="poi-import" type="button" title="Replace this draft with a saved pois.json">Import</button>
+          <input id="poi-file" type="file" accept=".json,application/json" hidden />
+          <button id="poi-export" type="button">Export pois.json</button>
+        </div>
         <button id="place-close" type="button">Close</button>
       </header>
       <section id="place-search" hidden>
@@ -161,6 +170,7 @@
           <button id="search-route" type="button">Directions</button>
           <button id="search-lift" type="button" hidden>Via lift</button>
           <button id="search-jump" type="button">Go there</button>
+          <button id="search-edit" type="button" class="edit-only">Edit place</button>
         </div>
       </section>
       <section id="place-info" hidden>
@@ -172,6 +182,7 @@
           <button id="poi-jump" type="button">Go there</button>
           <button id="poi-link" type="button">Copy link</button>
           <button id="poi-qr" type="button" aria-controls="place-qr" aria-expanded="false" hidden>QR code</button>
+          <button id="poi-edit" type="button" class="edit-only">Edit place</button>
         </div>
         <figure id="place-qr" hidden>
           <img alt="QR code for directions to this place" />
@@ -185,51 +196,85 @@
         </div>
       </section>
       <section id="place-edit" hidden>
-        <div class="wayfinding-actions">
-          <button id="poi-new" type="button">Add POI here</button>
-          <button id="poi-import" type="button">Import</button>
-          <button id="poi-export" type="button">Export</button>
-          <input id="poi-file" type="file" accept=".json,application/json" hidden />
+        <div class="editor-map">
+          <div class="map-controls">
+            <div id="poi-floors" class="segmented" role="group" aria-label="Map floor"></div>
+            <label id="poi-plan-toggle" hidden><input id="poi-plan" type="checkbox" checked /> Floor plan</label>
+            <div class="wayfinding-actions" aria-label="Map zoom">
+              <button id="poi-zoom-out" type="button" aria-label="Zoom out">−</button>
+              <button id="poi-fit" type="button" title="Show the whole floor">Fit</button>
+              <button id="poi-zoom-in" type="button" aria-label="Zoom in">+</button>
+            </div>
+          </div>
+          <canvas id="poi-map" aria-label="Place map" aria-describedby="poi-map-help"></canvas>
+          <p id="poi-map-help"></p>
         </div>
-        <ul id="poi-plan-checks" aria-label="Places to check" hidden></ul>
-        <details id="poi-missing" hidden>
-          <summary></summary>
-          <ul></ul>
-        </details>
-        <section id="poi-suggestions" hidden>
-          <h3>Suggested places</h3>
-          <ul id="poi-suggestion-list"></ul>
-        </section>
-        <label for="poi-select">Existing places and unplaced names</label>
-        <select id="poi-select"></select>
-        <form id="poi-form" hidden>
-          <label for="poi-name">Name</label>
-          <input id="poi-name" required />
-          <label for="poi-category">Category</label>
-          <select id="poi-category">
-            <option value="room">Room</option>
-            <option value="zone">Zone</option>
-            <option value="item">Item</option>
-            <option value="facility">Facility</option>
-          </select>
-          <label for="poi-aliases">Aliases, separated by commas</label>
-          <input id="poi-aliases" />
-          <p id="poi-location" class="muted"></p>
+        <div id="poi-panel">
           <div class="wayfinding-actions">
-            <button id="poi-move" type="button">Move to my feet</button>
-            <button id="poi-aim-move" type="button">Place at crosshair</button>
+            <button id="poi-new" type="button">Add at my feet</button>
+            <span id="poi-here" class="muted"></span>
           </div>
-          <div class="wayfinding-actions">
-            <button type="submit">Save</button>
-            <button id="poi-delete" type="button">Delete</button>
+          <label for="poi-select" id="poi-count">Places</label>
+          <select id="poi-select" aria-label="Choose a place to edit"></select>
+          <form id="poi-form" hidden>
+            <p id="poi-review" hidden></p>
+            <div class="poi-fields">
+              <div>
+                <label for="poi-name">Place name</label>
+                <input id="poi-name" autocomplete="off" required />
+              </div>
+              <div>
+                <label for="poi-category">Category</label>
+                <select id="poi-category">
+                  <option value="room">Room</option>
+                  <option value="zone">Zone</option>
+                  <option value="item">Item</option>
+                  <option value="facility">Facility</option>
+                </select>
+              </div>
+            </div>
+            <label for="poi-aliases">Other names, separated by commas</label>
+            <input id="poi-aliases" autocomplete="off" />
+            <p id="poi-location"></p>
+            <div class="wayfinding-actions">
+              <button id="poi-move" type="button">Move to my feet</button>
+              <button id="poi-aim-move" type="button">Use crosshair</button>
+              <button id="poi-visit" type="button">View in 3D</button>
+            </div>
+            <label id="poi-confirm" hidden>
+              <input id="poi-checked" type="checkbox" /> I checked the name and doorway
+            </label>
+            <div class="wayfinding-actions">
+              <button id="poi-save" type="submit">Save place</button>
+              <button id="poi-cancel" type="button">Cancel</button>
+              <button id="poi-delete" type="button">Delete</button>
+            </div>
+          </form>
+          <details id="poi-missing" hidden open>
+            <summary></summary>
+            <ul></ul>
+          </details>
+          <details id="poi-checks" hidden>
+            <summary></summary>
+            <ul id="poi-plan-checks"></ul>
+          </details>
+          <details id="poi-suggestions" hidden>
+            <summary></summary>
+            <p>Select a name to inspect the spot in 3D. Review the name and door before saving. Only saved places appear in the export.</p>
+            <ul id="poi-suggestion-list"></ul>
+          </details>
+          <details id="poi-paste">
+            <summary>Paste names</summary>
+            <label for="poi-names">One place per line. Pick each name to place it.</label>
+            <textarea id="poi-names" rows="4"></textarea>
+            <button id="poi-add-names" type="button">Add unplaced names</button>
+          </details>
+          <div id="poi-storage">
+            <p id="poi-local"></p>
+            <p>To update the visitor map, export and replace <code id="poi-path"></code>. Reload without <code>edit=1</code> to check it.</p>
+            <button type="button" id="poi-reset" hidden>Use site list</button>
           </div>
-        </form>
-        <details id="poi-paste">
-          <summary>Paste names</summary>
-          <label for="poi-names">One room or item name per line</label>
-          <textarea id="poi-names" rows="4"></textarea>
-          <button id="poi-add-names" type="button">Add unplaced names</button>
-        </details>
+        </div>
       </section>
       <p id="place-status" role="status" hidden></p>
     </dialog>

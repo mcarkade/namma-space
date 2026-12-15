@@ -56,18 +56,39 @@ Deployment is a separate approved step. Once approved, run `vercel deploy --prod
   **Stop guide** or **G** takes back control; arriving ends it. The guide only turns the view and walks forward
   through the normal movement rules, aiming at the furthest route point it can reach in a straight line
   (`src/guide.js`). **Clear** or **X** removes the route. **Esc** pauses or resumes and keeps active directions.
-  Reaching the destination within 1 m clears the route automatically. If the destination is
-  unreachable, the route ends at the closest reachable grid cell.
-- Place editing is for authors. Open the viewer with `?edit=1`, then press **T** to edit places. **Add POI here** starts at your feet. To place it at the
-  crosshair, aim at a nearby floor before opening the editor. Select an existing place
-  to rename, move or delete it. **Paste names** adds unplaced entries one per line.
-  Select and place each entry when you reach its location.
-- In edit mode, **Still to place** lists missing survey names by floor when the scene includes
-  `place_names.json`. Each entry looks like `{"floor": 0, "name": "Help desk"}`. Placing a name on
-  its floor clears that entry. The check ignores case and extra spaces. Unplaced entries still count as missing.
-- Edits are stored per scene in the current browser. Export downloads the full edited
-  list as `pois.json`. Import replaces that scene's local list. If browser storage is
-  blocked, edits last for the current visit and can still be exported.
+  The route clears when you are within 1 m, the last step is clear and the destination is the closest
+  pin on that floor. If the destination is unreachable, the route ends at the closest reachable grid cell.
+
+### Edit places as an operator
+
+Open `?scene=<id>&edit=1`, start the viewer and press **T**. You can also choose **Edit place**
+from a search result or a pin. The visitor URL without `edit=1` only reads the served list,
+even in the same browser.
+
+1. Choose a floor. Click a walkable spot at the entrance or choose **Add at my feet** where
+   you are standing. For **Use crosshair**, aim down at a nearby floor before opening the editor.
+   Scroll or pinch to zoom and drag empty space to pan.
+2. Enter the name, category and any other search terms. Choose **Save place**, then **Done**
+   to start another. To correct a place, select its pin, label or name. Drag the pin or click
+   the correct entrance, then save. To move across floors, select the new floor before clicking.
+   **Cancel** drops unfinished changes. **Undo** reverses up to 50 actions since the last reload,
+   including saves, deletions, imports and dismissals.
+3. **Still to place** lists names from `place_names.json` such as `{"floor": 0, "name": "Help desk"}`.
+   Select a name to work on its assigned floor. Each placed pin clears one matching entry,
+   ignoring case and extra spaces. **Paste names** adds unplaced entries, one per line.
+4. In **Doors to check**, select a pin and use **View in 3D** to inspect the entrance.
+   Correct the name or location if needed. Tick **I checked the name and doorway** and
+   select **Save as checked**. Ordinary saves leave the check open. Changing the name or
+   location reopens it. For a suggestion, choose **Review**, then **Save reviewed place**
+   or **Cancel**. Use **Dismiss** for a false detection.
+5. **Export pois.json** downloads the full list including unplaced names. Resolve missing places
+   before handing it over. Keep a backup, replace `scenes/<id>/pois.json` on the served site,
+   then reload `?scene=<id>` and check search and directions. Run
+   `node tools/check_routes.mjs <scene-folder>` from `viewer/` on the updated folder.
+
+Drafts stay in this browser for each scene. **Import** replaces the draft with a saved
+`pois.json`. **Use site list** restores the version loaded when this page opened.
+If storage is blocked, export before reloading or closing the tab.
 
 ## Optional venue features
 
@@ -104,21 +125,22 @@ The directions panel shows **Walk with AR** on phones that support WebXR AR, suc
 The scene needs two named places at least 3 m apart on the same floor for alignment.
 It opens the camera and draws the route as chevrons on the real floor, a few metres ahead.
 
-1. **You are at** shows the place nearest where the 3D view stands (usually the entrance). Stand there, change
-   it if you are somewhere else, and tap **I'm here**.
-2. **Point at** suggests a second place: an exact spot (stairs, door, item) in sight on the same floor, about
-   6 m away, or the nearest one to walk to if none is in sight. Aim the ring at the floor there and tap **Mark**.
-   The button reads **Find the floor…** until the ring sits on the floor.
-   If the two marks are not as far apart as the two places are in the model (12% tolerance), they are refused:
-   one of them was at the wrong place.
+1. Choose **Directions** to your destination, then **Walk with AR**. **You are at** starts with a suggestion
+   from the 3D view. Select your actual place and floor, stand at that spot, aim at the floor by your feet and
+   tap **I'm here**.
+2. Under **Point at**, choose a second named spot on the same floor, ideally about 6 m away. Walk closer if
+   needed. Aim the ring at the exact floor point and tap **Mark**. Repeat both marks if their spacing differs
+   from the map by more than 12% or their height difference is off by more than 40 cm.
 3. Walk. The card shows the floor, the next turn or stairs, the distance and the walking time. The route is
    planned again when you are more than 1.2 m off it. When the route is out of view, a hint at the top says
    whether it is to your left, to your right or behind you. If drift puts the phone inside a wall on the map,
-   the route starts from the nearest walkable spot within 1 m. Arrows stop during replanning or if
-   the destination is unreachable. Arrival requires a clear last step within 1 m on the destination floor.
+   the route starts from a walkable spot within 1 m. If tracking drops, stop and point at the floor. Directions
+   hide until tracking returns. Arrival requires a clear last step within 1 m on the destination floor.
+   For nearby doors, the phone compares distances to the pins using your position before the map adjustment.
 4. If a third independent place is available, **Check** measures horizontal offset there without changing alignment. Over 50 cm, check the mark again or realign. **Back** skips it.
-5. If the chevrons drift, tap **Realign** and mark a nearby place again.
-   **Exit AR** returns to the 3D view at the phone's position.
+5. **Realign** corrects a shift. Mark a named floor point on your current level. If the heading is wrong or the
+   mark height is off by more than 40 cm, use **Realign** then **Start over** to repeat both marks.
+   **Exit AR** returns to the 3D view.
 
 The two marks fix the turn and shift between the phone's tracking and the model; the scale is the model's own
 (from the tape). Code: `src/ar.js` (session and overlay), `src/ar-places.js` (which places to suggest),
@@ -162,6 +184,9 @@ floors. Walk these examples in the viewer to check the grid against visible room
   Categories are `room`, `zone`, `item` and `facility`. Position is `[x, footY, z]` in
   metres and `floor` is the zero-based index in the manifest's `floors` array. An
   unplaced entry has both `position` and `floor` set to `null`.
+  The editor keeps the original capture fields and plan IDs. For a checked door,
+  `door_review` records the name, floor, position and any capture mark the operator checked.
+  A saved suggestion keeps its original ID and source in `reviewed_suggestion`.
 
 ```json
 [
@@ -202,7 +227,9 @@ src/route.js      layered A* with walking clearances and line-of-sight smoothing
 src/route-worker.js  runs route searches away from the render loop
 src/pois.js       per-scene edits, import/export and fuzzy search
 src/wayfinding.js  floor ribbons, projected pins and route progress
-src/navigation-ui.js  search, POI cards and editing dialog
+src/navigation-ui.js  search, POI cards and navigation dialog
+src/place-editor.js   operator map, survey names, suggestions and undo
+src/map-input.js      shared mouse and touch controls for both maps
 src/player.js    look, smoothed velocity, nav movement, critically damped eye height
 src/input.js     keyboard, pointer-lock look, touch joystick + drag look
 src/minimap.js   per-level offscreen canvas, corner map, large map, walking waypoints

@@ -1,3 +1,5 @@
+import { nearestFloorIndex } from './nav.js';
+
 export const CATEGORIES = ['room', 'zone', 'item', 'facility'];
 
 export function placePhoto(sceneId, filename) {
@@ -17,6 +19,45 @@ export function validPoi(value) {
     (placed || (p === null && value.floor === null));
 }
 
+// This is also the condition used by the all-pairs route checker. A map pixel
+// alone supplies neither body clearance nor the grid's exact foot height.
+export function walkablePin(nav, floors, { position, floor }) {
+  if (!position || !floors[floor]) return false;
+  const [x, y, z] = position;
+  return nearestFloorIndex(floors, y) === floor && nav.stand(x, z, y, 0, 0) === y;
+}
+
+export function mapPin(nav, floors, hit) {
+  if (!hit || !floors[hit.level]) return null;
+  const { x, y, z, level: floor } = hit;
+  const at = nav.place(x, z, y, 0.2, 0.05);
+  if (!at || nearestFloorIndex(floors, at.y) !== floor) return null;
+  return { floor, position: [at.x, at.y, at.z] };
+}
+
+export const placeName = (name) => name.trim().toLowerCase().replace(/\s+/g, ' ');
+
+// A review covers this particular door. A later refit can reuse its ID.
+export function doorChecked(poi) {
+  const review = poi.door_review;
+  return Boolean(poi.position && review?.name === poi.name && review.floor === poi.floor &&
+    review.capture_mark === poi.capture_mark && poi.position.every((v, i) => v === review.position?.[i]));
+}
+
+export function missingPlaces(roster, places) {
+  const key = ({ floor, name }) => `${floor}:${placeName(name)}`;
+  const placed = new Map();
+  for (const p of places) {
+    if (p.position) placed.set(key(p), (placed.get(key(p)) ?? 0) + 1);
+  }
+  return roster.filter((p) => {
+    const id = key(p);
+    if (!placed.get(id)) return true;
+    placed.set(id, placed.get(id) - 1);
+    return false;
+  });
+}
+
 export class PoiStore {
   constructor(sceneId, shipped, storage = () => globalThis.localStorage) {
     this.sceneId = sceneId;
@@ -24,6 +65,7 @@ export class PoiStore {
     this.shipped = new Map(shipped.filter(validPoi).map((p) => [p.id, p]));
     this.edits = new Map();
     this.storage = storage;
+    this.persisted = true;
     try {
       const edits = JSON.parse(this.storage()?.getItem(this.key) ?? '[]');
       for (const [id, value] of edits) {
@@ -32,7 +74,7 @@ export class PoiStore {
         }
       }
     } catch {
-      // Local editing is still available for this visit.
+      this.persisted = false;
     }
   }
 
@@ -52,9 +94,11 @@ export class PoiStore {
 
   save() {
     try {
-      this.storage()?.setItem(this.key, JSON.stringify([...this.edits]));
+      const storage = this.storage();
+      storage?.setItem(this.key, JSON.stringify([...this.edits]));
+      this.persisted = Boolean(storage);
     } catch {
-      // Keep the in-memory edits so they can still be exported.
+      this.persisted = false;
     }
   }
 
@@ -78,20 +122,32 @@ export class PoiStore {
     return JSON.stringify(this.list(), null, 2) + '\n';
   }
 
-  import(json) {
+  import(json, floors) {
     const list = JSON.parse(json);
     if (!Array.isArray(list) || !list.every(validPoi) || new Set(list.map((p) => p.id)).size !== list.length) {
       throw new Error('Choose a pois.json file with valid POIs and unique IDs.');
     }
+    if (list.some((p) => ['sign', 'object', 'capture_mark'].includes(p.source))) {
+      throw new Error('Review suggestions individually. Import a saved pois.json instead.');
+    }
+    if (floors && list.some((p) => p.position &&
+        (!floors[p.floor] || nearestFloorIndex(floors, p.position[1]) !== p.floor))) {
+      throw new Error('A place is on the wrong floor. Choose a pois.json for this scene.');
+    }
     const edits = new Map(list.map((poi) => [poi.id, poi]));
     for (const id of this.shipped.keys()) if (!edits.has(id)) edits.set(id, null);
+    this.replaceEdits(edits);
+  }
+
+  replaceEdits(edits) {
     this.edits = edits;
     this.save();
   }
 }
 
 function normalize(value) {
-  return value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim();
+  return value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/(\p{L})(\p{N})/gu, '$1 $2').replace(/[\s-]+/g, ' ').trim();
 }
 
 // Optimal string alignment (adjacent transpositions count as one edit).
@@ -117,6 +173,8 @@ function wordScore(query, word) {
   if (word === query) return 0;
   if (word.startsWith(query)) return 1;
   if (word.includes(query)) return 2;
+  // A one-digit difference can be the door opposite, even when the spelling is nearly identical.
+  if (/\p{N}/u.test(query)) return Infinity;
   const tolerance = query.length >= 6 ? 2 : query.length >= 3 ? 1 : 0;
   if (!tolerance || Math.abs(word.length - query.length) > tolerance) return Infinity;
   const distance = editDistance(query, word);

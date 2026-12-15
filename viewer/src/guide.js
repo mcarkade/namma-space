@@ -1,6 +1,6 @@
 // "Guide me": walks the player along the current route hands-free. It only turns the view and presses
 // forward, so the walk goes through the same nav physics (walls, steps, stairs) as a visitor's own.
-import { cumulative, pointAt, routeProgress } from './path.js';
+import { cumulative, hasArrived, pointAt, routeProgress } from './path.js';
 
 const AHEAD = 1.2;               // m along the route the walker heads for
 const TURN_RATE = 2.2;           // rad/s, the fastest the view turns
@@ -27,7 +27,7 @@ export class Guide {
    * Turn the player toward the route ahead and return this frame's movement axes, or null once the end is
    * reached (or there is no route to follow).
    */
-  steer(dt, player, route) {
+  steer(dt, player, route, places = []) {
     if (!route || route.points.length < 2) return null;
     if (route !== this.route) {
       this.route = route;
@@ -45,7 +45,8 @@ export class Guide {
     }
     const [tx, ty, tz] = target;
     const dx = tx - pos.x, dz = tz - pos.z, flat = Math.hypot(dx, dz);
-    if (end - along < END && flat < END) return null;
+    if (end - along < END && flat < END && (!route.exact ||
+        hasArrived(player.nav, pos, route.points.at(-1), { floor: route.floors.at(-1), places }))) return null;
     // Yaw 0 looks toward -Z, so forward is (-sin yaw, -cos yaw).
     const error = wrap(Math.atan2(-dx, -dz) - player.yaw);
     player.yaw += Math.sign(error) * Math.min(Math.abs(error), TURN_RATE * dt);

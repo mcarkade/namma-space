@@ -44,6 +44,16 @@ test('a fresh mark corrects drift without changing the heading', () => {
   close(toModel(drifted, [0.5, 0, -0.2]), [10, 0, 10]);
 });
 
+test('matching horizontal spans cannot hide a mark on a table or another floor', () => {
+  const pair = (y) => align([
+    { model: [0, 3, 0], phone: [0, 0, 0] },
+    { model: [6, 3, 0], phone: [6, y, 0] },
+  ]);
+  assert.equal(checkMarks(pair(0.08)), null);
+  assert.match(checkMarks(pair(0.8)), /floor/i);
+  assert.match(checkMarks(pair(-3)), /floor/i);
+});
+
 test('route geometry: points along the route and progress', () => {
   const points = [[0, 0, 0], [0, 0, -4], [3, 0, -4]];
   close(pointAt(points, 2), [0, 0, -2]);

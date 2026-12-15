@@ -3,13 +3,23 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { liftPairs, sceneTransfer, onFloor } from '../src/transfers.js';
 import { canShareQr } from '../src/navigation-ui.js';
-import { PoiStore, placePhoto, searchPois } from '../src/pois.js';
+import { NavGrid } from '../src/nav.js';
+import { PoiStore, doorChecked, mapPin, missingPlaces, placePhoto, searchPois, walkablePin } from '../src/pois.js';
 
 const shipped = JSON.parse(readFileSync(new URL('../public/scenes/test-house/pois.json', import.meta.url)));
 const floors = [{ name: 'Ground floor' }, { name: 'First floor' }];
 const from = { x: 2.5, y: 0, z: 2 };
 const copy = (p, fields) => ({ ...p, ...fields });
 const draft = { id: 'draft', name: 'Draft', category: 'room', aliases: [], position: null, floor: null };
+
+test('room numbers can be typed without a space and do not autocorrect to the opposite door', () => {
+  const rooms = ['VK 168', 'VK 268', 'VK 269'].map((name) => ({ ...shipped[0], name, aliases: [] }));
+  for (const term of ['VK268', 'vk 268', 'VK-268', '268']) {
+    assert.deepEqual(searchPois(rooms, term, floors, from).map(({ poi }) => poi.name), ['VK 268']);
+  }
+  assert.equal(searchPois(rooms, 'vk 26', floors, from).length, 2);
+  assert.equal(searchPois(rooms, 'vk 260', floors, from).length, 0);
+});
 
 test('search ranks exact names and matches aliases, case, and a typo for every sample POI', () => {
   for (const poi of shipped) {
@@ -58,11 +68,53 @@ test('export/import round-trips removals, Unicode, and unplaced names', () => {
   assert.deepEqual(dst.list(), src.list());
 });
 
+test('map placement uses exact grid height on the chosen floor, even above another room', () => {
+  const { nav: meta, floors } = JSON.parse(readFileSync(new URL('../public/scenes/test-house/manifest.json', import.meta.url)));
+  const bytes = readFileSync(new URL('../public/scenes/test-house/nav.bin', import.meta.url));
+  const nav = new NavGrid(meta, new Int16Array(bytes.buffer, bytes.byteOffset, bytes.length / 2));
+  const pixel = { x: 3.15, y: Math.fround(3.05), z: 2.2, level: 1 };
+  const upstairs = mapPin(nav, floors, pixel);
+  assert.deepEqual(upstairs, { position: [3.15, 3.05, 2.2], floor: 1 });
+  assert.ok(walkablePin(nav, floors, upstairs));
+  assert.equal(walkablePin(nav, floors, { ...upstairs, floor: 0 }), false);
+  assert.equal(mapPin(nav, floors, { ...pixel, level: 0 }), null);
+  assert.equal(mapPin(nav, floors, { ...pixel, x: -1 }), null);
+  assert.equal(mapPin(nav, floors, null), null);
+});
+
+test('survey duplicates are counted separately by floor and unplaced names stay on the list', () => {
+  const roster = [0, 1, 1].map((floor) => ({ name: 'Help desk', floor }));
+  const placed = { name: ' HELP   desk ', position: [0, 3, 0], floor: 1 };
+  assert.deepEqual(missingPlaces(roster, [placed, { ...draft, name: 'Help desk' }]), roster.slice(0, 2));
+});
+
+test('a door review belongs to the checked name, mark, floor and location, not just an ID', () => {
+  const original = { ...shipped[0], capture_mark: 'M3' };
+  const pin = { ...original, door_review: { ...original } };
+  assert.equal(doorChecked(original), false);
+  assert.equal(doorChecked({ ...pin, aliases: ['Main entrance'] }), true);
+  for (const change of [{ name: 'West entrance' }, { floor: 1 }, { position: [1, 0, 2] }, { capture_mark: 'M4' }]) {
+    assert.equal(doorChecked({ ...pin, ...change }), false);
+  }
+});
+
+test('importing raw suggestions or a list with a mismatched floor leaves the draft intact', () => {
+  const store = new PoiStore('house', shipped, () => null);
+  store.put(draft);
+  const original = store.export();
+  const levels = [{ y: 0 }, { y: 3.05 }];
+  for (const item of [{ floor: 1 }, { floor: 4 }, { source: 'sign' }, { source: 'capture_mark' }, { source: 'object' }]) {
+    assert.throws(() => store.import(JSON.stringify([{ ...shipped[0], ...item }]), levels));
+    assert.equal(store.export(), original);
+  }
+});
+
 test('blocked storage getter, reads and writes leave working in-memory edits', () => {
   const deny = () => { throw new Error('denied'); };
   for (const storage of [deny, () => ({ getItem: deny, setItem: deny })]) {
     const store = new PoiStore('house', shipped, storage);
     store.put(draft);
+    assert.equal(store.persisted, false);
     assert.ok(store.list().some((p) => p.id === draft.id));
     store.remove(draft.id);
     assert.ok(!store.list().some((p) => p.id === draft.id));

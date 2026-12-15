@@ -4,7 +4,7 @@ import { Router } from './route.js';
 import { liftPairs, onFloor, sceneTransfer } from './transfers.js';
 import { WALK_SPEED } from './player.js';
 import { metres } from './navigation-ui.js';
-import { hasArrived, routeProgress, nextCue } from './path.js';
+import { hasArrived, routeProgress, nextCue, pointAt } from './path.js';
 import { $, toast } from './ui.js';
 
 const PIN_DISTANCE = 25;
@@ -13,7 +13,7 @@ const PIN_HEIGHT = 1.7;    // m above the floor, where a door sign would be
 const NOTICE_HEIGHT = 1.2; // m; scene notices sit lower, over a stair opening rather than on a door
 const WALL_REACH = 1.2;    // m; a label moves to a wall this close to the place, else stays at the place
 const UPDATE_MS = 500;
-const EDGE = 0.055;
+const EDGE = 0.042;
 
 function splitRoute(points, floors) {
   const levels = floors.map(() => []);
@@ -70,15 +70,26 @@ function walkwayDashes(points, nav, eyeHeight, floors) {
   return levels;
 }
 
+// Keep the routing and collision points intact. A shared edge at each bend closes the cracks
+// between adjacent strips. Average only the rendered stair height across a few centimetres.
 function ribbon(segments, material, edge = EDGE) {
   const vertices = [];
-  for (const [[x, y, z], [tx, ty, tz]] of segments) {
-    const len = Math.hypot(tx - x, tz - z);
-    if (!len) continue;
-    const dx = edge * (tz - z) / len, dz = edge * (x - tx) / len;
-    const a = [x + dx, y + 0.045, z + dz], b = [x - dx, y + 0.045, z - dz];
-    const c = [tx + dx, ty + 0.045, tz + dz], d = [tx - dx, ty + 0.045, tz - dz];
-    vertices.push(...a, ...b, ...c, ...b, ...d, ...c);
+  const side = ([x, y, z], [a, , b], [u, , v]) => {
+    const scale = edge / (Math.hypot(u - a, v - b) || 1);
+    const dx = (v - b) * scale, dz = (a - u) * scale;
+    return [[x + dx, y + 0.045, z + dz], [x - dx, y + 0.045, z - dz]];
+  };
+  let last, strip;
+  for (let i = 0; i < segments.length; i++) {
+    const [a, b] = segments[i];
+    if (last !== a) strip = side(a, a, b);
+    const next = segments[i + 1];
+    const c = next?.[0] === b ? next[1] : b;
+    const height = c === b ? b[1] : b[1] + THREE.MathUtils.clamp((a[1] + c[1] - 2 * b[1]) / 4, -0.05, 0.05);
+    const end = side([b[0], height, b[2]], a, c);
+    vertices.push(...strip[0], ...strip[1], ...end[0], ...strip[1], ...end[1], ...end[0]);
+    last = b;
+    strip = end;
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
@@ -251,7 +262,8 @@ export class Wayfinding {
       if (button.hidden) continue;
       const px = (p.x + 1) * innerWidth * 0.5, py = (1 - p.y) * innerHeight * 0.5;
       const w = (pin.width ||= button.offsetWidth || 8 * poi.name.length + 24);
-      if (shown.some((s) => Math.abs(s.px - px) < (s.w + w) / 2 && Math.abs(s.py - py) < LABEL_HEIGHT)) {
+      if (px < w / 2 + 4 || px > innerWidth - w / 2 - 4 ||
+          shown.some((s) => Math.abs(s.px - px) < (s.w + w) / 2 && Math.abs(s.py - py) < LABEL_HEIGHT)) {
         button.hidden = true;
         continue;
       }
@@ -449,7 +461,8 @@ export class Wayfinding {
     const { pos } = this.player;
     const end = route.points.at(-1);
     const floor = this.minimap.playerLevel(pos.y);
-    if (route.exact && floor === this.minimap.currentLevel(end[1]) && hasArrived(this.nav, pos, end)) {
+    if (route.exact && floor === this.destination.floor && floor === this.minimap.currentLevel(end[1]) &&
+        hasArrived(this.nav, pos, end, { floor, places: this.placed })) {
       const leg = this.transfer;
       if (leg && $('place-dialog').open) return;
       this.clear();
@@ -476,7 +489,17 @@ export class Wayfinding {
       : turn?.kind === 'left' || turn?.kind === 'right'
         ? `Turn ${turn.kind} ${turn.in < 1.5 ? 'now' : `in ${metres(turn.in)}`}`
         : route.points.length > 1 ? 'Follow the blue line' : '';
-    const secondary = [this.transfer?.exit && distance < 3 ? this.transfer.instruction : cue, !route.exact && route.points.length > 1 ? 'Ends at the closest reachable spot' : ''].filter(Boolean).join(' · ');
+    const [tx, , tz] = pointAt(route.points, progress.along + 1.2);
+    const dx = tx - pos.x, dz = tz - pos.z;
+    const forward = -Math.sin(this.player.yaw) * dx - Math.cos(this.player.yaw) * dz;
+    const right = Math.cos(this.player.yaw) * dx - Math.sin(this.player.yaw) * dz;
+    const heading = Math.atan2(right, forward);
+    let face = '';
+    if (Math.hypot(dx, dz) >= 0.4 && Math.abs(heading) > 1.1) {
+      face = Math.abs(heading) > 2.45 ? 'Turn around' : heading > 0 ? 'Face right' : 'Face left';
+    }
+    const instruction = face && next !== undefined ? face + ' · ' + cue : face || cue;
+    const secondary = [this.transfer?.exit && distance < 3 ? this.transfer.instruction : instruction, !route.exact && route.points.length > 1 ? 'Ends at the closest reachable spot' : ''].filter(Boolean).join(' · ');
     if ($('route-detail').textContent !== detail) $('route-detail').textContent = detail;
     if ($('route-cue').textContent !== secondary) $('route-cue').textContent = secondary;
   }

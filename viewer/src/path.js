@@ -1,10 +1,39 @@
 /** Geometry along a walking route: a polyline of [x, y, z] floor points from the router. */
+import { FLOOR_TOLERANCE } from './ar-math.js';
 
-/** A place within a metre can still be across a wall. Check the last step on the walking grid. */
-export function hasArrived(nav, pos, [x, y, z]) {
-  if (Math.hypot(pos.x - x, pos.y - y, pos.z - z) > 1) return false;
+function reaches(nav, pos, [x, y, z]) {
   const step = nav.move(pos.x, pos.y, pos.z, x - pos.x, z - pos.z);
   return step.y === y && Math.hypot(step.x - x, step.z - z) < 0.05;
+}
+
+/** A wall can separate the phone from the standing spot chosen for routing. Check both sides. */
+export function canWalkLastStep(nav, pos, end, { radius = 1, measured } = {}) {
+  const [x, y, z] = end;
+  if (Math.hypot(pos.x - x, pos.y - y, pos.z - z) > radius || !reaches(nav, pos, end)) return false;
+  if (!measured) return true;
+  const foot = measured.y ?? pos.y;
+  if (Math.abs(foot - pos.y) > FLOOR_TOLERANCE) return false;
+  if (measured.x === pos.x && measured.z === pos.z) return true;
+  const ground = nav.probeCell(nav.col(measured.x), nav.row(measured.z), foot, FLOOR_TOLERANCE, FLOOR_TOLERANCE);
+  return ground !== null && reaches(nav, { ...measured, y: ground }, end);
+}
+
+/** Opposite doors can be less than a metre apart. Compare the measured position before AR snaps it to a path. */
+export function hasArrived(nav, pos, end, { floor, places = [], measured, wasHere = false } = {}) {
+  const margin = wasHere ? 0.12 : 0; // Keep an AR arrival through small tracking fluctuations.
+  const [x, y, z] = end;
+  const at = measured ?? pos;
+  const distance = Math.hypot(at.x - x, at.z - z);
+  const dy = (at.y ?? pos.y) - y;
+  if (measured && Math.max(Math.abs(dy), Math.abs(pos.y - y)) > FLOOR_TOLERANCE) return false;
+  if (Math.hypot(distance, dy) > 1 + margin || !canWalkLastStep(nav, pos, end, { radius: 1 + margin, measured })) return false;
+  for (const place of places) {
+    if (place.floor !== floor) continue;
+    const [px, , pz] = place.position;
+    if (px === x && pz === z) continue;
+    if (Math.hypot(at.x - px, at.z - pz) <= distance - margin + 1e-8) return false;
+  }
+  return true;
 }
 
 /** Where `pos` is along the route: squared distance to it, metres from the start, and the segment index. */

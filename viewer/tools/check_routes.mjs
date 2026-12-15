@@ -1,8 +1,8 @@
 import { readFileSync, statSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
-import { NavGrid, nearestFloorIndex } from '../src/nav.js';
+import { NavGrid } from '../src/nav.js';
 import { sceneTransfer } from '../src/transfers.js';
-import { PoiStore, placePhoto } from '../src/pois.js';
+import { PoiStore, placePhoto, walkablePin } from '../src/pois.js';
 import { Router } from '../src/route.js';
 
 function checkPath(nav, points) {
@@ -62,9 +62,7 @@ try {
       if (stops.has(poi.floor)) throw new Error(`Duplicate stop for "${key}" on floor ${poi.floor}.`);
       stops.add(poi.floor);
     }
-    const [x, y, z] = poi.position;
-    if (poi.floor >= manifest.floors.length || nearestFloorIndex(manifest.floors, y) !== poi.floor ||
-        nav.stand(x, z, y, 0, 0) !== y) {
+    if (!walkablePin(nav, manifest.floors, poi)) {
       throw new Error(`Place "${poi.name}" on a walkable surface on its stated floor.`);
     }
   }

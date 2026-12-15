@@ -71,7 +71,15 @@ button.primary:disabled { opacity: 0.45; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .screen { animation: none; } }
 
 .card { width: min(440px, 100%); max-height: 100%; overflow-y: auto; padding: 30px 30px 26px; border-radius: var(--r-lg); background: var(--glass-strong); }
-.eyebrow { margin: 0 0 4px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; font-size: 15px; font-weight: 600; color: #d0e2ef; }
+.eyebrow svg { color: #8fe6f5; background: #183345; border-radius: 7px; }
+#loading .card { background: rgba(15, 21, 31, 0.82); }
+#scene-name { text-wrap: balance; overflow-wrap: anywhere; margin-bottom: 14px; }
+#loading.ready .bar { display: none; }
+#loading.ready #bar-text { color: #c0d9e1; }
+#loading.ready #bar-text::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #8fe6f5; vertical-align: 1px; margin-right: 7px; }
+#start:enabled { background: #9fe8f7; }
+#start:enabled:hover { background: #c0f3fc; }
 h1 { margin: 0 0 22px; font-size: 30px; line-height: 1.15; font-weight: 650; letter-spacing: -0.015em; }
 h2 { margin: 0 0 18px; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
 
@@ -82,7 +90,7 @@ h2 { margin: 0 0 18px; font-size: 22px; font-weight: 650; letter-spacing: -0.01e
 #bar-text { margin: 8px 0 20px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 1.5em; }
 
 .controls { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); display: grid; gap: 9px; font-size: 14px; color: var(--muted); }
-.controls > div { display: grid; grid-template-columns: 140px 1fr; align-items: center; }
+.controls > div { display: grid; grid-template-columns: min(120px, 42%) 1fr; align-items: center; color: #c9d2df; }
 .controls .keys { display: flex; gap: 4px; }
 .touch-note { display: none; margin: 14px 0 0; font-size: 13px; color: var(--muted); }
 @media (pointer: coarse) {
@@ -195,14 +203,18 @@ body:has(.screen:not([hidden])) :is(#mini, #hint, #floor-flash, #wayfinding-tool
 @media (min-width: 721px) and (max-width: 1000px) {
   body:not(.no-hint) #wayfinding-tools { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 42px); }
 }
+@media (min-width: 1001px) and (max-width: 1120px) {
+  body.can-edit:not(.no-hint) #wayfinding-tools { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 42px); }
+}
 #route-panel {
   position: absolute; top: 246px; right: max(16px, env(safe-area-inset-right)); width: min(240px, calc(100% - 32px));
   padding: 13px 14px; border-radius: var(--r-md); font-size: 13px; pointer-events: auto; overflow-wrap: anywhere;
+  background: rgba(16, 25, 35, 0.82);
 }
 body.no-mini #route-panel { top: max(16px, env(safe-area-inset-top)); }
 #route-name { font-size: 14px; font-weight: 600; }
-#route-detail { color: var(--muted); }
-#route-cue { color: #8fe6f5; }
+#route-cue { color: #a1efff; text-wrap: pretty; }
+#route-detail { color: #c6d1dc; font-variant-numeric: tabular-nums; }
 .route-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 #route-ar, #route-guide { display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--text); color: var(--ink); border: 0; }
 #route-guide[aria-pressed="true"] { background: #8fe6f5; }
@@ -285,32 +297,110 @@ button.poi-pin { touch-action: manipulation; }
   #place-info button { justify-content: center; }
 }
 #place-status { margin: 12px 0 0; color: #b7deff; }
-#poi-form { margin-top: 10px; }
-#poi-form .wayfinding-actions, #poi-location, #poi-paste button { margin-top: 8px; }
-#poi-missing summary { cursor: pointer; color: #f2c46d; }
-#poi-missing ul, #poi-plan-checks {
-  display: grid; gap: 3px; list-style: none; margin: 8px 0; padding: 6px 8px;
-  max-height: 120px; overflow: auto; border-left: 2px solid #f2c46d;
+
+/* The operator can place a door and see the floor at the same time. */
+#place-dialog:not(.editing) #poi-tools { display: none; }
+#place-dialog.editing {
+  width: min(1260px, calc(100% - 32px)); height: min(870px, calc(100dvh - 32px));
+  max-width: none; max-height: none; padding: 18px 20px; overflow: hidden;
+  background: rgba(22, 27, 36, 0.96);
 }
-#poi-plan-checks button {
-  border: 0; background: transparent; color: #f2c46d; padding: 2px 4px; text-align: left;
+#place-dialog.editing[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+#place-dialog.editing header { align-items: center; gap: 8px; }
+#poi-tools { margin-left: auto; }
+#place-dialog.editing #place-status { overflow-wrap: anywhere; max-height: 4.5em; overflow-y: auto; }
+#place-edit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(325px, 31%); min-height: 0; gap: 18px; }
+.editor-map { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; min-height: 0; }
+.map-controls { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.map-controls .wayfinding-actions { flex-wrap: nowrap; gap: 4px; margin-left: auto; }
+.map-controls .wayfinding-actions button { justify-content: center; padding: 6px 10px; min-width: 34px; }
+#poi-floors { overflow-x: auto; box-shadow: none; }
+#poi-floors [aria-pressed=true] { background: var(--text); color: var(--ink); }
+#poi-floors button:disabled { opacity: 0.5; cursor: default; }
+#place-dialog #poi-plan-toggle { display: flex; gap: 6px; margin: 0; align-items: center; white-space: nowrap; cursor: pointer; }
+#place-dialog #poi-plan { width: auto; margin: 0; accent-color: var(--accent); }
+#poi-map {
+  display: block; width: 100%; height: 100%; min-height: 0; min-width: 0;
+  background: var(--bg); border: 1px solid var(--edge); border-radius: var(--r-md); touch-action: none;
 }
-#poi-plan-checks button:hover { text-decoration: underline; }
-#poi-suggestions h3 { margin: 10px 0 4px; font-size: 13px; }
-#poi-suggestion-list {
-  display: grid; gap: 4px; list-style: none; margin: 0 0 10px; padding: 0;
-  max-height: 144px; overflow: auto;
+#poi-map.pick { cursor: crosshair; }
+#poi-map.over-pin { cursor: pointer; }
+#poi-map-help, #poi-here, #poi-storage, #poi-suggestions p { font-size: 13px; line-height: 1.45; }
+#poi-map-help { margin: 0; color: var(--text); }
+#poi-panel { min-height: 0; overflow-y: auto; padding: 3px 8px 4px 3px; overscroll-behavior: contain; }
+#place-dialog.editing :is(input, select, textarea) { padding: 7px 10px; border-radius: var(--r-sm); min-width: 0; }
+#place-dialog.editing :is(button, select, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#place-dialog.editing select:disabled { opacity: 0.65; }
+#place-dialog.editing option { background: var(--ink); color: var(--text); }
+#poi-form, #poi-panel details, #poi-storage { margin-top: 12px; border-top: 1px solid var(--line); }
+.poi-fields { display: grid; grid-template-columns: minmax(0, 1fr) 105px; gap: 8px; }
+#poi-location { margin: 12px 0 0; font-variant-numeric: tabular-nums; }
+#place-dialog #poi-confirm { display: flex; align-items: center; gap: 8px; margin: 12px 0; color: var(--text); cursor: pointer; }
+#place-dialog #poi-checked { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+#poi-form .wayfinding-actions { margin-top: 10px; gap: 6px; }
+#poi-form button { justify-content: center; padding: 7px 10px; }
+#place-dialog :is(#poi-save, #poi-new) { background: var(--accent); color: var(--ink); font-weight: 600; }
+#place-dialog :is(#poi-save, #poi-new):enabled:hover { background: #b0ceff; }
+#place-dialog #poi-delete { margin-left: auto; color: #ffbdbd; }
+#poi-panel summary { padding-top: 10px; cursor: pointer; font-size: 14px; }
+#poi-panel :is(#poi-missing, #poi-checks, #poi-suggestions) summary, #poi-review, #poi-local.warning { color: #f2c46d; }
+#poi-review { margin: 8px 0 0; font-size: 13px; }
+#poi-panel ul { list-style: none; padding: 0; margin: 6px 0 0; max-height: 230px; overflow: auto; }
+#poi-panel li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-block: 2px; }
+#poi-panel li button, #poi-reset {
+  border: 0; padding: 5px 7px; font-size: 13px; background: none; color: var(--accent);
+  text-align: left; border-radius: var(--r-sm); overflow-wrap: anywhere;
 }
-#poi-suggestion-list li { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+#poi-panel li button:first-of-type { color: var(--text); flex: 1 1 130px; }
+#poi-panel li button:hover, #poi-reset:hover { background: var(--glass-hover); }
 #poi-suggestion-list img { width: 96px; max-height: 80px; object-fit: contain; }
-#poi-suggestion-list button { padding: 3px 7px; }
-#poi-suggestion-list .suggestion-location {
-  flex: 1 1 135px; font-size: 13px; text-align: left; background: transparent; border: 0;
+#poi-suggestions p, #poi-storage { margin-bottom: 0; color: var(--muted); }
+#poi-add-names { margin-top: 8px; }
+#poi-add-names:disabled, #poi-reset:disabled { opacity: 0.5; cursor: default; }
+#poi-storage p { margin: 7px 0 0; overflow-wrap: anywhere; }
+#poi-storage code { font-family: var(--mono); }
+#poi-storage #poi-reset { margin: 5px 0 0 -7px; color: var(--accent); }
+@media (max-width: 800px) {
+  #place-dialog.editing { width: calc(100% - 14px); height: calc(100dvh - 14px); padding: 12px; }
+  #place-dialog.editing header { margin-bottom: 10px; flex-wrap: wrap; }
+  #place-edit { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 43%) minmax(0, 1fr); gap: 8px; }
+  #poi-panel { padding-right: 3px; }
+  #poi-panel:has(#poi-form:not([hidden])) > :is(.wayfinding-actions, #poi-count, #poi-select:disabled) { display: none; }
+  #poi-panel:has(#poi-select:disabled) #poi-form { border-top: 0; margin-top: 0; }
+  #poi-form .wayfinding-actions:last-child { position: sticky; bottom: 0; padding-block: 4px; background: #181d26; }
+  .editor-map { gap: 5px; }
+  #poi-map-help { font-size: 12px; }
+  .map-controls { gap: 4px; }
+  #poi-floors button { padding: 5px 9px; }
+  #poi-floors { border-radius: 12px; }
+  .map-controls .wayfinding-actions button { padding: 5px 8px; min-width: 30px; }
 }
-#poi-suggestion-list .suggestion-location:hover { text-decoration: underline; }
-#poi-paste { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
-#poi-paste summary { cursor: pointer; }
+@media (max-width: 555px) {
+  #poi-tools { order: 1; flex: 1 0 100%; }
+  #place-dialog.editing #place-close { margin-left: auto; }
+  #place-dialog.editing .wayfinding-actions button { padding: 6px 9px; }
+  #place-dialog.editing #poi-export { margin-left: auto; }
+  #place-dialog #poi-plan-toggle:not([hidden]) + .wayfinding-actions { display: none; }
+}
+@media (max-width: 359px) {
+  #poi-fit { display: none; }
+  #poi-floors button { padding-inline: 5px; }
+}
+@media (min-width: 556px) and (max-height: 540px) {
+  #place-dialog.editing { width: calc(100% - 12px); height: calc(100dvh - 12px); padding: 10px; }
+  #place-edit { grid-template-columns: minmax(0, 1fr) minmax(252px, 40%); grid-template-rows: minmax(0, 1fr); gap: 10px; }
+  #poi-fit { display: none; }
+}
+@media (pointer: coarse) and (max-width: 480px) {
+  .can-edit #wayfinding-tools { bottom: max(72px, calc(env(safe-area-inset-bottom) + 72px)); }
+}
 @media (max-width: 720px) { #route-panel { top: 186px; width: min(213px, calc(100% - 32px)); } }
+@media (max-height: 530px) and (orientation: landscape) {
+  #route-panel { top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); right: auto; max-height: calc(100% - 90px); overflow-y: auto; }
+  #mini, #mini-canvas { width: 112px; }
+  #mini-canvas { height: 112px; }
+  #hint { display: none; }
+}
 
 /* ---------- touch ---------- */
 #touch { position: fixed; inset: 0; z-index: 6; pointer-events: none; }

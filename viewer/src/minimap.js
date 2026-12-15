@@ -35,6 +35,71 @@ export function toWorld(v, px, py) {
 /** Screen angle of the walker's forward direction before any map rotation. */
 const headingAngle = (yaw) => Math.atan2(-Math.cos(yaw), -Math.sin(yaw)); // forward = (-sin, -cos) on (x, z)
 
+// Put names on either side of a crowded corridor, leaving the floor free for clicks.
+export function drawLabels(map, active, suggested) {
+  const ctx = map.big;
+  const view = map.bigView;
+  const { clientWidth: width, clientHeight: height } = ctx.canvas;
+  const dpr = ctx.canvas.width / width;
+  const pins = (map.pois[view.li] ?? []).map((poi) => {
+    const [px, py] = toScreen(view, poi.position[0], poi.position[2]);
+    return { x: px / dpr, y: py / dpr, poi };
+  }).filter(({ x, y }) => x >= 0 && x <= width && y >= 0 && y <= height);
+  const labels = [];
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.font = '600 12px system-ui';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  for (const { x, y, poi } of pins) {
+    const selected = poi === active;
+    const name = poi.name.trim() || 'New place';
+    const w = Math.min(ctx.measureText(name).width + 14, 170, width - 6);
+    const vertical = height > width;
+    // Start on the side away from the opposite door. Alternate when two labels would collide.
+    const neighbour = pins.find((p) => p.poi !== poi &&
+      (vertical ? Math.abs(p.y - y) < 10 : Math.abs(p.x - x) < 10));
+    const side = neighbour && (vertical ? neighbour.x < x : neighbour.y < y) ? 1 : -1;
+    const options = vertical
+      ? [side, -side].flatMap((d) => [0, -24, 24].map((dy) => [x + (w / 2 + 22) * d, y + dy]))
+      : [side, -side, 1.8 * side, -1.8 * side].map((d) => [Math.max(3 + w / 2, Math.min(width - 3 - w / 2, x)), y + d * 30]);
+    const label = options.find(([tx, ty]) => tx > w / 2 && tx < width - w / 2 && ty > 11 && ty < height - 11 &&
+      !pins.some((p) => Math.abs(p.x - tx) < w / 2 + 9 && Math.abs(p.y - ty) < 19) &&
+      !labels.some((l) => Math.abs(l.x - tx) < (w + l.w) / 2 + 3 && Math.abs(l.y - ty) < 22));
+    const ink = '#101a28';
+    const accent = suggested ? '#f2c46d' : '#69d9ff';
+    if (selected) {
+      ctx.beginPath();
+      ctx.arc(x, y, 11, 0, Math.PI * 2);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = ink;
+      ctx.stroke();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = accent;
+      ctx.stroke();
+    }
+    if (!label) continue;
+    const [cx, cy] = label;
+    const dir = vertical ? Math.sign(cx - x) : Math.sign(cy - y);
+    const offset = dir * (selected ? 13 : 7);
+    ctx.beginPath();
+    ctx.moveTo(x + (vertical ? offset : 0), y + (vertical ? 0 : offset));
+    ctx.lineTo(vertical ? cx - dir * w / 2 : cx, vertical ? cy : cy - dir * 10);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = selected ? accent : '#8899af';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(cx - w / 2, cy - 10, w, 20, 5);
+    ctx.fillStyle = selected ? accent : '#293443';
+    ctx.fill();
+    ctx.fillStyle = selected ? ink : '#f5f7fa';
+    ctx.fillText(name, cx, cy, w - 10);
+    labels.push({ x: cx, y: cy, w, poi });
+  }
+  ctx.restore();
+  return labels;
+}
+
 export class Minimap {
   /**
    * @param {import('./nav.js').NavGrid} nav
@@ -45,7 +110,7 @@ export class Minimap {
     this.levels = (floors.length ? floors : [{ name: 'Level', y: 0, all: true }]).map((f, i) => ({ ...f, index: i }));
     this.els = els;
     this.cache = new Map();
-    this.small = els.small.getContext('2d');
+    this.small = els.small?.getContext('2d');
     this.big = els.big.getContext('2d');
     this.bigView = null; // makeView() result, for click mapping
     this.axis = undefined; // angle of the building's long axis, found on first use
@@ -61,6 +126,14 @@ export class Minimap {
     const gap = Math.min(...ys.slice(1).map((y, i) => y - ys[i]));
     this.band = Number.isFinite(gap) ? 0.3 * gap : Infinity;
     this.walker = undefined;
+  }
+
+  /** The editor shares the floor rasters but keeps its own pins, pan and zoom. */
+  editorView(big) {
+    const map = new Minimap(this.nav, this.levels, { big });
+    map.cache = this.cache;
+    map.planImages = this.planImages;
+    return map;
   }
 
   /** Floor index for a height, or null on the stairs between floors. */
@@ -279,6 +352,11 @@ export class Minimap {
     this._drawRoute(ctx, li, (4 * dpr) / scale);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     this._drawPois(ctx, v, dpr, false);
+    if (this.labels) {
+      const end = this.routeEnd;
+      const active = end && this.pois[li]?.find((p) => p.position.every((x, i) => Math.abs(x - end[i]) < 0.05));
+      this.pinLabels = drawLabels(this, active);
+    }
     this._drawRouteEnd(ctx, v, dpr, false);
     if (this.playerLevel(player.pos.y) === li) {
       const [px, py] = toScreen(v, player.pos.x, player.pos.z);
@@ -334,7 +412,7 @@ export class Minimap {
       ctx.lineWidth = 1.5 * dpr;
       ctx.strokeStyle = 'rgba(14, 17, 23, 0.9)';
       ctx.stroke();
-      if (!this.labels) continue;
+      if (!small || !this.labels) continue;
 
       const label = small && poi.name.length > 17 ? poi.name.slice(0, 16) + '…' : poi.name;
       const w = ctx.measureText(label).width;
@@ -358,6 +436,11 @@ export class Minimap {
     const rect = canvas.getBoundingClientRect();
     const px = (e.clientX - rect.left) * canvas.width / rect.width;
     const py = (e.clientY - rect.top) * canvas.height / rect.height;
+    if (!small) {
+      const hit = this.pinLabels?.find(({ x, y, w }) =>
+        Math.abs(e.clientX - rect.left - x) <= w / 2 && Math.abs(e.clientY - rect.top - y) <= 10);
+      if (hit) return hit.poi;
+    }
     let best = null, distance = 13 * canvas.width / rect.width;
     for (const poi of this.pois[view.li] ?? []) {
       const [x, , z] = poi.position;

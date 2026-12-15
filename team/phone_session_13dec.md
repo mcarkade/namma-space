@@ -64,12 +64,13 @@ Use the [six connected sections](sop_round3_draft.md#3-record-a-connected-walk) 
 
 ## 5. Walk with AR
 
-Use the private hostel copy on Abhinav's laptop. In another PowerShell at the repo root run `python -m http.server 5173 --bind 127.0.0.1 --directory "../Deliverables/Round 3 rehearsal/hostel"`. In the original shell run `& $adb reverse tcp:5173 tcp:5173`. Open `http://localhost:5173/?scene=hostel29-diag-grid2` in Chrome on the phone. Wait for **Ready to explore** before tapping Start. Check both floors and the place list while connected. Unplug for walking and reconnect to reload if needed.
+Use the private hostel copy on Abhinav's laptop. From the repo root run `python -m http.server 5173 --bind 127.0.0.1 --directory "../Deliverables/Round 3 rehearsal/hostel"`. In another PowerShell run `& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:5173 tcp:5173`. Open `http://localhost:5173/?scene=hostel29-diag-grid2` in Chrome on the phone. Wait for **Ready to explore**, tap **Start** and check both floors. Keep USB connected until directions load. Reconnect before reloading.
 
-1. Choose a room upstairs and **Walk with AR**. Stand at a named place, confirm the name and tap **I'm here**. Aim the ring at the floor at another named place about 6 m away and tap **Mark**. Confirm the arrows lie on the floor.
-2. Walk about 20 m without realigning. At a third named spot tap **Check**, select the matching place and aim at its floor point. Record horizontal offset before correcting alignment and compare it with the tape. Target under 0.5 m. Try the ring on polished corridor and common-room floors.
-3. Follow the stairs with a spotter. Check the floor changes and the arrows continue to the right door. Record any correction at the top using **Realign** at a named place. Try **Realign** then **Start over** and recover the route.
-4. After 10 minutes record battery drop, heat, stutter and portrait readability. Save two or three short screen recordings for the pitch.
+1. Search for **VK 268** on the Second floor. Tap **Directions**, then **Walk with AR**. At **VK 165** on the First floor, select that name under **You are at**. Stand on its floor point, aim by your feet and tap **I'm here**.
+2. Under **Point at**, select **VK 167** on the First floor, 6.65 m away in the map. Aim the ring at its floor point and tap **Mark**. Move closer if needed. If the spacing or height check fails, repeat both marks. Confirm the arrows lie on the floor before walking.
+3. Walk to **Stairs** on the First floor, about 20 m from VK 165. Before correcting anything, tap **Check**, select **Stairs**, aim at its floor point and tap **Mark**. Record the horizontal offset and compare with tape. Target under 0.5 m. If tracking drops, stop and aim at the floor until directions return.
+4. Use a spotter on the stairs. Once upstairs, verify **Second floor**. To correct a shift, tap **Realign** and mark **Stairs** on this floor. Record the correction. For a wrong heading or repeated height warning, tap **Start over** under **Realign** and repeat both marks upstairs. Use **Stairs** and **VK 271**. Check arrival at **VK 268** against the sign. Flag any arrival at **VK 269** across the corridor.
+5. Walk back down with the spotter. Try the ring on polished corridor and common-room floors. After 10 minutes record battery drop, heat, stutter and portrait readability. Save two or three short screen recordings for the pitch.
 
 ## 6. Check endurance and storage
 

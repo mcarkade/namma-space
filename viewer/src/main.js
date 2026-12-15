@@ -4,6 +4,7 @@ import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark';
 import { Player } from './player.js';
 import { nearestFloorIndex } from './nav.js';
 import { Input } from './input.js';
+import { bindMapInput } from './map-input.js';
 import { Minimap } from './minimap.js';
 import { loadPlanFit, loadPlanImage } from './plan-fit.js';
 import { FrameStats } from './stats.js';
@@ -21,7 +22,6 @@ import { Guide } from './guide.js';
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
 const EDIT = params.get('edit') === '1'; // place editing is for authors; visitors never see it
-document.body.classList.toggle('can-edit', EDIT);
 const NO_LOCK = params.get('lock') === '0'; // test hook: look by dragging, never capture the mouse
 const TOUR = params.get('tour') === '1'; // hands-free walk along the filmed path (for recording the demo)
 const TOUR_SPEED = 0.8; // m/s
@@ -84,7 +84,8 @@ async function boot() {
     .then((r) => r.ok ? r.json() : [])
     .then((data) => Array.isArray(data) ? data : [])
     .catch(() => []);
-  const storeRequest = optionalList('pois.json').then((list) => new PoiStore(id, list));
+  // Operators keep their existing per-scene draft. Visitor links always open the served list.
+  const storeRequest = optionalList('pois.json').then((list) => new PoiStore(id, list, EDIT ? undefined : () => null));
   const planRequest = loadPlanFit(manifest);
   const suggestionsRequest = EDIT && optionalList('suggestions.json');
   const namesRequest = EDIT && optionalList('place_names.json');
@@ -108,6 +109,7 @@ async function boot() {
   nav = loadedNav;
   walkway = Array.isArray(walked?.points) ? walked.points : [];
   if (TOUR && walkway.length > 1) tour = walked;
+  document.body.classList.toggle('can-edit', EDIT && !tour);
 
   setLoading({ text: 'Preparing scene…', fraction: null });
   player = new Player({ nav, eyeHeight: manifest.eyeHeight, spawn: manifest.spawn });
@@ -135,6 +137,8 @@ async function boot() {
       onPin: (poi) => state === 'playing' && navigationUi.openInfo(poi),
     });
     navigationUi = new NavigationUi(wayfinding, {
+      edit: EDIT,
+      mapFloor: () => state === 'map' ? mapLevel : null,
       onPlacesChanged: updatePlaceControls,
       suspend: () => {
         input.reset();
@@ -148,18 +152,19 @@ async function boot() {
       resume: enterPlay,
       dismiss: () => state === 'playing' && enterPlay(),
     });
-    if (suggestionsRequest) suggestionsRequest.then((items) => navigationUi.setSuggestions(items));
-    if (namesRequest) namesRequest.then((items) => navigationUi.setPlaceNames(items));
+    if (suggestionsRequest) suggestionsRequest.then((items) => navigationUi.editor.setSuggestions(items));
+    if (namesRequest) namesRequest.then((items) => navigationUi.editor.setPlaceNames(items));
   }
   buildMapTabs();
   setupUi();
   planRequest.then((fit) => {
-    navigationUi?.setPlanChecks([...fit.values()].flatMap(({ checks }) => checks));
+    navigationUi?.editor?.setPlanChecks([...fit.values()].flatMap(({ checks }) => checks));
     for (const [index, { overlay }] of fit) {
       if (!overlay) continue;
       loadPlanImage(manifest.base, overlay).then((image) => {
         if (!image) return;
         minimap.planImages.set(index, image);
+        navigationUi?.editor?.draw();
         if (state === 'map' && mapLevel === index) {
           updatePlanToggle();
           minimap.drawBig(player, mapLevel);
@@ -203,7 +208,7 @@ function showSceneList(list, current) {
     label.textContent = 'Places';
     nav.replaceChildren(label, ...list.map(({ id, name }) => {
       const link = document.createElement('a');
-      link.href = `?scene=${encodeURIComponent(id)}`;
+      link.href = `?scene=${encodeURIComponent(id)}${EDIT ? '&edit=1' : ''}`;
       link.textContent = name;
       if (id === current) link.setAttribute('aria-current', 'page');
       return link;
@@ -407,7 +412,7 @@ function guideAxes(dt, own) {
   }
   const idle = { fwd: 0, right: 0, turn: 0, fast: false };
   if (wayfinding.pendingRoute || !wayfinding.route) return idle; // a new route is on its way
-  const axes = guide.steer(dt, player, wayfinding.route);
+  const axes = guide.steer(dt, player, wayfinding.route, wayfinding.placed);
   if (!axes) {
     stopGuide(wayfinding.route.exact ? '' : 'This is as close as the walkable floor goes');
     return idle;
@@ -651,9 +656,9 @@ function renderMapTabs() {
   legend.hidden = !categories.size;
   for (const item of legend.children) item.hidden = !categories.has(item.dataset.category);
   const help = [];
-  if (wayfinding) help.push('Select the floor to set a waypoint. Close the map to follow the blue line.');
-  if (categories.size) help.push('Select pins for details.');
-  help.push(IS_TOUCH ? 'Pinch to zoom and drag to pan.' : 'Scroll to zoom and drag to pan.');
+  if (wayfinding) help.push('Choose open floor for a waypoint.');
+  if (categories.size) help.push('Select a name or pin for details.');
+  help.push(IS_TOUCH ? 'Pinch to zoom. Drag to pan.' : 'Scroll to zoom. Drag to pan.');
   $('map-help').textContent = help.join(' ');
   if (minimap.levels.length < 2) return;
   const buttons = minimap.levels.map((l, i) => {
@@ -796,7 +801,7 @@ function setupUi() {
       else startGuide();
     } else if (canOpenNavigation && EDIT && e.code === 'KeyT') {
       e.preventDefault();
-      navigationUi.openEditor();
+      navigationUi.editor.open();
     } else if (state === 'playing' && e.code === 'KeyE' && document.pointerLockElement && wayfinding?.aimed) {
       navigationUi.openInfo(wayfinding.aimed);
     } else if (e.code === 'KeyM') {
@@ -805,65 +810,7 @@ function setupUi() {
     }
   });
 
-  const big = $('map-canvas');
-  // Zoom like a photo: the wheel (or a trackpad pinch) zooms about the pointer, a drag moves the
-  // zoomed map. A drag never counts as a click, so it cannot set a waypoint by accident.
-  // Two fingers pinch-zoom about their midpoint and pan with it; the click that ends a pinch is ignored.
-  let drag = null;
-  const fingers = new Map();
-  let pinch = null;
-  let pinched = false;
-  const spread = () => {
-    const [a, b] = [...fingers.values()];
-    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) };
-  };
-  big.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    minimap.zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)));
-    minimap.drawBig(player, mapLevel);
-  }, { passive: false });
-  big.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'touch') fingers.clear();
-    else fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (fingers.size <= 1) pinched = false;
-    if (fingers.size === 2) {
-      pinch = spread();
-      pinched = true;
-      drag = null;
-      return;
-    }
-    if (e.button === 0) drag = { x: e.clientX, y: e.clientY, moved: false };
-  });
-  const lift = (e) => {
-    fingers.delete(e.pointerId);
-    if (fingers.size < 2) pinch = null;
-  };
-  big.addEventListener('pointerup', lift);
-  big.addEventListener('pointercancel', lift);
-  big.addEventListener('pointermove', (e) => {
-    if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pinch && fingers.size === 2) {
-      const now = spread();
-      minimap.zoomAt(now.x, now.y, now.d / pinch.d);
-      minimap.panBy(now.x - pinch.x, now.y - pinch.y);
-      pinch = now;
-      minimap.drawBig(player, mapLevel);
-      return;
-    }
-    if (!drag || !(e.buttons & 1)) return;
-    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
-    if (!drag.moved) big.setPointerCapture?.(e.pointerId);
-    drag.moved = true;
-    minimap.panBy(e.clientX - drag.x, e.clientY - drag.y);
-    drag.x = e.clientX;
-    drag.y = e.clientY;
-    minimap.drawBig(player, mapLevel);
-  });
-  big.addEventListener('mousemove', (e) => big.classList.toggle('pick', Boolean(minimap.pickPoi(e) || minimap.pick(e))));
-  big.addEventListener('click', (e) => {
-    if (pinched) return;
-    if (drag?.moved) return void (drag = null);
-    drag = null;
+  bindMapInput(minimap, () => minimap.drawBig(player, mapLevel), (e) => {
     if (!wayfinding || state !== 'map') return;
     const poi = minimap.pickPoi(e);
     if (poi) return navigationUi.openInfo(poi);
@@ -900,6 +847,7 @@ function exposeDebug() {
   $('debug').hidden = false;
   window.__viewer = {
     Spark, THREE, renderer, camera, scene, spark, meshes, player, nav, minimap, input, stats, manifest, wayfinding,
+    get editorMap() { return navigationUi?.editor?.map; },
     get mesh() { return mesh; },
     gpu: describeGpu(renderer.getContext()),
     get state() { return state; },

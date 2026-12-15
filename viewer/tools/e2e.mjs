@@ -21,7 +21,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const BENIGN = /X4122|X3203|X3550|\[vite\]|Program Info Log|GPU stall due to ReadPixels/;
 
 const browser = await chromium.launch({
-  channel: 'chrome', headless: process.argv.includes('--headless'), args: ['--ignore-gpu-blocklist'],
+  channel: 'chrome', headless: process.argv.includes('--headless'), args: ['--ignore-gpu-blocklist', '--mute-audio'],
 });
 
 async function open(url, { viewport = { width: 1280, height: 720 }, ...ctxOpts } = {}) {
@@ -215,6 +215,15 @@ await shot(page, '02-spawn');
   await page.mouse.click(pin.x, pin.y);
   check(await page.textContent('#place-title') === 'Entrance' && await page.isVisible('#place-info'),
     'a full-map pin opens its details');
+  await page.click('#place-close');
+  const label = await V(page, () => {
+    const r = document.getElementById('map-canvas').getBoundingClientRect();
+    const hit = __viewer.minimap.pinLabels[0];
+    return { x: r.left + hit.x, y: r.top + hit.y, name: hit.poi.name };
+  });
+  await page.mouse.click(label.x, label.y);
+  check(await page.isVisible('#place-info') && await page.textContent('#place-title') === label.name,
+    'selecting a map label opens the right door instead of setting a waypoint');
   await page.click('#place-close');
   await page.click('#map-close');
   const previousRoute = await V(page, () => __viewer.wayfinding.requestId);
@@ -684,6 +693,176 @@ await page.context().close();
     'placing a name only clears one matching survey entry on the current floor');
   await t.click('#place-close');
   check(await t.isVisible('#open-search') && await t.isHidden('#route-ar'), 'one named place enables search but cannot align AR');
+  await context.close();
+}
+
+/* ------------------------------------------------------------ operator map */
+{
+  const { context, page: t, errors } = await open('about:blank');
+  const url = `${base}?scene=test-house&lock=0&debug=1`;
+  const pin = { id: 'candidate', source: 'sign', name: 'Help desk', floor: 0, position: [1.5, 0, 1.2], category: 'facility', aliases: [] };
+  await t.route('**/place_names.json', (r) => r.fulfill({ json: [{ name: 'Help desk', floor: 1 }] }));
+  await t.route('**/suggestions.json', (r) => r.fulfill({ json: [pin, {
+    ...pin, name: '  Welcome  room ', position: [4.6, 0, 2.34], id: 'near-existing',
+  }] }));
+  const scenePlaces = () => V(t, () => __viewer.wayfinding.placed);
+  const mapPoint = (x, z) => V(t, ([x, z]) => {
+    const map = __viewer.editorMap, v = map.bigView;
+    const c = map.els.big, r = c.getBoundingClientRect();
+    return [r.left + (v.a * x + v.c * z + v.e) * r.width / c.width,
+      r.top + (v.b * x + v.d * z + v.f) * r.height / c.height];
+  }, [x, z]);
+  await t.goto(url + '&edit=1');
+  await t.click('#start');
+  await t.keyboard.press('m');
+  await t.click('#map-tabs button[data-i="1"]');
+  await t.click('#map-editor');
+  check(await V(t, () => __viewer.editorMap.bigView.li === 1) && await t.isHidden('#poi-move'),
+    'operator map opens on the viewed floor even while the walker is downstairs');
+  await t.click('#poi-missing button');
+  check(await t.inputValue('#poi-name') === 'Help desk' && await t.isDisabled('#poi-floors button:first-child'),
+    'choosing a missing survey name sets and locks its requested floor');
+  await t.mouse.click(...await mapPoint(4.8, 2.2));
+  await t.fill('#poi-aliases', 'Information, स्वागत');
+  await t.click('#place-close');
+  check(await t.isVisible('#poi-form') && await t.isDisabled('#poi-export'), 'an unfinished place cannot be dropped or exported by mistake');
+  await t.click('#poi-save');
+  const placed = (await scenePlaces()).find((p) => p.name === 'Help desk');
+  check(placed?.floor === 1 && placed.position[1] === 3.05 && placed.aliases[1] === 'स्वागत' &&
+    await t.isHidden('#poi-missing'), 'a named map pin has the exact walkable height and clears only its own floor');
+  await t.click('#poi-cancel');
+  await t.mouse.move(...await mapPoint(4.8, 2.2));
+  await t.mouse.down();
+  await t.mouse.move(...await mapPoint(1.5, 3.1), { steps: 4 });
+  await t.mouse.up();
+  await t.fill('#poi-name', 'Visitor desk');
+  await t.click('#poi-save');
+  const moved = (await scenePlaces()).find((p) => p.id === placed.id);
+  check(moved.name === 'Visitor desk' && Math.abs(moved.position[0] - 1.5) < 0.04 &&
+    Math.abs(moved.position[2] - 3.1) < 0.04, 'dragging and renaming a pin keeps its ID');
+  await t.click('#poi-delete');
+  await t.click('#poi-undo');
+  check((await scenePlaces()).some((p) => p.name === 'Visitor desk'), 'Undo restores a deleted place');
+  await t.click('#poi-undo');
+  check((await scenePlaces()).some((p) => p.name === 'Help desk' && p.position[0] > 4.7),
+    'Undo restores the previous name and location together');
+  await t.click('#poi-suggestions summary');
+  check(await t.locator('#poi-suggestion-list li').count() === 1, 'a nearby detection of an existing door is suppressed');
+  await t.getByRole('button', { name: 'Review', exact: true }).click();
+  check(await t.isVisible('#poi-review') && !(await scenePlaces()).some((p) => p.id === pin.id),
+    'reviewing a suggestion does not create a destination');
+  await t.click('#poi-save');
+  check((await scenePlaces()).some((p) => p.id === pin.id && p.floor === 0 && !p.source),
+    'saving a reviewed suggestion creates a regular pin on its own floor');
+  await t.click('#poi-undo');
+  await t.getByRole('button', { name: 'Dismiss', exact: true }).click();
+  await t.click('#poi-undo');
+  check(await t.isVisible('#poi-suggestion-list'), 'both approval and dismissal can be undone');
+  const exported = t.waitForEvent('download');
+  await t.click('#poi-export');
+  const saved = await json(await (await exported).createReadStream());
+  check(saved.some((p) => p.id === placed.id) && !saved.some((p) => p.id === pin.id), 'export excludes unconfirmed suggestions');
+  await t.click('#poi-reset');
+  await t.click('#poi-undo');
+  await t.reload();
+  await t.click('#start');
+  check((await scenePlaces()).some((p) => p.id === placed.id), 'the operator can recover a reset draft and reopen it after reload');
+  await t.goto(url);
+  await t.click('#start');
+  await t.keyboard.press('t');
+  check(!(await scenePlaces()).some((p) => p.id === placed.id) && await t.isHidden('#place-dialog'),
+    'visitor mode ignores the draft in the same browser and T has no effect');
+  await t.route('**/pois.json', (r) => r.fulfill({ json: saved }));
+  await t.reload();
+  await t.click('#start');
+  await t.keyboard.press('/');
+  await t.fill('#place-query', 'Information');
+  check((await t.textContent('#place-results')).includes('Help desk') && await t.isHidden('#search-edit'),
+    'the exported file makes the pin searchable for visitors without editor controls');
+  await V(t, () => {
+    const old = { id: 'old-pin', name: 'Old room', category: 'room', aliases: [], floor: 4, position: [1, 12, 2] };
+    localStorage.setItem(__viewer.wayfinding.store.key, JSON.stringify([[old.id, old]]));
+  });
+  await t.goto(url + '&edit=1');
+  await t.click('#start');
+  await t.keyboard.press('t');
+  await t.selectOption('#poi-select', 'old-pin');
+  check(await t.isVisible('#poi-review') && await t.isHidden('#poi-visit'),
+    'an older draft with a missing floor can be repaired without visiting an invalid location');
+  await t.click('#poi-move');
+  await t.click('#poi-save');
+  check((await scenePlaces()).some((p) => p.id === 'old-pin' && p.floor === 0), 'a stale pin can be placed back at the operator');
+  await t.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new Error('denied'); } }));
+  await t.reload();
+  await t.click('#start');
+  await t.keyboard.press('t');
+  await t.click('#poi-new');
+  await t.fill('#poi-name', 'In memory');
+  await t.click('#poi-save');
+  check(/this tab only/.test(await t.textContent('#place-status')) && await t.isEnabled('#poi-export'),
+    'blocked browser storage surfaces a warning and leaves export available');
+  check(!errors.length, 'no console errors during place editing', errors.join(' | '));
+  await context.close();
+}
+
+/* ------------------------------------------------------------ door review */
+{
+  const { context, page: t, errors } = await open('about:blank');
+  const draft = { id: 'desk', name: 'Desk', category: 'facility', position: null, floor: null, aliases: [] };
+  await t.route('**/pois.json', async (r) => {
+    const list = await (await r.fetch()).json();
+    Object.assign(list[0], { capture_mark: 'M3', capture_name_source: 'ocr' });
+    await r.fulfill({ json: [...list, draft] });
+  });
+  await t.route('**/plan_fit.json', (r) => r.fulfill({ json: { floors: [
+    { floor: 'GF', floor_index: 0, places: [{ id: 'welcome-room', flagged: true }] },
+  ] } }));
+  await t.route('**/suggestions.json', (r) => r.fulfill({ json: [
+    { ...draft, id: 'sign-3', source: 'sign', position: [1.5, 0, 1.2], floor: 0 },
+  ] }));
+  const count = () => t.locator('#poi-plan-checks li').count();
+  const openEditor = async () => {
+    await t.click('#start');
+    await t.keyboard.press('t');
+  };
+  await t.goto(`${base}?scene=test-house&lock=0&edit=1`);
+  await openEditor();
+  await t.selectOption('#poi-select', 'entrance');
+  await t.fill('#poi-name', 'West entrance');
+  await t.click('#poi-save');
+  check(await count() === 2, 'editing a capture name alone does not certify the door');
+  await t.check('#poi-checked');
+  await t.click('#poi-save');
+  check(await count() === 1, 'a confirmed capture pin clears its own review');
+  await t.selectOption('#poi-select', 'welcome-room');
+  await t.click('#poi-move');
+  await t.check('#poi-checked');
+  await t.click('#poi-save');
+  check(await t.isHidden('#poi-checks'), 'a corrected plan pin clears its review after confirmation');
+  await t.fill('#poi-name', 'Changed again');
+  await t.click('#poi-save');
+  check(await count() === 1, 'renaming a checked door brings it back for review');
+  await t.click('#poi-undo');
+  await t.click('#poi-suggestions summary');
+  await t.getByRole('button', { name: 'Review', exact: true }).click();
+  await t.fill('#poi-name', 'Information desk');
+  await t.click('#poi-save');
+  const exporting = t.waitForEvent('download');
+  await t.click('#poi-export');
+  const saved = await json(await (await exporting).createReadStream());
+  const entry = saved.find((p) => p.id === 'entrance');
+  check(entry.capture_mark === 'M3' && entry.capture_name_source === 'ocr' &&
+    !/to check/.test(await t.textContent('#place-status')), 'export keeps provenance and removes completed checks from the count');
+  await t.reload();
+  await openEditor();
+  check(!await count() && await t.isHidden('#poi-suggestions'), 'door checks and a renamed suggestion survive draft reload');
+  await t.route('**/pois.json', (r) => r.fulfill({ json: saved }));
+  await t.evaluate(() => localStorage.clear());
+  await t.reload();
+  await openEditor();
+  check(!await count() && await t.isHidden('#poi-suggestions') && saved.some((p) => p.id === draft.id && p.name === 'Information desk'),
+    'a fresh browser reads the completed reviews from the exported list, including a suggestion matched to an unplaced name');
+  check(!errors.length, 'no console errors during door review', errors.join(' | '));
   await context.close();
 }
 
