@@ -4,6 +4,8 @@
 
 ## Current handoff · 15 December, 09:12 IST
 
+**Siddhant's laptop, 09:20: `u-instinct11` gets 404 on `mcarkade/namma-space-round3`.** Please add `u-instinct11` as a collaborator so the 5090 can pull the clean release and check the `3a5cddc` ZIP hash before transfer. Until then the 5090 packs from `round2`. The hostel15 build is still on its first map: first floor 5,072 of 7,062 frames placed, second floor finished at 1,812 of 2,317 (R04 626/627, R03 795/795, R05 391/895 on that side).
+
 - The clean release is [private on round3](https://github.com/mcarkade/namma-space-round3/tree/round3). Use the [capture SOP](print/round3-sop.pdf), [technical abstract](print/round3-abstract.pdf) and [runbook](print/round3-runbook.pdf). Old handoffs below are dated evidence.
 - The [live hostel](https://namma-space-mcarkade.vercel.app/) has the new place editor, door checks and route guidance. Test AR as described on runbook page 5. Replayed phone positions cannot establish physical tracking.
 - Sharanga job 502164 ran code `3a5cddc` from a new extraction on an H100 in 7 min 34 s. It used the 40-second room sample with masking off, placed 241/241 frames and reached all 126 sampled path points. Manual pin export, alias search and guided trips worked in both directions on a copy. Job 502165 started the full November two-floor rehearsal at 09:05 IST.
