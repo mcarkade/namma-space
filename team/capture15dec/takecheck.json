@@ -1,0 +1,183 @@
+[
+ {
+  "take": "R01_FF_Corridor_Backward",
+  "video": {
+   "index": 0,
+   "width": 1920,
+   "height": 1080,
+   "fps": 30.01,
+   "start_offset": 0.027511,
+   "frames": 11576,
+   "video_streams": 2,
+   "streams": 7,
+   "hdr": false,
+   "duration_s": 385.786511
+  },
+  "marks": 6,
+  "raw_tracking_jumps": 19,
+  "pose_rows": 11574,
+  "pose_rate_hz": 30.0,
+  "pose_span_s": 385.72,
+  "tracked": 1.0,
+  "lost_reasons": {
+   "INSUFFICIENT_FEATURES": 3
+  },
+  "walked_m": 180.22,
+  "start_to_end_m": 9.88,
+  "height_range_m": 2.49,
+  "tracking_jumps": 19,
+  "largest_jump": {
+   "from_s": 58.253,
+   "step_m": 9.722,
+   "dt_ms": 33.81
+  },
+  "problems": [
+   "19 tracking jumps faster than 3.0 m/s. Largest step 9.722 m in 33.81 ms at 58.253 s"
+  ]
+ },
+ {
+  "take": "R01_FF_Corridor_Forward",
+  "video": {
+   "index": 0,
+   "width": 1920,
+   "height": 1080,
+   "fps": 30.01,
+   "start_offset": 0.024478,
+   "frames": 15287,
+   "video_streams": 2,
+   "streams": 7,
+   "hdr": false,
+   "duration_s": 509.460389
+  },
+  "marks": 7,
+  "raw_tracking_jumps": 32,
+  "pose_rows": 15283,
+  "pose_rate_hz": 30.0,
+  "pose_span_s": 509.32,
+  "tracked": 0.996,
+  "lost_reasons": {
+   "INSUFFICIENT_FEATURES": 66,
+   "NONE": 2
+  },
+  "walked_m": 290.6,
+  "start_to_end_m": 9.46,
+  "height_range_m": 1.9,
+  "tracking_jumps": 32,
+  "largest_jump": {
+   "from_s": 493.229,
+   "step_m": 32.918,
+   "dt_ms": 34.39
+  },
+  "problems": [
+   "no tracked pose for 2.00 s from 414.08 s",
+   "32 tracking jumps faster than 3.0 m/s. Largest step 32.918 m in 34.39 ms at 493.229 s"
+  ]
+ },
+ {
+  "take": "R03_Stairs_FF-SF",
+  "video": {
+   "index": 0,
+   "width": 1920,
+   "height": 1080,
+   "fps": 30.01,
+   "start_offset": 0.015089,
+   "frames": 3976,
+   "video_streams": 2,
+   "streams": 7,
+   "hdr": false,
+   "duration_s": 132.492944
+  },
+  "marks": 1,
+  "raw_tracking_jumps": 3,
+  "pose_rows": 3973,
+  "pose_rate_hz": 30.0,
+  "pose_span_s": 132.45,
+  "tracked": 1.0,
+  "lost_reasons": {},
+  "walked_m": 24.72,
+  "start_to_end_m": 2.72,
+  "height_range_m": 2.98,
+  "tracking_jumps": 3,
+  "largest_jump": {
+   "from_s": 86.27,
+   "step_m": 0.165,
+   "dt_ms": 33.72
+  },
+  "problems": [
+   "3 tracking jumps faster than 3.0 m/s. Largest step 0.165 m in 33.72 ms at 86.27 s"
+  ]
+ },
+ {
+  "take": "R04_SF_Corridor_Forware",
+  "video": {
+   "index": 0,
+   "width": 1920,
+   "height": 1080,
+   "fps": 30.01,
+   "start_offset": 0.023289,
+   "frames": 3135,
+   "video_streams": 2,
+   "streams": 7,
+   "hdr": false,
+   "duration_s": 104.469778
+  },
+  "marks": 0,
+  "raw_tracking_jumps": 9,
+  "pose_rows": 3133,
+  "pose_rate_hz": 30.0,
+  "pose_span_s": 104.41,
+  "tracked": 0.993,
+  "lost_reasons": {
+   "INSUFFICIENT_FEATURES": 21
+  },
+  "walked_m": 43.42,
+  "start_to_end_m": 2.81,
+  "height_range_m": 1.66,
+  "tracking_jumps": 9,
+  "largest_jump": {
+   "from_s": 51.198,
+   "step_m": 3.311,
+   "dt_ms": 33.85
+  },
+  "problems": [
+   "9 tracking jumps faster than 3.0 m/s. Largest step 3.311 m in 33.85 ms at 51.198 s"
+  ]
+ },
+ {
+  "take": "R05_Stairs_SF-FF",
+  "video": {
+   "index": 0,
+   "width": 1920,
+   "height": 1080,
+   "fps": 30.01,
+   "start_offset": 0.020089,
+   "frames": 4476,
+   "video_streams": 2,
+   "streams": 7,
+   "hdr": false,
+   "duration_s": 149.159944
+  },
+  "marks": 1,
+  "raw_tracking_jumps": 6,
+  "pose_rows": 4473,
+  "pose_rate_hz": 30.0,
+  "pose_span_s": 149.08,
+  "tracked": 0.98,
+  "lost_reasons": {
+   "INSUFFICIENT_FEATURES": 88
+  },
+  "walked_m": 32.31,
+  "start_to_end_m": 2.79,
+  "height_range_m": 2.48,
+  "tracking_jumps": 6,
+  "largest_jump": {
+   "from_s": 39.196,
+   "step_m": 1.726,
+   "dt_ms": 33.34
+  },
+  "problems": [
+   "no tracked pose for 2.94 s from 68.25 s",
+   "6 tracking jumps faster than 3.0 m/s. Largest step 1.726 m in 33.34 ms at 39.196 s"
+  ]
+ }
+]

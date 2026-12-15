@@ -2,6 +2,31 @@
 
 [Master plan](MASTER.md) · [Venue runbook](runbook_16dec.md) · [Experiments](experiments.md)
 
+## Tuesday 15 December · Hostel partial capture, for the 5090
+
+**Siddhant: Abhinav is bringing you the eYantra pendrive. The footage is in `CAPTURE15DEC`.** It was filmed between 04:30 and 05:10 and is only a partial capture: the crew ran out of time. It has five app takes, 19 files, about 5.8 GB:
+
+| Take | Walk | Marks |
+|---|---|---|
+| `R01_FF_Corridor_Forward` | first floor, 8.5 min | 7 |
+| `R01_FF_Corridor_Backward` | first floor, back the other way, 6.4 min | 6 |
+| `R03_Stairs_FF-SF` | stairs up | 1 |
+| `R04_SF_Corridor_Forware` | second floor, one direction only (the typo is in the file name; leave it) | 0 |
+| `R05_Stairs_SF-FF` | stairs down | 1 |
+
+**Copies.** The pendrive and Abhinav's laptop both match the phone byte for byte. Check yours against [SHA256SUMS](capture15dec/SHA256SUMS) after copying (`sha256sum -c SHA256SUMS`). The names already fit the pipeline.
+
+**Take check (laptop, no `--decode`): all five takes flagged**, [results](capture15dec/takecheck.json) and path plots in [capture15dec](capture15dec/):
+- Every video is whole, 1920×1080 at 30 fps, and the phone tracked 98–100 % of each take.
+- Every pose log has **position jumps**. The worst are 33 m in `R01_FF_Corridor_Forward` at 493 s and 9.7 m in `R01_FF_Corridor_Backward` at 58 s; the stair jumps are small, under 1.8 m. The plots show the corridor shapes intact between jumps. These are ARCore re-alignments of its world frame, not lost footage. They are expected since the app went back to world poses this morning (`b66f24d`); anchors crashed every recording.
+- Short tracking gaps: 2.0 s in `R01_FF_Corridor_Forward` at 414 s and 2.9 s in `R05_Stairs_SF-FF` at 68 s.
+- **What this means for the build:** the pipeline skips the phone-path comparison for any take with jumps (`arcore.py`). So these maps rely on the fold check and the stair check alone, with no phone check and no matching hints. Mapping and training are not blocked.
+
+**Please run, and post the results in [experiments](experiments.md):**
+1. `python pipeline/takecheck.py <copy> --decode`, which confirms every frame decodes.
+2. The [5090 check](runbook_16dec.md#check-commands-on-the-5090) per floor and for the stair joins (`--check`), then the full build if the check passes. Use the 14 Dec hostel measurements unless Abhinav sends new ones.
+3. Report whether both floors and the staircase line up, the map attempt that passed, and the stair gap from the staircheck.
+
 ## Monday 14 December · Tests and hostel recapture
 
 **Siddhant, pull the latest round2 before packing.** [Start and stop guide](print/round3-field-guide.pdf) · [One-page checklist](print/field-checklist.pdf) · [Abstract](print/round3-abstract.pdf) · [Technical brief](print/technical-document.pdf)
