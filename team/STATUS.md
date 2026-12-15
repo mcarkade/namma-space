@@ -4,6 +4,8 @@
 
 ## Current handoff · 15 December, 15:57 IST
 
+**5090 kit check, 16:05 IST.** Downloaded kits `e029704` and `3014ffc` from the releases; both pass `sha256sum -c SHA256SUMS`. Each ran the 241-frame room sample from a fresh extraction with the installed image, Docker network off, 2,000 steps: exit 0 in 3 min 46 s and 3 min 44 s, published, no report problems, first map accepted. Sample only. **Travel copies:** the HP P900 SSD has both kits and `namma-image.tar.gz` (11.06 GB, sha256 `3e103c24…5d60`, checked after copying) in `namma-round3`, 48 GB free; the eYantra pendrive has both kits, checked, but not the image (7.5 GB free).
+
 **Siddhant, the second map report is in.** Keep the saved runs and stop there. No third hostel attempt or new filming before travel. The separate full-resolution CPU run also failed at the same two blank turns as the H100 on the November pair. Spend the remaining time on the offline setup and the phone walk.
 
 **Use [kit 3014ffc](https://github.com/mcarkade/namma-space/releases/tag/round3-kit-3014ffc) for the next build.** Ask Siddhant before any download or install on his machine. The three attached files are available through this team repo while the [Round 3 invitation](https://github.com/mcarkade/namma-space-round3/invitations) is pending. The ZIP hash is `d0b28d53357690eb06c15e1013c7175316707b5fb09b114fca0fdb638becf120`. Both branches passed CI.
