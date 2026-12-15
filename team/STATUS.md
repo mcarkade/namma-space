@@ -2,13 +2,13 @@
 
 [Master plan](MASTER.md) · [Venue runbook](runbook_16dec.md) · [Experiments](experiments.md)
 
-## Current handoff · 15 December, 14:25 IST
+## Current handoff · 15 December, 15:10 IST
 
-**Use [kit 7e033d7](https://github.com/mcarkade/namma-space/releases/tag/round3-kit-7e033d7) for a fresh run.** Ask Siddhant before downloading or installing anything on his laptop. Keep a running job on its own revision. Verify the three attached assets with `sha256sum -c SHA256SUMS`. The clean ZIP hash is `66c7caae09ecc8b0628693f2acd5f38e7d4da29250194a038193b30fbb49b94b`. Use the same tested runtime. It is separate from the ZIP. Both private branches passed CI. The viewer and training settings are unchanged.
+**For a fresh build use [kit e029704](https://github.com/mcarkade/namma-space/releases/tag/round3-kit-e029704).** Ask Siddhant before any download or install. Keep active builds on their existing revision. Use the three attached files, run `sha256sum -c SHA256SUMS` and keep the installed runtime available separately. The ZIP SHA-256 is `5108271407caf2d60b53710692001552c2ecc70140a3c7a0d8f27c4880b94a03`. The pipeline is identical to 7e033d7. This revision fixes entrance placement and Go there for close doors. The working hostel is [live](https://namma-space-mcarkade.vercel.app/?scene=hostel29-diag-grid2&entry=vk165). Both branches passed CI.
 
-**Check every walk.** The full build now retries below 90% placement in any clip or timed section even if the whole floor exceeds 95%. Review `frames_by_take` and the path jumps. A fresh import, decode and pack preserved the original sample. Ten pipeline test groups passed from the extracted kit. A new GPU smoke test is queued.
+**Protect the outer walk.** The November room and passage test joined the two videos but placed the middle of the corridor at the wrong end. Both turns lost their landmarks. Keep a door frame, wall corner or seat edge and the floor in view. Repeat a blank turn from farther back. Save a second connecting view if access permits. The [SOP](print/round3-sop.pdf) and [runbook page 2](print/round3-runbook.pdf#page=2) give the walk.
 
-**Room and corridor.** The November test uses two stock clips treated as one third floor. The quick map linked both, but jumped twice near a plain wall despite 97% placement. The full H100 and CPU maps started on 0a8c83d. They test the same matcher. Keep a doorway or row end and another landmark in view as you turn. Repeat any blank turn from farther back. The [SOP](print/round3-sop.pdf) and [runbook page 2](print/round3-runbook.pdf#page=2) cover the walk.
+**Keep normal mapping.** The H100 placed 1,891/1,905 frames and detected two large jumps. The 150-minute rehearsal budget correctly held back a rematch to reserve time to finish. This flagged fallback is diagnostic only. Mapping every second frame first also failed. Check `frames_by_take`, the jump report and the actual doorway. The launcher retries under 90% per clip or section or 95% overall. Use the real time limit for `--budget-minutes` if announced. The current ZIP has been checked locally. Its A100 smoke test is queued.
 
 **Siddhant.** The [private release invitation](https://github.com/mcarkade/namma-space-round3/invitations) is pending for u-instinct11. Prioritise the installed GPU image, offline demo and backup. Preserve the saved map and reports. Use the working November hostel for the AR walk. There is no need for a new full hostel capture or another 5090 build before travel.
 
