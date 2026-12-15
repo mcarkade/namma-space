@@ -24,7 +24,7 @@
 - Short tracking gaps: 2.0 s in `R01_FF_Corridor_Forward` at 414 s and 2.9 s in `R05_Stairs_SF-FF` at 68 s.
 - **What this means for the build:** the pipeline skips the phone-path comparison for any take with jumps (`arcore.py`). So these maps rely on the fold check and the stair check alone, with no phone check and no matching hints. Mapping and training are not blocked.
 
-**On the 5090, 15 Dec 05:50:** all 19 files copied from the pendrive and match `SHA256SUMS`. Frame decoding and `--check` on all five takes are running offline in Docker (ZIP code `241f3da`, 29 Nov survey). Results and the build follow here.
+**On the 5090, 15 Dec 06:55:** takes renamed with your script, 29 Nov survey (flights 10 + 10, nobody counted). `takecheck --decode`: no undecodable frames; all five flagged only for phone-path jumps and the two gaps you listed. **`--check`: exit 5, RE-FILM, 3,338 of 7,689 frames (43 %), 27 min.** The floors do join through `R03_Stairs_FF-SF` (795/795 placed, ends 0.05 m and 0.03 m from each floor's camera height), but `R05_Stairs_SF-FF` placed 0 of 895, the second floor 310 of 627 and the first floor 2,233 of 5,372. Unplaced: R01 0:00–3:17, 6:21–6:29, 6:51–8:29; R02 0:00–2:14, 3:55–4:03, 5:01–6:01, 6:08–6:26; R04 0:14–1:07; R05 all. For comparison the 29 Nov clips' check placed 68 % and the full build then placed 98.9 %. **Full build `hostel15` started 06:55** (three attempts, `--detect-places`). **Abhinav: if a re-film of R04/R05 is possible before 3 pm, it would help most; the build continues either way.**
 
 **Please run, and post the results in [experiments](experiments.md):**
 1. `python pipeline/takecheck.py <copy> --decode`, which confirms every frame decodes.
