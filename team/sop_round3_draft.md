@@ -6,6 +6,10 @@ Use the [four-page capture SOP](print/round3-sop.pdf). Its [editable source](../
 
 Use the stock camera at 0.6× on the OnePlus. Keep one lens, landscape 1080p30 and HDR off. The gimbal is optional. Leave phone filenames unchanged. Measure floor to lens and a separate check length. List each destination by floor. No app marks or printed targets are needed.
 
+On the Osmo Mobile 7, centre the clamp, align the magnetic marks, unfold and check the lens is clear. Double-press Switch for landscape if needed. Tap M to PF. Double-press the rear trigger to centre before recording. Release it for turns. Keep some floor in view. Start on the camera screen and check the timer.
+
+Walk about 0.5 m/s. Turn your body through an arc in 3–4 seconds per 90°. Keep a door frame, second fixed detail and floor edge together. Start a U-turn before the end wall. Repeat a weak turn from several steps back. Go handheld if the gimbal fights you.
+
 ## One room and its corridor
 
 Pick a distinctive view 3–5 m outside the main door, facing in. Film the room from there, walk the perimeter and aisles and return to that view. Start the corridor clip from the same spot. Go through the door a few metres, walk back out and film each branch out and back. Keep the recording running across thresholds. If only one floor is assigned, no stair clips or flight counts are needed.

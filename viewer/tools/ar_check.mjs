@@ -5,7 +5,7 @@
 import { chromium } from 'playwright';
 
 const base = (process.argv.find((a) => a.startsWith('http')) ?? 'http://127.0.0.1:5173/').replace(/\/?$/, '/');
-const browser = await chromium.launch({ channel: 'chrome', headless: process.argv.includes('--headless') });
+const browser = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'], headless: process.argv.includes('--headless') });
 const page = await browser.newPage({ viewport: { width: 412, height: 915 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
@@ -23,18 +23,24 @@ const results = await page.evaluate(async () => {
   const truth = { yaw: 0.9, t: [1.5, -0.2, -3] };
   const place = (id) => wayfinding.placed.find((p) => p.id === id);
   const ar = new ArNavigation({ wayfinding, onEnd: () => {} });
+  window.showRealign = () => {
+    ar.overlay.hidden = false;
+    ar.setPhase('realign');
+    ar.hit = null;
+    ar.markReady();
+  };
   ar.renderer = ar.createRenderer();
   Object.assign(ar, {
     session: { end() {} }, destination: place('reading-room'), heights: [], T: null, route: null,
     floorY: null, lastPos: null, startGuess: [2.5, 0, 2], // the fixture's spawn, next to the entrance
   });
-  ar.fillPlaces();
+  ar.places = wayfinding.placed;
   ar.setPhase('here');
-  const chosen = () => ar.places[Number($('ar-place').value)]?.id;
+  const chosen = () => ar.selected?.id;
   out.suggestHere = { place: chosen(), button: $('ar-mark').textContent };
   // Aim the ring at a place's floor (the phone stands over the spot, as when looking down at your feet).
   const markAt = (id, phone) => {
-    if (id) $('ar-place').value = String(ar.places.indexOf(place(id)));
+    if (id) ar.selected = place(id);
     ar.hit = phone;
     ar.viewer = [phone[0], phone[1] + 1.4, phone[2]];
     ar.viewerY = phone[1] + 1.4;
@@ -62,11 +68,16 @@ const results = await page.evaluate(async () => {
 
   // A wrong second place is refused (8.2 m in the model, marked 5 m away).
   markAt('entrance', toPhone(truth, place('entrance').position));
-  markAt('east-gallery', toPhone(truth, [7.5, 0, 0.95]));
+  $('ar-place').click();
+  const names = [...$('ar-list').querySelectorAll('strong')].map(el => el.textContent);
+  const gallery = [...$('ar-list').children].find(el => el.querySelector('strong').textContent === 'East Gallery');
+  gallery.click();
+  out.picker = { names, selected: chosen(), closed: $('ar-picker').hidden && !$('ar-card').hidden };
+  markAt(null, toPhone(truth, [7.5, 0, 0.95]));
   out.refused = { phase: ar.phase, text: $('ar-step').textContent };
 
   // Two good marks: "I'm here" at the suggested entrance, then the suggested second place, 5 cm off.
-  $('ar-place').value = String(ar.places.indexOf(place('entrance')));
+  ar.selected = place('entrance');
   standHere(place('entrance').position);
   out.suggestPoint = { place: chosen(), text: $('ar-step').textContent, label: $('ar-place-label').textContent };
   const g = place(chosen()).position;
@@ -77,15 +88,14 @@ const results = await page.evaluate(async () => {
   const original = { transform: ar.T, route: ar.route, heights: ar.heights.length, viewer: ar.viewer };
   const checkAt = (dx, dy, dz) => {
     const [x, y, z] = place('welcome-room').position;
-    $('ar-place').value = String(ar.places.indexOf(place('welcome-room')));
+    ar.selected = place('welcome-room');
     ar.hit = toPhone(original.transform, [x + dx, y + dy, z + dz]);
     $('ar-mark').click();
     return $('ar-step').textContent;
   };
   const offer = !ar.checkButton.hidden;
   ar.checkButton.click();
-  const excluded = ['entrance', 'pillar', 'reading-room'].every((id) =>
-    $('ar-place').options[ar.places.indexOf(place(id))].disabled);
+  const excluded = ['entrance', 'pillar', 'reading-room'].every((id) => !ar.choices.includes(place(id)));
   const checking = ar.phase === 'check' && !ar.routeGroup.visible && !ar.checkButton.hidden;
   ar.checkButton.click();
   out.skip = { offer, excluded, checking, back: ar.phase === 'guide' && ar.routeGroup.visible };
@@ -155,7 +165,11 @@ const results = await page.evaluate(async () => {
 
   // Drift: the phone thinks it is 0.5 m off. Realign at the place it suggests near the stairs.
   ar.setPhase('realign');
-  out.suggestRealign = { place: chosen(), text: $('ar-step').textContent };
+  out.suggestRealign = { place: chosen(), title: $('ar-title').textContent };
+  const paused = $('ar-route').hidden && !ar.routeGroup.visible && ar.checkButton.textContent === 'Back';
+  ar.checkButton.click();
+  out.cancelRealign = paused && ar.phase === 'guide' && ar.routeGroup.visible && ar.T === original.transform;
+  $('ar-realign').click();
   const c = place(chosen()).position;
   const corrected = place(chosen());
   markAt(null, toPhone(truth, [c[0] + 0.5, c[1], c[2]]));
@@ -188,10 +202,14 @@ const check = (ok, name, detail) => {
 };
 const r = results;
 check(r.suggestHere.place === 'entrance' && r.suggestHere.button === "I'm here", 'step 1 suggests the place nearest the 3D view', r.suggestHere);
+check(r.picker.closed && r.picker.selected === 'east-gallery' &&
+  !['Entrance', 'Welcome Room', 'Reading Room'].some(name => r.picker.names.includes(name)),
+  'the picker accepts a different landmark and excludes nearby or upstairs points', r.picker);
 check(r.refused.phase === 'here' && /mark again/.test(r.refused.text), 'marks at the wrong spacing are refused', r.refused);
-check(r.suggestPoint.place === 'pillar' && /Pillar, about 6\.\d m away/.test(r.suggestPoint.text) && r.suggestPoint.label === 'Point at',
+check(r.suggestPoint.place === 'pillar' && /Pillar, about 6\.\d m away/.test(r.suggestPoint.text) && r.suggestPoint.label.startsWith('Point at'),
   'step 2 suggests an exact spot in sight, about 6 m away', r.suggestPoint);
-check(r.suggestRealign.place && r.suggestRealign.place !== 'reading-room' && /Realign/.test(r.suggestRealign.text), 'realign suggests a place on the current floor', r.suggestRealign);
+check(r.suggestRealign.place === 'stair-entrance' && r.suggestRealign.title === 'Realign', 'realign suggests the nearest place on this floor', r.suggestRealign);
+check(r.cancelRealign, 'realign pauses directions and Back restores them without applying a correction', r.cancelRealign);
 check(r.aligned.phase === 'guide' && r.aligned.yawError < 0.02, 'two marks align the phone with the model', r.aligned);
 check(Object.values(r.skip).every(Boolean), 'optional check excludes alignment points and other floors, Back resumes', r.skip);
 check(r.offset.unchanged && /this floor/.test(r.offset.wrongLevel) && /30 cm/.test(r.offset.small) &&
@@ -220,6 +238,25 @@ if (shot) {
   // The overlay as it looks while guiding (over the 3D view here; over the camera on the phone).
   await page.evaluate(() => { document.getElementById('ar').hidden = false; });
   await page.screenshot({ path: shot });
+}
+await page.evaluate(() => window.showRealign());
+for (const [width, height] of [[320, 568], [364, 786], [667, 375]]) {
+  await page.setViewportSize({ width, height });
+  const fits = await page.evaluate(() => {
+    const card = document.getElementById('ar-actions');
+    const controls = [...document.querySelectorAll('#ar button')].filter(el => el.offsetHeight);
+    const hint = document.createElement('div');
+    hint.style.cssText = 'position:fixed;inset:auto 0 0;height:90px;z-index:1000';
+    document.body.append(hint);
+    const fits = card.scrollHeight === card.clientHeight && controls.length === 5 && controls.every(el => {
+      const b = el.getBoundingClientRect();
+      return b.height >= 44 && b.top >= 0 && b.bottom <= hint.getBoundingClientRect().top && b.left >= 0 && b.right <= innerWidth &&
+        el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2));
+    });
+    hint.remove();
+    return fits;
+  });
+  check(fits, 'AR controls stay tappable above the full-screen notice', { width, height });
 }
 await browser.close();
 console.log(failed ? `${failed} failed` : 'all AR checks passed');

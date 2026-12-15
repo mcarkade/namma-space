@@ -117,9 +117,9 @@ The directions panel shows **Walk with AR** on phones that support WebXR AR, suc
 The scene needs two named places at least 3 m apart on the same floor for alignment.
 It opens the camera and draws the route as chevrons on the real floor, a few metres ahead.
 
-1. Choose **Directions** to your destination, then **Walk with AR**. **You are at** starts with a suggestion
-   from the 3D view. Select your actual place and floor, stand at that spot, aim at the floor by your feet and
-   tap **I'm here**.
+1. Choose **Directions** to your destination, then **Walk with AR**. **You are at** suggests the location
+   in the 3D view. Tap **Change** if you are elsewhere. Select your actual place and floor, stand at that spot,
+   aim at the floor by your feet and tap **I'm here**. The controls sit above Chrome's full-screen notice.
 2. Under **Point at**, choose a second named spot on the same floor, ideally about 6 m away. Walk closer if
    needed. Aim the ring at the exact floor point and tap **Mark**. Repeat both marks if their spacing differs
    from the map by more than 12% or their height difference is off by more than 40 cm.
@@ -129,9 +129,12 @@ It opens the camera and draws the route as chevrons on the real floor, a few met
    the route starts from a walkable spot within 1 m. If tracking drops, stop and point at the floor. Directions
    hide until tracking returns. Arrival requires a clear last step within 1 m on the destination floor.
    For nearby doors, the phone compares distances to the pins using your position before the map adjustment.
-4. If a third independent place is available, **Check** measures horizontal offset there without changing alignment. Over 50 cm, check the mark again or realign. **Back** skips it.
-5. **Realign** corrects a shift. Mark a named floor point on your current level. If the heading is wrong or the
-   mark height is off by more than 40 cm, use **Realign** then **Start over** to repeat both marks.
+4. **Check** suggests the nearest independent place on this floor. Confirm the name and aim at its exact floor point.
+   **Mark** shows the horizontal offset for 12 seconds without changing alignment. Record it before correcting.
+   Over 50 cm, check the mark again or realign.
+5. **Realign** corrects a shift. Mark a known floor point on your current level. **Back** cancels a check or correction.
+   If the heading is wrong or the mark height is off by more than 40 cm, use **Realign** then **Start over**
+   to repeat both marks.
    **Exit AR** returns to the 3D view.
 
 The two marks fix the turn and shift between the phone's tracking and the model; the scale is the model's own

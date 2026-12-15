@@ -1,8 +1,10 @@
 # New SAC, IIT Bombay | 15 December 2026, IST
 
-## What to confirm on 16 December
+## Timing update for 16 December
 
-The [team's 15 December brief](../runbook_16dec.md) puts New SAC opposite DSSE. Today's teams reported on floor 2 and had **30 minutes total** for the floor 3 auditorium (reconstruction) and outer passages (navigation). Confirm tomorrow's reporting time, slot and permitted areas on site. Leave floor 2 out of the recording unless assigned.
+The [16 December brief](../runbook_16dec.md) opens reporting at **8:45 am**, with earlier slots for earlier arrivals. Try to report before 2 pm. Recording must stay **under 40 minutes** including the corridor. This supersedes the previous day’s times. Our proposed stop is minute 37.
+
+The previous day’s location and scoring guidance was New SAC opposite DSSE, floor 2 for reporting before and after the slot and floor 3 for the auditorium (reconstruction quality) and outer passages (navigation). Follow the slot card for the permitted areas. Process after checking out.
 
 ## What the public sources show
 

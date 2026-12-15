@@ -2,13 +2,15 @@
 
 Use the [prep and venue runbook](print/round3-runbook.pdf) with the [capture SOP](print/round3-sop.pdf). The two PDFs include the full procedure. Use this page to copy commands into Bash. Replace example names and verify the folder before running them.
 
-## New SAC briefing · 15 December, provisional for the 16th
+## New SAC briefing · 16 December
 
-Follow our slot card. Today's teams reported at 11:30 am to New SAC opposite DSSE and checked in on floor 2. Our previous 9:30 am arrival plan stands until our timing is confirmed. The auditorium on floor 3 matters for reconstruction quality. The outer third floor counts for navigation. Leave the second floor out of the recording unless assigned.
+Reporting opens **8:45 am**. Earlier arrivals get earlier slots. The organisers ask us to report before 2 pm. Head to New SAC opposite DSSE. The 15 December briefing used floor 2 for check-in and check-out and floor 3 for filming. Follow our slot card. The auditorium matters for reconstruction quality and the outer passages for navigation. Leave the reporting floor out of the recording unless assigned.
 
-Use [page 2](print/round3-runbook.pdf#page=2) for the proposed 30-minute walk. Cover the room in the first 20 minutes, then the connected outer route and the return. Respect a shorter slot if announced. Check the clips on the phone, report back to floor 2 and process elsewhere. On import, enter `3, auditorium` and `3, outer corridor`. A single uninterrupted clip on that floor just needs `3`.
+**Stay under 40 minutes for both areas combined.** Our [plan on page 2](print/round3-runbook.pdf#page=2) aims to finish by minute 37. Allow 3 minutes to check the camera and take measurements, 21 to cover the hall, 9 for the corridor and 4 for checking clips and any short repeat. Finish sooner if ready. Return to the reporting desk, then process elsewhere. Enter `3, auditorium` and `3, outer corridor` on import. A single uninterrupted clip on that floor just needs `3`. The recording limit does not set the processing budget.
 
-## Before travel
+## Before the slot
+
+Use [kit a2ae5c1](https://github.com/mcarkade/namma-space/releases/tag/round3-kit-a2ae5c1). Its new phone viewer is the only product change from [3014ffc](https://github.com/mcarkade/namma-space/releases/tag/round3-kit-3014ffc), which ran the offline 5090 sample. Keep the latter intact as a fallback. Use the QR and instructions on [pages 1 and 5](print/round3-runbook.pdf#page=5) to try the short practice walk. Physical accuracy at New SAC requires a separate venue walk.
 
 The clean kit contains `code.zip`, `run_zip.sh` and `SHA256SUMS`. It includes the built viewer and image recipes. Prepare Docker with NVIDIA Container Toolkit and the tested `namma-space` image, or set `NAMMA_SIF` to the absolute path of the tested Apptainer image. Confirm disk space and image ID. Ask Siddhant before any download or install on his laptop.
 
@@ -67,4 +69,4 @@ python3 pipeline/acceptance.py output/site/scenes/venue --run output/work/venue 
 
 ## Visual review
 
-Read the problems list. Verify search, a close pair of doors, a blocked shortcut, the correct floor, each staircase both ways, Guide me, manual takeover, pause and offline reload. Use the [phone test](phone_session_13dec.md#5-walk-with-ar). After tuning, rehearse the assigned venue twice on the evening of 16 December. On the 17th test the equipment actually provided. Keep a local copy of the approved site on both laptops.
+Read the problems list. Verify search, a close pair of doors, a blocked shortcut, the correct floor, each staircase both ways, Guide me, manual takeover, pause and offline reload. Use the [phone test](print/round3-runbook.pdf#page=5). Confirm two real points on a level floor and measure the error at a third before any corrections. After tuning, rehearse the assigned venue twice on the evening of 16 December. On the 17th test the equipment actually provided. Keep a local copy of the approved site on both laptops.

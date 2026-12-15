@@ -1,22 +1,24 @@
-# Round 3 status | 15 December
+# Round 3 status | 16 December
 
 [Master plan](MASTER.md) · [Venue runbook](runbook_16dec.md) · [Experiments](experiments.md)
 
-## Current handoff · 15 December, 16:06 IST
+## Current handoff · 16 December, Mumbai
 
-**5090 kit check, 16:05 IST.** Downloaded kits `e029704` and `3014ffc` from the releases; both pass `sha256sum -c SHA256SUMS`. Each ran the 241-frame room sample from a fresh extraction with the installed image, Docker network off, 2,000 steps: exit 0 in 3 min 46 s and 3 min 44 s, published, no report problems, first map accepted. Sample only. **Travel copies:** the HP P900 SSD has both kits and `namma-image.tar.gz` (11.06 GB, sha256 `3e103c24…5d60`, checked after copying) in `namma-round3`, 48 GB free; the eYantra pendrive has both kits, checked, but not the image (7.5 GB free).
+**Siddhant.** Use [kit a2ae5c1](https://github.com/mcarkade/namma-space/releases/tag/round3-kit-a2ae5c1) from Abhinav’s Round 3 Final folder. The new viewer keeps the controls above Chrome’s full-screen notice. Keep the tested 3014ffc copy as a fallback. The launcher and pipeline files match it byte for byte. Ask Siddhant before any download or install. The [Round 3 write invitation](https://github.com/mcarkade/namma-space-round3/invitations) was sent to u-instinct11. The kit remains available here while acceptance is pending.
 
-**Siddhant, both results received.** Use [3014ffc](https://github.com/mcarkade/namma-space/releases/tag/round3-kit-3014ffc) for the next build. No more training or downloads are needed before travel. Keep the saved maps, the installed Docker image and both travel copies. Ask Siddhant before any new download or install. The [Round 3 invitation](https://github.com/mcarkade/namma-space-round3/invitations) is still pending for u-instinct11.
+**Verification.** From an empty extraction the new kit passed all 10 handover tests and imported, decoded and packed the 40-second sample. The viewer passed 75 unit tests, 127 browser checks and 27 simulated AR checks. Both hostel URLs match the 17 approved files each. The new kit has no separate 5090 timing yet.
+
+**On the OnePlus.** The camera opened at the first alignment step. That alone does not establish tracking accuracy. Use the [short rehearsal](https://namma-space-mcarkade.vercel.app/?scene=hostel29-diag-grid2&entry=vk165&poi=vk167) in Android Chrome. Change the start to VK 165, mark VK 166 and measure the offset at VK 167 before correcting. See [page 5](print/round3-runbook.pdf#page=5). Check real entrance alignment separately at the assigned venue where allowed.
+
+**At New SAC.** Report from **8:45 am**, earlier for an earlier slot. The organisers ask teams to report before 2 pm. Record for **under 40 minutes total**, corridor included. [Our plan](print/round3-runbook.pdf#page=2) stops at 37. Follow the slot card. The previous group reported on floor 2, filmed the auditorium for quality and outer passages for navigation on floor 3, then reported back and processed elsewhere.
+
+**5090 kit check, 15 December at 16:05 IST.** Downloaded kits `e029704` and `3014ffc` from the releases; both pass `sha256sum -c SHA256SUMS`. Each ran the 241-frame room sample from a fresh extraction with the installed image, Docker network off, 2,000 steps: exit 0 in 3 min 46 s and 3 min 44 s, published, no report problems, first map accepted. Sample only. **Travel copies:** the HP P900 SSD has both kits and `namma-image.tar.gz` (11.06 GB, sha256 `3e103c24…5d60`, checked after copying) in `namma-round3`, 48 GB free; the eYantra pendrive has both kits, checked, but not the image (7.5 GB free).
 
 **One laptop check remains.** Copy Abhinav’s complete Round 3 Final folder, including the updated runbook and the hostel. In Windows with Wi-Fi off, run `Open hostel.cmd`. Press Start, then / and search VK 268. Choose Directions. Press G to follow, W to take control and G to resume. Confirm that the demo opens. The 5090 sample verifies the build path separately.
 
 **Preparing the capture.** Drag the folder of stock videos onto [Prepare recordings.cmd](tools/Prepare%20recordings.cmd) beside the three kit files. [Page 3](print/round3-runbook.pdf#page=3) covers the steps. Copy the original clips to a laptop or SSD first.
 
-**Disk space.** Keep at least 40 GB free on the build drive after copying the videos and unpacking the handover. The P900 is the backup. Its 48 GB free can run short once the originals and working copies are included. The code ZIP hash is `d0b28d53357690eb06c15e1013c7175316707b5fb09b114fca0fdb638becf120`.
-
-**Abhinav and a spotter.** Walk the [working hostel](https://namma-space-mcarkade.vercel.app/?scene=hostel29-diag-grid2&entry=vk165). Record the Check reading at Stairs before adjusting and verify the actual door at VK 268. Follow [runbook page 5](print/round3-runbook.pdf#page=5).
-
-**At New SAC, follow the slot card.** The 15 December group reported on floor 2 before and after filming. Their 30 minutes covered the third-floor auditorium for reconstruction and the outer passages for navigation. Processing followed check-out. Keep 09:30 as our arrival plan until we have our own instructions. Film the permitted scope only. [Runbook page 2](print/round3-runbook.pdf#page=2) covers both 30 and 20 minutes.
+**Disk space.** Keep at least 40 GB free on the build drive after copying the videos and unpacking the handover. The P900 is the backup. Its 48 GB free can run short once the originals and working copies are included. Kit a2ae5c1 code ZIP SHA-256 is `156634c9b56522e075e1bf39d4c36888d31bb7fc6ea3e4ff9778de1f18d0a2f7`.
 
 **Protect the doorway and turns.** Follow the [SOP](print/round3-sop.pdf). Start outside, walk in, cover the hall and return to the same view. Repeat the crossing, then film the outer branches out and back. Turn in an arc with two fixed features and the floor in view. Repeat a blank turn from farther back. If the assignment is unchanged, enter `3, auditorium` and `3, outer corridor` for two clips, or just `3` for a continuous recording. Leave masking off for an empty slot.
 

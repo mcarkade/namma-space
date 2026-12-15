@@ -1,4 +1,4 @@
-# Namma Space | Round 3 decisions, 15 December 2026
+# Namma Space | Round 3 decisions, 16 December 2026
 
 Abhinav and Siddhant · mcarkade · TM-2B1D2B59B4C · in person at IIT Bombay
 
@@ -16,17 +16,19 @@ Show a visitor finding a real destination in the new venue. Start at a recogniza
 - [Email guidance](reference/round2_guidelines_email.md) and [submission guidance](reference/round2_submission_guidelines.md) require original work, tool credits and commercial-use permission. No closed reconstruction service. No paid inference API is used. The original five-page limit, Drive layout and public-repository requirement belong to earlier rounds. No final deck format or new public-release requirement is established by the jury email.
 - Use the [finalist handover](reference/round2_submission_guidelines.md#round-3-note-finalists). The organizers run our ZIP and Bash launcher on their GPUs without giving us SSH access. Follow the delivery and timing instructions they announce. The 5090 is for rehearsal and a backup where allowed. Keep the team repo private, the previous submission unchanged and the new venue local until authorized.
 
-The [10 December jury email](https://mail.google.com/mail/u/?authuser=f20251199%40hyderabad.bits-pilani.ac.in#all/1a2608ee7149264f) asks how POIs are detected, labelled and placed. Show a real example and explain any human correction. Use the [capture SOP](print/round3-sop.pdf), [technical abstract](print/round3-abstract.pdf) and [prep and venue runbook](print/round3-runbook.pdf). The first two pages of the runbook cover travel and the venue separately.
+The [10 December jury email](https://mail.google.com/mail/u/?authuser=f20251199%40hyderabad.bits-pilani.ac.in#all/1a2608ee7149264f) asks how POIs are detected, labelled and placed. Show a real example and explain any human correction. Use the [capture SOP](print/round3-sop.pdf), [technical abstract](print/round3-abstract.pdf) and [prep and venue runbook](print/round3-runbook.pdf). The first two pages of the runbook cover the morning checks and the recording slot separately.
 
-### New SAC update · 15 December
+### New SAC update · 16 December
 
-Abhinav relayed today's rolling organizer messages. They called teams to New SAC opposite DSSE at 11:30 am, with reporting on floor 2 before and after filming. The auditorium is on floor 3. The earlier 20-minute room limit became 30 minutes total for both areas. Reconstruction quality is judged in the auditorium. The outer third-floor area counts toward navigation. Record within the slot and process afterwards. Nothing here confirms tomorrow’s time. Keep the 09:30 team plan until our slot is announced. See the [timed plan on page 2](print/round3-runbook.pdf#page=2).
+Abhinav relayed the coordinator’s update. **Report from 8:45 am** for an early slot. Try to report before 2 pm. **Recording is strictly under 40 minutes for both areas combined.** Our planned stop is minute 37. This limits recording only. Follow the [timed plan on page 2](print/round3-runbook.pdf#page=2) and the actual slot card.
+
+The 15 December group used New SAC opposite DSSE. Check-in and check-out were on floor 2. Film the auditorium on floor 3 for reconstruction quality and the outer passages for navigation if the assignment stands. Process after checking out. A phone has opened the AR camera. We still need a walk to verify tracking and arrival.
 
 [Venue sources and public finalist checks](reference/new_sac_15dec.md) do not establish the hall layout. Check the signs before choosing a route.
 
 ## 3. What the jury should see
 
-**Internal rehearsal estimate, 15 December at 15:42 IST · 77/110.** The [published weights](reference/01_portal_and_group.md) still apply. Today's message identifies where to show quality and navigation. It gives no numerical split between the two spaces. Reassess after the slot instructions, the physical walk and the actual export.
+**Internal rehearsal estimate, 15 December at 15:42 IST · 77/110.** The [published weights](reference/01_portal_and_group.md) still apply. The 15 December briefing identifies where to show quality and navigation. It gives no numerical split between the two spaces. Reassess after the slot instructions, the physical walk and the actual export.
 
 | Area | Now | What earns confidence at New SAC |
 |---|---:|---|
@@ -47,12 +49,12 @@ The older hostel viewer reached all 1,560 ordered trips among 40 manually checke
 
 The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in about 111 minutes before merged scoring failed. A later resume reached the checks but strict publication rejected the landing height. The 12 Dec GPU rehearsal unpacked and published the 40-second sample in 5 min 3 s. On 14 Dec an offline 5090 build finished in 2 h 38 min but duplicated the staircase. The new stair check flags that map. On 15 Dec the H100 placed 241/241 room frames in the 7 min 13 s rehearsal of code `38316b1`. The earlier clean release placed 5,857/5,920 frames on the two-floor walk and published in 3 h 24 min. The rechecked landing was 1.30 m against the survey assumption of 1.50 m. Both fresh 5090 attempts placed 7,629/7,689 frames but jumped at the same three door turns. Siddhant kept the maps and stopped before training. See [experiment 02](experiments.md) for the stage breakdown. Simulated AR checks are separate from walking with the OnePlus.
 
-## 5. Decisions for the rehearsal
+## 5. Decisions for capture and review
 
 1. Use the stock OnePlus camera at 0.6×, landscape 1080p30, HDR off. Pack the gimbal and use it if helpful. Use one lens throughout. No app or printed markers are required. WebXR works independently. Leave masking off unless people appear.
 
 2. Enter official names by floor. Review entrances in the editor after export. If using a plan, check its fit at a point withheld from alignment. Treat sign, object and plan suggestions as candidates. Keep evidence of what was detected, named and checked by hand.
-3. Protect time for a second mapping attempt, pin review, an offline replay and physical AR. Time the full hostel build on the 5090. A queue wait is not processing time. Use Sharanga for additional rehearsal runs when available, within the project scratch folder and cluster rules.
+3. Protect time for a second mapping attempt, pin review, an offline replay and physical AR. Record the venue build time and any queue wait separately. Use Sharanga for additional rehearsal runs when available, within the project scratch folder and cluster rules.
 4. Keep the agreed GPU SIFT path for the rehearsal. Its bundled licence is limited to education, research and non-profit use. Do not claim commercial clearance. No organizer specified a matcher or container. Review [licences and notices](../docs/licences.md) for the actual handover.
 5. Use the actual plan, access rules and jury instructions to decide which features to show. Enable [lift and building links](../viewer/README.md#optional-venue-features) only for verified connections. Separate wings can share a [surveyed plan](plan_places.md#if-wings-have-to-be-built-separately). A lift pin alone does not establish a step-free route.
 
@@ -60,8 +62,8 @@ The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in abou
 
 | Work | First owner | Finish when |
 |---|---|---|
-| A · Capture | Abhinav | Both can film a floor alone. Stand timing, lanes, rooms and two-way joins pass field checks |
-| B · Reconstruction | Siddhant | Compare recapture with the old hostel at matched views, including glare, stairs and any moving people. Check map bends, unobserved views, tape and time |
+| A · Capture | Abhinav | Both can follow the SOP. Check the shared doorway, turns, signs and both saved clips |
+| B · Reconstruction | Siddhant | Compare the auditorium with the recorded views of its entrances, seating and stage. Check map bends, unobserved views, tape and time |
 | C · Places | Siddhant | Check every official destination against the actual doorway and test a correction on the served site |
 | D · Routes | Abhinav | Check a detour, wrong-floor search, each stair and return, manual walk and Guide me |
 | E · AR | Abhinav | Record a measured OnePlus walk, drift and recovery. Arrange venue re-entry following export |
@@ -73,9 +75,8 @@ The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in abou
 
 ## 7. Day by day
 
-- **Tue 15 · By 17:00 IST** Follow the [runbook](runbook_16dec.md). Review the new hostel build, walk the existing hostel in AR, then check the offline kit. Leave by 18:00. The clean [Round 3 source](https://github.com/mcarkade/namma-space-round3/tree/round3) stays private.
-
-- **Wed 16** confirm handover and return access, capture, process, review and deploy locally. Save all evidence from the chosen build. Update the [abstract](../docs/round3_abstract.html) with measured venue results. Rehearse twice after capture and tuning.
+- **Tue 15** The 5090 offline sample passed. The longer hostel capture had repeated camera jumps at blank turns. The [Round 3 source](https://github.com/mcarkade/namma-space-round3/tree/round3) stays private.
+- **Wed 16** Report from 8:45 am. Follow the [runbook](runbook_16dec.md), confirm handover and return access, capture, process, review and deploy locally. Save all evidence from the chosen build. Update the [abstract](../docs/round3_abstract.html) with measured venue results. Rehearse twice after capture and tuning.
 - **Thu 17** check the slot and presentation setup, rehearse the live route and the recovery, then present. If awarded a prize, check the portal form deadline of 31 Dec.
 
 ## 8. If time is short
