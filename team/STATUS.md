@@ -2,13 +2,24 @@
 
 [Master plan](MASTER.md) · [Venue runbook](runbook_16dec.md) · [Experiments](experiments.md)
 
-## Current handoff · 15 December, 15:42 IST
+## Current handoff · 15 December, 15:57 IST
 
-**5090, 15:40 IST: hostel15 stopped after attempt 2; no scene trained.** Attempt 2 (fresh matching, 11:37–15:36) gave the same map before adjustment: 7,629/7,689 frames, R05 895/895, and the same first-floor jumps, R01 3.92 m at 197 s, R02 4.30 m at 134 s and 2.02 m at 300 s. A third attempt would have taken about 4 h more on the same turns, so it was stopped as you advised. Kept in `~/namma-15dec/attempt1_saved` (merged map, both storey maps, reports, build log, mask report); attempt 2's merged map is still in the work folder. The jump spots match the plain-door turns you found, so a re-film of those turns, not more mapping, is what would fix this capture. Next on the 5090: the kit, the offline runtime and the SSD backup.
+**Siddhant, the second map report is in.** Keep the saved runs and stop there. No third hostel attempt or new filming before travel. The separate full-resolution CPU run also failed at the same two blank turns as the H100 on the November pair. Spend the remaining time on the offline setup and the phone walk.
 
-**Use [kit 3014ffc](https://github.com/mcarkade/namma-space/releases/tag/round3-kit-3014ffc) for the next build.** Keep the active 5090 run on its original revision. Ask Siddhant before any download or install on his machine. Use the three attached files and run `sha256sum -c SHA256SUMS`. The clean ZIP hash is `d0b28d53357690eb06c15e1013c7175316707b5fb09b114fca0fdb638becf120`. The GPU image is separate. Both branches passed CI.
+**Use [kit 3014ffc](https://github.com/mcarkade/namma-space/releases/tag/round3-kit-3014ffc) for the next build.** Ask Siddhant before any download or install on his machine. The three attached files are available through this team repo while the [Round 3 invitation](https://github.com/mcarkade/namma-space-round3/invitations) is pending. The ZIP hash is `d0b28d53357690eb06c15e1013c7175316707b5fb09b114fca0fdb638becf120`. Both branches passed CI.
 
-**Before leaving.** Siddhant should check the 5090 image and free disk, keep a copy of the final folder, and open the hostel offline. The [private repo invitation](https://github.com/mcarkade/namma-space-round3/invitations) is pending for u-instinct11. If the retry is still running, let it continue while convenient. Please post placement per clip, warnings, stair alignment and timings when available. Do not restart on the broken first map just to produce a scene before travel. Abhinav should walk the [working hostel](https://namma-space-mcarkade.vercel.app/?scene=hostel29-diag-grid2&entry=vk165) with a spotter. Record the Check reading at Stairs before adjusting and verify the actual door at VK 268. Follow [runbook page 5](print/round3-runbook.pdf#page=5).
+**On the 5090.** Copy the complete Round 3 Final folder from Abhinav. Keep the GPU image separately. With the existing runtime in WSL, check the following from the copied folder. The container check uses the installed image only.
+
+```bash
+sha256sum -c SHA256SUMS
+df -h .
+docker image inspect namma-space --format '{{.Id}}'
+docker run --rm --pull=never --network=none --gpus all namma-space python -c "import torch, gsplat, pycolmap; assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0))"
+```
+
+Allow at least 40 GB of working space beyond the videos and image. In Windows, run `Open hostel.cmd` with Wi-Fi off. Report the checksum result, free space, GPU and whether the hostel opens. A missing image or package needs Siddhant’s approval before downloading.
+
+**Abhinav and a spotter.** Walk the [working hostel](https://namma-space-mcarkade.vercel.app/?scene=hostel29-diag-grid2&entry=vk165). Record the Check reading at Stairs before adjusting and verify the actual door at VK 268. Follow [runbook page 5](print/round3-runbook.pdf#page=5).
 
 **At New SAC, follow the slot card.** The 15 December group reported on floor 2 before and after filming. Their 30 minutes covered the third-floor auditorium for reconstruction and the outer passages for navigation. Processing followed check-out. Keep 09:30 as our arrival plan until we have our own instructions. Film the permitted scope only. [Runbook page 2](print/round3-runbook.pdf#page=2) covers both 30 and 20 minutes.
 
@@ -20,6 +31,8 @@
 
 
 ## Earlier reports
+
+**5090, 15:40 IST: hostel15 stopped after attempt 2; no scene trained.** Attempt 2 (fresh matching, 11:37–15:36) gave the same map before adjustment: 7,629/7,689 frames, R05 895/895, and the same first-floor jumps, R01 3.92 m at 197 s, R02 4.30 m at 134 s and 2.02 m at 300 s. A third attempt would have taken about 4 h more on the same turns, so it was stopped as you advised. Kept in `~/namma-15dec/attempt1_saved` (merged map, both storey maps, reports, build log, mask report); attempt 2's merged map is still in the work folder. The jump spots match the plain-door turns you found, so a re-film of those turns, not more mapping, is what would fix this capture. Next on the 5090: the kit, the offline runtime and the SSD backup.
 
 **5090, hostel15 attempt 1, 11:55 IST: 99.2 % placed, rejected for first-floor path jumps; retry running.** Code `241f3da`, 29 Nov survey, masks on: 9.3 min in the build (7.2 min in the check), 781 of 7,689 frames flagged, 0.25 % of pixels on average, none mostly masked, `--detect-places`.
 - Mapping 268 min (matching 25, storeys in parallel: SF 36 min, FF 3 h 13, merged adjustment 44 min). 7,629 of 7,689 frames, 440,559 points, 0.775 px. Floors 3.019 m against 3.000 m taped (+0.6 %).
