@@ -20,6 +20,12 @@ docker image inspect namma-space --format '{{.Id}}'
 python3 -m zipfile -e code.zip .
 ```
 
+## Windows shortcut for stock footage
+
+Put [Prepare recordings.cmd](tools/Prepare%20recordings.cmd) beside the three kit files. Drag the folder of original videos onto it. Use a laptop or SSD with room for two extra copies. Python 3.11 or later, NumPy, FFmpeg and FFprobe must be available on Windows. The script uses the same import, decode and packing steps as the commands below. It keeps previous attempts and uploads nothing.
+
+Use the generated folder beside the recordings. It contains `venue.zip`, `run_zip.sh`, `venue.sha256`, the unmodified pipeline and the `field` folder. Verify with `sha256sum -c venue.sha256` in WSL. Run the GPU map check below against that field folder if time permits. Confirm coverage and names before handover.
+
 ## Check commands on the 5090
 
 Copy the ordinary videos directly to `incoming/`. A batch uses one lens. Enter a floor such as `0` or `1`, a staircase such as `0 1 B`, or `skip`. A person appearing in the accepted clips is the reason to turn on masking. The default is off. For a continuous multi-floor video type `multi` in the guide and enter each section time. See runbook page 3.

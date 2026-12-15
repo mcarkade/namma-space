@@ -59,24 +59,24 @@
 <section aria-labelledby="operator" class="tight">
   <header><span>NAMMA SPACE &nbsp; / &nbsp; Finale runbook</span><span>Operator &nbsp; / &nbsp; Before the GPU run</span></header>
   <h2 id="operator">Prepare one clean handover</h2>
-  <p class="lead">Plan for one handover. The organizers proposed running the ZIP with a Bash launcher on their GPU. Follow the format and time limit they announce.</p>
-  <h3>Start with a tested machine</h3>
-  <p>Use Linux or WSL2 with Node 22.12+. Verify the 5090’s driver, free space and local Docker image. Ask Siddhant before installing or downloading anything on his laptop.</p>
+  <p class="lead">Use the handover format, GPU and processing window the organizers confirm.</p>
+  <h3>Prepare the files on Windows</h3>
+  <p>Drag the folder of clips onto <strong>Prepare recordings.cmd</strong> in <strong>Round 3 Final</strong> on Abhinav’s laptop. Allow room for two extra copies. Answer the prompts on SOP page 3. The shortcut verifies the kit and decodes the clips before packing.</p>
+  <p>Find <code>venue.zip</code>, <code>run_zip.sh</code> and <code>venue.sha256</code> in the new folder ending in <code>- prepared</code>. Check the map on the GPU if possible. Manual steps are on SOP pages 3–4.</p>
+  <h3>Check the GPU laptop</h3>
+  <p>Leave 40 GB free after extraction. Ask Siddhant before any download or install. Set <code>NAMMA_SIF</code> for Apptainer. For Docker, check the image in Linux or WSL2.</p>
   <pre>nvidia-smi &amp;&amp; df -h .
-docker image inspect namma-space --format '{{.Id}}'
-python3 -c "import cv2, numpy" &amp;&amp; ffmpeg -version</pre>
-  <p>For Apptainer, set <code>NAMMA_SIF</code> to the full path of the tested image. The ZIP includes recipes. Prepare the image before the visit.</p>
-  <h3>Choose the right input</h3>
+docker image inspect namma-space --format '{{.Id}}'</pre>
   <table class="two">
     <thead><tr><th>What arrived</th><th>How to handle it</th></tr></thead>
     <tbody>
-      <tr><th>Ordinary clips</th><td>Use the guided import on SOP page 3. A continuous out-and-back on one floor is one clip. The phone filenames can stay unchanged.</td></tr>
+      <tr><th>Ordinary clips</th><td>Keep the phone filenames. Enter the floor for each clip. A continuous out-and-back on one floor needs one entry.</td></tr>
       <tr><th>One video across floors</th><td>Type <code>multi</code> at the video prompt. At each change, hold for six seconds. Note the midpoint and verify it on the original recording.</td></tr>
       <tr><th>Retakes</th><td>Keep one version per stair direction. Mark superseded takes <code>skip</code>. Keep a connecting pass if both clips need it. Use a new field folder after changing the selection.</td></tr>
     </tbody>
   </table>
   <h3>A continuous walk, from ground floor to first and back</h3>
-  <p>Enter the following answers only if they match your walk. Use elapsed times from zero. Pause six seconds at each change. Type <code>back</code> to correct an answer.</p>
+  <p>Example only. Use elapsed times from zero and type <code>back</code> to correct a mistake.</p>
   <table>
     <thead><tr><th>Change time</th><th>Part of the walk</th><th>Enter</th></tr></thead>
     <tbody>
@@ -87,7 +87,7 @@ python3 -c "import cv2, numpy" &amp;&amp; ffmpeg -version</pre>
       <tr><th>4:35</th><td>Ground corridor through the end</td><td><code>0</code>, then Enter for no more changes</td></tr>
     </tbody>
   </table>
-  <p>The importer keeps the original bytes and writes a <code>_sections.csv</code> beside the working copy. Each section has its own entry in the capture log. The pipeline uses those times while extracting frames. There is no need to split, convert or join the video.</p>
+  <p>The <code>_sections.csv</code> file records each boundary. Keep the video intact.</p>
 </section>
 
 <section aria-labelledby="recovery" class="tight">

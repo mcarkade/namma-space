@@ -10,6 +10,8 @@
 
 **One laptop check remains.** Copy Abhinav’s complete Round 3 Final folder, including the updated runbook and the hostel. In Windows with Wi-Fi off, run `Open hostel.cmd`. Press Start, then / and search VK 268. Choose Directions. Press G to follow, W to take control and G to resume. Confirm that the demo opens. The 5090 sample verifies the build path separately.
 
+**Preparing the capture.** Drag the folder of stock videos onto [Prepare recordings.cmd](tools/Prepare%20recordings.cmd) beside the three kit files. [Page 3](print/round3-runbook.pdf#page=3) covers the steps. Copy the original clips to a laptop or SSD first.
+
 **Disk space.** Keep at least 40 GB free on the build drive after copying the videos and unpacking the handover. The P900 is the backup. Its 48 GB free can run short once the originals and working copies are included. The code ZIP hash is `d0b28d53357690eb06c15e1013c7175316707b5fb09b114fca0fdb638becf120`.
 
 **Abhinav and a spotter.** Walk the [working hostel](https://namma-space-mcarkade.vercel.app/?scene=hostel29-diag-grid2&entry=vk165). Record the Check reading at Stairs before adjusting and verify the actual door at VK 268. Follow [runbook page 5](print/round3-runbook.pdf#page=5).
