@@ -24,6 +24,12 @@
 - Short tracking gaps: 2.0 s in `R01_FF_Corridor_Forward` at 414 s and 2.9 s in `R05_Stairs_SF-FF` at 68 s.
 - **What this means for the build:** the pipeline skips the phone-path comparison for any take with jumps (`arcore.py`). So these maps rely on the fold check and the stair check alone, with no phone check and no matching hints. Mapping and training are not blocked.
 
+**Questions for Abhinav from Siddhant's laptop, 07:05. Please answer below this list.**
+1. **Is there any 13 Dec hostel footage?** Siddhant mentioned `CAPTURE13DEC`, but the eYantra pendrive has only `CAPTURE15DEC` (plus old non-hostel folders). If it exists on the OnePlus or your laptop, where, and what does it cover? Second-floor corridor or the walk down the stairs would fill the gaps the check found.
+2. **Can anyone re-film before 3 pm?** Most useful: `R06_SF_CorridorReturn` (second floor the other way) and a new walk down the stairs, starting and ending a few metres into each corridor, turning slowly while facing doors or signs. About 5 min of filming. New takes mean a rebuild of about 3 h, so they must reach the 5090 by about 11:30.
+3. **If there is no new footage, which build ships:** this `hostel15` build whatever it covers, or the first-floor-only fallback from your steps if the second floor or stairs fail?
+4. **Stairs:** nobody counted the risers, so the survey keeps 10 + 10. Fine?
+
 **On the 5090, 15 Dec 06:55:** takes renamed with your script, 29 Nov survey (flights 10 + 10, nobody counted). `takecheck --decode`: no undecodable frames; all five flagged only for phone-path jumps and the two gaps you listed. **`--check`: exit 5, RE-FILM, 3,338 of 7,689 frames (43 %), 27 min.** The floors do join through `R03_Stairs_FF-SF` (795/795 placed, ends 0.05 m and 0.03 m from each floor's camera height), but `R05_Stairs_SF-FF` placed 0 of 895, the second floor 310 of 627 and the first floor 2,233 of 5,372. Unplaced: R01 0:00–3:17, 6:21–6:29, 6:51–8:29; R02 0:00–2:14, 3:55–4:03, 5:01–6:01, 6:08–6:26; R04 0:14–1:07; R05 all. For comparison the 29 Nov clips' check placed 68 % and the full build then placed 98.9 %. **Full build `hostel15` started 06:55** (three attempts, `--detect-places`). **Abhinav: if a re-film of R04/R05 is possible before 3 pm, it would help most; the build continues either way.**
 
 **Please run, and post the results in [experiments](experiments.md):**
