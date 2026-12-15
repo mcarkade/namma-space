@@ -1,6 +1,8 @@
 # Namma Space experiment log
 
-Results through 14 December 2026. Dates refer to the measurement. Each entry states what was compared and what decision it supports. Follow-ups stay with the original experiment.
+Results through 15 December 2026. Dates refer to the measurement. Each entry states what was compared and what decision it supports. Follow-ups stay with the original experiment.
+
+**15 Dec · People in real footage.** Sampled a full HD frame every five seconds from each of the five partial hostel walks (102, 77, 27, 21 and 30 frames). The CPU mask pass took 1,365 seconds. It flagged 13, 9, 1, 1 and 1 frames respectively, 25 of 257 in total. It excluded 0.31% of pixels overall and at most 17.31% of any frame. Review showed nearby walkers, a distant figure and feet at the top of the stairs. It also flagged the grille on the ascent. This sample measures coverage and runtime on one laptop. It cannot establish detection recall, privacy, GPU time or a change in reconstruction quality. Use masks when people appear. Keep the empty-slot default off.
 
 For the 29 Nov hostel builds, FF and SF mean the first and second floors. The common input was eight iPhone 13 clips, 4K at 29.97 fps, SDR, with lights on and exposure unlocked. Each floor has a corridor clip, a chest-height common-room clip and a 30° waist pass. Two stair clips join the floors. The build scale used 20 rises and one taped 15 cm riser, giving 3.00 m. The corridor width of 196–200 cm was approximate. 145 cm was an estimated camera height. The door measurements were 96.5 × 208.3 cm and 127 × 211 cm. The capture laptop used an RTX 5090. Viewer checks list the test machine when the source identifies it. The headline video PSNR split held out every 8th frame with neighbours in training. Individual entries give exceptions, paired splits, and colour correction. [Capture record](STATUS.md)
 

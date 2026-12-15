@@ -1,4 +1,12 @@
-"""Copy a capture off the phone into raw_capture/ and write capture_log.csv.
+"""Prepare stock videos after filming. Keep the original files and names.
+
+    python pipeline/ingest.py PHONE_FOLDER --field field
+
+First run lists the videos in field/walk.csv. Add the floor for each clip, the
+destination floor for stairs and any notes. Write skip for rejected takes.
+Repeat the command to create videos/, capture_log.csv and a survey to fill in.
+
+For the earlier submission format:
 
 The phone files are copied byte for byte under their submission names; nothing is converted or
 re-saved, and each copy is checked against the original by SHA-256. A names file maps each phone file
@@ -24,8 +32,8 @@ import subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from common import ffprobe, log
-from folders import FLOOR_CODES, VIDEO_STAIRS
+from common import VIDEO_EXT, ffprobe, log, natural_key
+from folders import FLOOR_CODES, VIDEO_STAIRS, floor_number
 
 FLOORS = {"GF": "Ground", "FF": "First", "SF": "Second", "TF": "Third"}
 
@@ -99,16 +107,118 @@ def probe(path, tz):
     return device, f"{res} {fps}fps", date, f"{secs // 60}:{secs % 60:02d}"
 
 
+def floor_code(value):
+    code = value.strip().upper()
+    if code.isdecimal():
+        code = "GF" if int(code) == 0 else f"{int(code)}F"
+    level = floor_number(code) - 1
+    return list(FLOORS)[level] if 0 <= level < len(FLOORS) else code
+
+
+def stock_walk(source, field):
+    """Use the filmed order, not handwritten file names. A fresh field directory is one batch."""
+    files = {p.name: p for p in sorted(source.iterdir(), key=natural_key)
+             if p.is_file() and p.suffix.lower() in VIDEO_EXT}
+    if not files:
+        raise SystemExit(f"No videos directly in {source}")
+    field.mkdir(exist_ok=True, parents=True)
+    sheet = field / "walk.csv"
+    columns = ["video", "floor", "to_floor", "staircase", "start_marker", "end_marker", "notes"]
+    if not sheet.exists():
+        with sheet.open("x", encoding="utf-8-sig", newline="") as stream:
+            writer = csv.DictWriter(stream, columns)
+            writer.writeheader()
+            writer.writerows({"video": name} for name in files)
+        log(f"Fill in {sheet}. Use 0 for ground, 1 for first, B1 for basement, or skip. "
+            "For stairs add to_floor and a letter if needed. Save and run the same command again.")
+        return
+
+    with sheet.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        if reader.fieldnames != columns:
+            raise SystemExit(f"Keep the original columns in {sheet}: {', '.join(columns)}")
+        rows = list(reader)
+    if len(rows) != len(files) or {r["video"] for r in rows} != set(files):
+        raise SystemExit("The video list has changed. Use a fresh field folder or list each source once in walk.csv.")
+    takes, floors, links, directions = [], set(), {}, set()
+    for i, row in enumerate(rows, 1):
+        src = files[row["video"]]
+        if None in row or not (row["floor"] or "").strip():
+            raise SystemExit(f"{src.name}: enter a floor or skip in walk.csv.")
+        if row["floor"].strip().lower() == "skip":
+            continue
+        if any(src.with_name(src.stem + suffix).exists() for suffix in ("_meta.json", "_poses.csv", "_marks.csv", "_sections.csv")):
+            raise SystemExit(f"{src.name}: --field is for stock clips only. Keep app or timed files with their logs.")
+        a = floor_code(row["floor"])
+        tag = (row["staircase"] or "").strip().upper()
+        name, level, area = f"R{i:02}_{a}_Walk", a, "Walk"
+        if (row["to_floor"] or "").strip():
+            b = floor_code(row["to_floor"])
+            tag = tag or "A"
+            if not re.fullmatch("[A-Z]", tag) or abs(floor_number(a) - floor_number(b)) != 1:
+                raise SystemExit(f"{src.name}: use adjacent floors and one staircase letter.")
+            if (a, b, tag) in directions:
+                raise SystemExit(f"{src.name}: repeated stairs. Mark the extra take skip or use another staircase letter.")
+            directions.add((a, b, tag))
+            pair = "-".join(sorted([a, b], key=floor_number))
+            links[pair, tag] = dict(between=pair, staircase=tag, riser_cm=[None], steps=None)
+            name, level, area = f"R{i:02}_Stairs{tag}_{a}-{b}", f"{a}-{b}", f"Stairs {tag}"
+        else:
+            if tag:
+                raise SystemExit(f"{src.name}: fill to_floor for stairs, or leave staircase blank.")
+            floors.add(a)
+        takes.append(dict(take=name, floor=level, area=area, start_marker=row["start_marker"] or "",
+                          end_marker=row["end_marker"] or "", original_file=src.name, pose_file="",
+                          notes=row["notes"] or "", verdict="keep"))
+
+    if not floors or any(a not in floors or b not in floors for a, b, _ in directions):
+        raise SystemExit("Include a corridor or room clip on each floor connected by stairs.")
+    for a, b, tag in directions:
+        if (b, a, tag) not in directions:
+            log(f"Only one direction on stairs {tag} between {a} and {b}. Film the return if possible.")
+    videos = field / "videos"
+    videos.mkdir(exist_ok=True)
+    targets = {t["take"] + Path(t["original_file"]).suffix: files[t["original_file"]] for t in takes}
+    if any(p.name not in targets for p in videos.iterdir() if p.suffix.lower() in VIDEO_EXT):
+        raise SystemExit("The route changed. Use a fresh field folder to keep older copies separate.")
+    for name, src in targets.items():
+        dst = videos / name
+        if not dst.exists():
+            shutil.copy2(src, dst)
+        if sha256(src) != sha256(dst):
+            raise SystemExit(f"{name}: copy differs from {src.name}. Check the files or use a fresh field folder.")
+        log(f"{src.name} -> {name}: checksum OK")
+    with (field / "capture_log.csv").open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, list(takes[0]))
+        writer.writeheader()
+        writer.writerows(takes)
+    survey = field / "measurements.json"
+    if not survey.exists():
+        names = {k: floor_label(k) + " floor" for k in sorted(floors, key=floor_number)}
+        data = dict(camera_height_cm=None, people_present=False, stairs=list(links.values()),
+                    floor_names=names, place_names={k: [] for k in names}, lengths=[])
+        survey.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    log(f"Review {survey}. Fill heights in cm, stair counts and place names. "
+        "Does anyone appear? Set people_present to true to mask people during the build.")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("source", type=Path, help="folder with the files copied off the phone")
-    ap.add_argument("--names", type=Path, required=True, help="phone file name -> submission name, one per line")
-    ap.add_argument("--out", type=Path, required=True, help="raw_capture folder to fill")
+    ap.add_argument("--field", type=Path, help="prepare a field folder from stock camera clips")
+    ap.add_argument("--names", type=Path, help="phone file name -> submission name, one per line")
+    ap.add_argument("--out", type=Path, help="raw_capture folder to fill")
     ap.add_argument("--device", help="device name when the files do not record it (some Android phones)")
-    ap.add_argument("--lighting", default="daylight + all lights on")
-    ap.add_argument("--locked", default="yes", help="exposure and focus locked (yes/no)")
+    ap.add_argument("--lighting", default="unknown")
+    ap.add_argument("--locked", default="unknown", help="exposure and focus locked (yes/no)")
     ap.add_argument("--utc-offset", type=float, default=5.5, help="local time zone for the capture date (hours)")
     args = ap.parse_args()
+    if args.field:
+        if args.names or args.out:
+            ap.error("Use --field alone or supply --names and --out together.")
+        return stock_walk(args.source, args.field)
+    if not args.names or not args.out:
+        ap.error("Choose --field or supply both --names and --out.")
 
     tz = timedelta(hours=args.utc_offset)
     args.out.mkdir(parents=True, exist_ok=True)

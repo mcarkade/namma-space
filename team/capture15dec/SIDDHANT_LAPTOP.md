@@ -52,7 +52,7 @@ bash namma.sh "$BATCH" "$FIELD/measurements.json" --id hostel15 --name "Hostel, 
 ```
 
 - Three map attempts are the default. Each took 60–80 min on the 14 Dec hostel footage, so allow up to about 4 h before training.
-- People masking runs by default.
+- The 06:55 build already has masks enabled. Keep it running. On the updated runner use `--people` to repeat this occupied-hostel test. Leave masks off for empty venues.
 - The 7 + 6 + 1 + 1 marks come out as place suggestions with thumbnails, to be named in the editor afterwards.
 - If interrupted, rerun the same line from the same folder; it resumes.
 - The rehearsal deadline is 17:00 IST. Report the ETA after mapping and leave time to check the export and pack the laptop.

@@ -1,4 +1,5 @@
 """Take names the pipeline can place, and stairs takes that go one way only.  python pipeline/test_takecheck.py"""
+import csv
 import json
 import subprocess
 import sys
@@ -13,7 +14,7 @@ import frames
 import takecheck
 import video_probe
 from common import ffmpeg
-from ingest import room_and_floor
+from ingest import room_and_floor, stock_walk
 from takecheck import duplicate_stairs, name_problem, stairs_problems
 
 ramp = lambda a, b, n=200: np.linspace(a, b, n)
@@ -46,6 +47,43 @@ assert stairs_problems("R03_Stairs_FF-SF", np.r_[ramp(0, 3.2), ramp(3.2, 3.0)]) 
 
 assert room_and_floor("R03_Stairs_FF-SF") == room_and_floor("R03_StairsA_FF-SF") == ("Staircase", "First to Second")
 assert room_and_floor("R06_Stairsb_SF-FF_2") == ("Staircase B", "Second to First")
+
+with TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    field = root / "field"
+    for i in (1, 2, 3, 5, 10):
+        (root / f"clip {i}.MP4").write_bytes(bytes([i]))
+    stock_walk(root, field)
+    walk = field / "walk.csv"
+    with walk.open(encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+    assert rows[-1]["video"] == "clip 10.MP4"
+    for row, departure, arrival in zip(rows, ("0", "0", "1", "skip", "FF"), ("", "1", "", "", "GF")):
+        row.update(floor=departure, to_floor=arrival, staircase="B" if arrival else "")
+    rows[0]["end_marker"] = "Reception"
+    with walk.open("w", newline="") as f:
+        writer = csv.DictWriter(f, rows[0])
+        writer.writeheader()
+        writer.writerows(rows)
+    stock_walk(root, field)
+    assert len(list((field / "videos").iterdir())) == 4
+    assert (field / "videos/R05_StairsB_FF-GF.MP4").read_bytes() == bytes([10])
+    survey = field / "measurements.json"
+    assert json.loads(survey.read_text())["stairs"] == [
+        {"between": "GF-FF", "staircase": "B", "riser_cm": [None], "steps": None}]
+    with (field / "capture_log.csv").open() as f:
+        assert next(csv.DictReader(f))["end_marker"] == "Reception"
+    survey.write_text('{"camera_height_cm": 150}')
+    stock_walk(root, field)
+    assert json.loads(survey.read_text()) == {"camera_height_cm": 150}
+    (root / "clip 2.MP4").write_bytes(b"replacement")
+    try:
+        stock_walk(root, field)
+    except SystemExit as e:
+        assert "copy differs" in str(e)
+    else:
+        raise AssertionError("Existing take must survive a changed source")
+    assert (field / "videos/R02_StairsB_GF-FF.MP4").read_bytes() == bytes([2])
 
 with TemporaryDirectory() as tmp:
     root = Path(tmp)

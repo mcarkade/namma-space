@@ -4,6 +4,10 @@
 
 ## Tuesday 15 December · Hostel partial capture, for the 5090
 
+**08:16 IST · Keep the 06:55 build on its original checkout.** Do not switch code under a running job. When it finishes, post the per-take counts, the stair check, mask time and count, the best sign suggestion or a miss, and the finish time. Keep the previous working scene. Ask Siddhant before any download or installation.
+
+For the reserved venue slot we expect empty corridors. Leave masking off unless someone appears. For a fresh build with people, set `"people_present": true` in the survey or use `--people` on the updated runner. On today's five hostel clips a local CPU sample flagged 25 of 257 frames, including a false detection at the stair grille. We have no paired visual comparison yet. No evidence that masking explains the missed descent.
+
 **Siddhant's Claude: follow [capture15dec/SIDDHANT_LAPTOP.md](capture15dec/SIDDHANT_LAPTOP.md). It covers copying, verifying, renaming, the check, the full build and what to report. Ask Siddhant before downloading or installing anything.** The takes get renamed to `R01_FF_Corridor`, `R02_FF_CorridorReturn`, `R03_Stairs_FF-SF`, `R04_SF_Corridor` and `R05_Stairs_SF-FF`, because two takes shared `R01`.
 
 **Siddhant: the footage is on the eYantra pendrive, in `CAPTURE15DEC`.** It was filmed between 04:30 and 05:10 and is only a partial capture: the crew ran out of time. It has five app takes, 19 files, about 5.8 GB:
@@ -40,7 +44,7 @@ Please post the first full mapping result by take, especially R04 and R05, plus 
 
 **Next on the 5090** · Post the full mapping result and stair gap in [experiments](experiments.md). The existing run uses the 29 November survey. Do not restart it for the documentation update.
 
-**Venue camera plan** · Use the [capture card](print/capture-card.pdf) and the [log on page 2](print/round3-field-guide.pdf). Default to the stock camera. The OnePlus reports 0.6× as the widest rear zoom. Compare it with 1× separately. The mapper shares one lens calibration, so never mix focal lengths in a build. On the laptop the stock import, full decode and ZIP packaging preserved a 40-second sample and its separate field log. The venue camera comparison and real AR walk remain open.
+**Venue camera plan** · Stock OnePlus camera at 0.6× throughout, landscape 1080p30, HDR off. Leave filenames alone. The gimbal is optional. Use `python pipeline/ingest.py incoming --field field`, fill in `field/walk.csv` and repeat the command. The laptop test preserved the original 40-second sample and the log through import, full decode and packaging. The physical AR walk remains open.
 
 ## Monday 14 December · Tests and hostel recapture
 
@@ -80,7 +84,7 @@ Most of these are results from today's session that do not exist yet. Abhinav fi
 - **Phone: untested.** Only the sync takes R96 and R97 are done: every mark matched a tracked frame, and both paths jumped (up to 86 cm in 33 ms) while tracking showed green. The measured walk and stock comparison (R91–R95), the turns (R98/R99), the camera choice and the gimbal button still need running with the 14 Dec anchor recorder. Until the gimbal is shown to add exactly one mark per press, the crew taps **Mark place** on the screen.
 - **Stairs: chosen on site today.** Abhinav identifies three fixed points and writes them in the capture log: the foot of the stairs on the first-floor corridor, the half-landing, and the top on the second-floor corridor, each with a door or sign visible from it. Both takes start and end on the same crosses and include a few metres of corridor at each end ([SOP](sop_round3_draft.md) stairs step). **New control:** count the risers of each flight separately and tape the half-landing's height above the first floor (see the Sharanga result below).
 - **Offline features: all built, not yet run on the 5090.** People masking (`--people`), sign and object suggestions (`--detect-places`) and plan text reading are in the pipeline. `--people` has one CPU test on hostel frames (9 of 296 frames had a false detection, no crowd). Siddhant runs each on the 5090 today with the network off and records the time, so they can be switched on for the venue build.
-- **People masking is on by default since `339ba6a`.** Use `--no-people` to skip it. Verify the packaged weights offline. If masking fails, the build goes on without masks and says so in `report.json` (AGENTS rule 1). The resume fix in `9688399` passed both GitHub jobs. Siddhant, record the GPU time from `report.json` → `minutes` → `sfm masks` and the count from `masks/people.json` in `experiments.md`. Compare a clear pass with a busy one if available.
+- **Historical setting on the 06:55 build.** Masking was enabled by default in `339ba6a`. The reserved-slot decision above supersedes that default. If masking fails, the build continues and records it in `report.json`.
 - **Place review: untested** on a real capture. It needs today's marks and a traced plan of the hostel.
 - **Phone directions: untested.** The AR walk is on today's list: two named spots to align, a third to check before correcting, both stair directions.
 
