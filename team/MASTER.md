@@ -26,16 +26,18 @@ Abhinav relayed today's rolling organizer messages. They called teams to New SAC
 
 ## 3. What the jury should see
 
-**Internal rehearsal estimate, 15 December at 14:20 IST · 77/110.** The [published weights](reference/01_portal_and_group.md) still apply. Today's message identifies where to show quality and navigation. It gives no numerical split between the two spaces. Reassess after the slot instructions, the physical walk and the actual export.
+**Internal rehearsal estimate, 15 December at 15:42 IST · 77/110.** The [published weights](reference/01_portal_and_group.md) still apply. Today's message identifies where to show quality and navigation. It gives no numerical split between the two spaces. Reassess after the slot instructions, the physical walk and the actual export.
 
 | Area | Now | What earns confidence at New SAC |
 |---|---:|---|
 | Capture | 16/20 | Follow the SOP within the slot. Show the short moving camera test, two overlapping passes and how the operator recognised and repeated a weak turn. |
-| Reconstruction | 14/20 | Move sideways in the auditorium. Compare seats, stage edge, a sign and doorway with the footage. Check a taped span, each clip's placement, all jumps and processing time. |
-| Viewer | 17/20 | Open the assigned scene on the demo laptop, navigate freely, recover from a pause and repeat offline. Measure load and frame rate. Show floor controls only if relevant. |
+| Reconstruction | 13/20 | Move sideways in the auditorium. Compare seats, stage edge, a sign and doorway with the footage. Check a taped span, each clip's placement, all jumps and processing time. |
+| Viewer | 18/20 | Open the assigned scene on the demo laptop, navigate freely, recover from a pause and repeat offline. Measure load and frame rate. Show floor controls only if relevant. |
 | Search and routes | 17/20 | Verify all official places at their entrances. Follow a real detour from an outer landmark through the door and back. Check opposite doors, collisions and all directed pairs. |
 | Pitch and questions | 13/20 | Two timed rehearsals after tuning. Both people explain capture, reconstruction, how places are found and checked, walkability and routing, and what scaling would cost. |
 | AR bonus | 0/10 | Credit follows a physical walk. Show two-point alignment, offset at a third known point before correcting, recovery and the right arrival. |
+
+The 45 m corridor jumps lower the reconstruction estimate by one. The verified entrance fixes and offline replay raise the viewer estimate by one. The newer export flags the failed map but cannot repair missing views. No physical AR score yet.
 
 The internal target is 106 or more. The estimate is based on rehearsals, including an untested physical walk and untimed pitch. It does not predict a jury result. Use the hall and outer passages if assigned. Preserve the hostel as supporting evidence for multiple floors.
 

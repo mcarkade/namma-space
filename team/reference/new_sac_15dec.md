@@ -21,10 +21,12 @@ The sources above do not establish the finished interior of the assigned hall. S
 
 ## Public projects checked on 15 December
 
-At 14:20 IST, with a second repository check at 15:09, we found no verified walkthrough of today's auditorium in the public material checked. We revisited the [December finalist survey](finalists_survey_5dec.md). GitHub returned repository metadata for 15 of the 16 previously matched other teams. The remaining link was unavailable. Of 16 viewer entry pages, 14 returned HTML, one returned 404 and one returned 410. Some load their scenes only after JavaScript runs. These checks cover public descriptions and recent updates. They cannot establish what other teams have captured or tested privately.
+At 14:20 IST, with repository checks at 15:09 and 15:41, we found no verified walkthrough of today's auditorium in the public material checked. We revisited the [December finalist survey](finalists_survey_5dec.md). GitHub returned repository metadata for 15 of the 16 previously matched other teams. The remaining link was unavailable. Of 16 viewer entry pages, 14 returned HTML, one returned 404 and one returned 410. Some load their scenes only after JavaScript runs. These checks cover public descriptions and recent updates. They cannot establish what other teams have captured or tested privately.
 
 - [Team rpk](https://github.com/TheCodeNotTakenT-T/namma-space/blob/round2/README.md) describes Round 3 preparation. Its [public viewer](https://namma-space-7ny.pages.dev/) still identified a Round 2 classroom.
 - [Team Ply](https://github.com/Ricco-Mallick/ply/commit/25c393eddcd8f7193cc153b96794b918fc4a3866) added multi-level AR routing on 14 December. That commit alone provides no physical drift measurement.
 - [Team Tron](https://github.com/RazyAnas/NAMMA/blob/round3/finale/README.md) has a separate finale branch. A [15 December update](https://github.com/RazyAnas/NAMMA/commit/66a720ce2e72fb1ffa1b9f088f1dfd2e3dde49c8) refers to an earlier switch-room run.
+
+The 15:41 check returned recent commit summaries for 19 public repositories. The latest [Tron finale entry](https://github.com/RazyAnas/NAMMA/commit/ec405f00a528ec79cecba16c2e03a564654545dd) concerns a repair experiment. No checked public update identified a New SAC recording.
 
 For our demonstration, show an actual route across the doorway and measure tracking error before correcting it. Use the latest organizer brief for the scope, times and access rules.
