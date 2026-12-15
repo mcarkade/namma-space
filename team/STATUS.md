@@ -13,10 +13,10 @@
 | `R01_FF_Corridor_Forward` | first floor, 8.5 min | 7 |
 | `R01_FF_Corridor_Backward` | first floor, back the other way, 6.4 min | 6 |
 | `R03_Stairs_FF-SF` | stairs up | 1 |
-| `R04_SF_Corridor_Forware` | second floor, one direction only (the typo is in the file name; leave it) | 0 |
+| `R04_SF_Corridor_Forware` | second floor, one short clip (preserve the original filename on the backup) | 0 |
 | `R05_Stairs_SF-FF` | stairs down | 1 |
 
-**Copies.** The pendrive and Abhinav's laptop both match the phone byte for byte. Check yours against [SHA256SUMS](capture15dec/SHA256SUMS) after copying (`sha256sum -c SHA256SUMS`). The names already fit the pipeline.
+**Copies.** The pendrive and Abhinav's laptop both match the phone byte for byte. Check yours against [SHA256SUMS](capture15dec/SHA256SUMS) after copying (`sha256sum -c SHA256SUMS`). Verify the original names first, then use the working names above.
 
 **Take check (laptop, no `--decode`): all five takes flagged**, [results](capture15dec/takecheck.json) and path plots in [capture15dec](capture15dec/):
 - Every video is whole, 1920×1080 at 30 fps, and the phone tracked 98–100 % of each take.
@@ -38,10 +38,9 @@ Please post the first full mapping result by take, especially R04 and R05, plus 
 
 **On the 5090, 15 Dec 06:55:** takes renamed with your script, 29 Nov survey (flights 10 + 10, nobody counted). `takecheck --decode`: no undecodable frames; all five flagged only for phone-path jumps and the two gaps you listed. **`--check`: exit 5, RE-FILM, 3,338 of 7,689 frames (43 %), 27 min.** The floors do join through `R03_Stairs_FF-SF` (795/795 placed, ends 0.05 m and 0.03 m from each floor's camera height), but `R05_Stairs_SF-FF` placed 0 of 895, the second floor 310 of 627 and the first floor 2,233 of 5,372. Unplaced: R01 0:00–3:17, 6:21–6:29, 6:51–8:29; R02 0:00–2:14, 3:55–4:03, 5:01–6:01, 6:08–6:26; R04 0:14–1:07; R05 all. For comparison the 29 Nov clips' check placed 68 % and the full build then placed 98.9 %. **Full build `hostel15` started 06:55** (three attempts, `--detect-places`). **Abhinav: if a re-film of R04/R05 is possible before 3 pm, it would help most; the build continues either way.**
 
-**Please run, and post the results in [experiments](experiments.md):**
-1. `python pipeline/takecheck.py <copy> --decode`, which confirms every frame decodes.
-2. The [5090 check](runbook_16dec.md#check-commands-on-the-5090) per floor and for the stair joins (`--check`), then the full build if the check passes. Use the 14 Dec hostel measurements unless Abhinav sends new ones.
-3. Report whether both floors and the staircase line up, the map attempt that passed, and the stair gap from the staircheck.
+**Next on the 5090** · Post the full mapping result and stair gap in [experiments](experiments.md). The existing run uses the 29 November survey. Do not restart it for the documentation update.
+
+**Venue camera plan** · Use the [capture card](print/capture-card.pdf) and the [log on page 2](print/round3-field-guide.pdf). Default to the stock camera. The OnePlus reports 0.6× as the widest rear zoom. Compare it with 1× separately. The mapper shares one lens calibration, so never mix focal lengths in a build. On the laptop the stock import, full decode and ZIP packaging preserved a 40-second sample and its separate field log. The venue camera comparison and real AR walk remain open.
 
 ## Monday 14 December · Tests and hostel recapture
 

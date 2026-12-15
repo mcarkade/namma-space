@@ -55,7 +55,7 @@ bash namma.sh "$BATCH" "$FIELD/measurements.json" --id hostel15 --name "Hostel, 
 - People masking runs by default.
 - The 7 + 6 + 1 + 1 marks come out as place suggestions with thumbnails, to be named in the editor afterwards.
 - If interrupted, rerun the same line from the same folder; it resumes.
-- Departure is 3 pm. If it is still mapping at about 2:15 pm, tell Siddhant so he can decide whether to keep the laptop running.
+- The rehearsal deadline is 17:00 IST. Report the ETA after mapping and leave time to check the export and pack the laptop.
 
 **Fallback, only if the full build's report says the stairs or second floor failed:** build the first floor alone, after the main build, never at the same time on the one GPU.
 

@@ -37,7 +37,8 @@ The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in abou
 
 ## 5. Decisions for the rehearsal
 
-1. Choose the camera from the side-by-side image, tracking, sync, storage and endurance tests. DJI Osmo Mobile 7 received by Siddhant. Verify its shutter actually records exactly one mark. Use stock footage if tracking or quality fails.
+1. Use the stock camera as the default. Test the ultrawide against 1× in separate clips. Use one lens throughout a build. The capture app is optional and independent of WebXR navigation.
+
 2. Use real stand measurements and the plan first. Check the fit on a point withheld from the alignment. Test video detection on signs or objects from different viewpoints. Keep detection, labelling and placement evidence separate. Mark unverified doors by hand. Place names live in the survey by floor.
 3. Protect time for a second mapping attempt, pin review, an offline replay and physical AR. Time the full hostel build on the 5090. A queue wait is not processing time. Use Sharanga for additional rehearsal runs when available, within the project scratch folder and cluster rules.
 4. Keep GPU SIFT as agreed 10 Dec. The organizer rule concerns commercial use and credits. No organizer specified a matcher or container. Review [licences and notices](../docs/licences.md) for the actual handover.
@@ -60,10 +61,8 @@ The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in abou
 
 ## 7. Day by day
 
-- **Mon 14 · Before filming** Read the [capture steps](sop_round3_draft.md) together. Choose fixed landmarks. Printed targets are optional. Run [phone tests 1–3](phone_session_13dec.md) with the updated recorder before choosing the camera.
-- **Mon 14 · Recapture** Check each floor and stair join while you can still refilm. Keep two copies of accepted originals, logs and measurements. Start the full 5090 build. Walk the existing hostel in AR, measure drift and save recordings.
-- **Mon 14 evening to Tue 15** Use the results to improve tracking, reconstruction and navigation. Keep a working copy, retest changes and finish the [visual review](runbook_16dec.md#visual-review). Time the pitch twice. If access and time allow, rehearse in an unfamiliar building.
-- **Tue 15 · Departure at 3 pm IST** Allow for the exam. Before leaving, run the final ZIP offline from an empty folder, verify the output and copy the ZIP and container image to the SSD. Pack and check both laptops, phone, hotspot, cables and display adapter.
+- **Tue 15 · By 17:00 IST** Follow the [runbook](runbook_16dec.md). Check the new hostel build, compare lenses, walk the existing hostel in AR and rehearse with the exact offline kit. Keep the last verified viewer available.
+
 - **Wed 16** confirm handover and return access, capture, process, review and deploy locally. Save all evidence from the chosen build. Update the deck and [technical document](../docs/technical_document.html) only with measured venue results.
 - **Thu 17** check the slot and projector, rehearse the live route and the recovery, then present. If awarded a prize, check the portal form deadline of 31 Dec.
 

@@ -4,18 +4,15 @@
 
 **Abhinav** films and leads the demo. **Siddhant** measures, logs, checks copies and runs the 5090. Swap when needed.
 
-## 1. Today · Monday 14 December
+## 1. Test before travel · 15 December, by 17:00 IST
 
-1. **Choose the camera.** Read the [SOP](sop_round3_draft.md) together. Choose two exact landmarks per floor. Printed sheets are optional. The updated app is installed. Run [phone tests 1–3](phone_session_13dec.md) for image quality, shutter, 10 m out and back with and without the gimbal, and two turn tests. Tap **Mark place** unless the shutter adds one mark per press. Use stock video and log places by hand if tracking or quality fails.
-2. **Recapture the hostel.** Follow the [floor routine](#floor-routine). Keep tests separate. If volunteers are available, repeat an empty stretch with people crossing to test masking.
-3. **Start the [full build](#handover-and-build)** from the [latest ZIP](#before-travel). Leave the 5090 plugged in and awake. Logs save automatically. Use Sharanga for extra tests if available.
-4. **Walk the [existing hostel in AR](phone_session_13dec.md#5-walk-with-ar)** while it builds. Measure drift, test both stair directions and save two or three clips. Log heat, battery and storage.
+- **Abhinav** films the same short walk twice in the stock camera, once at 1× and once at 0.6× if available. Include a readable sign, a tight corner and a landing. Review text, motion blur and overlapping detail. Compare mapping separately if time permits. Prefer 1× unless the wider view wins. Never mix lenses in a build.
+- **Siddhant** lets the 5090 finish the five-take rehearsal. Report missing areas by clip, elapsed time, stairs in both directions and one door checked against the footage. Retain the previous working viewer.
+- **Together** [walk the existing hostel in AR](phone_session_13dec.md#5-walk-with-ar) while it builds. Measure the error at a third point, try recovery and record the arrival.
 
-## 2. Tomorrow · Tuesday 15 December, before 3 pm IST
+## 2. Before departure
 
-- **Siddhant** checks the model against tape, earlier views and [route results](#after-export). Record elapsed time, retries and masking. Retest changes. Run the final ZIP offline in a fresh folder. Copy the ZIP, checksums, launcher, image and verified site to the SSD.
-- **Abhinav** completes the [visual review](#visual-review). Both rehearse twice and practise questions. Try an unfamiliar building if time and access allow.
-- **Both** pack IDs, passes, confirmations, coordinator details, laptops, OnePlus, DJI, SSD, USB and HDMI adapters, chargers, power bank, hotspot, tape, measure and pen. Check physical disk space and phone capacity.
+Review the [site and PDFs](#visual-review), time the pitch twice and check the offline ZIP, launcher, image, hashes and verified site on the SSD. Pack IDs and passes, both laptops, phone, gimbal, tape measure, chargers, adapters and cables.
 
 ## 3. IIT Bombay · 16–17 December
 
@@ -83,37 +80,35 @@ Open `http://localhost:8080/?scene=sample`. Stop the server with Ctrl+C. In new 
 <details>
 <summary>Set up each visit, copy takes, check one floor or a join, and trace the plan</summary>
 
-In Bash use a fresh `DAY` per visit. Change `14dec` to `16dec` on site. Include the visit date in batch IDs if reusing the smoke extraction.
+In Bash use a fresh `DAY` per visit. Include the visit date in batch IDs if reusing the smoke extraction.
 
 ```bash
-export DAY="$HOME/namma-14dec"
+export DAY="$HOME/namma-16dec"
 export FIELD="$DAY/field"
 mkdir -p "$FIELD"/{incoming,checks,videos,plan} "$DAY"/{evidence,handover}
 cp -n "$REPO/team/measurements_template.json" "$FIELD/measurements.json"
 cp -n "$REPO/team/capture_log.csv" "$FIELD/capture_log.csv"
 ```
 
-For app takes use Windows PowerShell. For stock video copy the originals over USB.
+For stock video copy originals from DCIM/Camera to `$FIELD/incoming`. Keep the phone names. The laptop operator records the actual floor, direction, endpoints and any rejected takes. For the optional app, copy every matching file from Android/data/org.nammaspace.capture/files/captures using ADB.
 
-```powershell
-$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
-$incoming = Join-Path (Get-Location) ('incoming-' + (Get-Date -Format yyyyMMdd-HHmmss))
-& $adb pull /sdcard/Android/data/org.nammaspace.capture/files/captures/ $incoming
-```
-
-Transfer originals to `$FIELD/incoming`. In Bash choose a fresh ID for each batch. Copy the selected videos and matching `_poses.csv`, `_meta.json` and any `_marks.csv` or reviewed `_sections.csv` directly into `$BATCH`.
+For each stock batch, put the accepted filenames and working names in `$FIELD/$ID.txt`, separated by two spaces. Use unique numbers across the visit. Fill the field log beside the survey from the real stand notes. The importer's file list is separate.
 
 ```bash
-cd "$KIT/smoke/namma_space"
-ID=14dec-ff01
+ID=16dec-ff01
 BATCH="$FIELD/checks/$ID"
-mkdir "$BATCH"
+# Example line in $FIELD/$ID.txt: VID_20261216_093000.mp4  R01_FF_Walk
+mkdir "$BATCH" && python3 "$REPO/pipeline/ingest.py" "$FIELD/incoming" --names "$FIELD/$ID.txt" --out "$BATCH" --locked unknown --lighting unknown &&
+  mv "$BATCH/capture_log.csv" "$FIELD/checks/$ID-files.csv"
+cd "$KIT/smoke/namma_space"
 ```
 
-For a single recording, verify the [section times](sop_round3_draft.md#one-continuous-recording) first. Keep the same file set in the checked batch and the accepted videos. Run both commands. For stock footage add `--stock` to the first.
+Check every checksum. For app takes instead, copy the named videos and matching pose, metadata and mark files together into a fresh batch folder.
+
+For a single recording, verify the [section times](sop_round3_draft.md#one-continuous-recording) first. Keep the same file set in the checked batch and the accepted videos. Run both commands. Omit `--stock` for app recordings.
 
 ```bash
-python pipeline/takecheck.py "$BATCH" --decode
+python pipeline/takecheck.py "$BATCH" --stock --decode
 bash namma.sh "$BATCH" "$FIELD/measurements.json" --check --id "$ID"
 ```
 

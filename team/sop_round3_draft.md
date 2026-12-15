@@ -2,11 +2,13 @@
 
 [Print the three-page field guide](print/round3-field-guide.pdf) · [Phone tests](phone_session_13dec.md) · [Runbook and commands](runbook_16dec.md)
 
-**Abhinav films. Siddhant logs the walk and checks copies.** The goal is a connected walk through every requested room, entrance and floor. Use the route below as a starting point. Adapt it to the actual plan, access and instructions.
+**On the walk use the [one-page card](print/capture-card.pdf).** One person films. The other notes the route and checks the copies. Use the sections below when planning the walk or preparing the files.
 
 ## 1. Pack and choose the camera
 
-Bring the phone, charged gimbal, tape measure, pen, laptop, USB cable and SSD. Check phone storage against the measured recording rate. Use the [tested camera](phone_session_13dec.md), landscape, rear 1×, one resolution and frame rate. Clean the lens. Keep it at a steady chest height. If app tracking or image quality fails, use the stock camera and log times.
+Bring the phone, charged gimbal, tape measure, pen, laptop, USB cable and SSD. Check free space and clean the lens. Start with the stock camera, rear 1×, landscape, 1080p at 30 fps, HDR off. Keep the same lens and settings across all clips. Test the ultrawide separately before choosing it. Never zoom during a walk.
+
+Leave filenames alone on the phone. For each clip note the floor, start, finish and any branch or retake. For example, “Clip 2, first floor, library to east stairs, lab door on the left at 00:42.” For a stair clip record which staircase and which direction.
 
 ## 2. Survey one floor
 
@@ -22,7 +24,7 @@ Choose **two fixed points per floor** you can find on the plan. Use an exact til
 
 **Stairs at one end.** Cover the approach, then walk straight to the far reference and back. For a junction, film each branch out and back through the same junction. On a single floor omit the stair clips. Follow the actual plan and permitted areas.
 
-For this two-floor example, film **six takes**. Type the name without the extension in the app. For stock video keep the original, log its filename and give the working copy the listed name. FF and SF mean first and second floors.
+These six clips illustrate one layout. FF and SF mean first and second floors. The laptop operator assigns the names below to working copies after filming. Use the actual route, even if it takes more or fewer clips.
 
 | Take | Start → end | What to film |
 |---|---|---|
@@ -37,7 +39,7 @@ For this two-floor example, film **six takes**. Type the name without the extens
 
 **Rooms:** corridor → through the door → circle inside looking inward → show the floor and doorway → back through the same door → continue along the corridor. For a separate room take, start and end several metres into the already filmed corridor. A branch can loop back to a known junction. No need to close every loop.
 
-**Mark destinations.** Prioritize requested places, similar doors and one clearly signed example. Show the doorway from two angles. Stand on the corridor side where a visitor should stop. Face the sign, wait for green tracking, tap **Mark place** once, check the count rose by one and hold another second. Use the gimbal button only if tested. Log the take, floor, mark number and name. With stock video or a missed tap, write the elapsed video time instead.
+**Destinations.** Show each requested entrance from two angles. Pause just outside, facing its sign. Log the room, side and elapsed video time for confusing doors and at least one readable example. With the optional recorder, tap **Mark place** once while tracking is green and log the count instead. A missed tap can be handled by hand.
 
 **Opposite doors.** Mark one on the way out and the other on the return. Move close to each entrance. Turning in place puts both pins near the same spot. For two names sharing one entrance, mark once and log both names. Keep filming if a mark is missed. We can place it by hand.
 
@@ -51,7 +53,7 @@ Use the same line, height and landmarks both ways. Pause 2 seconds at the middle
 
 ## One continuous recording
 
-For a single take, use `R00_FF_Walk` and follow the same route without stopping. **Hold for 6 seconds at each change of section.** Siddhant notes the elapsed time halfway through each hold. Do not pause the phone recording or skip the walk between places. If a time is missing, review the original before packing.
+Keep recording through turns. Hold still for six seconds at each section change. Note the elapsed time halfway through each hold. The laptop operator names the working copy `R00_FF_Walk` and reviews the times before packing.
 
 Keep the original video and its app files intact. Before the ZIP, put a reviewed `R00_FF_Walk_sections.csv` next to the video. Copy the [example CSV](sections_example.csv) and replace these seconds with the real times.
 

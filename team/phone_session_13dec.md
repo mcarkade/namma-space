@@ -1,25 +1,19 @@
-# OnePlus 15R at the hostel, 14 December
+# OnePlus 15R · 15 December
 
-Abhinav films. Siddhant logs the results and checks each copy. Do tests 1 to 3 before the hostel recapture. The walk in a new building is a separate rehearsal, date open. Allow about 2½ hours for the tests, plus the recapture and its map checks.
+Use the [stock camera comparison](runbook_16dec.md) and [physical AR walk](#5-walk-with-ar) today. Sections 1–4 below are optional recorder diagnostics from 14 December. The current recorder uses world poses. The old anchored APK failed on this phone.
 
 ## Set up
 
 1. Find two repeatable floor points exactly 10.00 m apart for the line test. Call them T1 and T2. Tile joints work. Printed sheets are optional. Use the [field guide](print/round3-field-guide.pdf) for the separate hostel route.
-2. Charge the phone and gimbal. Start with 20 GB free for the tests. Install or update Google Play Services for AR while online. Enable USB debugging, connect the phone and accept the prompt. The 14 December update is installed. Skip the install command unless restoring the app. On a fresh checkout, follow the [recorder build instructions](../capture_app/README.md#build-and-install) instead of installing from Deliverables. In PowerShell from the repository root on Abhinav’s laptop, run
+2. Charge the phone and gimbal. Check storage, AR services and USB debugging. Keep the working 15 December installation. From the repository root in PowerShell set up the test folders.
 
    ```powershell
    $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
    $py = '..\work\.venv\Scripts\python.exe'
-   & $adb devices
-   & $adb install -r '..\Deliverables\NammaCapture-takes-14dec-debug.apk'
-   & $py -c 'import numpy, PIL, cv2'
-   Get-Command ffmpeg, ffprobe
-   $session = '..\captures\14dec\field-tests'
+   $session = '..\captures\15dec\field-tests'
    $src = '/sdcard/Android/data/org.nammaspace.capture/files/captures'
    New-Item -ItemType Directory -Force -Path "$session\quality","$session\line","$session\sync","$session\incoming"
    ```
-
-   If several devices appear, select the OnePlus with `$env:ANDROID_SERIAL = 'SERIAL'`. Keep the previous APK as a backup. Leave R96 and R97 alone. To retry a failed take, tap **Takes → name → Archive**. This frees the name and [keeps the original files](../capture_app/README.md#reuse-a-take-name).
 
 3. Open Namma Space Capture while online. Read **ARCore terms and privacy**, check the links, tap **Continue** and allow camera access. Check that **ARCore info** reopens the notice between takes. Wait for green **TRACKING**. Use landscape, fixed focus first, Do Not Disturb, battery saver off and fixed screen brightness. After setup, use airplane mode. Re-enable Bluetooth if the gimbal needs it. Check **Saved** after each stop.
 4. Before recording, move sideways a few steps in good light with a textured door in view. Return to the start and settle. A green light alone did not prevent position jumps in R96 and R97. If **Check path** appears, finish the take and run the checker. For each test, pull into a fresh destination and keep test files outside the recapture inputs.
@@ -62,7 +56,7 @@ Copy-Item "$session\incoming\test3\R9[89]_FF_Sync*" "$session\sync"
 & $py pipeline/takecheck.py "$session\sync" --sync --decode
 ```
 
-The checker compares image changes to heading speed at 30 Hz. Positive lag means the image turns later. Require both estimates within ±0.1 s and zero **anchored** jumps. The raw count shows what the older recorder would have seen on those frames. Repeat any unclear test. If tracking or sync still fails, use stock, log names by hand and keep the failed takes. Do not apply a guessed offset.
+The checker compares image changes to heading speed at 30 Hz. Positive lag means the image turns later. Require both estimates within ±0.1 s and zero pose jumps. Repeat any unclear test. If tracking or sync still fails, use stock, log names by hand and keep the failed takes. Do not apply a guessed offset.
 
 ## 4. Recapture the hostel
 
