@@ -101,6 +101,9 @@ One correction, ×0.9669 = 7.00 m plan ÷ 7.24 m observed between the first and 
 **How good is the image quality?**
 > On the first hall run, 139 held-out views scored 25.42 dB PSNR and 0.885 SSIM; the corridor 25.48 dB and 0.925 on 183. The hall you see is a longer retrain: 323 held-out views at 25.09 dB and 0.883. Held-out frames sit near the filmed path, so we also render 57 fixed camera positions in the edited viewer and compare them with the real frames, and we walk the rows by eye. Different scenes and splits, so don't rank the numbers against each other.
 
+**How fast is the viewer?**
+> On this laptop's RTX 4050 at 1080p, about 140 frames per second in the hall and 144 in the corridor, offline. The hall is ready in about 11 seconds, the corridor in 3. The browser loads only the scene you're in, and the viewer reduces detail on weaker GPUs.
+
 **Where does it look wrong?**
 > Fine detail softens under the seats and around the lights, and splats smear when you step well off the filmed path. Show it live: move sideways at a door edge.
 
@@ -239,5 +242,6 @@ Not for the jury unless asked which model is shown. Chosen at 03:10 on 17 Decemb
 
 - The two held-out scores use different splits, so they don't rank the models. The 57 fixed positions are the like-for-like comparison: the shown model wins in all three groups.
 - The 5090 model trained in the same frame as the reviewed one (alignment check: scale 1.000, median offset 9 mm), so every reviewed removal carried over unchanged.
-- **Bundle checks on `combined13`:** two-scene walk at desktop and phone layouts passed; AR simulation passed; routes 90/90 hall and 306/306 corridor. Still to do on laptops A and B: detour 25.84 m ☐ W then G ☐ Esc then F ☐ load time and frame rate ______.
+- **Bundle checks on `combined13`:** two-scene walk at desktop and phone layouts passed; AR simulation passed; routes 90/90 hall and 306/306 corridor. Still to do on laptops A and B: detour 25.84 m ☐ W then G ☐ Esc then F ☐.
+- **Load and frame rate,** Abhinav's laptop (RTX 4050 laptop GPU, Chrome, 1920×1080, offline kit, `viewer/tools/perf.mjs`, 12 s walk): hall 140 fps average, p95 7.1 ms, ready in 11.5 s, 1.58 M splats drawn of 1.83 M; corridor 144 fps, ready in 2.8 s.
 - **If asked "which model is this?":** "Trained on Siddhant's laptop GPU for 72,000 steps from 2,583 views, the phone walk plus the stage and overhead clips. It uses the same reviewed walking grid."
