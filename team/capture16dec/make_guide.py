@@ -230,7 +230,7 @@ for i, (a, b) in enumerate(
         arrow(x + 49, 161, x + 91, 161, teal, 2, 5)
 txt(
     207,
-    "Yesterday’s group used these floors. Follow the slot card. Film only where permitted.",
+    "By the lifts, find the green 3 FLOOR sign and the wall diagram. See page 8. Follow today’s slot card.",
     sz=15.5,
     ld=20,
     color=muted,
@@ -299,7 +299,7 @@ label(208, 195, "0.6×    1080p    30 fps", 17.2, "Bold", blue, limit=199)
 txt(219, "Landscape. HDR off. Ultra Steady off if shown.", 208, 200, 15.6, 20, muted)
 y = txt(
     277,
-    "Record with one phone and one lens. Avoid zooming or tapping the screen mid-walk.",
+    "<b>Check 1080p before starting.</b> The scouting clip was 4K. Keep one lens and zoom for both walks.",
     sz=16.5,
     ld=21.3,
 )
@@ -485,31 +485,41 @@ end(3, y)
 start(4, "Pick Home and measure", "0–3 MIN    •    BOTH OF YOU")
 y = txt(
     88,
-    "<b>Home</b> is the start of both walks. Pick a floor seam 3–5 m outside the main door, or as far back as space allows. Stand here facing into the hall.",
+    "<b>Confirm the hall entrance.</b> If it is above the grey steps, choose Home on the flat lobby floor 3–5 m back. Face the double doors as shown.",
     sz=16.7,
     ld=21.8,
 )
 t = 172
-box(M, t, U, 170, light, r=9)
-box(138, t + 8, 156, 38, "#C9DDED", r=4)
-label(216, t + 12, "Auditorium", 15.8, "Bold", ink, "center")
-seg(39, t + 46, 183, t + 46, ink, 3)
-seg(249, t + 46, 393, t + 46, ink, 3)
-seg(183, t + 46, 183, t + 35, ink, 2)
-seg(249, t + 46, 249, t + 35, ink, 2)
-poly([(216, t + 132), (105, t + 51), (328, t + 51)], "#C5E9DB")
-seg(216, t + 132, 216, t + 49, teal, 2.2)
-head(216, t + 53, -90, teal, 6)
-label(226, t + 87, "Face in", 14, "Bold", teal)
-for xx, ch in [(105, "A"), (328, "B")]:
-    seg(xx, t + 47, xx, t + 15, gray, 2)
-    mark(xx, t + 50, ch, blue, 11.5)
-arrow(117, t + 70, 316, t + 70, blue, 1.8, 4, True)
-box(160, t + 61, 112, 20, white, r=3)
-label(216, t + 63, "Measure A to B", 13.4, "Bold", blue, "center")
-dot(216, t + 133, 6, white, teal, 2.8)
-label(216, t + 145, "Home", 14, "Bold", teal, "center")
-label(35, t + 143, "Example", 12.6, "Semi", muted)
+
+
+def lobby_view(t):
+    box(M, t, U, 170, light, r=9)
+    # Sight lines from the lobby. The steps are schematic, not a measured count.
+    box(35, t + 12, 362, 113, "#E1E9F0", r=6)
+    poly([(35, t + 125), (117, t + 80), (320, t + 80), (397, t + 125)], "#C3D0DA")
+    poly([(35, t + 12), (148, t + 35), (148, t + 90), (35, t + 125)], "#FDFCF6")
+    for xx, yy, width, height in [(48, 36, 31, 83), (94, 42, 23, 61)]:
+        box(xx, t + yy, width, height, "#B38663", "#815B43")
+        dot(xx + width - 5, t + yy + height / 2, 1.9, ink)
+    box(43, t + 73, 8, 21, "#BF453B", r=2)
+    box(148, t + 12, 135, 91, white)
+    box(173, t + 17, 85, 64, "#594333", ink)
+    seg(215, t + 18, 215, t + 80, "#31261F", 2)
+    for xx in [209, 221]:
+        seg(xx, t + 44, xx, t + 55, "#F4D393", 1.6)
+    poly([(173, t + 80), (258, t + 80), (274, t + 123), (157, t + 123)], "#708494")
+    for k in range(6):
+        seg(173 - k * 2.6, t + 81 + k * 7, 258 + k * 2.6, t + 81 + k * 7, "#DCE8EF", 2)
+    poly([(300, t + 70), (397, t + 61), (397, t + 122), (300, t + 101)], "#137BA1")
+    seg(300, t + 69, 396, t + 60, ink, 4)
+    for xx in (324, 348, 372):
+        seg(xx, t + 71, xx, t + 100 + (xx - 300) * 0.21, "#075577", 1.3)
+    label(91, t + 136, "Wooden doors", 13.3, "Bold", ink, "center")
+    label(216, t + 136, "Grey steps", 13.3, "Bold", ink, "center")
+    label(346, t + 136, "Blue counter", 13.3, "Bold", blue, "center")
+
+
+lobby_view(t)
 dot(41, 364, 7, ink)
 seg(41, 375, 41, 394, ink, 6)
 path([(41, 394), (33, 417)], ink, 4)
@@ -532,20 +542,20 @@ y = txt(
 y = max(y, 421)
 y = txt(
     y + 11,
-    "<b>2   Two fixed points.</b> Pick two identifiable corners at floor level. On level ground, use the tape measure for a 3–6 m span within its reach. Record both endpoints and the length with units.",
+    "<b>2   Measure A to B.</b> On the flat lobby floor, choose fixed corners 3–6 m apart within tape reach. Record the exact endpoints and distance. Keep both on the same level.",
     sz=16.3,
     ld=21,
 )
 y = txt(
     y + 11,
-    "<b>3   Show both points.</b> If possible, show A and B together at Home. If they are elsewhere, film each clearly as you walk between them. Take a reference photo if allowed.",
+    "<b>3   Film both points.</b> Include each corner and the floor around it. If the hall uses another door, move Home to that entrance for both walks.",
     sz=16.3,
     ld=21,
 )
 y = tip(
     y + 11,
-    "Tight space?",
-    "Measure the clear width of the main doorway as a backup. Find a longer pair in the corridor for AR. Leave the floor unmarked.",
+    "Steps on the route?",
+    "Count every rise, including the last one onto the landing. Measure a riser vertically in cm. Record both numbers separately from A–B.",
     "blue",
     15.8,
     20.2,
@@ -727,13 +737,13 @@ def auditorium(x, y, second=False):
 start(6, "Clip 1   Auditorium", "3–24 MIN    •    RECONSTRUCTION QUALITY")
 y = txt(
     89,
-    "At <b>Home</b>, face the door straight on. Use the same door for both clips. If the left side is blocked, mirror the drawing and take the open side.",
+    "<b>From Home,</b> keep filming through the doorway both ways. On steps, include the treads, wall edge and door together.",
 )
 auditorium(23, 170)
 auditorium(224, 170, True)
 y = txt(
     395,
-    "Example. Turn left after entering. Walk clockwise. At the orange dot, go up the aisle without stopping.",
+    "Example. Inside, turn left and walk clockwise. At the orange dot, continue up the aisle.",
     sz=15.3,
     ld=19.6,
     color=muted,
@@ -782,8 +792,8 @@ path(
 )
 seg(192, t + 90, 215, t + 90, gray, 2.4)
 seg(252, t + 90, 354, t + 90, gray, 2.4)
-label(303, t + 33, "Hall", 15.3, "Bold", ink, "center")
-label(283, t + 62, "Same door", 13.7, "Bold", ink)
+label(304, t + 33, "Hall", 15.3, "Bold", ink, "center")
+label(283, t + 62, "Entry", 13.7, "Bold", ink)
 seg(274, t + 71, 254, t + 86, ink, 1)
 path(
     [
@@ -812,13 +822,13 @@ for a, b, angle in [
 ]:
     head(a, t + b, angle, teal, 5.4)
 dot(222, t + 119, 5.5, white, teal, 2.2)
-label(63, t + 65, "First end", 14.4, "Bold", ink)
-label(315, t + 160, "Other end", 14, "Bold", ink)
+label(63, t + 65, "Wooden doors", 14.4, "Bold", ink)
+label(294, t + 160, "Blue counter", 14, "Bold", ink)
 label(222, t + 159, "Home", 14.3, "Bold", ink, "center")
 seg(222, t + 151, 222, t + 127, ink, 1)
 y = txt(
     t + 193,
-    "In this example, turn right as you exit. The first end is on the left of the drawing.",
+    "Facing the steps from Home, the wooden doors are on your left and the blue counter is on your right.",
     sz=15,
     ld=19.4,
     color=muted,
@@ -826,7 +836,7 @@ y = txt(
 y = item(
     y + 12,
     1,
-    "<b>Cover each branch.</b> First end, turn, pass Home, other end, turn, then Home. Walk each side branch out and back.",
+    "<b>Wooden doors first.</b> Walk to the permitted end and back. Pass Home, cover the blue counter and lift lobby, then return.",
     teal,
     16.5,
     21.4,
@@ -834,7 +844,7 @@ y = item(
 y = item(
     y,
     2,
-    "<b>Show every destination.</b> Frame the sign, door and floor. Hold 2 seconds close enough to read it. For opposite doors, show one each way.",
+    "<b>Slow down at doors.</b> Show sign, frame and floor together for 2 seconds. Keep a wall edge in view beside bright windows.",
     teal,
     16.5,
     21.4,
@@ -849,8 +859,8 @@ y = item(
 )
 y = tip(
     y,
-    "Loop corridor?",
-    "Walk the loop back to Home. For one dead end, go out and back once. Skip other floors unless assigned.",
+    "If allowed,",
+    "walk each branch out and back. Close any loop. Stay on floor 3 unless directed otherwise.",
     "green",
     15.7,
     20,
@@ -866,68 +876,38 @@ y = txt(
     ld=21.5,
 )
 t = 170
-box(M, t, U, 185, light, r=9)
-label(37, t + 12, "Example only", 13.3, "Bold", muted)
-label(273, t + 12, "Hall entrance", 14.6, "Bold", ink, "center")
-path(
-    [
-        (43, t + 56),
-        (99, t + 56),
-        (99, t + 33),
-        (144, t + 33),
-        (144, t + 56),
-        (248, t + 56),
-        (248, t + 31),
-    ],
-    gray,
-    2.5,
-)
-path([(298, t + 31), (298, t + 56), (391, t + 56)], gray, 2.5)
-path(
-    [(43, t + 132), (99, t + 132), (99, t + 154), (144, t + 154), (144, t + 132), (391, t + 132)],
-    gray,
-    2.5,
-)
-seg(100, t + 55, 143, t + 55, blue, 3.7)
-seg(100, t + 132, 143, t + 132, blue, 3.7)
-box(199, t + 55, 27, 45, "#728798", r=2)
-path(
-    [
-        (61, t + 80),
-        (153, t + 80),
-        (182, t + 80, 174, t + 115, 201, t + 115),
-        (240, t + 115),
-        (274, t + 115, 273, t + 88, 273, t + 70),
-    ],
-    teal,
-    3.4,
-)
-head(130, t + 80, 0, teal, 6)
-head(232, t + 115, 0, teal, 6)
-dot(61, t + 80, 5, white, teal, 2)
-mark(251, t + 54, "C", teal, 10)
-label(122, t + 36, "Door 1", 13.1, "Bold", blue, "center")
-label(122, t + 139, "Door 2", 13.1, "Bold", blue, "center")
-seg(229, t + 90, 300, t + 102, muted, 1.1)
-label(306, t + 95, "Column", 14, "Semi", muted)
-label(216, t + 162, "Walking to the right, Door 1 is on your left.", 14.1, "Semi", ink, "center")
+# Recognise the two adjacent signs without inventing a floor plan.
+box(M, t, U, 180, light, r=9)
+box(58, t + 39, 69, 91, "#0B513F", r=4)
+label(92, t + 43, "3", 57, "Bold", "#ECF8CA", "center")
+label(92, t + 105, "FLOOR", 13.8, "Bold", "#ECF8CA", "center")
+box(183, t + 25, 112, 119, "#D9EFCE", "#956457", r=2, lw=2)
+seg(196, t + 39, 282, t + 39, "#A26759", 3)
+label(239, t + 66, "Wall", 15, "Semi", teal, "center")
+label(239, t + 85, "diagram", 15, "Semi", teal, "center")
+for xx, sx in [(171, 1), (307, -1)]:
+    for yy, sy in [(t + 15, 1), (t + 154, -1)]:
+        path([(xx + 15 * sx, yy), (xx, yy), (xx, yy + 15 * sy)], blue, 3)
+label(336, t + 66, "All four", 14, "Bold", blue, "center")
+label(341, t + 85, "corners", 14, "Bold", blue, "center")
+label(91, t + 142, "By the lifts", 13.4, "Semi", muted, "center")
 y = txt(
     t + 196,
-    "<b>1   Names and sides.</b> Save any official list or plan. Sketch the turns and doors. Note which way you faced, then left or right.",
+    "<b>1   Beside the lifts.</b> Find the pale-green diagram next to the green 3 FLOOR sign. If allowed, photograph it straight on, with all four corners and text sharp.",
     sz=16.6,
     ld=21.2,
 )
 y = tip(
     y + 10,
     "Example note",
-    "24:10 start clip 2. At 25:30 heading towards the hall, store on left, office opposite. Walked around the column.",
+    "24:10 start clip 2. Facing the grey steps, wooden doors left, blue counter right. Add official names and times as you pass.",
     "green",
     15.9,
     20.2,
 )
 y = txt(
     y + 13,
-    "<b>2   A third point for AR.</b> Use A and B if at least 3 m apart. Choose a different point C along the route. Note the exact spot, such as the base of the left doorpost as you face the hall.",
+    "<b>2   One more landmark.</b> Choose point C away from A and B on the same level. Record the exact corner, such as the base of a lift frame.",
     sz=16.6,
     ld=21.2,
 )
@@ -947,7 +927,12 @@ y = txt(
     ld=22,
 )
 for i, (cap, xx) in enumerate([("Clip 1 ends", 23), ("Clip 2 starts", 224)]):
-    view(xx + 10, 145, 165, 83)
+    c.saveState()
+    c.translate(xx + 10, H - 145)
+    c.scale(0.45, 0.5)
+    c.translate(-M, -(H - 172))
+    lobby_view(172)
+    c.restoreState()
     label(xx + 92, 236, cap, 14.4, "Bold", ink, "center")
 y = txt(
     264,
@@ -959,7 +944,7 @@ y = txt(
 y = item(
     y + 11,
     1,
-    "<b>Replay key moments.</b> Check the seats, signs, A and B, hardest turn, passage ends and last seconds. Look for gaps, blur or a blocked view.",
+    "<b>Replay key moments.</b> Check the seats, signs, A and B, hardest turn, steps and passage ends. Look for gaps, blur or a blocked view.",
     gold,
     16.2,
     21,
@@ -983,7 +968,7 @@ y = item(
 y = tip(
     y,
     "Handover.",
-    "Include lens height, A–B length and endpoints, notes on C, signs, clip order, people, retakes and the latest instructions.",
+    "Include lens height, A–B and C, step count and riser height if used, diagram photo if allowed, signs, clip order and retakes.",
     "blue",
     16.2,
     20.7,
