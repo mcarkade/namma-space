@@ -5,7 +5,7 @@
 ## After capture · 16 December · New SAC
 
 <!-- 5090-live -->
-**5090 live progress · 04:20 IST (updated every 5 min).**
+**5090 live progress · 04:25 IST (updated every 5 min).**
 
 | Job | State |
 |---|---|
@@ -15,7 +15,7 @@
 | Hall 03 (seat rows, phone-only) | Done 03:04, exit 0. 2,583 views. Held-out PSNR 25.09 / SSIM 0.883 (corrected 29.00 / 0.897, 323 views). Uploaded `newsac-hall-03.zip` (50,401,073 B, `aca3f5bb…6d13`). |
 | Outer 03 (optional longer corridor) | **Stopped 04:19 by the collapse guard at step 17,000 (1.4% visible).** Checkpoint 15,000 and logs kept. Nothing uploaded. Waiting for Abhinav: retry with lower , lower cap, or keep outer 02. |
 
-Outer 03 stopped by the training guard; see experiments.md. GPU free.
+Outer 03 stopped by the training guard; see experiments.md. GPU free, waiting for direction.
 <!-- /5090-live -->
 
 **00:32 IST · Hall 02 received and checked.** The archive hash matches. All 2,215 camera centres agree with our reviewed hall after the ×0.96685 scale correction. The 1.30 m alignment height is provisional. The scale stage reads the surveyed 1.40 m. Please let the 72,000-step phone run finish and return 03 to the same private draft. No extra download needed. Keep the 02 and 03 work folders for now. We are training a second-camera comparison on Sharanga.
