@@ -74,6 +74,8 @@ button.primary:disabled { opacity: 0.45; cursor: default; }
 .eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; font-size: 15px; font-weight: 600; color: #d0e2ef; }
 .eyebrow svg { color: #8fe6f5; background: #183345; border-radius: 7px; }
 #loading .card { background: rgba(15, 21, 31, 0.82); }
+#loading.crossing :is(.controls, .walk-note, .touch-note, .scene-list, #start) { display: none; }
+#loading.crossing #bar-text { margin-bottom: 0; }
 #scene-name { text-wrap: balance; overflow-wrap: anywhere; margin-bottom: 14px; }
 #loading.ready .bar { display: none; }
 #loading.ready #bar-text { color: #c0d9e1; }
@@ -156,8 +158,21 @@ input[role="switch"]:checked::after { transform: translateX(16px); }
 #mini-canvas { display: block; width: 184px; height: 184px; }
 #mini-label { padding: 6px 10px 7px; border-top: 1px solid var(--line); text-align: center; font-size: 12px; font-weight: 500; color: var(--text); }
 body.no-mini #mini { display: none; }
-#floor-flash { position: absolute; top: 14%; left: 0; right: 0; text-align: center; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.75); opacity: 0; transition: opacity 0.5s; }
+#floor-flash {
+  position: absolute; top: 14%; left: 0; right: 0; margin: auto; width: fit-content; max-width: calc(100% - 424px);
+  padding: 8px 14px; background: rgba(16, 25, 35, 0.86); border-radius: var(--r-md); overflow-wrap: anywhere;
+  text-align: center; text-wrap: balance; font-size: 20px; font-weight: 600; opacity: 0; transition: opacity 0.5s;
+}
 #floor-flash.on { opacity: 1; transition-duration: 0.15s; }
+@media (max-width: 720px) {
+  #floor-flash {
+    top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); right: auto;
+    max-width: calc(100% - 176px); font-size: 16px;
+  }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  #floor-flash { top: auto; bottom: 72px; left: auto; right: 16px; max-width: 42%; font-size: 16px; }
+}
 #hint {
   position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
   display: flex; gap: 18px; padding: 7px 16px; white-space: nowrap; border-radius: 999px;

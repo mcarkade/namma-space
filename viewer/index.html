@@ -67,7 +67,7 @@
     </div>
 
     <!-- Loading / start -->
-    <section id="loading" class="screen" aria-live="polite">
+    <section id="loading" class="screen crossing" aria-live="polite">
       <div class="card">
         <p class="eyebrow"><svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M7 24V8l18 16V8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2"/><circle cx="7" cy="24" r="3" fill="currentColor"/><circle cx="25" cy="8" r="3" fill="currentColor"/></svg>Namma Space</p>
         <h1 id="scene-name">Loading…</h1>
@@ -200,6 +200,7 @@
         <p id="transfer-note" class="muted"></p>
         <div class="wayfinding-actions">
           <button id="transfer-continue" type="button">Continue</button>
+          <button id="transfer-cancel" type="button" hidden>Cancel directions</button>
         </div>
       </section>
       <section id="place-edit" hidden>

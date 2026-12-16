@@ -227,18 +227,22 @@ export class Wayfinding {
   }
 
   nearbyDoor() {
-    if (this.destination || this.pinLayer.hidden) return null;
-    return facingDoor(this.doors, this.player, this.minimap.currentLevel(this.player.pos.y), this.placed);
+    if (this.destination) return null;
+    return facingDoor(this.doors, this.player, this.minimap.currentLevel(this.player.pos.y), this.placed, this.pendingDoor?.via);
   }
 
   updateView(floor, locked) {
     const { camera, player } = this;
     if (this.doors.length) {
-      const door = this.nearbyDoor();
+      const door = this.pinLayer.hidden ? null : this.nearbyDoor();
       if (this.currentDoor !== door) {
         this.currentDoor = door;
         this.doorButton.hidden = !door;
-        if (door) this.doorButton.querySelector('span').textContent = door.via.connection.action;
+        if (door) {
+          const { via } = door;
+          const goal = this.pendingDoor?.via === via && this.pendingDoor.leg.goal;
+          this.doorButton.querySelector('span').textContent = via.connection.action + (goal ? ` → ${goal.name}` : '');
+        }
       }
     }
     this.routeGroup.visible = !this.pinLayer.hidden;
@@ -421,12 +425,14 @@ export class Wayfinding {
     if (poi.connection?.action != null) {
       const door = this.doors.find((d) => d.via === poi);
       if (!door) return null;
-      goal ??= door.goal;
+      const transfer = sceneTransfer(poi, this.store.sceneId, goal ?? door.goal);
+      return transfer && { ...transfer, file: door.file };
     }
     return sceneTransfer(poi, this.store.sceneId, goal);
   }
 
   async directions(poi, now = performance.now(), transfer = this.transferFor(poi)) {
+    this.pendingDoor = null;
     this.transfer = transfer;
     if (this.destination && this.destination !== poi) this.showRoute(null);
     this.destination = poi;
@@ -476,7 +482,10 @@ export class Wayfinding {
   }
 
   clear() {
-    if (!this.destination) return false;
+    if (!this.destination && !this.pendingDoor) return false;
+    this.pendingDoor = null;
+    this.currentDoor = null;
+    this.doorButton.hidden = true;
     this.generation++;
     this.transfer = null;
     this.destination = null;
@@ -495,9 +504,10 @@ export class Wayfinding {
     const floor = this.minimap.playerLevel(pos.y);
     if (route.exact && floor === this.destination.floor && floor === this.minimap.currentLevel(end[1]) &&
         hasArrived(this.nav, pos, end, { floor, places: this.placed })) {
-      const leg = this.transfer;
+      const leg = this.transfer, via = this.destination;
       if (leg && $('place-dialog').open) return;
       this.clear();
+      if (leg?.doorway && leg.goal) this.pendingDoor = { via, leg };
       if (leg) this.onTransfer(leg);
       else toast('You have arrived');
       return;

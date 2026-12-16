@@ -24,13 +24,14 @@ export function canShareQr({ protocol, hostname }) {
 }
 
 export class NavigationUi {
-  constructor(wayfinding, { edit, mapFloor, suspend, resume, dismiss, onPlacesChanged }) {
+  constructor(wayfinding, { edit, mapFloor, suspend, resume, dismiss, onPlacesChanged, onCross }) {
     this.wayfinding = wayfinding;
     this.store = wayfinding.store;
     this.suspend = suspend;
     this.resume = resume;
     this.dismiss = dismiss;
     this.onPlacesChanged = onPlacesChanged;
+    this.onCross = onCross;
     this.dialog = $('place-dialog');
     this.query = $('place-query');
     this.resultsEl = $('place-results');
@@ -58,6 +59,10 @@ export class NavigationUi {
       });
     }
     this.wayfinding.onTransfer = (leg) => this.openTransfer(leg);
+    $('transfer-cancel').addEventListener('click', () => {
+      this.wayfinding.clear();
+      this.close();
+    });
     $('poi-link').addEventListener('click', () => this.copyLink(this.poi));
     $('poi-qr').addEventListener('click', () => this.toggleQr(this.poi));
     $('place-photo').onload = () => { $('place-photo').hidden = false; };
@@ -238,14 +243,20 @@ export class NavigationUi {
 
   crossDoor() {
     const door = this.wayfinding.nearbyDoor();
-    if (door) this.openScene(this.wayfinding.transferFor(door.via));
+    if (!door) return;
+    const pending = this.wayfinding.pendingDoor;
+    this.openScene(pending?.via === door.via ? pending.leg : this.wayfinding.transferFor(door.via));
   }
 
-  openScene(leg) {
+  async openScene(leg) {
+    if (this.crossing) return;
+    this.crossing = true;
     const url = new URL(leg.href, location.href);
     const current = new URLSearchParams(location.search);
-    if (current.get('lock') === '0') url.searchParams.set('lock', '0');
-    if (current.get('debug') === '1') url.searchParams.set('debug', '1');
+    for (const [key, value] of [['lock', '0'], ['debug', '1'], ['preload', '0'], ['lod', '0'], ['power', 'low']]) {
+      if (current.get(key) === value) url.searchParams.set(key, value);
+    }
+    if (leg.doorway) await this.onCross(leg);
     location.assign(url.href);
   }
 
@@ -261,6 +272,7 @@ export class NavigationUi {
       note = `Continue from the lift exit toward ${leg.goal.name}. If using AR, align again on that floor.`;
     }
     $('transfer-note').textContent = note;
+    $('transfer-cancel').hidden = !leg.doorway || !leg.goal;
     const button = $('transfer-continue');
     button.textContent = leg.label;
     button.onclick = () => {

@@ -34,13 +34,13 @@ export function sceneTransfer(poi, sceneId, goal) {
   if (c.action != null) {
     if (typeof c.action !== 'string' || !c.action.trim()) return null;
     params.set('door', '1');
-    return { doorway: true, instruction: poi.name, label: c.action.trim(), href: '?' + params, goal };
+    return { doorway: true, name: c.name.trim(), instruction: poi.name, label: c.action.trim(), href: '?' + params, goal };
   }
   return { instruction: `Continue to ${c.name}.`, label: `Open ${c.name}`, href: '?' + params };
 }
 
 // A linked place is searched in its own coordinate frame. Only the exit pin belongs on our map.
-export function doorDirectory(via, { places, nav, floors }) {
+export function doorDirectory(via, { places, nav, floors, splats }) {
   if (!Array.isArray(places) || new Set(places.map((p) => p?.id)).size !== places.length) return null;
   const candidates = places.filter((p) => validPoi(p) && walkablePin(nav, floors, p));
   const { entry, poi } = via.connection;
@@ -50,7 +50,8 @@ export function doorDirectory(via, { places, nav, floors }) {
   const goal = goals.find((p) => p.id === poi);
   if (poi && !goal) return null;
   const [x, y, z] = entrance.position;
-  return { via, goals, floors, from: { x, y, z }, goal };
+  const file = splats?.[splats.length === 1 ? 0 : entrance.floor];
+  return { via, goals, floors, from: { x, y, z }, goal, file };
 }
 
 export function searchAcrossDoors(local, doors, query) {
@@ -61,9 +62,9 @@ export function searchAcrossDoors(local, doors, query) {
   return [...local, ...linked].sort((a, b) => a.score - b.score);
 }
 
-export function facingDoor(doors, player, floor, places) {
+export function facingDoor(doors, player, floor, places, pending) {
   return doors.find(({ via }) => via.floor === floor &&
     // The entry yaw faces away from this door when arriving in this scene.
-    (via.entryYaw == null || Math.cos(player.yaw - via.entryYaw) < 0) &&
+    (via === pending || via.entryYaw == null || Math.cos(player.yaw - via.entryYaw) < 0) &&
     hasArrived(player.nav, player.pos, via.position, { floor, places }));
 }

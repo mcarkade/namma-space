@@ -109,6 +109,10 @@ For example, a lobby pin named **Gallery entrance** with ID `gallery-door` and a
 
 Publish both scenes in `scenes/index.json` and test both directions from the visitor URL. The `action` enables search one door away. Choose **Directions** to walk to the correct door. The distance shown is for that leg. Confirm the crossing to open the next view facing into the room, with directions to the selected place. While exploring freely, face the door within one metre and select the action or press **F**. On a phone, exit AR before crossing and align again on the other side.
 
+Closing the doorway prompt keeps your destination. Select the door again or press **F** there to continue. Choose **Cancel directions**, press **X** while walking or start a different route to clear that destination.
+
+After Start, the viewer can preload one model in the background for a nearby door or the active route. It keeps the file compressed until you cross. This requires HTTPS or localhost, browser cache access and a server validator (ETag or Last-Modified). Files above 100 MB, Save Data and slow connections skip preloading. Add `&preload=0` to disable it. The next view still needs time to decode and draw.
+
 ## Trace a floor plan
 
 Open `http://127.0.0.1:5173/plan.html` while the local viewer is running. The editor
