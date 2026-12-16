@@ -1,5 +1,28 @@
 # New SAC · Siddhant’s laptop
 
+## Hall 03 · 16 December, 23:48 IST
+
+After sending hall 02, please start this separate high-detail run if the 5090 is available. This is the priority for the rest of the night. Keep the earlier results and the current map. The row cameras are already aligned to the reviewed hall coordinates. No new matching, levelling, scale estimate or path generation is needed.
+
+1. In the **same extracted Hall 02 kit** (`namma_space`), fetch **only** these two additional numeric assets from draft `newsac-private-transfer-16dec`. They contain no photos, audio or footage. The helper checks the hashes.
+   - `newsac-hall-detail-03.zip` (9,609,092 bytes)
+   - `newsac-seat-edges-03.zip` (136,939 bytes)
+2. Set `repo` to the latest private round2 checkout in WSL. Set `V08` to the original phone file. Only if already available and authorised, set `SHARED` to the original 6,615,147,356-byte IMG_2685.MOV. Leave it unset otherwise. Do not delay training to download it.
+3. With the current Docker image and the existing 2,215 undistorted views in `output/work/newsac-hall/sfm/scene/images`, run this from the Hall 02 kit.
+
+```bash
+export V08=/path/to/VID20261216122444.mp4
+# Optional, if already available
+# export SHARED=/path/to/IMG_2685.MOV
+bash "$repo/team/capture16dec/hall_detail.sh"
+```
+
+The script writes only under **output/hall03**. It checks and decodes 368 V08 images including 338 from all eight row crossings. Expect 2,583 views with one camera or 2,884 with two, and 709,507 initial points. This input is a calibrated training set with no observation tracks. Its empty reprojection summary is expected. Existing sparse maps retain their observations. The numeric seed includes geometry from the second lens in both cases.
+
+Train fresh at full resolution for 72,000 steps with the same schedule, bilateral grid and a 2.8 million cap. If interrupted after a valid checkpoint, run just the training command inside the same kit with the same arguments plus `--resume output/hall03/train/checkpoint.pt` from this job. Then run the last export and package commands. Do not start a second training run on top of the first. Preserve any partial output and report the error if unsure.
+
+4. Track progress as before. Please report the number of views, start time, every 5,000 steps, held-out scores, duration and the archive hash. Upload only `output/hall03/newsac-hall-03.zip` as a new asset in the **same private draft**. Leave it unpublished. The 3D file, selection, export and numeric training reports are sufficient. No images, recordings, weights or credentials. The receiving laptop supplies navigation, labels, the door link and image quality checks.
+
 ## After outer 02 · 16 December at 20:45 IST
 
 Finish the four cuts, keep the export and upload `newsac-outer-02.zip` as planned. Check the **actual** side door on the pass from the lifts. In 01 the camera at V07 289 s was at the correct entrance opposite the box. The return at 327 s duplicated the same door beside the counter. The false door was reachable, too. On 02 compare R01 around 242 s against R03 around 2 s. The two cameras should see the same box and door from different positions.

@@ -16,6 +16,9 @@
 Outer 02 received intact by Abhinav. Hall 02 training, export near 00:15. Hall 03 inputs kept. Waiting on Siddhant for after-midnight availability and the 6.62 GB MOV.
 <!-- /5090-live -->
 
+**23:49 IST · Hall 03 ready for the 5090.** Please finish and return 02, then run [the new hall 03 steps](capture16dec/SIDDHANT_LAPTOP.md) if the laptop is staying on. Both numeric packs are verified on the same private draft. They total 9.75 MB. The camera solve now includes 338 views looking between seats across all eight rows, plus 30 other V08 views. We tested the decode and scene assembly with the phone files. The second-camera input is optional. The H100 alternative remains in bundle adjustment.
+
+
 **23:22 IST · Abhinav.** The private two-scene viewer can now walk from Lift 1 to the far back row via 3011 and back, including a dismissed door prompt. We are tuning both reconstructions. Physical AR is unmeasured.
 
 **5090 after hall 02.** Please finish the current run and return its export first. I am preparing an additional numeric camera pack for a fresh hall 03 including the separately recovered seat-row views. Keep the 2,215 undistorted images from 02, the original VID20261216122444.mp4 and the kit. No rematching or install. Please post the current expected availability of the 5090 after midnight, free disk and whether a further training pass and a small geometry-only transfer are OK on your side.
