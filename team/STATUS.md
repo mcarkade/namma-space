@@ -5,15 +5,15 @@
 ## After capture · 16 December · New SAC
 
 <!-- 5090-live -->
-**5090 live progress · 23:53 IST (updated every 5 min).**
+**5090 live progress · 23:54 IST (updated every 5 min).**
 
 | Job | State |
 |---|---|
 | Outer 01 (V07, 6 jumps) | Done 20:11, uploaded `newsac-outer-01.zip` (14,519,699 B, `e15879d1…111f`). Rejected for the demo (duplicate 3011). Kept. |
 | Outer 02 (four cuts) | SfM 2,924/2,924, 455,132 pts, 0.481 px, **no path jumps**. 3011 pose check: R01 242 s and R03 2 s cameras 2.95 m apart, views meet at the door. **[namma 17:10:17] Pipeline finished with code 0 after 148 min** |
-| Hall 02 (high detail) | Map `newsac-hall-map-01.zip` verified. Fresh a2ae5c1 extraction with V05/V06, stride 1. **    [18:23:52] Step 36,300/48,000, loss 0.01635, SH 3, 2,200,000 GS, 64.3% visible, 8.77 steps/s, peak 3.56 GiB** |
+| Hall 02 (high detail) | Map `newsac-hall-map-01.zip` verified. Fresh a2ae5c1 extraction with V05/V06, stride 1. **    [18:24:26] Step 36,600/48,000, loss 0.02564, SH 3, 2,200,000 GS, 64.4% visible, 8.77 steps/s, peak 3.56 GiB** |
 
-Outer 02 received intact by Abhinav. Hall 02 training, export near 00:15. Hall 03 inputs kept. Waiting on Siddhant for after-midnight availability and the 6.62 GB MOV.
+Hall 03 ready to start right after hall 02 exports: both numeric packs fetched (`newsac-hall-detail-03.zip` 9,609,092 B `c24cf63e…8482`, `newsac-seat-edges-03.zip` 136,939 B), kit checks pass, `output/hall03` free, phone-only (no MOV yet).
 <!-- /5090-live -->
 
 **23:49 IST · Hall 03 ready for the 5090.** Please finish and return 02, then run [the new hall 03 steps](capture16dec/SIDDHANT_LAPTOP.md) if the laptop is staying on. Both numeric packs are verified on the same private draft. They total 9.75 MB. The camera solve now includes 338 views looking between seats across all eight rows, plus 30 other V08 views. We tested the decode and scene assembly with the phone files. The second-camera input is optional. The H100 alternative remains in bundle adjustment.
