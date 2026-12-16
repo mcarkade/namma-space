@@ -78,6 +78,41 @@ function walkwayDashes(points, nav, eyeHeight, floors) {
   return levels;
 }
 
+/**
+ * Cells that hide what is behind them: unwalkable cells joined to the edge of the grid, which are walls
+ * and rooms nobody filmed. Unwalkable islands inside the floor (a counter, a bin, a pillar) are left
+ * out, since you can see the floor beyond most of them.
+ */
+function wallMask(nav) {
+  const { width: W, depth: D } = nav;
+  const open = new Uint8Array(W * D), wall = new Uint8Array(W * D), stack = [];
+  for (let r = 0; r < D; r++) for (let c = 0; c < W; c++) {
+    for (let l = 0; l < nav.layers; l++) if (nav.heightAtCell(l, c, r) !== null) { open[r * W + c] = 1; break; }
+  }
+  const visit = (k) => { if (!open[k] && !wall[k]) { wall[k] = 1; stack.push(k); } };
+  for (let c = 0; c < W; c++) { visit(c); visit((D - 1) * W + c); }
+  for (let r = 0; r < D; r++) { visit(r * W); visit(r * W + W - 1); }
+  while (stack.length) {
+    const k = stack.pop(), c = k % W;
+    if (c > 0) visit(k - 1);
+    if (c < W - 1) visit(k + 1);
+    if (k >= W) visit(k - W);
+    if (k < (D - 1) * W) visit(k + W);
+  }
+  return wall;
+}
+
+/** Splats write no depth, so a floor line behind a wall would show through it unless hidden. */
+function inSight(nav, wall, from, [x, , z]) {
+  const dx = x - from.x, dz = z - from.z;
+  const n = Math.ceil(Math.hypot(dx, dz) / nav.cell);
+  for (let i = 1; i < n - 1; i++) {
+    const c = nav.col(from.x + dx * i / n), r = nav.row(from.z + dz * i / n);
+    if (c < 0 || r < 0 || c >= nav.width || r >= nav.depth || wall[r * nav.width + c]) return false;
+  }
+  return true;
+}
+
 // Keep the routing and collision points intact. A shared edge at each bend closes the cracks
 // between adjacent strips. Average only the rendered stair height across a few centimetres.
 function ribbon(segments, material, edge = EDGE) {
@@ -125,12 +160,18 @@ export class Wayfinding {
     this.showWalkway = true;
     const walkMaterial = new THREE.MeshBasicMaterial({
       color: 0xffffff, side: THREE.DoubleSide, depthTest: false, depthWrite: false, transparent: true, opacity: 0.42,
+      vertexColors: true,
     });
     for (const segments of walkwayDashes(walkway, this.nav, player.eyeHeight, this.floors)) {
       const mesh = ribbon(segments, walkMaterial, 0.025);
       mesh.renderOrder = 99;
+      // Each dash is its own six-vertex strip; its alpha says whether it is in sight.
+      mesh.geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(segments.length * 24).fill(1), 4));
+      mesh.userData.dashes = segments.map(([a, b]) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]);
       this.walkGroup.add(mesh);
     }
+    this.walls = this.walkGroup.children.length ? wallMask(this.nav) : null;
+    this.sightFrom = null;
     scene.add(this.walkGroup);
     this.pending = new Map();
     this.requestId = 0;
@@ -240,6 +281,22 @@ export class Wayfinding {
     return facingDoor(this.doors, this.player, this.minimap.currentLevel(this.player.pos.y), this.placed, this.pendingDoor?.via);
   }
 
+  /** Recheck which walkway dashes are in sight whenever the player has moved 20 cm. */
+  hideDashesBehindWalls() {
+    const { pos } = this.player;
+    const last = this.sightFrom;
+    if (last && Math.hypot(pos.x - last.x, pos.z - last.z) < 0.2 && Math.abs(pos.y - last.y) < 0.1) return;
+    this.sightFrom = { x: pos.x, y: pos.y, z: pos.z };
+    for (const mesh of this.walkGroup.children) {
+      const alpha = mesh.geometry.getAttribute('color');
+      mesh.userData.dashes.forEach((dash, k) => {
+        const a = inSight(this.nav, this.walls, pos, dash) ? 1 : 0;
+        for (let v = 6 * k; v < 6 * k + 6; v++) alpha.array[v * 4 + 3] = a;
+      });
+      alpha.needsUpdate = true;
+    }
+  }
+
   updateView(floor, locked) {
     const { camera, player } = this;
     if (this.doors.length) {
@@ -261,6 +318,7 @@ export class Wayfinding {
     const onStairs = this.minimap.levelAt(player.pos.y) === null;
     for (let i = 0; i < this.routeGroup.children.length; i++) this.routeGroup.children[i].visible = onStairs || i === floor;
     for (let i = 0; i < this.walkGroup.children.length; i++) this.walkGroup.children[i].visible = onStairs || i === floor;
+    if (this.walkGroup.visible) this.hideDashesBehindWalls();
     if (this.pinLayer.hidden) {
       this.aim.hidden = true;
       return;
