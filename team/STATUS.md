@@ -5,15 +5,15 @@
 ## After capture · 16 December · New SAC
 
 <!-- 5090-live -->
-**5090 live progress · 22:52 IST (updated every 5 min).**
+**5090 live progress · 22:56 IST (updated every 5 min).**
 
 | Job | State |
 |---|---|
 | Outer 01 (V07, 6 jumps) | Done 20:11, uploaded `newsac-outer-01.zip` (14,519,699 B, `e15879d1…111f`). Rejected for the demo (duplicate 3011). Kept. |
 | Outer 02 (four cuts) | SfM 2,924/2,924, 455,132 pts, 0.481 px, **no path jumps**. 3011 pose check: R01 242 s and R03 2 s cameras 2.95 m apart, views meet at the door. **[namma 17:10:17] Pipeline finished with code 0 after 148 min** |
-| Hall 02 (high detail) | Map `newsac-hall-map-01.zip` verified. Fresh a2ae5c1 extraction with V05/V06, stride 1. **    [17:22:03] Step 4,300/48,000, loss 0.14203, SH 3, 2,200,000 GS, 49.4% visible, 10.02 steps/s, peak 3.51 GiB** |
+| Hall 02 (high detail) | Map `newsac-hall-map-01.zip` verified. Fresh a2ae5c1 extraction with V05/V06, stride 1. **    [17:26:50] Step 6,800/48,000, loss 0.07577, SH 3, 2,200,000 GS, 43.6% visible, 9.50 steps/s, peak 3.51 GiB** |
 
-Outer 02 uploaded: `newsac-outer-02.zip` 14,778,611 B, `12a87ec9…bd72`, exported without warnings. Visual 3011 check still to do. Hall 02: frames and sfm already done, no jumps, export near 00:00.
+Outer 02 uploaded: `newsac-outer-02.zip` 14,778,611 B, `12a87ec9…bd72`, exported without warnings. Visual 3011 check still to do. Hall 02: frames and sfm already done, no jumps, export near 00:05.
 <!-- /5090-live -->
 
 **21:52 IST.** The first two-walk hall is our fallback. Its original floor estimate tipped the hall by 6.54°. We fitted the level front aisle using 453 camera positions, then set scale with the 7 m between the first and eighth risers on the posted plan. The independent stage rise is 43.3 cm against 43 cm taped. We checked all eight steps in both aisles, 42 ordered routes between seven test stops and 252 guided walks. The visitor now has to reach the landing before arrival. Physical AR is unmeasured.
