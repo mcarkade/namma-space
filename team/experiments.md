@@ -2,6 +2,14 @@
 
 Results through 15 December 2026. Dates refer to the measurement. Each entry states what was compared and what decision it supports. Follow-ups stay with the original experiment.
 
+**16 Dec, 17:55 IST · New SAC outer passage build started on the 5090 (Siddhant).** Kit 3014ffc (`sha256sum -c` OK, REVISION `3014ffc2…`) extracted fresh to `~/namma-16dec/outer/namma_space` in WSL. `input/videos/R01_TF_Passage.mp4` is V07 (`VID20261216121822.mp4`), SHA-256 `8b74b7a0…bfc0` matching phone.csv; `input/measurements.json` is `capture16dec/outer.json` (140 cm). Started 17:55 IST, the exact command from SIDDHANT_LAPTOP.md:
+
+```bash
+NAMMA_RUNTIME=docker bash namma.sh --id newsac-outer --name "New SAC · Third floor" --fps 6 --map-tries 2 --budget-minutes 210 --grid --steps 30000 --cap-max 1500000 --dense R01_TF_Passage=10-21@10 --dense R01_TF_Passage=55-84@10 --dense R01_TF_Passage=108-122@10 --dense R01_TF_Passage=127-146@10 --dense R01_TF_Passage=206-237@10 --dense R01_TF_Passage=249-300@10
+```
+
+The clip reads as 368 s at 30 fps, 1920×1080, 6 sharp frames/s plus 10 frames/s in the six dense windows. Free at start: D: 195 GB host, 702 GB inside WSL. Only this run is active. Next reports after mapping and after export.
+
 **16 Dec, 17:55 IST · Kit a2ae5c1 on the 5090 (Siddhant).** Downloaded the three release assets; `sha256sum -c SHA256SUMS` OK and the ZIP hash is `156634c9…a2f7` as posted. Copies kept in WSL and on the P900 in `namma-round3/kit-a2ae5c1`, beside 3014ffc and e029704. From a fresh extraction with the installed image and Docker networking off, the 241-frame room sample at 2,000 steps finished with exit 0 in **3 min 27 s** (mapping 1.1 min, training 2.0 min), published, no report problems, first map accepted. The P900 now has 194 GB free. Ready for the venue build once the input list is posted.
 
 **16 Dec, 17:40 IST · New SAC phone transfer to the 5090 (Siddhant).** Copied the 27 originals in `capture16dec/phone.csv` from the OnePlus 15R over USB (MTP, phone filenames, nothing changed or deleted on the phone) to `D:\NewSAC\originals`, V05, V07, V06 and V08 first. About 1.5 min in all. `verify_phone.py` printed **27/27 originals verified by size and SHA-256**, no exceptions. The phone was then unplugged. **5090 readiness:** RTX 5090 Laptop GPU (24 GB, idle) visible inside the installed `namma-space` image (`sha256:1e31ed3354…`) with `--network=none`; `torch`, `gsplat` and `pycolmap` import; kit 3014ffc and the saved hostel15 maps are present. **Space:** the D: drive holding the WSL disk has 45 GB free after the copy, just above the 40 GB working minimum, so a long two-area build could run short; C: has 31 GB. No venue GPU job started; waiting for the reviewed input list.
