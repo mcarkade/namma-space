@@ -5,14 +5,14 @@
 ## After capture · 16 December · New SAC
 
 <!-- 5090-live -->
-**5090 live progress · 02:32 IST (updated every 5 min).**
+**5090 live progress · 02:37 IST (updated every 5 min).**
 
 | Job | State |
 |---|---|
 | Outer 01 (V07, 6 jumps) | Done 20:11, uploaded `newsac-outer-01.zip` (14,519,699 B, `e15879d1…111f`). Rejected for the demo (duplicate 3011). Kept. |
 | Outer 02 (four cuts) | SfM 2,924/2,924, 455,132 pts, 0.481 px, **no path jumps**. 3011 pose check: R01 242 s and R03 2 s cameras 2.95 m apart, views meet at the door. **[namma 17:10:17] Pipeline finished with code 0 after 148 min** |
 | Hall 02 (high detail) | Done 00:18, exported without warnings. Held-out PSNR 25.65 / SSIM 0.892 (corrected 29.71 / 0.904). Uploaded `newsac-hall-02.zip` (36,295,261 B, `7925cc48…99b5`). |
-| Hall 03 (seat rows, phone-only) | Started 00:19. 2,583 views, 709,507 points. 72,000 steps, cap 2.8 M. **Step 57,700/72,000, loss 0.01568 7.29 steps/s** |
+| Hall 03 (seat rows, phone-only) | Started 00:19. 2,583 views, 709,507 points. 72,000 steps, cap 2.8 M. **Step 59,900/72,000, loss 0.04353 7.31 steps/s** |
 
 Siddhant confirmed the 5090 stays on overnight.
 <!-- /5090-live -->
