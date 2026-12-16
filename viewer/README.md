@@ -93,6 +93,22 @@ Add these fields only to surveyed entries in the **served** `pois.json`. Edit th
 
 Run `node tools/check_routes.mjs <scene-folder>` for each scene, including the destination scene. A lift or linked exit is a handoff. No walking segment is drawn through an unobserved gap. For a plan comparison of separate wings use `python pipeline/site_map.py --help` from the repository root.
 
+### Connect two views of the same door
+
+For separately captured rooms, verify which door opens in both views. Add a pin on clear floor on each side. Set each pin’s `entryYaw` in radians to face away from the door, into that pin’s own scene. To face a visible point, use `Math.atan2(pinX - pointX, pinZ - pointZ)`. Use the exact foot height on each grid. Never copy coordinates from one room into another.
+
+For example, a lobby pin named **Gallery entrance** with ID `gallery-door` and a gallery pin named **Gallery exit** with ID `lobby-door` use these respective `connection` objects.
+
+```json
+{"scene":"gallery","entry":"lobby-door","name":"Gallery","action":"Enter gallery"}
+```
+
+```json
+{"scene":"lobby","entry":"gallery-door","name":"Lobby","action":"Exit gallery"}
+```
+
+Publish both scenes in `scenes/index.json` and test both directions from the visitor URL. The `action` enables search one door away. Choose **Directions** to walk to the correct door. The distance shown is for that leg. Confirm the crossing to open the next view facing into the room, with directions to the selected place. While exploring freely, face the door within one metre and select the action or press **F**. On a phone, exit AR before crossing and align again on the other side.
+
 ## Trace a floor plan
 
 Open `http://127.0.0.1:5173/plan.html` while the local viewer is running. The editor
