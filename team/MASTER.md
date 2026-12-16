@@ -28,18 +28,18 @@ The 15 December group used New SAC opposite DSSE. Check-in and check-out were on
 
 ## 3. What the jury should see
 
-**Internal rehearsal estimate, 15 December at 15:42 IST · 77/110.** The [published weights](reference/01_portal_and_group.md) still apply. The 15 December briefing identifies where to show quality and navigation. It gives no numerical split between the two spaces. Reassess after the slot instructions, the physical walk and the actual export.
+**Internal estimate, 17 December at 04:15 IST · 84/110 before rehearsal and the AR walk.** The [published weights](reference/01_portal_and_group.md) still apply: five areas at 20% each, AR up to 10% extra. The shown build is `combined15` (Deliverables `Round 3 Final/New SAC`). Facts for the shown hall: [Q&A bank, internal section](pitch/qa_bank.md#internal--final-hall-model).
 
-| Area | Now | What earns confidence at New SAC |
+| Area | Now | What still earns points |
 |---|---:|---|
-| Capture | 16/20 | Follow the SOP within the slot. Show the short moving camera test, two overlapping passes and how the operator recognised and repeated a weak turn. |
-| Reconstruction | 13/20 | Move sideways in the auditorium. Compare seats, stage edge, a sign and doorway with the footage. Check a taped span, each clip's placement, all jumps and processing time. |
-| Viewer | 18/20 | Open the assigned scene on the demo laptop, navigate freely, recover from a pause and repeat offline. Measure load and frame rate. Show floor controls only if relevant. |
-| Search and routes | 17/20 | Verify all official places at their entrances. Follow a real detour from an outer landmark through the door and back. Check opposite doors, collisions and all directed pairs. |
-| Pitch and questions | 13/20 | Two timed rehearsals after tuning. Both people explain capture, reconstruction, how places are found and checked, walkability and routing, and what scaling would cost. |
-| AR bonus | 0/10 | Credit follows a physical walk. Show two-point alignment, offset at a third known point before correcting, recovery and the right arrival. |
+| Capture | 17/20 | Tell the recovery story: the rejected corridor map, the four-cut rebuild, the seat-row pass. |
+| Reconstruction | 16/20 | Hall 25.09 dB / 0.883 on 323 held-out views; corridor 25.48 / 0.925. Weak spots: the stair landing at the locked doors, the counter seen from behind it, the lobby ceiling is a plain stand-in. Keep the live demo on the route. |
+| Viewer | 18/20 | Measure load time and frame rate on laptop A. |
+| Search and routes | 18/20 | 28 places, 396 directed routes and 2,376 simulated walks with no failures, the 25.8 m detour, the door link. |
+| Pitch and questions | 15/20 | Two timed rehearsals, one with a forced switch to laptop B; five minutes of questions from the bank. |
+| AR bonus | 0–8/10 | Only with the 10:15 phone walk over USB ([runbook](../docs/round3_runbook.html) pages 2–3). |
 
-The 45 m corridor jumps lower the reconstruction estimate by one. The verified entrance fixes and offline replay raise the viewer estimate by one. The newer export flags the failed map but cannot repair missing views. No physical AR score yet.
+Matrix, the strongest public finalist, reports 22.18 dB / 0.789 for the same hall and has 45 places: [notes](reference/finalists_17dec.md).
 
 The internal target is 106 or more. The estimate is based on rehearsals, including an untested physical walk and untimed pitch. It does not predict a jury result. Use the hall and outer passages if assigned. Preserve the hostel as supporting evidence for multiple floors.
 
@@ -77,7 +77,7 @@ The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in abou
 
 - **Tue 15** The 5090 offline sample passed. The longer hostel capture had repeated camera jumps at blank turns. The [Round 3 source](https://github.com/mcarkade/namma-space-round3/tree/round3) stays private.
 - **Wed 16** Report from 8:45 am. Follow the [runbook](runbook_16dec.md), confirm the demo time and return access for AR, capture, process, review and deploy locally. Save all evidence from the chosen build. Update the [abstract](../docs/round3_abstract.html) with measured venue results. Rehearse twice after capture and tuning.
-- **Thu 17** check the slot and presentation setup, rehearse the live route and the recovery, then present. If awarded a prize, check the portal form deadline of 31 Dec.
+- **Thu 17** Overnight: hall retrain (5090, 72k steps) in the viewer, 11 new places, lobby ceiling and evacuation plan fixed, docs and deck updated, USB route for the phone AR walk. Morning: review the build and deck, two rehearsals, AR walk at 10:15 if allowed, report by 12:00, present at 12:15. If awarded a prize, check the portal form deadline of 31 Dec.
 
 ## 8. If time is short
 
