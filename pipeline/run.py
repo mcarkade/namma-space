@@ -79,6 +79,9 @@ def configure_resume(args, videos, width, survey):
     for video in videos:
         poses = video.with_name(video.stem + "_poses.csv")
         stamps.append(poses.stat().st_mtime_ns if poses.exists() else None)
+    if args.camera_groups:
+        # Part of the feature key, so --reuse-matches cannot reuse another lens assignment.
+        stamps.append({"camera_groups": args.camera_groups})
     args.settings = {
         "frames": [p.stat().st_mtime_ns for p in videos] + args.sections,
         "sfm": [args.people, stamps, os.environ.get("NAMMA_COLMAP_CPU") == "1", args.map_every, args.train_max],
@@ -998,6 +1001,8 @@ def main():
     ap.add_argument("--steps", type=int, default=30000)
     ap.add_argument("--schedule-steps", type=int, default=30000,
                     help="training schedule length for a fresh run. Keep fixed when resuming")
+    ap.add_argument("--camera-groups", help="one lens number per source video in input order. "
+                    "Use 1,1,2 for two clips from one lens and a third from another. Default: one lens")
     ap.add_argument("--train-every", type=int,
                     help="keep every Nth registered image before validation holdout. Default targets 3 fps")
     ap.add_argument("--max-spz-mb", type=int, default=80, help="size budget per storey for web export in decimal MB")
@@ -1043,8 +1048,10 @@ def main():
     if args.floor_to_floor is not None and (not math.isfinite(args.floor_to_floor) or args.floor_to_floor <= 0):
         ap.error("--floor-to-floor must be a positive height in metres")
     from folders import sections
+    from camera_groups import parse as parse_groups
     try:
         named = {Path(p): sections(Path(p)) for p, _ in video_inputs(args.videos)}
+        args.camera_groups = parse_groups(args.camera_groups, len(named))
     except (ValueError, OSError) as exc:
         ap.error(str(exc))
     if unnamed := [p.name for p, rows in named.items() if not rows[0][2]]:
@@ -1086,6 +1093,8 @@ def main():
             f"{worst / 60:.1f} h for {args.map_tries} mapping attempts. "
             "Based on hostel defaults, excluding optional stages and training retries.")
     sfm_cmd = ["sfm", "--images", images, "--work", w / "sfm", "--map-every", args.map_every, "--frames-json", old]
+    if args.camera_groups:
+        sfm_cmd += ["--camera-groups", ",".join(map(str, args.camera_groups))]
     sfm_cmd += (["--max-features", 4096] if args.check else
                 ["--train-every", args.train_every or max(1, round(args.fps / TRAIN_FPS)), "--train-max", args.train_max])
     sfm_cmd += ["--reuse-matches"] if args.reuse_matches else []
