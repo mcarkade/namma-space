@@ -4,6 +4,10 @@
 
 ## After capture · 16 December · New SAC
 
+**5090 · 20:46 IST.** The private transfer of outer 01 arrived with the correct hash. Finish and return 02. Please [follow the updated laptop steps](capture16dec/SIDDHANT_LAPTOP.md) next to train the auditorium from the adjusted camera map on the private draft. No new matching. Keep the two original phone files local. This is the high-detail alternative to the first H100 run while the GPU queue is busy.
+
+**What we verified.** The first outer scene includes a duplicate of 3011 near the blue counter. The router can reach both copies. Reject that model for the demo. The auditorium map registered all 2,215 images with 626,025 points and 0.553 px mean reprojection error. Both walks pass the jump check. The updated level fit uses 453 front-aisle views. We still need independent checks against the measured entrance and steps.
+
 **19:58 IST.** The first auditorium solve placed 2,215 of 2,215 sampled images. The two camera paths follow the same front aisle and both climbs. On the raw poses, fitting one plane to the entire walk tips the room by about 4.9° relative to fitting the level aisle. The second build uses the revised [level ranges](capture16dec/hall.json) verified against the walk. The first run is still adjusting the map. No hall quality or scale result yet. A faster reconstruction initialized on every third image lost half the views. We ruled it out.
 
 **Our side.** A separate CPU solve checks five passage views including the return in the ceiling take. Siddhant should keep the four-cut 5090 plan below. The private Round 3 branch includes the camera and doorway changes. We verified write access for u-instinct11.

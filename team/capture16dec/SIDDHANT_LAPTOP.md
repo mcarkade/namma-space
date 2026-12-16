@@ -1,5 +1,34 @@
 # New SAC · Siddhant’s laptop
 
+## After outer 02 · 16 December at 20:45 IST
+
+Finish the four cuts, keep the export and upload `newsac-outer-02.zip` as planned. Check the **actual** side door on the pass from the lifts. In 01 the camera at V07 289 s was at the correct entrance opposite the box. The return at 327 s duplicated the same door beside the counter. The false door was reachable, too. On 02 compare R01 around 242 s against R03 around 2 s. The two cameras should see the same box and door from different positions.
+
+**Next, run the high-detail auditorium on the 5090.** Abhinav approved unattended scene transfer through the private draft. Ask Siddhant before any other download or install. This job skips matching by reusing our fully adjusted hall model, with all 2,215 poses. Estimated storage beyond the existing kit is under 25 GB. Keep both outer runs. Use native WSL storage and the existing offline Docker image.
+
+1. Check the private draft and fetch just `newsac-hall-map-01.zip` from `newsac-private-transfer-16dec`. It contains only numeric 3D points, camera geometry and reports. Size 242,278,154 bytes. SHA-256 `daaf79e1e5fcec5555c5052e6b38432c5b24b85226657b03192200945ab72eb4`.
+2. Extract the verified 3014ffc or a2ae5c1 kit in a **new** folder. Set `repo` to the current private round2 checkout. From the new `namma_space` folder, copy the archive beside `namma.sh`. Use the original phone files, with audio intact, locally only. Copy `VID20261216121123.mp4` to `input/videos/R01_TF_Auditorium.mp4` and `VID20261216121527.mp4` to `input/videos/R02_TF_Walls.mp4`. No other videos. The helper checks both original hashes.
+3. Run these commands from this new extraction. Use the same directory inside Docker. Set stride 1 if at least 28 GiB of RAM is available to Docker, 2 with 15–28 GiB, or 3 with 10–15 GiB. This changes how many pictures train the model. All 2,215 poses stay in the map.
+
+```bash
+set -euo pipefail
+cp "$repo"/pipeline/*.py pipeline/
+cp "$repo/team/capture16dec/hall.json" input/measurements.json
+cp "$repo/team/capture16dec/restore_hall.py" .
+stride=1
+docker run --rm --network none --shm-size=2g -u "$(id -u):$(id -g)" \
+  -e HOME=/tmp -v "$PWD:$PWD" -w "$PWD" namma-space \
+  python restore_hall.py --stride "$stride"
+NAMMA_RUNTIME=docker bash namma.sh --id newsac-hall --name "Auditorium" \
+  --redo align --map-tries 1 --fps 6 --train-every "$stride" \
+  --dense R01_TF_Auditorium=40-54@10 --dense R01_TF_Auditorium=120-134@10 \
+  --dense R02_TF_Walls=38-49@10 --dense R02_TF_Walls=108-119@10 \
+  --dense R02_TF_Walls=137-149@10 --grid --cap-max 2200000 \
+  --steps 48000 --schedule-steps 48000 --max-spz-mb 95
+```
+
+4. Verify `frames: already done`, `sfm: already done`, level stretches used and no jumps. If it starts fresh feature extraction, stop only this fresh attempt and report. Check that the camera height and door size agree. If it runs short of RAM, preserve this run and report the available memory and step. Send the archive as `newsac-hall-02.zip`, with the same scene and numeric report layout as outer 01, plus the measured rate, time, warnings and hash. Leave the draft unpublished.
+
 ## After the first export · 16 December at 19:34 IST
 
 Send the first export and measurements as described below. Keep it for comparison. **Then start a second outer build on the 5090** using the four cuts below. If an earlier two-cut run has already started, report that and let it finish. The first map has six jumps. In V07 the same turn at the fire cabinet breaks at 29 and 323 seconds, and the walk past the extinguisher breaks at 45 and 353 seconds. The middle of V07 covers all the destinations. V08 gives a second view down the passage with the ceiling in frame. Keep the clear reverse view of 3011 from V07. Skip the fast turn against the blank wall at 81–90 seconds in V08, the person at the counter and the door crossing.
