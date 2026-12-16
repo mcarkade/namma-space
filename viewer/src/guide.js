@@ -1,7 +1,7 @@
 // "Guide me": walks the player along the current route hands-free. It only turns the view and presses
 // forward, so the walk goes through the same nav physics (walls, steps, stairs) as a visitor's own.
 import { cumulative, hasArrived, pointAt, routeProgress } from './path.js';
-import { labelPosition } from './pois.js';
+import { arrivalLookAt, labelPosition } from './pois.js';
 
 const AHEAD = 1.2;               // m along the route the walker heads for
 const TURN_RATE = 2.2;           // rad/s, the fastest the view turns
@@ -13,9 +13,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 function faceDestination(dt, player, destination) {
   if (!destination) return null;
-  const look = destination.arrivalLookAt;
-  const target = Array.isArray(look) && look.length === 3 && look.every(Number.isFinite)
-    ? look : labelPosition(destination);
+  const target = arrivalLookAt(destination) ?? labelPosition(destination);
   if (!target) return null;
   const [x, y, z] = target;
   const dx = x - player.pos.x, dz = z - player.pos.z;

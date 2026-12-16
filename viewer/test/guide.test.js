@@ -5,6 +5,7 @@ import { NavGrid, nearestFloorIndex } from '../src/nav.js';
 import { Router } from '../src/route.js';
 import { Player } from '../src/player.js';
 import { Guide } from '../src/guide.js';
+import { Wayfinding } from '../src/wayfinding.js';
 
 const fixture = new URL('../public/scenes/test-house/', import.meta.url);
 const read = (name) => readFileSync(new URL(name, fixture));
@@ -14,6 +15,18 @@ const nav = new NavGrid(manifest.nav, new Int16Array(bin.buffer, bin.byteOffset,
 const floors = manifest.floors;
 const pois = JSON.parse(read('pois.json')).filter((p) => p.position);
 const byId = (id) => pois.find((p) => p.id === id);
+
+test('Go there stands on a marked viewpoint and looks across the room', () => {
+  const player = new Player({ nav, eyeHeight: manifest.eyeHeight, spawn: manifest.spawn });
+  const poi = byId('pillar');
+  const [x, y, z] = poi.position;
+  const target = { ...poi, arrivalLookAt: [x - 4, y + 1, z - 3] };
+  const view = { player, nav, floors, placed: pois, minimap: { currentLevel: () => poi.floor }, clear() {} };
+  assert.ok(Wayfinding.prototype.jump.call(view, target));
+  assert.deepEqual(player.pos, { x, y, z });
+  assert.equal(player.yaw, Math.atan2(4, 3));
+  assert.ok(Math.abs(player.pitch - Math.atan2(y + 1 - player.eyeY, 5)) < 1e-8);
+});
 
 /** Let the guide walk from the spawn to a place at 60 fps; returns where it stopped and how long it took. */
 function guideTo(id, { yaw = manifest.spawn.yaw ?? 0, view } = {}) {

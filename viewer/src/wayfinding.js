@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { nearestFloorIndex } from './nav.js';
 import { Router } from './route.js';
-import { labelPosition } from './pois.js';
+import { arrivalLookAt, labelPosition } from './pois.js';
 import { facingDoor, liftPairs, onFloor, sceneTransfer } from './transfers.js';
 import { WALK_SPEED } from './player.js';
 import { metres } from './navigation-ui.js';
@@ -319,9 +319,11 @@ export class Wayfinding {
     const preferred = Math.atan2(player.pos.z - z, player.pos.x - x);
     const floorY = this.minimap.currentLevel(y) === poi.floor ? y : this.floors[poi.floor].y;
     const at = nav.stand(x, z, y, 0, 0);
-    // Start far enough away to see the pin, and try neighbouring angles at walls.
-    for (const distance of [0.75, 0.4, 1.05, 0]) {
-      for (const turn of [0, 1, -1, 2, -2, 3, -3, 4]) {
+    // A surveyed viewpoint belongs on its marked tread. At ordinary pins, stand back to see the label.
+    const look = arrivalLookAt(poi);
+    const distances = look && at !== null ? [0, 0.4, 0.75, 1.05] : [0.75, 0.4, 1.05, 0];
+    for (const distance of distances) {
+      for (const turn of distance === 0 ? [0] : [0, 1, -1, 2, -2, 3, -3, 4]) {
         const angle = preferred + turn * Math.PI / 4;
         const p = nav.place(x + Math.cos(angle) * distance, z + Math.sin(angle) * distance, floorY, 0.15);
         if (!p || this.minimap.currentLevel(p.y) !== poi.floor) continue;
@@ -332,11 +334,12 @@ export class Wayfinding {
         }
         if (!player.teleport(p.x, p.y, p.z)) continue;
         // Yaw 0 faces -Z.
-        const [tx, ty, tz] = labelPosition(poi) ?? [x, y + PIN_HEIGHT, z];
+        const [tx, ty, tz] = look ?? labelPosition(poi) ?? [x, y + PIN_HEIGHT, z];
         const range = Math.hypot(p.x - tx, p.z - tz);
         if (range > 0.05) {
           player.yaw = Math.atan2(p.x - tx, p.z - tz);
-          player.pitch = Math.atan2(ty - player.eyeY, range);
+          const pitch = Math.atan2(ty - player.eyeY, range);
+          player.pitch = look ? Math.max(-0.6, Math.min(0.6, pitch)) : pitch;
         }
         this.clear();
         return true;

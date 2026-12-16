@@ -2,6 +2,11 @@ import { nearestFloorIndex } from './nav.js';
 
 export const CATEGORIES = ['room', 'zone', 'item', 'facility'];
 
+export function arrivalLookAt(poi) {
+  const p = poi.arrivalLookAt;
+  return Array.isArray(p) && p.length === 3 && p.every(Number.isFinite) ? p : null;
+}
+
 export function labelPosition(poi) {
   const p = poi.labelPosition;
   if (!poi.position || !Array.isArray(p) || p.length !== 3 || !p.every(Number.isFinite)) return null;
