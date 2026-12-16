@@ -5,14 +5,14 @@
 ## After capture · 16 December · New SAC
 
 <!-- 5090-live -->
-**5090 live progress · 00:20 IST (updated every 5 min).**
+**5090 live progress · 00:23 IST (updated every 5 min).**
 
 | Job | State |
 |---|---|
 | Outer 01 (V07, 6 jumps) | Done 20:11, uploaded `newsac-outer-01.zip` (14,519,699 B, `e15879d1…111f`). Rejected for the demo (duplicate 3011). Kept. |
 | Outer 02 (four cuts) | SfM 2,924/2,924, 455,132 pts, 0.481 px, **no path jumps**. 3011 pose check: R01 242 s and R03 2 s cameras 2.95 m apart, views meet at the door. **[namma 17:10:17] Pipeline finished with code 0 after 148 min** |
 | Hall 02 (high detail) | Done 00:18, exported without warnings. Held-out PSNR 25.65 / SSIM 0.892 (corrected 29.71 / 0.904). Uploaded `newsac-hall-02.zip` (36,295,261 B, `7925cc48…99b5`). |
-| Hall 03 (seat rows, phone-only) | Started 00:19. 2,583 views, 709,507 points. 72,000 steps, cap 2.8 M. **starting** |
+| Hall 03 (seat rows, phone-only) | Started 00:19. 2,583 views, 709,507 points. 72,000 steps, cap 2.8 M. **Step 2,000/72,000, loss 0.05217 10.96 steps/s** |
 <!-- /5090-live -->
 
 **23:49 IST · Hall 03 ready for the 5090.** Please finish and return 02, then run [the new hall 03 steps](capture16dec/SIDDHANT_LAPTOP.md) if the laptop is staying on. Both numeric packs are verified on the same private draft. They total 9.75 MB. The camera solve now includes 338 views looking between seats across all eight rows, plus 30 other V08 views. We tested the decode and scene assembly with the phone files. The second-camera input is optional. The H100 alternative remains in bundle adjustment.
