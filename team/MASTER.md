@@ -33,8 +33,8 @@ The 15 December group used New SAC opposite DSSE. Check-in and check-out were on
 | Area | Now | What still earns points |
 |---|---:|---|
 | Capture | 17/20 | Tell the recovery story: the rejected corridor map, the four-cut rebuild, the seat-row pass. |
-| Reconstruction | 16/20 | Hall 25.09 dB / 0.883 on 323 held-out views; corridor 25.48 / 0.925. Weak spots: the stair landing at the locked doors, the counter seen from behind it, the lobby ceiling is a plain stand-in. Keep the live demo on the route. |
-| Viewer | 18/20 | Measure load time and frame rate on laptop A. |
+| Reconstruction | 16/20 | Hall 25.09 dB / 0.883 on 323 held-out views; corridor 25.48 / 0.925. Weak spots: the two side-stair landings (the walkway now stops at their foot), the counter seen from behind it, between-seat views in the hall, and the lobby ceiling, which is a plain stand-in. Keep the live demo on the route. |
+| Viewer | 18/20 | Measured: hall 140 fps, ready in 11.5 s on laptop A. The walkway no longer shows through walls (04:37). |
 | Search and routes | 18/20 | 28 places, 396 directed routes and 2,376 simulated walks with no failures, the 25.8 m detour, the door link. |
 | Pitch and questions | 15/20 | Two timed rehearsals, one with a forced switch to laptop B; five minutes of questions from the bank. |
 | AR bonus | 0–8/10 | Only with the 10:15 phone walk over USB ([runbook](../docs/round3_runbook.html) pages 2–3). |
