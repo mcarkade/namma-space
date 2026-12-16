@@ -125,6 +125,24 @@ class Recovery(unittest.TestCase):
         clean = self.build("--publish-anyway", "--redo", "sfm")
         self.assertFalse(any("45.14 m" in p for p in clean["problems"]))
 
+    def test_quality_options_reuse_only_the_unaffected_stages(self):
+        opts = ["--publish-anyway", "--train-every", "1", "--schedule-steps", "45000"]
+        self.build(*opts)
+        self.calls.clear()
+        self.build(*opts, "--max-spz-mb", "95")
+        self.assertEqual(self.calls, ["export", "checks"])
+        self.calls.clear()
+        self.build(*opts)
+        self.assertNotIn("train", self.calls)
+        self.calls.clear()
+        self.build("--publish-anyway", "--train-every", "1")
+        self.assertIn("train", self.calls)
+        self.assertNotIn("sfm", self.calls)
+        self.calls.clear()
+        self.build("--publish-anyway")
+        self.assertIn("sfm", self.calls)
+        self.assertNotIn("frames", self.calls)
+
     def test_changed_inputs_override_later_redo(self):
         self.build("--publish-anyway")
         self.calls.clear()
