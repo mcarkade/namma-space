@@ -4,6 +4,10 @@
 
 ## After capture · 16 December · New SAC
 
+**19:58 IST.** The first auditorium solve placed 2,215 of 2,215 sampled images. The two camera paths follow the same front aisle and both climbs. On the raw poses, fitting one plane to the entire walk tips the room by about 4.9° relative to fitting the level aisle. The second build uses the revised [level ranges](capture16dec/hall.json) verified against the walk. The first run is still adjusting the map. No hall quality or scale result yet. A faster reconstruction initialized on every third image lost half the views. We ruled it out.
+
+**Our side.** A separate CPU solve checks five passage views including the return in the ceiling take. Siddhant should keep the four-cut 5090 plan below. The private Round 3 branch includes the camera and doorway changes. We verified write access for u-instinct11.
+
 **5090 · 19:32 IST.** Finish the first run, send the [private draft export](capture16dec/SIDDHANT_LAPTOP.md#return-the-outer-scene-to-abhinav), then [run the two-view corridor build](capture16dec/SIDDHANT_LAPTOP.md) from V07 and V08. The first map placed 99.2% of frames but has six jumps. Keep all source media and audio off GitHub. Report the hashes and any warnings in [experiments.md](experiments.md).
 
 **Auditorium.** Sharanga is processing V05 + V06. A second variant adds the stage and ceiling section of V08, using the measured level stretches in [hall.json](capture16dec/hall.json). The two scenes meet at side door 3011. The doors at the top of the lobby steps were locked. We will verify POIs and alignment against both walks and the third-floor plans.

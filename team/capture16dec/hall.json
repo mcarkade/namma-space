@@ -14,27 +14,22 @@
       {
         "video": "R01_TF_Auditorium",
         "from_s": 1,
-        "to_s": 16
+        "to_s": 22
       },
       {
         "video": "R01_TF_Auditorium",
-        "from_s": 77,
-        "to_s": 96
-      },
-      {
-        "video": "R01_TF_Auditorium",
-        "from_s": 151,
-        "to_s": 166
+        "from_s": 79,
+        "to_s": 100
       },
       {
         "video": "R02_TF_Walls",
         "from_s": 1,
-        "to_s": 14
+        "to_s": 17
       },
       {
         "video": "R02_TF_Walls",
-        "from_s": 70,
-        "to_s": 84
+        "from_s": 71,
+        "to_s": 88
       }
     ]
   }
