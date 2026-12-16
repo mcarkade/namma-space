@@ -97,6 +97,7 @@ h2 { margin: 0 0 18px; font-size: 22px; font-weight: 650; letter-spacing: -0.01e
 .touch-note { display: none; margin: 14px 0 0; font-size: 13px; color: var(--muted); }
 @media (pointer: coarse) {
   .touch-note { display: block; }
+  .scene-list a { display: inline-flex; align-items: center; min-height: 44px; }
   .controls { display: none; }
   button kbd { display: none; }
   button:not(.poi-pin) { min-height: 44px; }
@@ -151,8 +152,11 @@ input[role="switch"]:checked::after { transform: translateX(16px); }
 
 /* ---------- HUD ---------- */
 #hud { position: fixed; inset: 0; pointer-events: none; z-index: 7; }
-#mini {
+#guidance {
   position: absolute; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+  left: max(16px, env(safe-area-inset-left)); display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+}
+#mini {
   width: 184px; padding: 0; border-radius: var(--r-md); overflow: hidden; background: rgba(16, 19, 25, 0.68);
 }
 #mini-canvas { display: block; width: 184px; height: 184px; }
@@ -232,11 +236,10 @@ body:has(.screen:not([hidden])) :is(#mini, #hint, #floor-flash, #wayfinding-tool
   body.can-edit:not(.no-hint) #wayfinding-tools { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 42px); }
 }
 #route-panel {
-  position: absolute; top: 246px; right: max(16px, env(safe-area-inset-right)); width: min(240px, calc(100% - 32px));
+  width: min(240px, 100%);
   padding: 13px 14px; border-radius: var(--r-md); font-size: 13px; pointer-events: auto; overflow-wrap: anywhere;
   background: rgba(16, 25, 35, 0.82);
 }
-body.no-mini #route-panel { top: max(16px, env(safe-area-inset-top)); }
 #route-name { font-size: 14px; font-weight: 600; }
 #route-cue { color: #a1efff; text-wrap: pretty; }
 #route-detail { color: #c6d1dc; font-variant-numeric: tabular-nums; }
@@ -248,20 +251,24 @@ body.no-mini #route-panel { top: max(16px, env(safe-area-inset-top)); }
 #route-ar-hint { margin: 9px 0 0; font-size: 13px; color: #d1dce7; line-height: 1.35; text-wrap: balance; }
 @media (pointer: coarse) and (orientation: portrait), (pointer: coarse) and (max-height: 450px) {
   #route-panel:has(#route-ar:not([hidden])) {
-    display: grid; grid-template-columns: 1fr auto; column-gap: 8px;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px;
     background: rgba(12, 24, 35, 0.94);
   }
   #route-panel:has(#route-ar:not([hidden])) :is(#route-cue, .route-buttons, #route-ar-hint) { grid-column: 1/-1; }
-  #route-panel:has(#route-ar:not([hidden])) #route-name { font-size: 16px; }
-  #route-panel:has(#route-ar:not([hidden])) #route-detail { align-self: center; }
+  #route-panel:has(#route-ar:not([hidden])) #route-name { font-size: 15px; line-height: 1.3; }
+  #route-panel:has(#route-ar:not([hidden])) #route-detail { align-self: center; max-width: 36vw; text-align: right; text-wrap: balance; }
+  #route-ar-hint { display: none; }
   .route-buttons #route-ar { flex-basis: auto; }
 }
 @media (pointer: coarse) and (orientation: portrait) {
   #route-panel:has(#route-ar:not([hidden])) {
-    top: auto; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 55px);
-    left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
-    width: auto; max-width: 460px; margin: auto; max-height: 46dvh; overflow-y: auto;
+    width: min(100%, 420px); max-height: 34dvh; overflow-y: auto;
   }
+}
+@media (pointer: coarse) and (orientation: portrait) and (max-height: 650px) {
+  #guidance:has(#route-panel:not([hidden])) :is(#mini, #mini-canvas) { width: 100px; }
+  #guidance:has(#route-panel:not([hidden])) #mini-canvas { height: 100px; }
+  #route-panel:has(#route-ar:not([hidden])) #route-detail { max-width: 32vw; }
 }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 450px) {
   #route-panel:has(#route-ar:not([hidden])) { width: min(324px, calc(100% - 158px)); }
@@ -552,9 +559,11 @@ button.poi-pin { touch-action: manipulation; }
 @media (pointer: coarse) and (max-width: 480px) {
   .can-edit #wayfinding-tools { bottom: max(72px, calc(env(safe-area-inset-bottom) + 72px)); }
 }
-@media (max-width: 720px) { #route-panel { top: 186px; width: min(213px, calc(100% - 32px)); } }
+@media (max-width: 720px) { #route-panel { width: min(213px, 100%); } }
 @media (max-height: 530px) and (orientation: landscape) {
-  #route-panel { top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); right: auto; max-height: calc(100% - 90px); overflow-y: auto; }
+  #guidance { flex-direction: row-reverse; align-items: flex-start; justify-content: space-between; }
+  body.no-mini #guidance { justify-content: flex-end; }
+  #route-panel { max-height: calc(100dvh - 90px); overflow-y: auto; }
   #mini, #mini-canvas { width: 112px; }
   #mini-canvas { height: 112px; }
   #hint { display: none; }

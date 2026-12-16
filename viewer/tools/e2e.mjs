@@ -681,6 +681,38 @@ await page.context().close();
   await context.close();
 }
 
+/* Walking controls must stay usable when the AR action is offered. */
+{
+  const { context, page: t } = await open('about:blank', {
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+  });
+  await t.addInitScript(() => Object.defineProperty(navigator, 'xr', { value: { isSessionSupported: async () => true } }));
+  await t.goto(`${base}?scene=test-house&debug=1`);
+  await t.tap('#start');
+  await V(t, () => __viewer.wayfinding.directions({ name: 'Stage via Auditorium 3011 side door', floor: 0, position: [10.65, 0, 2.85] }));
+  await t.waitForSelector('#route-ar');
+  for (const [width, height] of [[390, 844], [320, 568], [844, 390]]) {
+    await t.setViewportSize({ width, height });
+    const report = await V(t, () => {
+      const r = (id) => document.getElementById(id).getBoundingClientRect();
+      const panel = r('route-panel'), map = r('mini');
+      const hit = (x, y) => document.elementFromPoint(innerWidth * x, innerHeight * y)?.id;
+      return {
+        separated: panel.top >= map.bottom || panel.right <= map.left,
+        actions: ['route-guide', 'route-ar', 'route-clear'].every((id) => {
+          const b = r(id);
+          return b.width >= 44 && b.height >= 44 && b.left >= panel.left && b.right <= panel.right && b.bottom <= panel.bottom;
+        }),
+        walk: hit(0.16, 0.77), look: hit(0.82, 0.73),
+      };
+    });
+    check(report.separated && report.actions && report.walk === 'touch-left' && report.look === 'touch-right',
+      `touch: AR directions leave the map, joystick and camera unobstructed at ${width}×${height}`, JSON.stringify(report));
+    await shot(t, `touch-route-${width}`);
+  }
+  await context.close();
+}
+
 /* ------------------------------------------------------------ optional scene data */
 {
   const { context, page: t } = await open('about:blank');

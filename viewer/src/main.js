@@ -199,6 +199,7 @@ async function boot() {
     if (!EDIT && wayfinding.placed.some((p) => p.connection?.action)) {
       sceneList.then((list) => loadDoorways(wayfinding, list)).then((doors) => {
         wayfinding.doors = doors;
+        if (doors.length) lastLevel = null;
         // A shared link may already have started a walking route to this door.
         if (wayfinding.destination && !wayfinding.transfer) {
           wayfinding.transfer = wayfinding.transferFor(wayfinding.destination);
@@ -578,7 +579,8 @@ function updateHud() {
   const li = minimap.drawSmall(player);
   if (li !== lastLevel) {
     const name = minimap.levels[li].name;
-    $('mini-label').textContent = name;
+    $('mini-label').textContent = wayfinding?.doors.length && !manifest.name.includes(name)
+      ? `${manifest.name} · ${name}` : name;
     if (lastLevel !== null && minimap.levels.length > 1) flashFloor(name);
     lastLevel = li;
   }
@@ -757,7 +759,7 @@ function renderMapTabs() {
 
 function updatePlaceControls() {
   const places = wayfinding?.placed ?? [];
-  for (const id of ['open-search', 'pause-search', 'wayfinding-hint', 'wayfinding-hint-e', 'wayfinding-start-hint']) {
+  for (const id of ['open-search', 'pause-search', 'wayfinding-hint', 'wayfinding-hint-e', 'wayfinding-start-hint', 'touch-search-hint']) {
     $(id).hidden = !places.length;
   }
   $('opt-labels').closest('label').hidden = !places.length && !wayfinding?.pins.length;
