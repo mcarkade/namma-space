@@ -14,7 +14,7 @@ Show a visitor finding a real destination in the new venue. Start at a recogniza
 - Contest rules, page 4, [organizer record](reference/rules_and_organizer_answers.md) and [portal FAQ](reference/01_portal_and_group.md) define the weights below. The [illustrated problem statement](reference/problem_statement.pdf) describes the product. Desktop navigation is mandatory. On-site phone AR adds up to 10% and can lead to Juspay consideration. It guarantees neither an interview nor an offer.
 - [Organizer answers](reference/rules_and_organizer_answers.md) allow human POI labelling and WebXR. Expect a rough plan, approximate dimensions and names on site. Construct our own input plan. The reserved slot is expected to be empty. Check the footage for people. Prepare for more than one floor and respect access restrictions.
 - [Email guidance](reference/round2_guidelines_email.md) and [submission guidance](reference/round2_submission_guidelines.md) require original work, tool credits and commercial-use permission. No closed reconstruction service. No paid inference API is used. The original five-page limit, Drive layout and public-repository requirement belong to earlier rounds. No final deck format or new public-release requirement is established by the jury email.
-- Use the [finalist handover](reference/round2_submission_guidelines.md#round-3-note-finalists). The organizers run our ZIP and Bash launcher on their GPUs without giving us SSH access. Follow the delivery and timing instructions they announce. The 5090 is for rehearsal and a backup where allowed. Keep the team repo private, the previous submission unchanged and the new venue local until authorized.
+- **16 Dec, confirmed on site by Abhinav.** Teams run their own reconstruction and present it live. IIT Bombay has no GPUs available for this event. The organisers require no file transfer. This supersedes the [earlier plan](reference/round2_submission_guidelines.md#round-3-note-finalists). Use Siddhant’s 5090 first. Keep the archive for repeatable local runs, the team repos private and the earlier submission intact.
 
 The [10 December jury email](https://mail.google.com/mail/u/?authuser=f20251199%40hyderabad.bits-pilani.ac.in#all/1a2608ee7149264f) asks how POIs are detected, labelled and placed. Show a real example and explain any human correction. Use the [capture SOP](print/round3-sop.pdf), [technical abstract](print/round3-abstract.pdf) and [prep and venue runbook](print/round3-runbook.pdf). The first two pages of the runbook cover the morning checks and the recording slot separately.
 
@@ -55,7 +55,7 @@ The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in abou
 
 2. Enter official names by floor. Review entrances in the editor after export. If using a plan, check its fit at a point withheld from alignment. Treat sign, object and plan suggestions as candidates. Keep evidence of what was detected, named and checked by hand.
 3. Protect time for a second mapping attempt, pin review, an offline replay and physical AR. Record the venue build time and any queue wait separately. Use Sharanga for additional rehearsal runs when available, within the project scratch folder and cluster rules.
-4. Keep the agreed GPU SIFT path for the rehearsal. Its bundled licence is limited to education, research and non-profit use. Do not claim commercial clearance. No organizer specified a matcher or container. Review [licences and notices](../docs/licences.md) for the actual handover.
+4. Keep the agreed GPU SIFT path for the rehearsal. Its bundled licence is limited to education, research and non-profit use. Do not claim commercial clearance. No organizer specified a matcher or container. Review [licences and notices](../docs/licences.md) before the demo.
 5. Use the actual plan, access rules and jury instructions to decide which features to show. Enable [lift and building links](../viewer/README.md#optional-venue-features) only for verified connections. Separate wings can share a [surveyed plan](plan_places.md#if-wings-have-to-be-built-separately). A lift pin alone does not establish a step-free route.
 
 ## 6. Work and owners
@@ -67,7 +67,7 @@ The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in abou
 | C · Places | Siddhant | Check every official destination against the actual doorway and test a correction on the served site |
 | D · Routes | Abhinav | Check a detour, wrong-floor search, each stair and return, manual walk and Guide me |
 | E · AR | Abhinav | Record a measured OnePlus walk, drift and recovery. Arrange venue re-entry following export |
-| F · Handover | Siddhant | Run the latest archive and image from a clean folder on the 5090 without network access. Verify publication, scores and served files |
+| F · Local build | Siddhant | Run the latest archive and image from a clean folder on the 5090 without network access. Verify publication, scores and served files |
 | G · Viewer | Abhinav | Measure phone load and desktop fluidity. Test keyboard, touch, pause, display and offline reload |
 | H · Venue | Both | Rehearse [the runbook](runbook_16dec.md) and adapt it to the actual slot |
 | I · Pitch | Both | Build slides around one route, address all five topics and rehearse twice |
@@ -76,7 +76,7 @@ The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in abou
 ## 7. Day by day
 
 - **Tue 15** The 5090 offline sample passed. The longer hostel capture had repeated camera jumps at blank turns. The [Round 3 source](https://github.com/mcarkade/namma-space-round3/tree/round3) stays private.
-- **Wed 16** Report from 8:45 am. Follow the [runbook](runbook_16dec.md), confirm handover and return access, capture, process, review and deploy locally. Save all evidence from the chosen build. Update the [abstract](../docs/round3_abstract.html) with measured venue results. Rehearse twice after capture and tuning.
+- **Wed 16** Report from 8:45 am. Follow the [runbook](runbook_16dec.md), confirm the demo time and return access for AR, capture, process, review and deploy locally. Save all evidence from the chosen build. Update the [abstract](../docs/round3_abstract.html) with measured venue results. Rehearse twice after capture and tuning.
 - **Thu 17** check the slot and presentation setup, rehearse the live route and the recovery, then present. If awarded a prize, check the portal form deadline of 31 Dec.
 
 ## 8. If time is short

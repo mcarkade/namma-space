@@ -4,6 +4,8 @@
 
 ## Current handoff · 16 December, Mumbai
 
+**On-site update from Abhinav.** We train on our own hardware and show New SAC live. The organisers provide no GPU and require no files. Start with Siddhant’s 5090 using the [local build instructions](runbook_16dec.md#local-build). Preserve the two main walks. Check the shared doorway, turns and measured distances before choosing any extra clips. Keep the first usable export intact while testing improvements.
+
 **For the recording slot, open the [New SAC field guide](capture16dec/new-sac-16-dec.pdf).** Abhinav films handheld. Siddhant uses the slot timer and logs the signs, measurements and clip order. The phone camera opened in AR but tracking paused before the second mark. Check floor tracking and first-use instructions after capture. Keep the general SOP in the submission folder.
 
 **Siddhant.** Use [kit a2ae5c1](https://github.com/mcarkade/namma-space/releases/tag/round3-kit-a2ae5c1) from Abhinav’s Round 3 Final folder. The new viewer keeps the controls above Chrome’s full-screen notice. Keep the tested 3014ffc copy as a fallback. The launcher and pipeline files match it byte for byte. Ask Siddhant before any download or install. The [Round 3 write invitation](https://github.com/mcarkade/namma-space-round3/invitations) was sent to u-instinct11. The kit remains available here while acceptance is pending.
