@@ -4,7 +4,7 @@ In person at IIT Bombay. **10 minutes including the live demo, then 5 minutes of
 
 The jury asked about capture and tough areas, reconstruction and design choices, how places are found and placed, walkability and routing, and scale and deployment cost. Desktop navigation is mandatory. On-site phone AR is a bonus of up to 10%. We have no physical AR measurement, so slide 8 presents it as pending.
 
-The viewer shows bundle `combined17`: the 5090 hall retrain and the cleaned corridor with 18 places. Model-specific facts live in one place: [Internal · final hall model](qa_bank.md#internal--final-hall-model).
+The viewer shows bundle `combined18`: the 5090 hall retrain and the cleaned corridor with 18 places. Model-specific facts live in one place: [Internal · final hall model](qa_bank.md#internal--final-hall-model).
 
 ## Setup, done by 12:00
 
