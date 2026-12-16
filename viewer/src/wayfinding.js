@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { nearestFloorIndex } from './nav.js';
 import { Router } from './route.js';
+import { labelPosition } from './pois.js';
 import { facingDoor, liftPairs, onFloor, sceneTransfer } from './transfers.js';
 import { WALK_SPEED } from './player.js';
 import { metres } from './navigation-ui.js';
@@ -205,7 +206,8 @@ export class Wayfinding {
       button.title = poi.name;
       button.hidden = true;
       button.addEventListener('click', () => this.onPin(poi));
-      return { button, poi, anchor: this.wallAnchor(poi.position) };
+      const label = labelPosition(poi);
+      return { button, poi, anchor: label ?? this.wallAnchor(poi.position), offsetY: label ? 0 : PIN_HEIGHT };
     });
     // Scene notices (manifest "notices"), such as stairs that lead out of the model: shown, never a place.
     for (const { text, position, floor } of this.notices) {
@@ -214,7 +216,7 @@ export class Wayfinding {
       button.className = 'poi-pin notice';
       button.textContent = text;
       button.hidden = true;
-      this.pins.push({ button, poi: { name: text, floor, position }, anchor: position, notice: true });
+      this.pins.push({ button, poi: { name: text, floor, position }, anchor: position, offsetY: NOTICE_HEIGHT, notice: true });
     }
     this.pinLayer.replaceChildren(...this.pins.map(({ button }) => button));
     if (this.destination?.id && !this.placed.includes(this.destination)) this.clear();
@@ -278,7 +280,7 @@ export class Wayfinding {
         button.hidden = true;
         continue;
       }
-      const p = this.projected.set(x, y + (pin.notice ? NOTICE_HEIGHT : PIN_HEIGHT), z).project(camera);
+      const p = this.projected.set(x, y + pin.offsetY, z).project(camera);
       button.hidden = p.z < -1 || p.z > 1 || Math.abs(p.x) > 0.96 || Math.abs(p.y) > 0.94;
       if (button.hidden) continue;
       const px = (p.x + 1) * innerWidth * 0.5, py = (1 - p.y) * innerHeight * 0.5;
@@ -323,9 +325,11 @@ export class Wayfinding {
         }
         if (!player.teleport(p.x, p.y, p.z)) continue;
         // Yaw 0 faces -Z.
-        if (Math.hypot(p.x - x, p.z - z) > 0.05) {
-          player.yaw = Math.atan2(p.x - x, p.z - z);
-          player.pitch = Math.atan2(y + PIN_HEIGHT - player.eyeY, Math.hypot(p.x - x, p.z - z));
+        const [tx, ty, tz] = labelPosition(poi) ?? [x, y + PIN_HEIGHT, z];
+        const range = Math.hypot(p.x - tx, p.z - tz);
+        if (range > 0.05) {
+          player.yaw = Math.atan2(p.x - tx, p.z - tz);
+          player.pitch = Math.atan2(ty - player.eyeY, range);
         }
         this.clear();
         return true;

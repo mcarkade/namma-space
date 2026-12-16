@@ -91,6 +91,10 @@ When a floor has two such points at least 3 m apart, AR uses those points for al
 Each point must be within 2 m horizontally and 20 cm vertically of its pin. Check the pairing again
 after moving a pin. Walk to each mark and aim from within 2.5 m. Use another point to measure drift.
 
+`labelPosition` is an optional world point `[x, y, z]` for the visible label. A label on a step,
+armrest or door can sit above the feature while the route ends beside it. Keep it within 2 m
+horizontally and 0–3 m above the standing point. The default is a nearby wall at sign height.
+
 | Feature | Data and behaviour |
 |---|---|
 | Place photo | Add `"photo":"east-door.webp"` and copy the approved image into the scene's `photos/` folder. Use a plain filename containing letters, digits, hyphens or underscores plus .jpg, .jpeg, .png or .webp. |

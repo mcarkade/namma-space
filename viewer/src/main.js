@@ -113,6 +113,7 @@ async function boot() {
   renderer.setClearColor(manifest.background, 1);
   camera.fov = manifest.verticalFov ?? FOV;
   camera.updateProjectionMatrix();
+  applyQuality(qualityMode === 'auto' ? detectPreset(renderer.getContext()) : qualityMode);
   removeSurfaces = addSurfaces(scene, manifest);
   const sceneList = loadSceneList();
   sceneList.then((list) => showSceneList(list, id));
@@ -232,8 +233,6 @@ async function boot() {
       });
     }
   });
-  applyQuality(qualityMode === 'auto' ? detectPreset(renderer.getContext()) : qualityMode);
-
   player.applyTo(camera);
   startLoop();
   await waitForDisplay();
@@ -317,7 +316,8 @@ function prepareFloor(i, progress = () => {}, crossing = false) {
         fileBytes: bytes,
         fileName: file.name,
         lod: params.get('lod') !== '0',
-        lodAbove: 1_000_000, // small scenes render faster without the LoD tree
+        // Building a tree can cost more than drawing all the splats on a fast GPU.
+        lodAbove: quality === 'high' && !params.has('lod') ? 2_300_000 : 1_000_000,
       });
       await m.initialized;
       if (released) return m.dispose();
@@ -575,9 +575,11 @@ function freeIfBoxedIn(dt, axes, before) {
 // Spark may finish decoding a large model before it has selected and sorted any visible splats.
 async function waitForDisplay() {
   const start = framesRendered;
+  // Spark can briefly expose just the root of its level-of-detail tree.
+  const minimum = mesh.packedSplats?.lodSplats ? 2 : 1;
   while (state !== 'error') {
     const frames = framesRendered - start;
-    if (frames >= 2 && spark.display.mapping.some((part) => part.node === mesh && part.count > 0)) return;
+    if (frames >= 2 && spark.display.mapping.some((part) => part.node === mesh && part.count >= minimum)) return;
     if (frames > 600) throw new ViewerError('Could not draw the scene', 'The floor did not load. Reload and try again.');
     await new Promise(requestAnimationFrame);
   }

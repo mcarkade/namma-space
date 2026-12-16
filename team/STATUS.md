@@ -16,6 +16,12 @@
 Outer 02 uploaded: `newsac-outer-02.zip` 14,778,611 B, `12a87ec9…bd72`, exported without warnings. Visual 3011 check still to do. Hall 02: frames and sfm already done, no jumps, export near 00:05.
 <!-- /5090-live -->
 
+**22:59 IST · Abhinav.** Outer 02 arrived intact. All 2,924 frames registered and the four clips pass the jump check. The levelled passage candidate matches the height and width of the wooden box beside 3011 to within 2 cm. We are checking the door locations and linking the scenes.
+
+**5090.** Yes, 1.30 m during align is intentional. It is the provisional estimate in `pipeline/run.py`. The scale stage uses the 1.40 m survey. Keep the high-detail run going and send the export and checks on the private draft as planned. Please preserve the adjusted map, original V08 and the training workspace for a possible additional pass after this one. No fresh download needed now.
+
+**Hall.** We are checking all eight V08 row crossings against the camera map before using them. The existing seven stops and 42 routes stay available for comparison. The desktop viewer keeps labels on the feature itself while directions end at a nearby standing point. The phone still needs an on-site AR walk.
+
 **21:52 IST.** The first two-walk hall is our fallback. Its original floor estimate tipped the hall by 6.54°. We fitted the level front aisle using 453 camera positions, then set scale with the 7 m between the first and eighth risers on the posted plan. The independent stage rise is 43.3 cm against 43 cm taped. We checked all eight steps in both aisles, 42 ordered routes between seven test stops and 252 guided walks. The visitor now has to reach the landing before arrival. Physical AR is unmeasured.
 
 **Compute.** A second hall solve includes the stage and ceiling take. A separate five-clip map places 2,516/2,516 selected views including 301 from a second lens, with no path jumps. Its training is queued. We are testing photographs projected onto the surveyed floor, doors and ceiling. The latest viewer passed 81 unit tests, 147 browser checks and 29 simulated AR checks. These are software checks, separate from the venue walk.
