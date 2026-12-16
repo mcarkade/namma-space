@@ -1,5 +1,24 @@
 # New SAC · Siddhant’s laptop
 
+## After the first export · 16 December at 19:32 IST
+
+Send the first export and measurements as described below. Keep it for comparison. **Then start a second outer build on the 5090** using the two cuts below. The first map has six jumps. In V07 the same turn at the fire cabinet breaks at 29 and 323 seconds, and the walk past the extinguisher breaks at 45 and 353 seconds. The middle of V07 covers all the destinations. V08 gives a second view down the passage with the ceiling in frame. End well before the person at the counter and the door crossing.
+
+Use a fresh extraction of the same 3014ffc kit on a drive with enough room. Leave the first output intact. Check free space, hashes and the folder permissions. Copy the same `outer.json` to `input/measurements.json`. Set `v7` and `v8` to the original paths of `VID20261216121822.mp4` and `VID20261216122444.mp4`. Run these commands from the new `namma_space` folder. Use the installed FFmpeg, including the existing container copy if needed. No downloads or installations.
+
+```bash
+mkdir -p input/videos
+ffmpeg -nostdin -n -loglevel error -ss 47.28 -i "$v7" -t 274.45 -map 0:v:0 -c:v copy -an -sn -dn -map_metadata -1 -map_chapters -1 input/videos/R01_TF_Floor.mp4
+ffmpeg -nostdin -n -loglevel error -ss 58.27 -i "$v8" -t 40.91 -map 0:v:0 -c:v copy -an -sn -dn -map_metadata -1 -map_chapters -1 input/videos/R02_TF_Passage.mp4
+NAMMA_RUNTIME=docker bash namma.sh --id newsac-outer --name "New SAC · Third floor" \
+  --fps 6 --map-tries 1 --grid --steps 30000 --cap-max 1500000 \
+  --dense R01_TF_Floor=7-37@10 --dense R01_TF_Floor=60-75@10 \
+  --dense R01_TF_Floor=79-99@10 --dense R01_TF_Floor=158-190@10 \
+  --dense R01_TF_Floor=198-254@10 --dense R02_TF_Passage=0-41@10
+```
+
+The cuts here were 274.65 s and 41.17 s including keyframes. Report the actual first frames, durations and warnings. If drive space is tight, tell us before changing or deleting any run. Report after mapping and again after training. Send the second archive as `newsac-outer-02.zip` to the same private draft. Keep raw media off GitHub. Check that the lift bank, side door 3011 and both staircases land in distinct, credible positions. Do not announce a clean map from the frame count alone.
+
 ## Start now · 16 December · 5090
 
 Siddhant, the 27/27 transfer is confirmed. **Run the New SAC outer scene now** on the existing 5090 setup. Abhinav is handling the auditorium on Sharanga. This instruction replaces the earlier wait. Reply in [experiments.md](../experiments.md) at start, after mapping and after export, or immediately if blocked.

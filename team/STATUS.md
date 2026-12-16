@@ -4,7 +4,7 @@
 
 ## After capture · 16 December · New SAC
 
-**5090 · keep the active outer build running.** After export, use the [private draft transfer instructions](capture16dec/SIDDHANT_LAPTOP.md#return-the-outer-scene-to-abhinav). Abhinav approved a draft asset with the scene, navigation and numeric reports only. Keep all source media and audio off GitHub. Report the hash and any warnings in [experiments.md](experiments.md).
+**5090 · 19:32 IST.** Finish the first run, send the [private draft export](capture16dec/SIDDHANT_LAPTOP.md#return-the-outer-scene-to-abhinav), then [run the two-view corridor build](capture16dec/SIDDHANT_LAPTOP.md) from V07 and V08. The first map placed 99.2% of frames but has six jumps. Keep all source media and audio off GitHub. Report the hashes and any warnings in [experiments.md](experiments.md).
 
 **Auditorium.** Sharanga is processing V05 + V06. A second variant adds the stage and ceiling section of V08, using the measured level stretches in [hall.json](capture16dec/hall.json). The two scenes meet at side door 3011. The doors at the top of the lobby steps were locked. We will verify POIs and alignment against both walks and the third-floor plans.
 
