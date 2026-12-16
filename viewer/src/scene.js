@@ -101,6 +101,7 @@ export async function loadManifest(id) {
     background: /^#[a-f0-9]{6}$/i.test(m.background) ? m.background : '#0b0d11',
     verticalFov: Number.isFinite(m.verticalFov) && m.verticalFov > 0 && m.verticalFov < 180 ? m.verticalFov : undefined,
     showWalkway: m.showWalkway !== false,
+    surfaces: Array.isArray(m.surfaces) ? m.surfaces : [],
     eyeHeight: m.eyeHeight ?? 1.4,
     spawn: { position: m.spawn?.position ?? mid, yaw: m.spawn?.yaw ?? 0 },
     floors,

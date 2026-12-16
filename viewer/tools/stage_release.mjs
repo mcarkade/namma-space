@@ -116,7 +116,8 @@ async function checkManifest(sceneDir) {
     throw new Error('manifest.storeySplats must be an array when present.');
   }
 
-  const files = [...new Set([manifest.splat, manifest.nav?.file, ...(manifest.storeySplats ?? [])])];
+  const files = [...new Set([manifest.splat, manifest.nav?.file, ...(manifest.storeySplats ?? []),
+    ...(manifest.surfaces ?? []).map((p) => p.texture)])];
   for (const file of files) {
     if (!safeRelativePath(file)) throw new Error('The manifest references an invalid scene file path.');
     if (!entryAt(join(sceneDir, file))?.isFile()) throw new Error(`Missing manifest file "${file}".`);

@@ -4,6 +4,12 @@
 
 ## After capture · 16 December · New SAC
 
+**21:52 IST.** The first two-walk hall is our fallback. Its original floor estimate tipped the hall by 6.54°. We fitted the level front aisle using 453 camera positions, then set scale with the 7 m between the first and eighth risers on the posted plan. The independent stage rise is 43.3 cm against 43 cm taped. We checked all eight steps in both aisles, 42 ordered routes between seven test stops and 252 guided walks. The visitor now has to reach the landing before arrival. Physical AR is unmeasured.
+
+**Compute.** A second hall solve includes the stage and ceiling take. A separate five-clip map places 2,516/2,516 selected views including 301 from a second lens, with no path jumps. Its training is queued. We are testing photographs projected onto the surveyed floor, doors and ceiling. The latest viewer passed 81 unit tests, 147 browser checks and 29 simulated AR checks. These are software checks, separate from the venue walk.
+
+**5090.** The four-cut corridor placed all 2,924 views and no longer jumps. Training started at 21:49. Please check 3011 from both approaches after export and return the scene and report using the existing private draft. Keep the other hall training plan if the owner approves the map download. No new source files are needed.
+
 **5090 · 20:46 IST.** The private transfer of outer 01 arrived with the correct hash. Finish and return 02. Please [follow the updated laptop steps](capture16dec/SIDDHANT_LAPTOP.md) next to train the auditorium from the adjusted camera map on the private draft. No new matching. Keep the two original phone files local. This is the high-detail alternative to the first H100 run while the GPU queue is busy.
 
 **What we verified.** The first outer scene includes a duplicate of 3011 near the blue counter. The router can reach both copies. Reject that model for the demo. The auditorium map registered all 2,215 images with 626,025 points and 0.553 px mean reprojection error. Both walks pass the jump check. The updated level fit uses 453 front-aisle views. We still need independent checks against the measured entrance and steps.
