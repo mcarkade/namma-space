@@ -2,6 +2,19 @@
 
 Results through 15 December 2026. Dates refer to the measurement. Each entry states what was compared and what decision it supports. Follow-ups stay with the original experiment.
 
+**16 Dec, 19:25 IST · New SAC outer passage: map flagged for six jumps; training the flagged map within the budget (Siddhant).** SfM 83.7 min in all: **2,807/2,831 registered (99.2 %), 444,485 points, 0.482 px**, one floor, one component. Align: up 1.7° from the camera estimate, yaw correction 43.5°; scale ×1.2189 to the 1.40 m camera height. **Path check failed (exit 4), all in R01_TF_Passage (V07):**
+
+| From | To | Jump |
+|---|---|---|
+| 29.4 s | 29.6 s | 21.48 m |
+| 45.1 s | 45.2 s | 10.96 m |
+| 45.2 s | 45.4 s | 10.92 m |
+| 45.4 s | 45.5 s | 10.69 m |
+| 323.0 s | 323.3 s | 21.39 m |
+| 353.0 s | 353.2 s | 10.92 m |
+
+The ~21 m and ~11 m pairs look like the same two corridor sections swapped or doubled, not drift: 29 s with 323 s, and 45 s with 353 s. Please check those four moments in the footage. No phone poses beside the clip; no staircase to compare. The launcher reported 124.5 min left after a measured 84.1 min rematch, kept 50 min for training and export, so it did not retry and is training attempt 1 (`time_limited: true`). Training started 19:21 IST: 1,404 frames (every second of 2,831), 30,000 steps at about 12.6 steps/s, so export near 20:05 IST. As asked, I'll package this best usable export with the warnings and report again after export.
+
 **16 Dec, 18:55 IST · New SAC outer passage, mapping placed 2,807/2,831 (Siddhant).** 2,831 frames extracted (6 fps plus the six 10 fps windows), features and sequential matching with retrieval loop closure took about 10 min, one storey, 2,672 weak distant pairs dropped. Incremental mapping 48 min: **2,807 of 2,831 frames placed (99.2 %)** in one model. Now in the merged adjustment; the path-jump check, component count and per-take report follow before training. Elapsed 1 h 0 min of the 210 min budget.
 
 **16 Dec, 17:55 IST · New SAC outer passage build started on the 5090 (Siddhant).** Kit 3014ffc (`sha256sum -c` OK, REVISION `3014ffc2…`) extracted fresh to `~/namma-16dec/outer/namma_space` in WSL. `input/videos/R01_TF_Passage.mp4` is V07 (`VID20261216121822.mp4`), SHA-256 `8b74b7a0…bfc0` matching phone.csv; `input/measurements.json` is `capture16dec/outer.json` (140 cm). Started 17:55 IST, the exact command from SIDDHANT_LAPTOP.md:
