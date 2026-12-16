@@ -5,15 +5,13 @@
 ## After capture · 16 December · New SAC
 
 <!-- 5090-live -->
-**5090 live progress · 22:16 IST (updated every 5 min).**
+**5090 live progress · 22:22 IST (updated every 5 min).**
 
 | Job | State |
 |---|---|
 | Outer 01 (V07, 6 jumps) | Done 20:11, uploaded `newsac-outer-01.zip` (14,519,699 B, `e15879d1…111f`). Rejected for the demo (duplicate 3011). Kept. |
-| Outer 02 (four cuts) | SfM 2,924/2,924, 455,132 pts, 0.481 px, **no path jumps**. 3011 pose check: R01 242 s and R03 2 s cameras 2.95 m apart, views meet at the door. **Training step 14,400/30,000 at ~10.4 steps/s, export ~22:40.** Then a visual 3011 check, package, upload `newsac-outer-02.zip`. |
-| Hall 02 (high detail) | `newsac-hall-map-01.zip` fetched, SHA-256 matches. Fresh a2ae5c1 extraction in `~/namma-16dec/hall` with V05/V06 (originals), repo pipeline at a279641, hall.json, restore_hall.py. 51 GB RAM free, so stride 1. Starts when outer 02 exports, ~22:45. |
-
-Disk: 689 GB free in WSL, 195 GB on D:. One build at a time.
+| Outer 02 (four cuts) | SfM 2,924/2,924, 455,132 pts, 0.481 px, **no path jumps**. 3011 pose check: R01 242 s and R03 2 s cameras 2.95 m apart, views meet at the door. **Training: Step 20,200/30,000, loss 0.02914 10.32 steps/s** |
+| Hall 02 (high detail) | Map `newsac-hall-map-01.zip` verified. Fresh a2ae5c1 extraction with V05/V06, stride 1. **Waiting for outer 02 to export** |
 <!-- /5090-live -->
 
 **21:52 IST.** The first two-walk hall is our fallback. Its original floor estimate tipped the hall by 6.54°. We fitted the level front aisle using 453 camera positions, then set scale with the 7 m between the first and eighth risers on the posted plan. The independent stage rise is 43.3 cm against 43 cm taped. We checked all eight steps in both aisles, 42 ordered routes between seven test stops and 252 guided walks. The visitor now has to reach the landing before arrival. Physical AR is unmeasured.
