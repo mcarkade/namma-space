@@ -20,7 +20,7 @@ The [10 December jury email](https://mail.google.com/mail/u/?authuser=f20251199%
 
 ### New SAC update · 16 December
 
-Abhinav relayed the coordinator’s update. **Report from 8:45 am** for an early slot. Try to report before 2 pm. **Recording is strictly under 40 minutes for both areas combined.** Our planned stop is minute 37. This limits recording only. Follow the [timed plan on page 2](print/round3-runbook.pdf#page=2) and the actual slot card.
+Abhinav relayed the coordinator’s update. **Report from 8:45 am** for an early slot. Try to report before 2 pm. **Recording is strictly under 40 minutes for both areas combined.** Our planned stop is minute 37. This limits recording only. Use the [handheld field guide](capture16dec/new-sac-16-dec.pdf) for this slot. Follow the organiser's directions if anything changes.
 
 The 15 December group used New SAC opposite DSSE. Check-in and check-out were on floor 2. Film the auditorium on floor 3 for reconstruction quality and the outer passages for navigation if the assignment stands. Process after checking out. A phone has opened the AR camera. We still need a walk to verify tracking and arrival.
 
@@ -51,7 +51,7 @@ The 11 Dec H200 run placed 5,857 of 5,920 frames and trained both floors in abou
 
 ## 5. Decisions for capture and review
 
-1. Use the stock OnePlus camera at 0.6×, landscape 1080p30, HDR off. Pack the gimbal and use it if helpful. Use one lens throughout. No app or printed markers are required. WebXR works independently. Leave masking off unless people appear.
+1. Use the stock OnePlus camera at 0.6×, landscape 1080p30, HDR off. Hold the phone in both hands. Use one lens throughout. No app or printed markers are required. WebXR works independently. Leave masking off unless people appear.
 
 2. Enter official names by floor. Review entrances in the editor after export. If using a plan, check its fit at a point withheld from alignment. Treat sign, object and plan suggestions as candidates. Keep evidence of what was detected, named and checked by hand.
 3. Protect time for a second mapping attempt, pin review, an offline replay and physical AR. Record the venue build time and any queue wait separately. Use Sharanga for additional rehearsal runs when available, within the project scratch folder and cluster rules.

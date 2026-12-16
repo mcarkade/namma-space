@@ -4,6 +4,8 @@
 
 ## Current handoff · 16 December, Mumbai
 
+**For the recording slot, open the [New SAC field guide](capture16dec/new-sac-16-dec.pdf).** Abhinav films handheld. Siddhant uses the slot timer and logs the signs, measurements and clip order. The phone camera opened in AR but tracking paused before the second mark. Check floor tracking and first-use instructions after capture. Keep the general SOP in the submission folder.
+
 **Siddhant.** Use [kit a2ae5c1](https://github.com/mcarkade/namma-space/releases/tag/round3-kit-a2ae5c1) from Abhinav’s Round 3 Final folder. The new viewer keeps the controls above Chrome’s full-screen notice. Keep the tested 3014ffc copy as a fallback. The launcher and pipeline files match it byte for byte. Ask Siddhant before any download or install. The [Round 3 write invitation](https://github.com/mcarkade/namma-space-round3/invitations) was sent to u-instinct11. The kit remains available here while acceptance is pending.
 
 **Verification.** From an empty extraction the new kit passed all 10 handover tests and imported, decoded and packed the 40-second sample. The viewer passed 75 unit tests, 127 browser checks and 27 simulated AR checks. Both hostel URLs match the 17 approved files each. The new kit has no separate 5090 timing yet.
