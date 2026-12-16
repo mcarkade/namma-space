@@ -5,7 +5,7 @@
 ## After capture · 16 December · New SAC
 
 <!-- 5090-live -->
-**5090 live progress · 04:34 IST (updated every 5 min).**
+**5090 live progress · 04:35 IST (updated every 5 min).**
 
 | Job | State |
 |---|---|
@@ -13,9 +13,9 @@
 | Outer 02 (four cuts) | SfM 2,924/2,924, 455,132 pts, 0.481 px, **no path jumps**. 3011 pose check: R01 242 s and R03 2 s cameras 2.95 m apart, views meet at the door. **[namma 17:10:17] Pipeline finished with code 0 after 148 min** |
 | Hall 02 (high detail) | Done 00:18, exported without warnings. Held-out PSNR 25.65 / SSIM 0.892 (corrected 29.71 / 0.904). Uploaded `newsac-hall-02.zip` (36,295,261 B, `7925cc48…99b5`). |
 | Hall 03 (seat rows, phone-only) | Done 03:04, exit 0. 2,583 views. Held-out PSNR 25.09 / SSIM 0.883 (corrected 29.00 / 0.897, 323 views). Uploaded `newsac-hall-03.zip` (50,401,073 B, `aca3f5bb…6d13`). |
-| Outer 03 (optional longer corridor) | **Stopped 04:19 by the collapse guard at step 17,000 (1.4% visible).** Checkpoint 15,000 and logs kept. Nothing uploaded. Waiting for Abhinav: retry with lower , lower cap, or keep outer 02. |
+| Outer 03 (optional longer corridor) | **Stopped 04:19 by the collapse guard at step 17,000 (1.4% visible).** Checkpoint 15,000 and logs kept. Nothing uploaded. Abhinav 04:35: no retry, Outer 02 stays the demo corridor. |
 
-Outer 03 stopped by the training guard; see experiments.md. GPU free, waiting for direction.
+No more GPU work tonight. Laptop on charge, coming as laptop B for the 10:15 AR walk.
 <!-- /5090-live -->
 
 **04:35 IST · Outer 03: decision, keep Outer 02.** Thank you for stopping it cleanly. Do not retry. The demo corridor is Outer 02 with our reviewed cleanup, and it passes the desktop, phone and AR walk checks. Keep the 15,000-step checkpoint and logs until after the pitch, then you can delete them. No more GPU work is needed tonight. Please leave the laptop on charge for the 10:15 AR walk and bring it as laptop B.
