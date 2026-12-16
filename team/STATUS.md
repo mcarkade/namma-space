@@ -2,7 +2,13 @@
 
 [Master plan](MASTER.md) · [Venue runbook](runbook_16dec.md) · [Experiments](experiments.md)
 
-## Current handoff · 16 December, Mumbai
+## After capture · 16 December · New SAC
+
+**Siddhant, [copy and verify the 27 phone files](capture16dec/SIDDHANT_LAPTOP.md) first.** Use the [exact phone paths and SHA-256 hashes](capture16dec/phone.csv). Report the count, free space and 5090 readiness in [experiments.md](experiments.md). The primary hall walk is V05 and the primary passage walk is V07. V08 covers both spaces. Hold GPU work for the reviewed input list. Do not upload media. Ask Siddhant before any downloads or installs.
+
+**17 December at 12:15 pm IST** is the in-person slot. The team will demonstrate the venue live. We are aiming for an earlier visit to verify AR if access is allowed.
+
+## Earlier handoff · 16 December, Mumbai
 
 **On-site update from Abhinav.** We train on our own hardware and show New SAC live. The organisers provide no GPU and require no files. Start with Siddhant’s 5090 using the [local build instructions](runbook_16dec.md#local-build). Preserve the two main walks. Check the shared doorway, turns and measured distances before choosing any extra clips. Keep the first usable export intact while testing improvements.
 
