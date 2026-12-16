@@ -5,13 +5,13 @@
 ## After capture · 16 December · New SAC
 
 <!-- 5090-live -->
-**5090 live progress · 23:44 IST (updated every 5 min).**
+**5090 live progress · 23:49 IST (updated every 5 min).**
 
 | Job | State |
 |---|---|
 | Outer 01 (V07, 6 jumps) | Done 20:11, uploaded `newsac-outer-01.zip` (14,519,699 B, `e15879d1…111f`). Rejected for the demo (duplicate 3011). Kept. |
 | Outer 02 (four cuts) | SfM 2,924/2,924, 455,132 pts, 0.481 px, **no path jumps**. 3011 pose check: R01 242 s and R03 2 s cameras 2.95 m apart, views meet at the door. **[namma 17:10:17] Pipeline finished with code 0 after 148 min** |
-| Hall 02 (high detail) | Map `newsac-hall-map-01.zip` verified. Fresh a2ae5c1 extraction with V05/V06, stride 1. **    [18:14:21] Step 31,400/48,000, loss 0.02619, SH 3, 2,200,000 GS, 61.9% visible, 8.80 steps/s, peak 3.56 GiB** |
+| Hall 02 (high detail) | Map `newsac-hall-map-01.zip` verified. Fresh a2ae5c1 extraction with V05/V06, stride 1. **    [18:19:11] Step 33,900/48,000, loss 0.04955, SH 3, 2,200,000 GS, 63.2% visible, 8.79 steps/s, peak 3.56 GiB** |
 
 Outer 02 received intact by Abhinav. Hall 02 training, export near 00:15. Hall 03 inputs kept. Waiting on Siddhant for after-midnight availability and the 6.62 GB MOV.
 <!-- /5090-live -->
