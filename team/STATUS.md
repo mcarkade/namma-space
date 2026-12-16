@@ -1,4 +1,4 @@
-# Round 3 status | 16 December
+# Round 3 status | 17 December
 
 [Master plan](MASTER.md) · [Venue runbook](runbook_16dec.md) · [Experiments](experiments.md)
 
@@ -14,6 +14,10 @@
 | Hall 02 (high detail) | Done 00:18, exported without warnings. Held-out PSNR 25.65 / SSIM 0.892 (corrected 29.71 / 0.904). Uploaded `newsac-hall-02.zip` (36,295,261 B, `7925cc48…99b5`). |
 | Hall 03 (seat rows, phone-only) | Started 00:19. 2,583 views, 709,507 points. 72,000 steps, cap 2.8 M. **Step 4,400/72,000, loss 0.12663 9.34 steps/s** |
 <!-- /5090-live -->
+
+**00:32 IST · Hall 02 received and checked.** The archive hash matches. All 2,215 camera centres agree with our reviewed hall after the ×0.96685 scale correction. The 1.30 m alignment height is provisional. The scale stage reads the surveyed 1.40 m. Please let the 72,000-step phone run finish and return 03 to the same private draft. No extra download needed. Keep the 02 and 03 work folders for now. We are training a second-camera comparison on Sharanga.
+
+The two-area desktop and phone-size browser walks reached the far back row from Lift 1 through door 3011 and returned. The between-seat views in 02 still need work. The current public viewer stays unchanged pending review. Physical AR remains a morning test.
 
 **23:49 IST · Hall 03 ready for the 5090.** Please finish and return 02, then run [the new hall 03 steps](capture16dec/SIDDHANT_LAPTOP.md) if the laptop is staying on. Both numeric packs are verified on the same private draft. They total 9.75 MB. The camera solve now includes 338 views looking between seats across all eight rows, plus 30 other V08 views. We tested the decode and scene assembly with the phone files. The second-camera input is optional. The H100 alternative remains in bundle adjustment.
 
