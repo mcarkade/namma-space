@@ -35,7 +35,7 @@
           <button id="route-guide" type="button" aria-pressed="false" aria-keyshortcuts="G" title="Walk the route for me (G). Move or look to take over.">Guide me</button>
           <button id="route-clear" type="button" aria-keyshortcuts="X" title="Clear directions (X)">Clear</button>
         </div>
-        <p id="route-ar-hint" hidden>AR uses your camera. Guide me plays the 3D route.</p>
+        <p id="route-ar-hint" hidden>On site, use your camera to mark two places. Guide me follows the route in 3D.</p>
       </section>
       <div id="mini">
         <canvas id="mini-canvas" width="168" height="168"></canvas>
@@ -296,7 +296,6 @@
         <span>To <strong id="ar-dest"></strong></span>
       </div>
       <button id="ar-exit" type="button">Exit AR</button>
-      <div id="ar-lost" role="status" hidden></div>
       <section id="ar-card" aria-label="AR directions">
         <div id="ar-copy">
           <div id="ar-phase" aria-live="polite" hidden>
@@ -321,6 +320,13 @@
             </div>
           </div>
           <p id="ar-step" role="status"></p>
+          <p id="ar-lost" role="status" hidden></p>
+          <p id="ar-target" role="status" hidden></p>
+        </div>
+        <div id="ar-finder" aria-hidden="true" hidden>
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+            <path d="M4 15V8q0-4 4-4h7M33 4h7q4 0 4 4v7M44 33v7q0 4-4 4h-7M15 44H8q-4 0-4-4v-7"/>
+          </svg>
         </div>
         <div id="ar-actions">
           <button id="ar-place" type="button" aria-controls="ar-picker" aria-expanded="false">
@@ -328,7 +334,7 @@
             <span id="ar-change">Change</span>
           </button>
           <div class="ar-buttons">
-            <button id="ar-mark" type="button" class="ar-primary">Mark</button>
+            <button id="ar-mark" type="button" class="ar-primary" aria-describedby="ar-copy" disabled>Mark</button>
             <button id="ar-check" type="button" hidden>Check</button>
             <button id="ar-realign" type="button" hidden>Realign</button>
             <button id="ar-restart" type="button" hidden>Start over</button>

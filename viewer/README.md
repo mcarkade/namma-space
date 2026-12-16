@@ -135,15 +135,22 @@ It opens the camera and draws the route as chevrons on the real floor, a few met
 
 1. Choose **Directions** to your destination, then **Walk with AR**. **You are at** suggests the location
    in the 3D view. Tap **Change** if you are elsewhere. Select your actual place and floor, stand at that spot,
-   aim at the floor by your feet and tap **I'm here**. The controls sit above Chrome's full-screen notice.
-2. Under **Point at**, choose a second named spot on the same floor, ideally about 6 m away. Walk closer if
-   needed. Aim the ring at the exact floor point and tap **Mark**. Repeat both marks if their spacing differs
-   from the map by more than 12% or their height difference is off by more than 40 cm.
+   aim at the floor by your feet and tap **I'm here** once tracking starts. The first mark uses a floor
+   hit within 1 m of your feet when available. Otherwise it uses the phone’s tracked position and assumes
+   you’re holding it 1.4 m above that spot.
+2. Under **Point at**, choose a second named spot on the same level, ideally about 6 m from the start.
+   Stop near it. If you see four corners, sweep slowly across a tile seam. **Mark** stays visible but
+   disabled until the camera finds a suitable surface. Centre the white ring on the exact floor point and tap
+   **Mark**. A height mismatch over 40 cm blocks the mark. A spacing mismatch over 12% keeps your first
+   point so you can retry the second. Use **Start over** if the first was wrong.
 3. Walk. The card shows the floor, the next turn or stairs, the distance and the walking time. The route is
    planned again when you are more than 1.2 m off it. When the route is out of view, a hint at the top says
    whether it is to your left, to your right or behind you. Face the route to see the next turn. If drift puts the phone inside a wall on the map,
-   the route starts from a walkable spot within 1 m. If tracking drops, stop and point at the floor. Directions
-   hide until tracking returns. Arrival requires a clear last step within 1 m on the destination floor.
+   the route starts from a walkable spot within 1 m. If tracking pauses, stop walking. Keep a door frame
+   in view and move the phone slowly from side to side. Directions hide until tracking returns. If the
+   phone resets its coordinate system, repeat both marks. At a doorway between separately mapped spaces,
+   exit AR before crossing and align again in the next space.
+   Arrival requires a clear last step within 1 m on the destination floor.
    For nearby doors, the phone compares distances to the pins using your position before the map adjustment.
 4. **Check** suggests the nearest independent place on this floor. Confirm the name and aim at its exact floor point.
    **Mark** shows the horizontal offset for 12 seconds without changing alignment. Record it before correcting.
