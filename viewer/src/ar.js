@@ -405,11 +405,11 @@ export class ArNavigation {
 
   /** What to do while the phone cannot track, and that nothing already marked is lost. */
   lostText() {
+    const kept = this.T ? ' Your alignment is kept.' : this.marks?.length ? ' Your start is kept.' : '';
     if (this.lostLong) {
-      return 'Still paused. Stand still and point at a well-lit door frame, sign or patterned floor.';
+      return `Still paused. Aim at a well-lit door frame, sign or patterned floor.${kept}`;
     }
     if (!this.viewer) return 'Getting ready. Hold still, then move the phone slowly from side to side with the floor and a doorway in view.';
-    const kept = this.T ? ' Your alignment is kept.' : this.marks?.length ? ' Your start is kept.' : '';
     return `Tracking paused. Stand still and move the phone slowly from side to side with a door frame in view.${kept}`;
   }
 
@@ -589,10 +589,12 @@ export class ArNavigation {
     if (this.arrived) {
       for (const c of this.chevrons) c.visible = false;
       this.showLook(null);
-      const transfer = this.way.transfer;
+      // When the door itself is the destination, the physical walk ends outside it.
+      const leg = this.way.transfer;
+      const transfer = leg?.doorway && !leg.goal ? null : leg;
       this.direction(transfer ? '' : 'arrived');
       $('ar-detail').textContent = transfer?.instruction ?? 'You have arrived';
-      $('ar-cue').textContent = transfer?.doorway ? 'Exit AR at the door. Cross and realign.'
+      $('ar-cue').textContent = transfer?.doorway ? 'Exit AR here. Realign after crossing.'
         : transfer ? 'Exit AR, then realign on the other side.' : '';
       return;
     }

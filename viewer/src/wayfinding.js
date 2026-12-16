@@ -16,6 +16,13 @@ const WALL_REACH = 1.2;    // m; a label moves to a wall this close to the place
 const UPDATE_MS = 500;
 const EDGE = 0.042;
 
+/** Remaining distance and walking time as separate pieces, e.g. ['To door · 23 m', 'about 18 s']. */
+export function routeDetail(distance, toDoor) {
+  const seconds = Math.ceil(distance / WALK_SPEED);
+  const time = seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+  return [`${toDoor ? 'To door · ' : ''}${metres(distance)}`, `about ${time}`];
+}
+
 function splitRoute(points, floors) {
   const levels = floors.map(() => []);
   for (let i = 1; i < points.length; i++) {
@@ -444,7 +451,14 @@ export class Wayfinding {
     const generation = ++this.generation;
     this.checkAt = now + UPDATE_MS;
     const target = this.targetOf(poi);
-    $('route-name').textContent = transfer?.doorway && transfer.goal ? `${transfer.goal.name} via ${poi.name}` : poi.name;
+    const throughDoor = transfer?.doorway && transfer.goal;
+    $('route-name').textContent = throughDoor ? transfer.goal.name : poi.name;
+    if (throughDoor) {
+      const via = document.createElement('span');
+      via.className = 'via';
+      via.textContent = ` via ${poi.name}`;
+      $('route-name').append(via);
+    }
     $('route-detail').textContent = this.route ? 'Updating directions…' : 'Finding a walking route…';
     $('route-cue').textContent = '';
     $('route-panel').hidden = false;
@@ -523,10 +537,9 @@ export class Wayfinding {
       return;
     }
     const distance = Math.max(0, route.length - progress.along);
-    const seconds = Math.ceil(distance / WALK_SPEED);
-    const time = seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
-    const prefix = this.transfer?.doorway && this.transfer.goal ? 'To door · ' : '';
-    const detail = route.points.length > 1 ? `${prefix}${metres(distance)} · about ${time}` : 'No walking route from here';
+    const parts = route.points.length > 1
+      ? routeDetail(distance, Boolean(this.transfer?.doorway && this.transfer.goal))
+      : ['No walking route from here'];
     const remaining = route.points.slice(progress.index + 1);
     // Stair points are skipped: a half-landing must not read as "down to the floor below".
     const next = remaining.map((p) => this.minimap.levelAt(p[1])).find((f) => f !== null && f !== floor);
@@ -548,7 +561,19 @@ export class Wayfinding {
     }
     const instruction = face && next !== undefined ? face + ' · ' + cue : face || cue;
     const secondary = [this.transfer?.exit && distance < 3 ? this.transfer.instruction : instruction, !route.exact && route.points.length > 1 ? 'Ends at the closest reachable spot' : ''].filter(Boolean).join(' · ');
-    if ($('route-detail').textContent !== detail) $('route-detail').textContent = detail;
+    const detail = $('route-detail');
+    if (detail.textContent !== parts.join(' · ')) {
+      // Unbreakable pieces: a narrow panel wraps between distance and time, never inside "23 m" or before a "·".
+      detail.replaceChildren(...parts.flatMap((text, i) => {
+        const piece = document.createElement('span');
+        piece.textContent = text;
+        if (!i) return [piece];
+        const dot = document.createElement('span');
+        dot.className = 'sep';
+        dot.textContent = ' · ';
+        return [dot, piece];
+      }));
+    }
     if ($('route-cue').textContent !== secondary) $('route-cue').textContent = secondary;
   }
 }

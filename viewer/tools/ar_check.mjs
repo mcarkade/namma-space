@@ -194,6 +194,9 @@ const results = await page.evaluate(async () => {
   out.transfer = { detail: $('ar-detail').textContent, cue: $('ar-cue').textContent };
   wayfinding.transfer = { doorway: true, instruction: 'Side door' };
   ar.guide(clock);
+  out.doorOnly = { detail: $('ar-detail').textContent, cue: $('ar-cue').textContent };
+  wayfinding.transfer = { doorway: true, instruction: 'Side door', goal: { id: 'stage', name: 'Stage' } };
+  ar.guide(clock);
   out.door = { detail: $('ar-detail').textContent, cue: $('ar-cue').textContent };
   wayfinding.transfer = null;
   // Standing directly below the goal can still project onto the very end of the old path.
@@ -240,7 +243,7 @@ const results = await page.evaluate(async () => {
     /start is kept/.test($('ar-lost').innerText) && /Mark returns when tracking resumes/.test($('ar-target').innerText);
   ar.lostAt -= 9000;
   frame('lost');
-  const stillPaused = /Still paused/.test($('ar-lost').innerText) && mark.disabled;
+  const stillPaused = /Still paused.*start is kept/.test($('ar-lost').innerText) && mark.disabled;
   frame('emulated', second);
   mark.click();
   const blocked = ar.marks.length === 1 && mark.disabled && !ar.reticle.visible;
@@ -325,7 +328,9 @@ check(r.realign.phase === 'guide' && /moved (4\d|5\d) cm/.test(r.realign.text), 
 check(/arrived/.test(r.arrived.detail) && r.arrived.floor === 'First floor' && r.arrived.chevrons === 0, 'arrival on the upper floor', r.arrived);
 check(r.transfer.detail === 'Take East lift to Ground floor.' && /Exit AR.*realign/.test(r.transfer.cue),
   'a transfer gives onward instructions instead of final arrival', r.transfer);
-check(r.door.detail === 'Side door' && /Exit AR at the door.*realign/.test(r.door.cue),
+check(/arrived/.test(r.doorOnly.detail) && !r.doorOnly.cue,
+  'choosing the door itself ends the AR walk outside it', r.doorOnly);
+check(r.door.detail === 'Side door' && /Exit AR.*Realign after crossing/.test(r.door.cue),
   'a separate space needs a new alignment after the door', r.door);
 check(!/arrived/.test(r.below.detail) && r.below.floor === 'Ground floor', 'no arrival on the floor below while replanning', r.below);
 check(!/arrived/.test(r.replanned.detail) && r.replanned.chevrons, 'arrows resume after replanning', r.replanned);

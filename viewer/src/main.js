@@ -240,7 +240,7 @@ async function boot() {
   state = 'menu';
   const wanted = params.get('poi');
   linkedPlace = wanted ? wayfinding?.placed.find((p) => p.id === wanted) ?? null : null;
-  const ready = !wanted ? 'Ready to explore'
+  const ready = !wanted ? manifest.venue || 'Ready to explore'
     : linkedPlace ? `Ready. Directions to ${linkedPlace.name} start when you enter.`
       : 'Ready to explore. The linked place is not in this scene.';
   const later = manifest.splats.map((_, i) => i).filter((i) => i !== first)
@@ -248,6 +248,10 @@ async function boot() {
   const startText = later.length && !wanted ? `${manifest.floors[first].name} ready. Loading other floors…` : ready;
   $('loading').classList.remove('crossing');
   setLoading({ name: manifest.name, text: startText, fraction: 1, ready: true });
+  if (manifest.venue && !wanted && !entryId && !tour) {
+    const origin = wayfinding?.placed.find((p) => p.position.every((x, i) => Math.abs(x - start[i]) < 0.02));
+    if (origin && !origin.connection) $('start').textContent = `Start at ${origin.name}`;
+  }
   if (DEBUG) exposeDebug();
   // The visitor already chose Enter or Exit at the doorway. A direct link still has a Start screen.
   if (crossing && (!wanted || linkedPlace)) {
@@ -590,8 +594,9 @@ function updateHud() {
   const li = minimap.drawSmall(player);
   if (li !== lastLevel) {
     const name = minimap.levels[li].name;
-    $('mini-label').textContent = wayfinding?.doors.length && !manifest.name.includes(name)
-      ? `${manifest.name} · ${name}` : name;
+    const area = wayfinding?.doors.length ? manifest.name : '';
+    $('mini-label').textContent = !area ? name : minimap.levels.length === 1 || area.includes(name)
+      ? area : `${area} · ${name}`;
     if (lastLevel !== null && minimap.levels.length > 1) flashFloor(name);
     lastLevel = li;
   }
