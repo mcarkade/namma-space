@@ -1,5 +1,14 @@
 # New SAC · Siddhant’s laptop
 
+## Outer 03 · 17 December, 03:55 IST
+
+Hall 03 is in the viewer. Thank you. If the 5090 is still free, retrain the **corridor** for longer, as an optional candidate. The current demo does not depend on it.
+
+1. Work in the **Outer 02 kit**. Keep its output and the uploaded `newsac-outer-02.zip` unchanged. No downloads or installs, and no new frames, matching, alignment or path checks.
+2. From Outer 02's log, find the exact `pipeline/train.py` command and `--scene` folder that its train stage used. Run that same command fresh into a new folder `output/outer03/train`, changing only `--steps 60000 --schedule-steps 60000 --cap-max 2500000`. Keep `--grid`, the data factor and the held-out split as in Outer 02. Log to `output/outer03/training.log`.
+3. Export with the same `pipeline/spz.mjs` call and crop box that Outer 02 used, to `output/outer03/storey1.spz`. Package `newsac-outer-03.zip` with the same layout as `newsac-hall-03.zip`: `scene/storey1.spz` and `reports/` (metrics, training log, export).
+4. Report start time, every 10,000 steps, held-out scores, duration and the archive hash, as before. Upload only the archive to the **same private draft**, unpublished. If it can't finish by 07:30 IST, stop it, keep any checkpoint, and report.
+
 ## Hall 03 · 16 December, 23:48 IST
 
 After sending hall 02, please start this separate high-detail run if the 5090 is available. This is the priority for the rest of the night. Keep the earlier results and the current map. The row cameras are already aligned to the reviewed hall coordinates. No new matching, levelling, scale estimate or path generation is needed.
