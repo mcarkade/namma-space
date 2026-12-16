@@ -186,9 +186,14 @@ floors. Walk these examples in the viewer to check the grid against visible room
 `public/scenes/index.json` is `[{"id": "...", "name": "..."}]`. A scene is the folder
 `public/scenes/<id>/` containing:
 
-- `manifest.json`: `name`, `splat` (`.spz` or `.ply`), optional `splatQuaternion [x,y,z,w]`
-  (applied to the splat mesh), `eyeHeight`, `spawn {position (feet), yaw}`, `floors [{name,y}]`,
+- `manifest.json`: `name`, `splat` (`.spz` or `.ply`), `eyeHeight`, `spawn {position (feet), yaw}`, `floors [{name,y}]`,
   `nav {file, origin [x0,z0], cell, width, depth, layers}`, `bounds`.
+  To align a trained model with a corrected survey, the viewer applies `splatScale` (positive number),
+  then `splatQuaternion [x,y,z,w]` and `splatPosition [x,y,z]` to the mesh. These default to an identity
+  transform. Generate the walkable grid, places, spawn and camera path in the corrected coordinates.
+  The optional `background` colour (`#RRGGBB`) shows through transparent areas. Choose it against
+  the original footage. `verticalFov` sets the vertical field of view in degrees. `showWalkway: false`
+  hides the capture trace until a visitor turns it on. Directions still show when requested.
   Optional `storeySplats ["storey1.spz", "storey2.spz", ...]`, one per entry of `floors`, each
   trained on that storey in the shared frame: the viewer then loads these instead of `splat` and
   shows the walker's storey. The floor changes only when the feet are within 30% of the floor

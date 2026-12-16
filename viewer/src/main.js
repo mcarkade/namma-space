@@ -107,6 +107,9 @@ async function boot() {
 
   const id = await resolveSceneId(params);
   manifest = await loadManifest(id);
+  renderer.setClearColor(manifest.background, 1);
+  camera.fov = manifest.verticalFov ?? FOV;
+  camera.updateProjectionMatrix();
   const sceneList = loadSceneList();
   sceneList.then((list) => showSceneList(list, id));
   const optionalList = (file) => fetch(`${manifest.base}/${file}`)
@@ -316,6 +319,8 @@ function prepareFloor(i, progress = () => {}, crossing = false) {
       if (released) return m.dispose();
       if (!m.numSplats && !m.packedSplats?.lodSplats?.numSplats) throw new Error('Empty splat file');
       m.quaternion.fromArray(manifest.splatQuaternion);
+      m.position.fromArray(manifest.splatPosition);
+      m.scale.setScalar(manifest.splatScale);
       m.visible = false;
       scene.add(m);
       meshes[i] = m;
@@ -829,7 +834,7 @@ function setupUi() {
   };
   labels.checked = settings.labels ?? true;
   mini.checked = settings.mini ?? true;
-  walk.checked = settings.walkway ?? true;
+  walk.checked = settings.walkway ?? manifest.showWalkway;
   hint.checked = settings.hint ?? true;
   showOptions();
   labels.addEventListener('change', () => (showOptions(), saveSettings({ labels: labels.checked })));
