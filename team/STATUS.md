@@ -5,7 +5,7 @@
 ## After capture · 16 December · New SAC
 
 <!-- 5090-live -->
-**5090 live progress · 04:05 IST (updated every 5 min).**
+**5090 live progress · 04:10 IST (updated every 5 min).**
 
 | Job | State |
 |---|---|
@@ -13,9 +13,9 @@
 | Outer 02 (four cuts) | SfM 2,924/2,924, 455,132 pts, 0.481 px, **no path jumps**. 3011 pose check: R01 242 s and R03 2 s cameras 2.95 m apart, views meet at the door. **[namma 17:10:17] Pipeline finished with code 0 after 148 min** |
 | Hall 02 (high detail) | Done 00:18, exported without warnings. Held-out PSNR 25.65 / SSIM 0.892 (corrected 29.71 / 0.904). Uploaded `newsac-hall-02.zip` (36,295,261 B, `7925cc48…99b5`). |
 | Hall 03 (seat rows, phone-only) | Done 03:04, exit 0. 2,583 views. Held-out PSNR 25.09 / SSIM 0.883 (corrected 29.00 / 0.897, 323 views). Uploaded `newsac-hall-03.zip` (50,401,073 B, `aca3f5bb…6d13`). |
-| Outer 03 (optional longer corridor) | Started 03:44:48. Outer 02 train command, fresh, 60,000 steps, cap 2.5 M, same split 1,279 / 183. **Step 10,900/60,000, 8.94 steps/s** |
+| Outer 03 (optional longer corridor) | Started 03:44:48. Outer 02 train command, fresh, 60,000 steps, cap 2.5 M, same split 1,279 / 183. **Step 13,000/60,000, 8.73 steps/s** |
 
-Outer 03 (optional) training; checkpoint 10,000 saved; cutoff 07:30.
+Outer 03 (optional) training; cutoff 07:30.
 <!-- /5090-live -->
 
 **00:32 IST · Hall 02 received and checked.** The archive hash matches. All 2,215 camera centres agree with our reviewed hall after the ×0.96685 scale correction. The 1.30 m alignment height is provisional. The scale stage reads the surveyed 1.40 m. Please let the 72,000-step phone run finish and return 03 to the same private draft. No extra download needed. Keep the 02 and 03 work folders for now. We are training a second-camera comparison on Sharanga.
