@@ -10,7 +10,7 @@ import { loadPlanFit, loadPlanImage } from './plan-fit.js';
 import { FrameStats } from './stats.js';
 import { PRESETS, ORDER, detectPreset, describeGpu, pixelRatio } from './quality.js';
 import { loadSettings, saveSettings } from './settings.js';
-import { ViewerError, resolveSceneId, loadSceneList, loadManifest, loadNav, fetchBytes } from './scene.js';
+import { ViewerError, resolveSceneId, loadSceneList, loadManifest, loadNav, loadDoorways, fetchBytes } from './scene.js';
 import { $, showScreen, setLoading, showError, toast, flashFloor, mb } from './ui.js';
 import { PoiStore } from './pois.js';
 import { NavigationUi } from './navigation-ui.js';
@@ -79,7 +79,8 @@ async function boot() {
 
   const id = await resolveSceneId(params);
   manifest = await loadManifest(id);
-  loadSceneList().then((list) => showSceneList(list, id));
+  const sceneList = loadSceneList();
+  sceneList.then((list) => showSceneList(list, id));
   const optionalList = (file) => fetch(`${manifest.base}/${file}`)
     .then((r) => r.ok ? r.json() : [])
     .then((data) => Array.isArray(data) ? data : [])
@@ -120,6 +121,7 @@ async function boot() {
         nav.stand(x, z, y, 0, 0) !== y || !player.teleport(x, y, z)) {
       throw new ViewerError('Entrance unavailable', `${entry.name} is not on walkable ground on its floor.`);
     }
+    if (Number.isFinite(entry.entryYaw)) player.yaw = entry.entryYaw;
   }
   selectFloor(firstMesh);
   input = new Input({
@@ -155,6 +157,16 @@ async function boot() {
     });
     if (suggestionsRequest) suggestionsRequest.then((items) => navigationUi.editor.setSuggestions(items));
     if (namesRequest) namesRequest.then((items) => navigationUi.editor.setPlaceNames(items));
+    if (!EDIT && wayfinding.placed.some((p) => p.connection?.action)) {
+      sceneList.then((list) => loadDoorways(wayfinding, list)).then((doors) => {
+        wayfinding.doors = doors;
+        // A shared link may already have started a walking route to this door.
+        if (wayfinding.destination && !wayfinding.transfer) {
+          wayfinding.transfer = wayfinding.transferFor(wayfinding.destination);
+        }
+        if (navigationUi.open && navigationUi.mode === 'search') navigationUi.renderSearch();
+      });
+    }
   }
   buildMapTabs();
   setupUi();
@@ -190,6 +202,11 @@ async function boot() {
   const startText = later.length && !wanted ? `${manifest.floors[first].name} ready. Loading other floors…` : ready;
   setLoading({ text: startText, fraction: 1, ready: true });
   if (DEBUG) exposeDebug();
+  // The visitor already chose Enter or Exit at the doorway. A direct link still has a Start screen.
+  if (entry && params.get('door') === '1' && (!wanted || linkedPlace)) {
+    enterPlay(false);
+    if (!IS_TOUCH) toast(NO_LOCK ? 'Drag to look around.' : 'Drag to look around. Click the view for mouse control.');
+  }
   // Avoid competing with the initial download. A jump can request a later floor immediately.
   for (const i of later) {
     if (state === 'error') break;
@@ -541,7 +558,7 @@ async function requestLock() {
   }
 }
 
-async function enterPlay() {
+async function enterPlay(captureMouse = true) {
   input.reset();
   player.stop();
   state = 'playing';
@@ -559,7 +576,7 @@ async function enterPlay() {
   if (document.pointerLockElement === view) return;
   // Mouse capture can fail after Escape or in an embedded viewer. Keep walking enabled.
   input.dragLook = true;
-  if (NO_LOCK) return;
+  if (NO_LOCK || !captureMouse) return;
   const ok = await requestLock();
   if (!ok && state === 'playing' && !document.pointerLockElement && !navigationUi?.open) {
     toast('Use WASD to move. Drag with the left button to look around.', 5000);
@@ -690,6 +707,9 @@ function updatePlaceControls() {
 function setupUi() {
   updatePlaceControls();
   if (wayfinding) {
+    $('doorway').addEventListener('click', () => {
+      if (state === 'playing' && !arActive && !navigationUi.open) navigationUi.crossDoor();
+    });
     $('route-ar').addEventListener('click', startAr);
     $('route-guide').addEventListener('click', () => (guide ? stopGuide() : startGuide()));
     arSupported().then((ok) => { canOpenAr = ok; updatePlaceControls(); });
@@ -700,7 +720,7 @@ function setupUi() {
     if (state !== 'playing' || navigationUi?.open) return;
     if (document.pointerLockElement === renderer.domElement && wayfinding?.aimed) {
       navigationUi.openInfo(wayfinding.aimed);
-    } else if (!NO_LOCK && lockEverWorked && input.dragLook) {
+    } else if (!NO_LOCK && (lockEverWorked || params.get('door') === '1') && input.dragLook) {
       requestLock();
     }
   });
@@ -799,6 +819,9 @@ function setupUi() {
       navigationUi.openSearch();
     } else if (state === 'playing' && e.code === 'KeyX' && wayfinding?.clear()) {
       e.preventDefault();
+    } else if (state === 'playing' && !arActive && e.code === 'KeyF' && !$('doorway').hidden) {
+      e.preventDefault();
+      navigationUi.crossDoor();
     } else if (state === 'playing' && e.code === 'KeyG' && wayfinding?.destination) {
       e.preventDefault();
       if (guide) stopGuide();

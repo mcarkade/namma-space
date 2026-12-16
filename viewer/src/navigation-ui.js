@@ -1,5 +1,6 @@
 ﻿import { PlaceEditor } from './place-editor.js';
 import { placePhoto, searchPois } from './pois.js';
+import { searchAcrossDoors } from './transfers.js';
 import { $ } from './ui.js';
 
 export function metres(distance) {
@@ -167,8 +168,9 @@ export class NavigationUi {
   }
 
   renderSearch() {
-    const { placed, floors, player } = this.wayfinding;
-    this.results = searchPois(placed, this.query.value, floors, player.pos);
+    const { placed, floors, player, doors } = this.wayfinding;
+    const local = searchPois(placed, this.query.value, floors, player.pos);
+    this.results = searchAcrossDoors(local, doors, this.query.value);
     this.resultsEl.replaceChildren();
     this.appendResults();
     $('place-empty').hidden = this.results.length > 0;
@@ -180,7 +182,7 @@ export class NavigationUi {
   appendResults() {
     const start = this.resultsEl.childElementCount;
     const page = this.results.slice(start, start + 40);
-    this.resultsEl.append(...page.map(({ poi, floor, distance }, offset) => {
+    this.resultsEl.append(...page.map(({ poi, floor, distance, via }, offset) => {
       const i = start + offset;
       const option = document.createElement('div');
       option.id = `place-result-${i}`;
@@ -191,7 +193,7 @@ export class NavigationUi {
       const name = document.createElement('strong');
       name.textContent = poi.name;
       const meta = document.createElement('small');
-      meta.textContent = `${poi.category} · ${floor} · ${metres(distance)} direct`;
+      meta.textContent = via ? `${floor} · via ${via.name}` : `${poi.category} · ${floor} · ${metres(distance)} direct`;
       option.append(name, meta);
       option.addEventListener('click', () => {
         this.selectResult(i);
@@ -205,8 +207,10 @@ export class NavigationUi {
     if (index >= this.resultsEl.childElementCount) this.appendResults();
     this.resultsEl.children[this.selected]?.setAttribute('aria-selected', 'false');
     this.selected = index;
-    $('search-edit').disabled = index < 0;
-    $('search-lift').hidden = !this.wayfinding.liftsTo(this.results[index]?.poi).length;
+    const result = this.results[index];
+    $('search-edit').disabled = index < 0 || !!result?.via;
+    $('search-jump').hidden = !!result?.via;
+    $('search-lift').hidden = !!result?.via || !this.wayfinding.liftsTo(result?.poi).length;
     const row = this.resultsEl.children[index];
     row?.setAttribute('aria-selected', 'true');
     if (row) this.query.setAttribute('aria-activedescendant', row.id);
@@ -216,6 +220,14 @@ export class NavigationUi {
 
   go(poi, jump) {
     if (!poi) return;
+    const via = this.mode === 'search' && this.results[this.selected]?.via;
+    if (via) {
+      const leg = this.wayfinding.transferFor(via, poi);
+      if (!leg) return this.status('The connecting door is unavailable.');
+      this.close(true);
+      this.wayfinding.directions(via, performance.now(), leg);
+      return;
+    }
     if (jump && !this.wayfinding.jump(poi)) {
       this.status('There is nowhere to stand near this place on its floor.');
       return;
@@ -224,15 +236,35 @@ export class NavigationUi {
     if (!jump) this.wayfinding.directions(poi);
   }
 
+  crossDoor() {
+    const door = this.wayfinding.nearbyDoor();
+    if (door) this.openScene(this.wayfinding.transferFor(door.via));
+  }
+
+  openScene(leg) {
+    const url = new URL(leg.href, location.href);
+    const current = new URLSearchParams(location.search);
+    if (current.get('lock') === '0') url.searchParams.set('lock', '0');
+    if (current.get('debug') === '1') url.searchParams.set('debug', '1');
+    location.assign(url.href);
+  }
+
   openTransfer(leg) {
     this.show('transfer', leg.instruction);
-    $('transfer-note').textContent = leg.href
-      ? 'This passage is outside the captured area. Open the next scene when you reach its entrance.'
-      : `Continue from the lift exit toward ${leg.goal.name}. If using AR, align again on that floor.`;
+    let note;
+    if (leg.doorway) {
+      note = leg.goal ? `Continue through this door for directions to ${leg.goal.name}.`
+        : 'Continue through this door to explore the other side.';
+    } else if (leg.href) {
+      note = 'This passage is outside the captured area. Open the next scene when you reach its entrance.';
+    } else {
+      note = `Continue from the lift exit toward ${leg.goal.name}. If using AR, align again on that floor.`;
+    }
+    $('transfer-note').textContent = note;
     const button = $('transfer-continue');
     button.textContent = leg.label;
     button.onclick = () => {
-      if (leg.href) return location.assign(leg.href);
+      if (leg.href) return this.openScene(leg);
       if (!this.wayfinding.player.teleport(...leg.exit.position)) {
         this.status('The lift exit is blocked. Try another route.');
         return;

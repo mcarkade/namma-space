@@ -928,6 +928,63 @@ await page.context().close();
   await context.close();
 }
 
+/* ------------------------------------------------------------ two views of a doorway */
+{
+  const { context, page: t, errors } = await open('about:blank', {
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  });
+  const gallery = 'test-gallery';
+  const door = {
+    id: 'side-door', name: 'Gallery entrance', position: [4.6, 0, 2.35], entryYaw: 0,
+    floor: 0, aliases: [], category: 'facility',
+    connection: { scene: gallery, entry: 'inside', name: 'Gallery', action: 'Enter gallery' },
+  };
+  const inside = {
+    ...door, id: 'inside', name: 'Gallery exit', position: [2.5, 0, 0.95], entryYaw: Math.PI,
+    connection: { scene: 'test-house', entry: door.id, name: 'Lobby', action: 'Exit gallery' },
+  };
+  const goal = { id: 'desk', name: 'Design desk', position: [4.6, 0, 2.35], floor: 0, aliases: [], category: 'item' };
+  await t.route('**/scenes/index.json', (r) => r.fulfill({ json: [{ id: 'test-house' }, { id: gallery }] }));
+  await t.route('**/scenes/test-house/pois.json', (r) => r.fulfill({ json: [door] }));
+  await t.route('**/scenes/test-gallery/**', (r) => r.request().url().endsWith('pois.json')
+    ? r.fulfill({ json: [inside, goal] })
+    : r.continue({ url: r.request().url().replace('/test-gallery/', '/test-house/') }));
+  await t.goto(`${base}?scene=test-house&debug=1&lock=0`);
+  await t.click('#start');
+  await t.waitForFunction(() => __viewer.wayfinding.doors.length);
+  await t.tap('#open-search');
+  await t.fill('#place-query', 'design');
+  check(/via Gallery entrance/.test(await t.textContent('#place-results')) && await t.isHidden('#search-jump'),
+    'linked search names the doorway and offers no jumps between unrelated coordinates');
+  await t.tap('#search-route');
+  await t.waitForFunction(() => __viewer.wayfinding.route?.exact);
+  check(await V(t, () => __viewer.wayfinding.destination.id === 'side-door') && await t.isHidden('#doorway'),
+    'the first walk targets the local side door');
+  await t.tap('#route-guide');
+  await t.waitForSelector('#transfer-continue');
+  check(await t.textContent('#transfer-continue') === 'Enter gallery' && /Design desk/.test(await t.textContent('#transfer-note')),
+    'guided walking stops at the threshold for an explicit crossing');
+  await t.tap('#transfer-continue');
+  await t.waitForFunction(() => window.__viewer?.manifest.id === 'test-gallery' && __viewer.wayfinding.route?.exact);
+  const entry = await pos(t);
+  check(entry.x === 2.5 && entry.z === 0.95 && entry.yaw === Math.PI &&
+    await V(t, () => __viewer.wayfinding.destination.id === 'desk'),
+    'crossing starts at the given heading with directions to the original destination');
+  await t.tap('#route-clear');
+  await t.waitForFunction(() => __viewer.wayfinding.doors.length);
+  check(await t.isHidden('#doorway'), 'arriving facing into a room never asks to turn straight back');
+  await V(t, () => __viewer.setLook(0));
+  await t.waitForSelector('#doorway');
+  check(/Exit gallery/.test(await t.textContent('#doorway')) && (await t.locator('#doorway').boundingBox()).height >= 44,
+    'turning to face the door offers a reachable exit control while exploring on a phone');
+  await t.tap('#doorway');
+  await t.waitForFunction(() => window.__viewer?.manifest.id === 'test-house' && __viewer.state === 'playing');
+  const returnPoint = await pos(t);
+  check(returnPoint.x === 4.6 && returnPoint.z === 2.35 && !errors.length,
+    'the exit returns to the surveyed pin on the other side', errors.join(' | '));
+  await context.close();
+}
+
 /* ------------------------------------------------------------ linked entrance and delayed floor */
 {
   const { context, page: t, errors } = await open('about:blank');
