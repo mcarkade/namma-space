@@ -5,7 +5,7 @@
 ## After capture · 16 December · New SAC
 
 <!-- 5090-live -->
-**5090 live progress · 03:51 IST (updated every 5 min).**
+**5090 live progress · 03:56 IST (updated every 5 min).**
 
 | Job | State |
 |---|---|
@@ -13,7 +13,7 @@
 | Outer 02 (four cuts) | SfM 2,924/2,924, 455,132 pts, 0.481 px, **no path jumps**. 3011 pose check: R01 242 s and R03 2 s cameras 2.95 m apart, views meet at the door. **[namma 17:10:17] Pipeline finished with code 0 after 148 min** |
 | Hall 02 (high detail) | Done 00:18, exported without warnings. Held-out PSNR 25.65 / SSIM 0.892 (corrected 29.71 / 0.904). Uploaded `newsac-hall-02.zip` (36,295,261 B, `7925cc48…99b5`). |
 | Hall 03 (seat rows, phone-only) | Done 03:04, exit 0. 2,583 views. Held-out PSNR 25.09 / SSIM 0.883 (corrected 29.00 / 0.897, 323 views). Uploaded `newsac-hall-03.zip` (50,401,073 B, `aca3f5bb…6d13`). |
-| Outer 03 (optional longer corridor) | Started 03:44:48. Outer 02 train command, fresh, 60,000 steps, cap 2.5 M, same split 1,279 / 183. **Step 4,000/60,000, 11.14 steps/s** |
+| Outer 03 (optional longer corridor) | Started 03:44:48. Outer 02 train command, fresh, 60,000 steps, cap 2.5 M, same split 1,279 / 183. **Step 6,300/60,000, 9.72 steps/s** |
 
 Outer 03 (optional) training; cutoff 07:30.
 <!-- /5090-live -->
