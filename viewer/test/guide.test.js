@@ -16,7 +16,7 @@ const pois = JSON.parse(read('pois.json')).filter((p) => p.position);
 const byId = (id) => pois.find((p) => p.id === id);
 
 /** Let the guide walk from the spawn to a place at 60 fps; returns where it stopped and how long it took. */
-function guideTo(id, { yaw = manifest.spawn.yaw ?? 0 } = {}) {
+function guideTo(id, { yaw = manifest.spawn.yaw ?? 0, view } = {}) {
   const player = new Player({ nav, eyeHeight: manifest.eyeHeight, spawn: { ...manifest.spawn, yaw } });
   const target = byId(id).position;
   const route = new Router(nav, floors).find([player.pos.x, player.pos.y, player.pos.z], target);
@@ -25,7 +25,7 @@ function guideTo(id, { yaw = manifest.spawn.yaw ?? 0 } = {}) {
   let t = 0;
   let stuck = 0;
   while (t < 180) {
-    const axes = guide.steer(dt, player, route);
+    const axes = guide.steer(dt, player, route, [], view);
     if (!axes) break;
     const before = { ...player.pos };
     player.update(dt, axes);
@@ -52,4 +52,19 @@ test('Guide me turns round first when the route starts behind the walker', () =>
     assert.ok(Math.hypot(run.player.pos.x - run.end[0], run.player.pos.z - run.end[2]) < 0.5);
   }
   assert.ok(behind.seconds < ahead.seconds + 3, `${behind.seconds.toFixed(1)} s vs ${ahead.seconds.toFixed(1)} s`);
+});
+
+test('the guide finishes at the walkable stop and faces the feature or its chosen view', () => {
+  const position = byId('pillar').position;
+  const [x, y, z] = position;
+  const labelPosition = [x + 1, y + 1.4, z];
+  for (const arrivalLookAt of [undefined, [x - 4, y + 2, z - 3]]) {
+    const view = { position, labelPosition, arrivalLookAt };
+    const { player, seconds } = guideTo('pillar', { view });
+    const [tx, , tz] = arrivalLookAt ?? labelPosition;
+    const angle = Math.atan2(player.pos.x - tx, player.pos.z - tz);
+    assert.ok(Math.cos(angle - player.yaw) > 0.999);
+    assert.ok(Math.hypot(player.pos.x - x, player.pos.z - z) < 0.31);
+    assert.ok(seconds < 30);
+  }
 });

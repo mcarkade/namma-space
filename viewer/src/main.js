@@ -447,7 +447,7 @@ function frame(now) {
     if (guide) checkGuide(dt, axes, before);
     freeIfBoxedIn(dt, axes, before);
     updateHud();
-    wayfinding?.updateRoute(now);
+    wayfinding?.updateRoute(now, false, Boolean(guide));
     warmNeighbour(now);
     if (guide && !wayfinding?.destination) stopGuide(); // arrived: hand back in the same frame
   }
@@ -502,7 +502,7 @@ function guideAxes(dt, own) {
   }
   const idle = { fwd: 0, right: 0, turn: 0, fast: false };
   if (wayfinding.pendingRoute || !wayfinding.route) return idle; // a new route is on its way
-  const axes = guide.steer(dt, player, wayfinding.route, wayfinding.placed);
+  const axes = guide.steer(dt, player, wayfinding.route, wayfinding.placed, wayfinding.destination);
   if (!axes) {
     stopGuide(wayfinding.route.exact ? '' : 'This is as close as the walkable floor goes');
     return idle;

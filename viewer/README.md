@@ -94,6 +94,9 @@ after moving a pin. Walk to each mark and aim from within 2.5 m. Use another poi
 `labelPosition` is an optional world point `[x, y, z]` for the visible label. A label on a step,
 armrest or door can sit above the feature while the route ends beside it. Keep it within 2 m
 horizontally and 0–3 m above the standing point. The default is a nearby wall at sign height.
+Guide me turns to that label on arrival. At a viewpoint such as a balcony or a landing, set
+`arrivalLookAt` to a world point `[x, y, z]` in the intended view. This leaves the pin, final
+walking position and direction on entering from another scene unchanged.
 
 | Feature | Data and behaviour |
 |---|---|

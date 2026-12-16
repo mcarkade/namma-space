@@ -499,21 +499,22 @@ export class Wayfinding {
     return true;
   }
 
-  updateRoute(now, immediate = false) {
+  updateRoute(now, immediate = false, guiding = false) {
     if (!this.destination || !this.route || this.pendingRoute || (!immediate && now < this.checkAt)) return;
     this.checkAt = now + UPDATE_MS;
     const route = this.route;
     const { pos } = this.player;
     const end = route.points.at(-1);
     const floor = this.minimap.playerLevel(pos.y);
-    if (route.exact && floor === this.destination.floor && floor === this.minimap.currentLevel(end[1]) &&
+    // The guide finishes its final step and turns to the destination before opening a door.
+    if (!guiding && route.exact && floor === this.destination.floor && floor === this.minimap.currentLevel(end[1]) &&
         hasArrived(this.nav, pos, end, { floor, places: this.placed })) {
       const leg = this.transfer, via = this.destination;
       if (leg && $('place-dialog').open) return;
       this.clear();
       if (leg?.doorway && leg.goal) this.pendingDoor = { via, leg };
       if (leg) this.onTransfer(leg);
-      else toast('You have arrived');
+      else toast(labelPosition(via) ? `Arrived at ${via.name}` : 'You have arrived');
       return;
     }
     const progress = routeProgress(route.points, pos);
