@@ -1,4 +1,27 @@
-# New SAC transfer to Siddhant’s laptop
+# New SAC · Siddhant’s laptop
+
+## Start now · 16 December · 5090
+
+Siddhant, the 27/27 transfer is confirmed. **Run the New SAC outer scene now** on the existing 5090 setup. Abhinav is handling the auditorium on Sharanga. This instruction replaces the earlier wait. Reply in [experiments.md](../experiments.md) at start, after mapping and after export, or immediately if blocked.
+
+Use the installed image and the verified 3014ffc kit with the existing offline Docker setup. Ask Siddhant before any download or installation. Make one fresh extraction on the drive with space. Keep the verified originals intact. The WSL disk is on D, so check both host and Linux free space. Use the spare SSD if necessary. Avoid a second ZIP or a second simultaneous run. Leave at least 40 GiB free when starting the launcher. Do not delete earlier work.
+
+1. From the kit folder, verify its hashes and extract `code.zip` into a new directory. Work in the extracted `namma_space`.
+2. Copy just `D:\NewSAC\originals\VID20261216121822.mp4` (V07) into `input/videos/R01_TF_Passage.mp4`. If the transfer preserved subfolders, find it by basename. Confirm SHA-256 against [phone.csv](phone.csv). Use the real 140 cm capture height. This is one floor with two short rises to locked doors. Neither is a floor transition.
+3. Copy [outer.json](outer.json) from this repo to `input/measurements.json`. Use the full build directly, with its normal warning reports. The extra sampling covers tight turns, plain doors and steps.
+
+```bash
+NAMMA_RUNTIME=docker bash namma.sh --id newsac-outer --name "New SAC · Third floor" \
+  --fps 6 --map-tries 2 --budget-minutes 210 --grid --steps 30000 --cap-max 1500000 \
+  --dense R01_TF_Passage=10-21@10 --dense R01_TF_Passage=55-84@10 \
+  --dense R01_TF_Passage=108-122@10 --dense R01_TF_Passage=127-146@10 \
+  --dense R01_TF_Passage=206-237@10 --dense R01_TF_Passage=249-300@10
+```
+
+4. Send the actual command, elapsed time, progress and free space to the team log. Report frames by take, separate components, jump times and any other warnings. Check the two lifts, the blue counter, the accessible side door by the wooden box, and the floor plan on the opposite wall. Verify that the map has a single consistent corridor and that the two stepped doors are distinct. A high placement count alone does not settle this.
+5. Keep the full build and logs locally. Prepare the exported scene directory and reports for private transfer to Abhinav. Report sizes and location in the team log. No media, models, secrets or audio in Git or shared Drive. Do not deploy. Keep other experiments on hold until we compare results.
+
+## Transfer record
 
 Use a new local folder outside Git. Keep the OnePlus unlocked in File Transfer mode. Copy the **27 originals** in [phone.csv](phone.csv) by USB. The two filename columns give the phone path and Abhinav’s working name. Either name passes verification. Keep the phone originals intact.
 
@@ -12,10 +35,3 @@ python team/capture16dec/verify_phone.py "D:\NewSAC\originals"
 ```
 
 The 27 files total **2,425,860,001 bytes**. Wait for **27/27** before telling Siddhant he can unplug. Recopy any MISSING or RECOPY files. The 12 additional reference files on Abhinav’s SSD are outside this phone transfer.
-
-## Next actions for the 5090
-
-- Tell Abhinav the count, available storage, GPU availability and installed runtime in the private team repo. Put the reply dated in IST in [experiments.md](../experiments.md). Include exceptions by filename. Ask Siddhant before any download or installation.
-- Check that the existing image and kit are available. Keep at least 40 GB free for work after copying. Keep audio, images, video, checkpoints and private links out of Git. Do not share any files from the laptop.
-- V05 and V06 are complementary auditorium walks. V07 covers the outer route. V08 changes from the corridor to the hall near 02:05 and includes the stage. V01–04 and V09–10 provide context. P15 and P16 show floor 3. P07 shows lower ground.
-- Wait for the input selection in [STATUS.md](../STATUS.md) before starting a venue GPU job. Keep hall and passage separate initially. The usable door opens off the side passage. The other doors were locked.

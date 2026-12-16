@@ -4,7 +4,7 @@
 
 ## After capture · 16 December · New SAC
 
-**Siddhant, [copy and verify the 27 phone files](capture16dec/SIDDHANT_LAPTOP.md) first.** Use the [exact phone paths and SHA-256 hashes](capture16dec/phone.csv). Report the count, free space and 5090 readiness in [experiments.md](experiments.md). The primary hall walk is V05 and the primary passage walk is V07. V08 covers both spaces. Hold GPU work for the reviewed input list. Do not upload media. Ask Siddhant before any downloads or installs.
+**5090 · start the [outer passage build](capture16dec/SIDDHANT_LAPTOP.md) now.** We received the 27/27 report. Use V07 alone, kit 3014ffc and the exact command linked here. Please log launch, mapping and export in [experiments.md](experiments.md). Abhinav owns the high-detail auditorium comparisons. Keep all raw media private.
 
 **17 December at 12:15 pm IST** is the in-person slot. The team will demonstrate the venue live. We are aiming for an earlier visit to verify AR if access is allowed.
 
