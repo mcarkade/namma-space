@@ -50,7 +50,7 @@ One correction, ×0.9669 = 7.00 m plan ÷ 7.24 m observed between the first and 
 | Corridor routes | 306 / 306 ordered pairs among 18 places, 1,836 simulated guided walks, 0 failures | `places/routes-newsac-outer`, run on `combined13` |
 | Hall detour | Back row · entrance aisle → Back row · far aisle **25.84 m**, 18.41 m more than straight across (≈ 7.4 m). Straight line blocked by the walkable map | hall routes log, `bundles/combined08/detour-desktop/visit.json` |
 | Lift 1 → 3011 | 22.54 m, no detour | `actual-routes.json` |
-| Two-scene walk | Lift 1 → Back row · far aisle in one search via **Enter auditorium**, then back out to Lift 1, at desktop and phone-size layouts, no errors | `bundles/combined13/walk-desktop`, `walk-phone` |
+| Two-scene walk | Lift 1 → Back row · far aisle in one search via **Enter auditorium**, then back out to Lift 1, at desktop and phone-size layouts, no errors | `bundles/combined17/walk-desktop`, `walk-phone` |
 | Door prompt | Dismissed with Esc, then F crossed; destination kept | browser test |
 | Manual override | W mid-walk, G resumed, arrived | `combined08/detour-desktop/visit.json` |
 | Blocked probes | Hall 11 of 11 stopped: both seat blocks, front seats, stage, stage stairs, monitor, both pillars, both back doors, 3011. Corridor 12 of 12 stopped, including both locked double doors and the wooden box | `motion_proof.json`, `actual-routes.json` |
@@ -59,7 +59,7 @@ One correction, ×0.9669 = 7.00 m plan ÷ 7.24 m observed between the first and 
 
 ### AR
 
-**Not measured on site.** In simulation: align at Lift 1 and Tech Room 5456, 9.92 m apart; tracking loss and resume; a **23 cm offset injected in simulation** shows at Door 1396 before correction; arrival at 3011. Rerun on the final bundle. Source: `bundles/combined13/test-ar/data.json`.
+**Not measured on site.** In simulation: align at Lift 1 and Tech Room 5456, 9.92 m apart; tracking loss and resume; a **23 cm offset injected in simulation** shows at Door 1396 before correction; arrival at 3011. Rerun and passed on the final bundle. Source: `bundles/combined17/test-ar/data.json`.
 
 ## 1. Capture and tough areas · Abhinav leads
 
@@ -93,7 +93,7 @@ One correction, ×0.9669 = 7.00 m plan ÷ 7.24 m observed between the first and 
 > A single plane through the whole walk tilts 6.54° because the camera climbs. We fitted only 453 camera positions on the level front aisle, then scaled from the plan's 7 m riser span. Backup slide 11 shows the five tape checks.
 
 **Is the model edited?**
-> Yes, and we say how. We removed splats lying inside measured surface footprints, mostly haze above the carpet, treads and near lamps. We projected photographs onto measured floors, steps, doors, signs, the evacuation plan and parts of the ceiling. Above the lobby counter no frame looked up, so we removed the unseen splats above 3 m and closed that area with a flat cap coloured from them; it is a stand-in, not the real ceiling. These edits change appearance only. The walking grid is separate and was reviewed by hand. The training scores on slide 12 are for the raw splats, before edits.
+> Yes, and we say how. We removed splats lying inside measured surface footprints, mostly haze above the carpet, treads and near lamps. We projected photographs onto measured floors, steps, doors, signs, the evacuation plan and parts of the ceiling. Above the lobby counter no frame looked up, so we removed the unseen splats above 3 m and closed that area with a flat cap coloured from them; it is a stand-in, not the real ceiling. The two side stairs off the lobby lead only to locked doors and were filmed in one quick pass, so the dotted line ends at their foot; we removed only splats in the air the phone itself passed through. These edits change appearance only. The walking grid is separate and was reviewed by hand. The training scores on slide 12 are for the raw splats, before edits.
 
 **Why splats and not a mesh?**
 > They reproduce glossy floors and fine detail from video and run in a browser. We haven't run a matched mesh comparison on this venue.
@@ -243,5 +243,7 @@ Not for the jury unless asked which model is shown. Chosen at 03:10 on 17 Decemb
 - The two held-out scores use different splits, so they don't rank the models. The 57 fixed positions are the like-for-like comparison: the shown model wins in all three groups.
 - The 5090 model trained in the same frame as the reviewed one (alignment check: scale 1.000, median offset 9 mm), so every reviewed removal carried over unchanged.
 - **Bundle checks on `combined13`:** two-scene walk at desktop and phone layouts passed; AR simulation passed; routes 90/90 hall and 306/306 corridor. Still to do on laptops A and B: detour 25.84 m ☐ W then G ☐ Esc then F ☐.
+- **Final bundle `combined17`** (in `Deliverables/Round 3 Final/New SAC`, 04:41): same hall as `combined13`; corridor Outer 02 with the reviewed cleanup, plus 656 splats removed on the two side-stair landings along the phone's own path (600,368 → 599,712), and the walkway trimmed by 187 path points so it stops at the foot of those stairs. The viewer hides walkway dashes that a wall stands between. Places, grid and routes unchanged. Two-scene walk passed at desktop and phone layouts; AR simulation passed; viewer unit tests 88/88, browser e2e 147/147.
+- **Ceiling "spear" in the hall** is the real stage lighting bar seen end-on. Removing it cost the side views their spotlights, so it stays.
 - **Load and frame rate,** Abhinav's laptop (RTX 4050 laptop GPU, Chrome, 1920×1080, offline kit, `viewer/tools/perf.mjs`, 12 s walk): hall 140 fps average, p95 7.1 ms, ready in 11.5 s, 1.58 M splats drawn of 1.83 M; corridor 144 fps, ready in 2.8 s.
 - **If asked "which model is this?":** "Trained on Siddhant's laptop GPU for 72,000 steps from 2,583 views, the phone walk plus the stage and overhead clips. It uses the same reviewed walking grid."

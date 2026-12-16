@@ -28,7 +28,7 @@ The 15 December group used New SAC opposite DSSE. Check-in and check-out were on
 
 ## 3. What the jury should see
 
-**Internal estimate, 17 December at 04:15 IST · 84/110 before rehearsal and the AR walk.** The [published weights](reference/01_portal_and_group.md) still apply: five areas at 20% each, AR up to 10% extra. The shown build is `combined15` (Deliverables `Round 3 Final/New SAC`). Facts for the shown hall: [Q&A bank, internal section](pitch/qa_bank.md#internal--final-hall-model).
+**Internal estimate, 17 December at 04:15 IST · 84/110 before rehearsal and the AR walk.** The [published weights](reference/01_portal_and_group.md) still apply: five areas at 20% each, AR up to 10% extra. The shown build is `combined17` (Deliverables `Round 3 Final/New SAC`). Facts for the shown hall: [Q&A bank, internal section](pitch/qa_bank.md#internal--final-hall-model).
 
 | Area | Now | What still earns points |
 |---|---:|---|
