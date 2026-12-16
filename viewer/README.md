@@ -85,6 +85,12 @@ The opening floor loads first. The remaining floor models load in the background
 
 Add these fields only to surveyed entries in the **served** `pois.json`. Edit the pins first, preserve a copy and confirm the result from a clean profile.
 
+An optional `"arMark": {"position": [2.4, 0, 6.5], "hint": "Aim at the centre of the metal sill."}`
+identifies a fixed floor point a visitor can mark with the camera. Keep the routing pin on clear ground.
+When a floor has two such points at least 3 m apart, AR uses those points for alignment and checks.
+Each point must be within 2 m horizontally and 20 cm vertically of its pin. Check the pairing again
+after moving a pin. Walk to each mark and aim from within 2.5 m. Use another point to measure drift.
+
 | Feature | Data and behaviour |
 |---|---|
 | Place photo | Add `"photo":"east-door.webp"` and copy the approved image into the scene's `photos/` folder. Use a plain filename containing letters, digits, hyphens or underscores plus .jpg, .jpeg, .png or .webp. |

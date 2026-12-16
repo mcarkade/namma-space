@@ -335,9 +335,12 @@ body:has(.screen:not([hidden])) :is(#mini, #hint, #floor-flash, #wayfinding-tool
 #ar-direction.down svg { transform: rotate(180deg); }
 #ar #ar-direction.arrived { background: #8fefc3; }
 #ar-route:not([hidden]) + #ar-step { border-top: 1px solid var(--edge); padding-top: 8px; margin-top: 10px; color: var(--cyan); }
-#ar-target, #ar-lost { margin: 0; color: var(--cyan); font-weight: 600; }
-#ar-target { margin-top: 8px; }
-#ar-lost { color: #ffdf98; }
+#ar-target, #ar-lost, #ar-result { margin: 0; color: var(--cyan); font-weight: 600; }
+#ar-target { margin: -2px 4px 9px; font-size: 14px; line-height: 1.28; }
+#ar-lost, #ar-target.wait, #ar-result.warn { color: #ffdf98; }
+#ar-result { margin-top: 8px; }
+#ar-route:not([hidden]) ~ #ar-result { border-top: 1px solid var(--edge); padding-top: 8px; margin-top: 10px; }
+#ar-step:not([hidden]) + #ar-result { border-top: 0; padding-top: 0; margin-top: 6px; }
 #ar-phase:not([hidden]) ~ #ar-lost { margin-top: 6px; }
 #ar-copy:has(#ar-lost:not([hidden])) #ar-step { display: none; }
 #ar-finder {
@@ -382,6 +385,7 @@ body:has(.screen:not([hidden])) :is(#mini, #hint, #floor-flash, #wayfinding-tool
   #ar .ar-buttons { gap: 5px; }
   #ar .ar-buttons button { padding-inline: 6px; }
   #ar #ar-place { padding: 6px 9px; margin-bottom: 6px; }
+  #ar-target { margin: -1px 2px 6px; font-size: 13px; }
   #ar-cue, #ar-look { font-size: 18px; }
 }
 @media (max-height: 530px) and (orientation: landscape) {
