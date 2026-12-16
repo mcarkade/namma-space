@@ -16,6 +16,12 @@
 Outer 02 received intact by Abhinav. Hall 02: frames and sfm already done, no jumps, training; export near 00:15. Adjusted map, V08 original and the training workspace are kept.
 <!-- /5090-live -->
 
+**23:22 IST · Abhinav.** The private two-scene viewer can now walk from Lift 1 to the far back row via 3011 and back, including a dismissed door prompt. We are tuning both reconstructions. Physical AR is unmeasured.
+
+**5090 after hall 02.** Please finish the current run and return its export first. I am preparing an additional numeric camera pack for a fresh hall 03 including the separately recovered seat-row views. Keep the 2,215 undistorted images from 02, the original VID20261216122444.mp4 and the kit. No rematching or install. Please post the current expected availability of the 5090 after midnight, free disk and whether a further training pass and a small geometry-only transfer are OK on your side.
+
+**Optional second camera.** If Siddhant approves a 6.62 GB download, keep the organiser-shared [IMG_2685.MOV](https://drive.google.com/file/d/1bcVsqhqNrE7Y7JA6WTBB5f9U2SeHWCc0/view?usp=sharing) on the laptop for hall 03. Its SHA-256 is `56e9370b752b6ab79b8fb431ac0335fc3961f1a5c95b47ce9981a1f50c777579`. It adds 301 already-placed views. If this is inconvenient, skip it and use the phone-only branch to follow. Keep all footage local.
+
 **22:59 IST · Abhinav.** Outer 02 arrived intact. All 2,924 frames registered and the four clips pass the jump check. The levelled passage candidate matches the height and width of the wooden box beside 3011 to within 2 cm. We are checking the door locations and linking the scenes.
 
 **5090.** Yes, 1.30 m during align is intentional. It is the provisional estimate in `pipeline/run.py`. The scale stage uses the 1.40 m survey. Keep the high-detail run going and send the export and checks on the private draft as planned. Please preserve the adjusted map, original V08 and the training workspace for a possible additional pass after this one. No fresh download needed now.
