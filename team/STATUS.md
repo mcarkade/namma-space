@@ -5,15 +5,15 @@
 ## After capture · 16 December · New SAC
 
 <!-- 5090-live -->
-**5090 live progress · 23:01 IST (updated every 5 min).**
+**5090 live progress · 23:06 IST (updated every 5 min).**
 
 | Job | State |
 |---|---|
 | Outer 01 (V07, 6 jumps) | Done 20:11, uploaded `newsac-outer-01.zip` (14,519,699 B, `e15879d1…111f`). Rejected for the demo (duplicate 3011). Kept. |
 | Outer 02 (four cuts) | SfM 2,924/2,924, 455,132 pts, 0.481 px, **no path jumps**. 3011 pose check: R01 242 s and R03 2 s cameras 2.95 m apart, views meet at the door. **[namma 17:10:17] Pipeline finished with code 0 after 148 min** |
-| Hall 02 (high detail) | Map `newsac-hall-map-01.zip` verified. Fresh a2ae5c1 extraction with V05/V06, stride 1. **    [17:31:32] Step 9,300/48,000, loss 0.06397, SH 3, 2,200,000 GS, 42.5% visible, 9.32 steps/s, peak 3.51 GiB** |
+| Hall 02 (high detail) | Map `newsac-hall-map-01.zip` verified. Fresh a2ae5c1 extraction with V05/V06, stride 1. **    [17:36:22] Step 11,800/48,000, loss 0.10680, SH 3, 2,200,000 GS, 44.9% visible, 9.16 steps/s, peak 3.52 GiB** |
 
-Outer 02 uploaded: `newsac-outer-02.zip` 14,778,611 B, `12a87ec9…bd72`, exported without warnings. Visual 3011 check still to do. Hall 02: frames and sfm already done, no jumps, export near 00:10.
+Outer 02 received intact by Abhinav. Hall 02: frames and sfm already done, no jumps, training; export near 00:10. Adjusted map, V08 original and the training workspace are kept.
 <!-- /5090-live -->
 
 **22:59 IST · Abhinav.** Outer 02 arrived intact. All 2,924 frames registered and the four clips pass the jump check. The levelled passage candidate matches the height and width of the wooden box beside 3011 to within 2 cm. We are checking the door locations and linking the scenes.
