@@ -1,0 +1,41 @@
+{
+  "camera_height_cm": 140,
+  "stairs": [],
+  "floor_names": {
+    "TF": "Third floor"
+  },
+  "lengths": [],
+  "people_present": false,
+  "place_names": {
+    "TF": []
+  },
+  "stepped_floor": {
+    "level_ranges": [
+      {
+        "video": "R01_TF_Auditorium",
+        "from_s": 1,
+        "to_s": 16
+      },
+      {
+        "video": "R01_TF_Auditorium",
+        "from_s": 77,
+        "to_s": 96
+      },
+      {
+        "video": "R01_TF_Auditorium",
+        "from_s": 151,
+        "to_s": 166
+      },
+      {
+        "video": "R02_TF_Walls",
+        "from_s": 1,
+        "to_s": 14
+      },
+      {
+        "video": "R02_TF_Walls",
+        "from_s": 70,
+        "to_s": 84
+      }
+    ]
+  }
+}

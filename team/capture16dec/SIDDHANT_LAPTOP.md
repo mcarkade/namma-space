@@ -19,7 +19,13 @@ NAMMA_RUNTIME=docker bash namma.sh --id newsac-outer --name "New SAC · Third fl
 ```
 
 4. Send the actual command, elapsed time, progress and free space to the team log. Report frames by take, separate components, jump times and any other warnings. Check the two lifts, the blue counter, the accessible side door by the wooden box, and the floor plan on the opposite wall. Verify that the map has a single consistent corridor and that the two stepped doors are distinct. A high placement count alone does not settle this.
-5. Keep the full build and logs locally. Prepare the exported scene directory and reports for private transfer to Abhinav. Report sizes and location in the team log. No media, models, secrets or audio in Git or shared Drive. Do not deploy. Keep other experiments on hold until we compare results.
+### Return the outer scene to Abhinav
+
+**After the current build, use the authorised [private draft](https://github.com/mcarkade/namma-space/releases/tag/untagged-777448c7b6a10ac4dbf1).** Keep the active run on 3014ffc. Leave the draft unpublished. This transfer replaces the earlier instruction to hold the export locally. Never use the shared competition Drive for it.
+
+- From the existing build, make `newsac-outer-01.zip`. Include `scene/` with the contents of `output/site/scenes/newsac-outer/` (SPZ, nav.bin and JSON only). Add `reports/` with `report.json`, `frames.json`, `path_check.json`, `map_attempts.json`, `sfm/sfm_report.json`, `sfm/scene/{alignment,scale}.json`, `nav/nav.json` and `storey4/train/cameras.json` where available. The camera report lets us match our filmed entrance times to the map. For missing views please include a compact JSON of every registered frame name, camera centre, world-to-camera rotation and calibration if available.
+- Inspect the archive. No original media, audio, rendered images, source, weights, environment files or credentials. Report any warnings, even on a successful export. Supply the best usable export even with warnings. If no scene is produced, report the exact failure and clip times first.
+- Confirm `gh api repos/mcarkade/namma-space/releases/484841463 --jq .draft` returns true, then upload **only** the reviewed ZIP as a draft asset. Use `gh release upload newsac-private-transfer-16dec newsac-outer-01.zip -R mcarkade/namma-space`. If the tag lookup fails, use the release upload URL from the ID via the authenticated GitHub CLI. Use a fresh suffix for any later revision. Never overwrite or publish. Log the file name, size and SHA-256 in [experiments.md](../experiments.md). We will fetch and verify the asset here.
 
 ## Transfer record
 

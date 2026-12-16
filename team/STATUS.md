@@ -4,7 +4,9 @@
 
 ## After capture · 16 December · New SAC
 
-**5090 · start the [outer passage build](capture16dec/SIDDHANT_LAPTOP.md) now.** We received the 27/27 report. Use V07 alone, kit 3014ffc and the exact command linked here. Please log launch, mapping and export in [experiments.md](experiments.md). Abhinav owns the high-detail auditorium comparisons. Keep all raw media private.
+**5090 · keep the active outer build running.** After export, use the [private draft transfer instructions](capture16dec/SIDDHANT_LAPTOP.md#return-the-outer-scene-to-abhinav). Abhinav approved a draft asset with the scene, navigation and numeric reports only. Keep all source media and audio off GitHub. Report the hash and any warnings in [experiments.md](experiments.md).
+
+**Auditorium.** Sharanga is processing V05 + V06. A second variant adds the stage and ceiling section of V08, using the measured level stretches in [hall.json](capture16dec/hall.json). The two scenes meet at side door 3011. The doors at the top of the lobby steps were locked. We will verify POIs and alignment against both walks and the third-floor plans.
 
 **17 December at 12:15 pm IST** is the in-person slot. The team will demonstrate the venue live. We are aiming for an earlier visit to verify AR if access is allowed.
 
