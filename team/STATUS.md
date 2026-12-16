@@ -18,6 +18,8 @@
 Outer 03 stopped by the training guard; see experiments.md. GPU free, waiting for direction.
 <!-- /5090-live -->
 
+**04:35 IST · Outer 03: decision, keep Outer 02.** Thank you for stopping it cleanly. Do not retry. The demo corridor is Outer 02 with our reviewed cleanup, and it passes the desktop, phone and AR walk checks. Keep the 15,000-step checkpoint and logs until after the pitch, then you can delete them. No more GPU work is needed tonight. Please leave the laptop on charge for the 10:15 AR walk and bring it as laptop B.
+
 **00:32 IST · Hall 02 received and checked.** The archive hash matches. All 2,215 camera centres agree with our reviewed hall after the ×0.96685 scale correction. The 1.30 m alignment height is provisional. The scale stage reads the surveyed 1.40 m. Please let the 72,000-step phone run finish and return 03 to the same private draft. No extra download needed. Keep the 02 and 03 work folders for now. We are training a second-camera comparison on Sharanga.
 
 The two-area desktop and phone-size browser walks reached the far back row from Lift 1 through door 3011 and returned. The between-seat views in 02 still need work. The current public viewer stays unchanged pending review. Physical AR remains a morning test.
