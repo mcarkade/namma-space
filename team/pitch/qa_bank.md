@@ -1,221 +1,243 @@
-# Namma Space | Five-minute technical Q&A
+# Namma Space | Technical questions, 17 December
 
-Both presenters should be able to take any question. Practise a 20-second answer first. Keep the method and the evidence ready if the jury asks for more. In rehearsal, switch speakers halfway through an explanation and have the second person show the proof.
+Five minutes of questions follow the ten-minute pitch ([script](pitch_outline.md)). The jury asked about capture and tough areas, reconstruction and design choices, how places are found and placed, walkability and routing, and scale and deployment cost. On-site WebXR is a bonus of up to 10%.
 
-For a question about IIT Bombay, open the evidence for the [live demo](pitch_outline.md) and answer for that exact export. Identify the location, device or machine, count and denominator. If a measurement is missing, say so. The figures below belong to **earlier tests**. They cannot establish venue performance.
+**How to answer.** Short answer first, in your own words, about 20 seconds. Then point at the evidence: a backup slide (11–14), the viewer on laptop A, or a file on laptop B. Stop unless the jury asks for more. The topic lead answers; the other person finds the evidence.
 
-## 1. How did you capture the venue?
+**Rules for numbers.** Quote only numbers in this file, and name the run, the machine and the denominator. The **first H100 hall run** and the **5090 corridor run** are reference runs: their numbers are on the slides and stay true whatever model the viewer shows. Numbers for the shown hall model come only from [Internal · final hall model](#internal--final-hall-model). Call every simulation a simulation. Hostel figures are earlier tests.
 
-### Could another two-person team repeat this?
+Evidence paths below are relative to the Review16 working folder.
 
-One person films. The other traces the plan, records landmarks, logs each take and checks copies while there is time to repeat them. We walk the floor first, mark doors and difficult turns, measure the camera height and stair rise, then work through connected rooms and corridors. Show a take from the log and the matching dimensions on the survey.
+## Evidence at a glance
 
-### What camera and sensors were necessary?
+### Reference runs (backup slide 12)
 
-The hostel reconstruction used eight iPhone 13 videos at 4K and 29.97 fps across two floors, with a tape survey and no LiDAR or logged phone poses. For the venue, read the actual recording mode from the capture log. A gimbal helps steady the image. Stock video works without a pose log, but then we lose the phone motion comparison for that take.
+| | First hall run | Rebuilt corridor |
+|---|---|---|
+| Machine | H100 | RTX 5090 laptop GPU |
+| Frames placed | 2,215 of 2,215 | 2,924 of 2,924, four overlapping cuts |
+| Sparse points · mean reprojection | 626,025 · 0.553 px | 455,132 · 0.481 px |
+| Path check | no jumps | no jumps |
+| Held-out views · PSNR · SSIM | 139 · 25.42 dB · 0.885 | 183 · 25.48 dB · 0.925 |
+| Mapping · training | 150.7 · 22.1 min | 95.2 · 50.6 min |
+| Total | 2 h 56 min 53 s | about 148 min |
+| Source | `models/hallA/reports/report.json` | corridor run report, [experiments](../experiments.md) |
 
-### Why film the same corridor several times?
+**Rejected corridor run 01** (5090): placed 2,807 of 2,831 frames (99.2%), 0.482 px, and failed the path check with six jumps. The largest: two frames at **29.175 s and 29.650 s** of the passage clip, placed **21.48 m apart**. It produced a duplicate 3011 that the router could reach. Times are from the placed frames; the path report rounds them to 29.4 and 29.6 s.
 
-Moving sideways lets us see how nearby and distant features shift relative to each other. That helps estimate depth. Opposite directions reveal occluded surfaces. Angled passes cover walls and door frames. A downward pass sees a glossy floor less obliquely, reducing the risk of reconstructing reflections below it. Too many passes increase processing time.
+### Hall level and scale (backup slide 11)
 
-### What happens at a blank turn, doorway or dark stairwell?
+One correction, ×0.9669 = 7.00 m plan ÷ 7.24 m observed between the first and eighth riser, on both aisles. Applied once. Source: `locations/hallLevel-review/metrics.json`.
 
-Slow down, turn wide and keep a door edge, sign or floor pattern visible. Carry the view through the doorway and look back into the corridor to connect the room. Check the light before filming stairs. If a take loses detail, inspect the suspect seconds and repeat the join with overlap while access lasts.
+| Tape check | Tape | 3D, corrected | Difference |
+|---|---:|---:|---:|
+| Stage rise (median floor-to-deck heights) | 43 cm | 43.3 cm | +0.3 cm (+0.8%) |
+| 3011 frame width, including trim | 120 cm | 119.4 cm | −0.6 cm (−0.5%) |
+| 3011 frame height | 227 cm | 227.4 cm | +0.4 cm (+0.2%) |
+| Pillar grey face | 113 cm | 114.5 cm | +1.5 cm (+1.3%) |
+| Pillar projection | 52 cm | 53.7 cm | +1.7 cm (+3.4%) |
 
-### Why capture the stairs twice?
+- Before correction the same five read 2.9 to 6.9% large.
+- Door width: median of six frame measurements, spread 118.9–121.4 cm; height from two frames, the only two with the header fully in view.
+- Plan cross-checks, not tape: total aisle rise 99.5 / 98.2 cm against 100 cm drawn (entrance / far aisle). Mean step 12.4 / 12.3 cm against 12 cm by hand and 12.5 cm drawn.
+- The 7 m span is the calibration, so it isn't evidence. Single hand-tape readings, correlated nearby frames and a coarse plan mean the spread is not an error bound.
 
-The matcher treats the first half of a directional stair sequence as the starting floor and the second as the ending floor. We film up and down separately with corridor overlap at each end. A round trip in one clip would confuse that assignment. A second staircase needs its own identifier so the two links stay distinct.
+### Navigation (backup slide 13)
 
-### What if people block the view?
+| Check | Result | Source |
+|---|---|---|
+| Hall routes | 90 / 90 ordered pairs among 10 places, 540 simulated guided walks, 0 failures | `places/routes-newsac-hall`, run on `combined13` |
+| Corridor routes | 306 / 306 ordered pairs among 18 places, 1,836 simulated guided walks, 0 failures | `places/routes-newsac-outer`, run on `combined13` |
+| Hall detour | Back row · entrance aisle → Back row · far aisle **25.84 m**, 18.41 m more than straight across (≈ 7.4 m). Straight line blocked by the walkable map | hall routes log, `bundles/combined08/detour-desktop/visit.json` |
+| Lift 1 → 3011 | 22.54 m, no detour | `actual-routes.json` |
+| Two-scene walk | Lift 1 → Back row · far aisle in one search via **Enter auditorium**, then back out to Lift 1, at desktop and phone-size layouts, no errors | `bundles/combined13/walk-desktop`, `walk-phone` |
+| Door prompt | Dismissed with Esc, then F crossed; destination kept | browser test |
+| Manual override | W mid-walk, G resumed, arrived | `combined08/detour-desktop/visit.json` |
+| Blocked probes | Hall 11 of 11 stopped: both seat blocks, front seats, stage, stage stairs, monitor, both pillars, both back doors, 3011. Corridor 12 of 12 stopped, including both locked double doors and the wooden box | `motion_proof.json`, `actual-routes.json` |
+| Software tests | 88 unit, 147 browser end-to-end, 33 simulated AR checks passed | viewer test run |
+| Physical | **None.** No one has walked these routes with the app in the building | |
 
-Film off-peak if allowed and return for an overlapping pass. Every build runs Mask R-CNN to mark people so matching and training can ignore those regions. It cannot recover a surface hidden in every view. In the earlier CPU test, 9 of 296 frames had a false detection. That test tells us nothing about how often we miss people in a crowd.
+### AR
 
-### How do you decide when to leave?
+**Not measured on site.** In simulation: align at Lift 1 and Tech Room 5456, 9.92 m apart; tracking loss and resume; a **23 cm offset injected in simulation** shows at Door 1396 before correction; arrival at 3011. Rerun on the final bundle. Source: `bundles/combined13/test-ar/data.json`.
 
-Compare the sketch and official list with playback. Run the take checker on each copy and inspect tracking if present. The quick mapping check identifies clips and times to revisit. A good quick map still leaves full-resolution matching, scale, training and route checks to do. Give a real decision from the capture log and mention any inaccessible area.
+## 1. Capture and tough areas · Abhinav leads
 
-Sources include the [capture procedure](../sop_round3_draft.md), [venue runbook](../runbook_16dec.md), [stair matching rules](../../pipeline/folders.py), [take checks](../../pipeline/takecheck.py) and [experiment log](../experiments.md), opening notes and experiment 09.
+**How did you capture it?**
+> One stock phone camera, 0.6× lens only, 1080p30 landscape, HDR off, held level at 1.40 m. Under 40 minutes for both areas. We taped the camera height, door, stage and pillar and photographed the posted plan and signs first.
 
-## 2. How do you reconstruct and check the scene?
+**What was hard?**
+> Three things. The hall is raked, so there's no single floor to level and scale from. The corridor has plain turns where walls look alike, and our first corridor map jumped 21.5 m between frames half a second apart. And the doors at the top of the lobby stairs were locked, so the only way in was side door 3011.
 
-### What does the pipeline do automatically?
+**What did you film besides the walk?**
+> Separate takes of the ceiling, the stage and across the seat rows, the approach to 3011, and a brief crossing through it. We couldn't hold the door open for a continuous walk-through.
 
-It chooses sharp frames, estimates cameras and sparse 3D points, levels and scales the map, trains a splat model per floor, builds the walking grid and exports the scene. People film and measure the space, prepare the plan and review destinations. Show the inputs and the resulting view of the same doorway.
+**Did you use anything besides your own phone video?**
+> Yes. The current hall build also uses 301 calibrated pictures from a second camera, from footage the organisers shared, and we used supplementary venue imagery where it improved coverage. The corridor and the reference hall run use our phone video only.
 
-### How do pictures give you 3D positions?
+**Why 0.6× and no LiDAR or app?**
+> The wide lens keeps landmarks in frame through turns, and one lens means one calibration. Stock video works on any phone. The cost: no phone-motion log to cross-check the map, so we check the camera path ourselves.
 
-By default the sampler keeps the sharpest frame in each of six windows per second. COLMAP matches SIFT features between overlapping views. With enough camera motion, the rays through a matched feature constrain its 3D position. Incremental mapping adds views. Bundle adjustment refines camera parameters and points together to reduce the distance between observed and projected image features.
+**Could someone repeat it?**
+> The SOP is a sequence of steps: start at a recognisable point, two overlapping passes, move round corners instead of pivoting, film the reverse view on plain walls, separate ceiling pass, check files before leaving.
 
-### Why separate the floors?
+## 2. Reconstruction and design choices · Siddhant leads
 
-Identical doors can match across storeys. We restrict which frames may match, map each floor with its adjoining stair clips and merge using shared stair frames. A final joint refinement ties the cameras together. A weak join can still leave separate pieces. If part of the venue is disconnected, identify exactly which areas the live scene covers.
+**What does the pipeline do?**
+> Selects sharp frames, about six per second and ten through turns. COLMAP matches, triangulates and refines cameras and points. We level and scale, check the camera path in time order, train Gaussian splats with gsplat, export a compressed SPZ, and build a separate walking grid.
 
-### Why distrust a map that places nearly every frame?
+**99% placed. Isn't that enough?**
+> No. Our first corridor map placed 99.2% and put two frames less than half a second apart 21.48 m apart. That created a second copy of 3011 the router could reach. So we check the path in filming order and landmarks against footage, and we discarded it. Four overlapping cuts then placed 2,924 of 2,924 with no jumps.
 
-One hostel run placed 5,858 of 5,920 frames with 0.90 pixel median reprojection error. The camera path still jumped 43.7 m at a turn. The wrong corridor looked plausible in the pictures. Plotting the cameras in filming order exposed motion that the person filming could never have made.
+**How did you level the raked hall?**
+> A single plane through the whole walk tilts 6.54° because the camera climbs. We fitted only 453 camera positions on the level front aisle, then scaled from the plan's 7 m riser span. Backup slide 11 shows the five tape checks.
 
-### How do you detect and recover from a fold?
+**Is the model edited?**
+> Yes, and we say how. We removed splats lying inside measured surface footprints, mostly haze above the carpet, treads and near lamps. We projected photographs onto measured floors, steps, doors, signs, the evacuation plan and parts of the ceiling. Above the lobby counter no frame looked up, so we removed the unseen splats above 3 m and closed that area with a flat cap coloured from them; it is a stand-in, not the real ceiling. These edits change appearance only. The walking grid is separate and was reviewed by hand. The training scores on slide 12 are for the raw splats, before edits.
 
-The path check flags jumps over 1 m between close frames and speeds over 1 m/s across long gaps. It can discard up to three isolated bad frames when their neighbours agree. A whole stretch folded back onto itself needs fresh matching. In one old six-run series, three maps were clean, two folded and one bent. Reusing matches from failed maps gave one clean remap in four. These are trials on one capture.
+**Why splats and not a mesh?**
+> They reproduce glossy floors and fine detail from video and run in a browser. We haven't run a matched mesh comparison on this venue.
 
-### Does the phone supply your camera poses?
+**How good is the image quality?**
+> On the first hall run, 139 held-out views scored 25.42 dB PSNR and 0.885 SSIM; the corridor 25.48 dB and 0.925 on 183. The hall you see is a longer retrain: 323 held-out views at 25.09 dB and 0.883. Held-out frames sit near the filmed path, so we also render 57 fixed camera positions in the edited viewer and compare them with the real frames, and we walk the rows by eye. Different scenes and splits, so don't rank the numbers against each other.
 
-COLMAP solves the poses. When usable phone logs exist, we can propose matches at revisited locations and compare displacement over 2, 5 and 15 seconds. The tolerance is 30 cm plus 6% of distance walked. Fitted scale disagreement over 5% also triggers a warning or rejection. Check the per-take report for skipped logs.
+**Where does it look wrong?**
+> Fine detail softens under the seats and around the lights, and splats smear when you step well off the filmed path. Show it live: move sideways at a door edge.
 
-On 19 hostel maps this comparison accepted eight labelled sound and flagged eleven labelled faulty. We simulated the phone log from the same reference map used for comparison. It demonstrates the check on those cases. Real tracking drift and timing need independent phone evidence.
+## 3. Places · Siddhant leads
 
-### Where do metres come from?
+**How were destinations found and placed?**
+> An operator read the signs on site and placed each stop on the exported scene. Door numbers come from the building; "Back row · far aisle" and "Back row · entrance aisle" are our descriptive names. Each stop has aliases, such as "back row right".
 
-Images alone leave scale unknown. For connected floors, we assume a consistent camera hold and fit one uniform scale to the gaps between median camera heights using taped floor rises. At the hostel, 20 rises times 15 cm gave 3.00 m. A single floor uses measured camera height above the floor. A uniform scale preserves stair proportions.
+**Is any of it automatic?**
+> The pipeline has an optional sign reader and object detector that suggest candidates. Automatic sign reading was off for this build, so every venue pin was placed by hand. The organisers allow human labelling.
 
-### How accurate is it away from the scale reference?
+**How do you know a pin is right?**
+> Three checks per stop: it stands on supported floor, Go there lands nearest to that stop, and the arrival view matches a photograph of the spot. The label can sit on the feature, such as a door sign, while the destination is where your feet go.
 
-Show a length that did not set scale. Signed error is 100 times the difference between model and tape, divided by tape length. On the hostel grid2 build the two approximate corridor widths differed by −4.0% and −1.5%. The landing differed by +0.4% but shared the riser reference. The stair-width estimate was 31.7% narrow. A single good measurement cannot establish building-wide accuracy.
+**How many?**
+> 28. In the corridor and lobby, 18: Lift 1, Lift 2, the staircase by the lifts, three toilets, Tech Room, Conference Hall, Door 1396, the 3011 entrance, the reception desk, the evacuation plan, four fire points and extinguishers, the dust bins and the lobby windows. In the hall, 10: Exit to corridor, Stage steps, Front row, both aisles, both back-row landings, both emergency exits and the fire extinguisher.
 
-### What does Gaussian splatting learn?
+**Why the fire points and the evacuation plan?**
+> A visitor in an unfamiliar building needs the nearest exit and extinguisher more than a seat. Each one has a photo, aliases such as "fire hose" or "exit", and a route from every other place in its scene.
 
-We start small 3D Gaussians at sparse points. The trainer projects them into the known views and adjusts position, shape, opacity and view-dependent colour to reduce image differences. Its MCMC strategy adds noise and reallocates Gaussians under a budget. The bilateral grid learns a per-image colour correction during training. The viewer draws the resulting scene without those per-image corrections.
+**Why no individual seats?**
+> We placed the landings and zones we filmed and checked. We don't claim seat-level navigation.
 
-### Why splats instead of a mesh or NeRF?
+## 4. Walkability and routing · Abhinav leads
 
-We can compress these explicit Gaussians into SPZ files and draw them in the browser using Spark with Three.js. A mesh would give explicit surfaces if we could reconstruct them reliably. A conventional NeRF samples a learned field along viewing rays. We have no matched comparison on this venue. We use separate geometry for walking.
+**How does the scene become walkable?**
+> A 5 cm grid. Each cell can hold several floor heights, which handles the raked hall. A move is allowed only with support and headroom for an 11 cm body radius and at most 30 cm up or down. An operator reviewed the exclusions.
 
-### Why train one model per floor?
+**Why restrict the hall?**
+> The reviewed hall grid covers 27.1 m² of aisles, front and landings, all within 0.62 m of a filmed camera position; 16 of 2,215 camera centres were excluded. We'd rather have a smaller area we filmed than route someone along a seat row. A folding seat can block a row.
 
-Each floor has its own detail budget and includes the stairs that meet it. In an older photo experiment, on 25 shared first-floor test views the separate model scored 25.23 dB versus 22.59 dB for joint training. The second floor had no shared test views in that comparison. We combine the floors for navigation.
+**How is the route chosen?**
+> A\* with eight neighbours; climb counts in the distance. Within 1 m of a wall the cost rises to `1 + 2((1 − d)/1)²`: three times at the wall, 1.5× at 0.5 m. So routes keep to the middle of the aisle rather than the shortest line. Code: `viewer/src/route.js`, `nav.js`.
 
-### What does the image score tell you?
+**Is the detour real?**
+> Between the two back-row landings: 7.4 m straight, through fixed seats; 25.84 m down one aisle, across the front and up the other. On the map you see both lines; in 3D you see the seats in the way.
 
-PSNR measures pixel agreement against held-out images. On hostel grid2, raw scores were 24.49 and 24.27 dB across the two floors. After colour matching they were 27.06 and 26.77 dB on 141 and 143 test views respectively. Every eighth frame was held out with nearby frames still in training and poses already solved. The raw score is the more direct colour comparison.
+**Is Guide me a recording?**
+> No. It walks the planned route under the same collision rules. W takes over, G resumes. Arrival on a landing checks height too, so standing below it in plan view doesn't count.
 
-### Why does the view smear away from the filmed path?
+**How do you cross between the two scenes?**
+> A checked pin on each side of 3011. At the door you choose Enter auditorium and the hall opens facing in, with the destination kept. If the prompt was dismissed, F crosses. It works both ways. We don't draw a route through the doorway itself.
 
-Different arrangements of splats can reproduce the same training views. Moving sideways exposes poorly constrained surfaces and stray opacity, sometimes called floaters. On the live scene, compare a capture viewpoint and an offset view of the same door. A held-out frame close to the path cannot establish quality around an unseen corner.
+**What if a corridor is closed?**
+> We closed a stretch of the corridor in a private test copy and the router went round it from Lift 1 to 3011, 36.30 m instead of 22.54 m. Closures aren't in the shown build; a caretaker would add them. The route can't know about a door blocked after filming.
 
-### Can an exported scene have failed checks?
+**What do 42 routes and 252 walks actually prove?**
+- Every ordered trip among the 7 hall stops reached its goal, with 6 simulated walks each. On the 14 aisle trips the walk stayed within 0.28 m of the route and no step exceeded 13 cm.
+- Each aisle climbed and descended at 20, 30 and 60 updates per second; 95th-percentile deviation 0.13–0.16 m.
+- 4,620 arrival checks with height: none wrong, none missed.
 
-Yes. A normal full `namma.sh` run can continue with the last map after rejected attempts. Scale and path failures trigger fresh matching, with up to three attempts by default. Low placement or split pieces are separate warnings. A failed floor training run gets one lighter retry. A missing input, machine failure or unusable reconstruction can still prevent export.
+> Software on our map only. It proves the map and controller agree, not that the real floor matches.
 
-Read `map_attempts` and `problems` in `report.json`, then inspect the path, survey and walk checks. Full-build checks cover 95% frame placement overall, 90% per group, 95% filmed-path reach, stair connectivity and 10% tolerance on applicable landing checks. The field check and strict test mode can stop on failure. Review the selected output before demonstrating it.
+## 5. Scale and cost · Siddhant leads, Abhinav for growth
 
-For the algorithm, see [frame sampling](../../pipeline/frames.py), [mapping](../../pipeline/sfm.py), [scale](../../pipeline/scale.py), [fold checks](../../pipeline/foldcheck.py), [motion checks](../../pipeline/arcore.py), [training](../../pipeline/train.py), the [launcher](../../namma.sh) and the [pipeline](../../pipeline/run.py). [Experiments](../experiments.md) 03 to 05 cover simulated tracking and folds, 19 and 22 to 23 cover dimensions and image quality, and 62 covers joint training.
+**What did this cost?**
+> The first hall run took 2 h 56 min on one H100. At E2E Networks' listed ₹379.05 per H100 hour, consulted 16 December, that's about ₹1,117 of GPU time. We used university compute, so we didn't pay it. It excludes the corridor, retries, labour, storage and hosting.
 
-## 3. How do you detect, label and place points of interest?
+**What's the bottleneck?**
+> Mapping: 150.7 of 177 minutes on the first hall run. Training was 22. Hard turns and overlaps drive mapping time more than floor area does.
 
-### Where do the names and coordinates come from?
+**How does it grow to a campus?**
+> One checked area at a time, linked at measured doors, lifts and stair landings. Search a directory, route between links, solve the local leg on the grid. Areas build on separate machines; our hall and corridor did. The viewer can fetch the next area near a door. Outdoor routing between buildings is a proposal, not built.
 
-The organisers provide names on site and allow human labelling. A name tells us what to look for. Its position comes from a place marked while filming, a door traced on our plan, a detection in mapped views or a manual placement in the scene. Show one actual record, who confirmed its name and how you verified the correct floor and door.
+**What happens when the venue changes?**
+> A renamed or moved destination is a pin edit. A changed area means refilming and rebuilding that area, then retesting every affected route. Version it and test before replacing the working build.
 
-### How do you make a rough plan usable?
+**Can someone rerun your build?**
+> The archive reruns the automatic stages: frames, mapping, path check, training, export and the automatic grid. Our manual work is separate: the level stretch, the plan scale correction, splat removal, photo projections, the reviewed grid and the pins. Those are review files applied after the build, not produced by the generic ZIP.
 
-We trace walkable areas and doors, set scale from a known length and pair landmarks on the plan with the model. At least two distinct pairs can fit rotation, translation and uniform scale for each floor. A unique named capture mark can supply a pair. Without enough pairs, the code compares area shapes. Similar corridors may give two plausible fits, which need review.
+**Can this be used commercially?**
+> Not as is. COLMAP's GPU SIFT is licensed for education, research and non-profit use. A commercial build needs a licence or a different extractor, retimed and revalidated. Venue permissions and an access-rule update process too.
 
-### What happens when you press Mark place?
+## 6. On-site AR · Abhinav leads
 
-With the recorder's timestamp log, the pipeline looks up the camera's mapped position near the tap, estimates the floor under the operator and finds a nearby walkable point. The operator should stand where a visitor should arrive. Sign recognition can supply the name. A unique nearby reliable plan entry can help if the sign is unreadable. Inspect unnamed suggestions by thumbnail and check the report for missed marks.
+**Does AR work?**
+> It's built, the phone layout passes browser tests, and the OnePlus has opened the AR camera. Tracking loss, resume and a known offset pass in simulation. We have no on-site accuracy measurement, so we don't claim one.
 
-### Can you detect a place nobody marked?
+**How does alignment work?**
+> Stand at Lift 1 and mark the centre of the right lift's sill; walk to Tech Room 5456 and mark where its door centre meets the floor. Those two marks, 9.9 m apart, set direction and position. We reject pairs under 3 m apart, more than 12% off the model spacing, or with a height mismatch over 40 cm. At Door 1396 you mark again and see the offset before anything is corrected; then follow the arrows to 3011. The route replans if you're more than 1.2 m off it. Code: `ar-math.js`, `ar.js`.
 
-With the optional models installed and frame detection enabled, optical character recognition reads signs and OWLv2 looks for objects. Camera poses turn image locations into viewing rays. Agreeing views can locate a candidate in 3D. The standard video detector needs at least two views from different positions. A timestamped tap is a separate, human-assisted method. Review each suggestion against the room and official list. Quote results only if this stage ran.
+**What breaks it?**
+> Two wrong marks with similar spacing still pass. Plain walls can pause tracking; the app keeps your alignment and asks you to aim at a door frame or sign. At 3011, exit AR, cross and align again inside. The hall landings sit about 1 m up, beyond the 40 cm height tolerance, so align on the level front.
 
-### How good is automatic placement?
+If a physical walk was measured before the slot, give only: the two marks, the offset at 1396 before correction, any loss or restart, and whether it arrived at 3011.
 
-In the hostel sketch test, matching the closest hand-tagged destination gave 13 of 40 correct from shape alone. With two simulated end markers per floor and hand-clicked doors, it gave 36 of 40, with median error 0.31 m. Excluding the four anchors left 32 of 36. The misses swapped washrooms and water coolers at shared doors.
+## Hard questions
 
-With those same simulated markers and unedited text-label centres, the reader fitted 33 places, 28 correct out of the full 40. These figures measure the plan experiment against existing tags. They cannot establish physical marker detection or frame detector accuracy.
+**"Your 1 cm accuracy is cherry-picked."**
+> Three of five checks are within 1 cm; the pillar face is 1.5 cm out and the projection 1.7 cm (3.4%). These are local checks with a hand tape, not an accuracy bound for the whole room, and they say nothing about AR tracking.
 
-### How do you prove the destination list is complete?
+**"Door width 119.4 vs 120: does that mean a wheelchair fits?"**
+> No. It's the frame including trim, not clear width. We make no step-free or accessibility claim.
 
-Check every official name against a confirmed floor, door and final pin. Resolve duplicates, misplaced pins and missing places in the editor, export `pois.json` and reopen it in a clean profile. Report the original list size, automatically correct placements before edits, corrections and final verified count separately. Extra alignment pins can change the route denominator. A reachable pin can still be at the wrong door.
+**"How much of this is human?"**
+> Automatic: frame selection, mapping, path check, training, export, the automatic grid. Human: filming and taping, choosing the level stretch and the plan span, splat removal regions, photo projections, the grid review, naming and placing all 28 places, and checking 3011 from both sides.
 
-See [organiser answers 5, 9 and 12](../reference/rules_and_organizer_answers.md), the [plan tests](../plan_places.md), [plan fit](../../pipeline/places.py), [capture marks](../../pipeline/marks.py), [frame suggestions](../../pipeline/detect_places.py) and [place editor](../../viewer/README.md).
+**"Why two scenes instead of one?"**
+> We couldn't hold 3011 open for a continuous view, and a solve that joins weakly at a doorway is exactly how we got the duplicate door. Two checked scenes and a checked link beat one ambiguous one.
 
-## 4. How do you make walking and routing work?
+**"What did you build yourselves?"**
+> The capture procedure, frame selection and path checks, levelling stepped floors, recovering seat views, door checks and scene links, the walkable grid, routing, the browser controls and two-point AR alignment. COLMAP and PyCOLMAP solve cameras; PyTorch and gsplat train; SPZ, Three.js and Spark render; WebXR tracks. Compute support from Sharanga, BITS Pilani, Hyderabad Campus. Backup slide 14.
 
-### How does a rendered scene become walkable?
+## Say instead
 
-Start with likely foot positions under the camera path. Grow to nearby cells with floor support and little opacity between ankle and head height. Fill small enclosed gaps under checks for obstructions. Each cell can store multiple heights in millimetres, so a stair and the floor below can occupy the same spot in plan. The walker chooses a reachable surface near its current height.
+Older notes contained statements that are now wrong. Use the right column.
 
-### Why use a grid? How fine is it?
+| Don't say | Say |
+|---|---|
+| The model is unedited, or byte-identical to the training output | We removed splats in measured surface footprints and projected photographs on measured surfaces |
+| Textures and images are only our own photos | Our phone footage, plus organiser-shared second-camera footage and supplementary venue imagery |
+| We didn't use V08 | V08 provided the stage, ceiling and seat-row views in the current hall build |
+| We never filmed through the door | We recorded a brief crossing but couldn't hold the door open, so we kept two scenes linked at 3011 |
+| The bad corridor map made two copies of 3011 about 11 m apart | Its largest jump put frames 0.5 s apart 21.48 m apart, and it produced a duplicate 3011 |
+| The walkable area is automatic | A 5 cm grid reviewed by hand |
+| The ZIP reproduces our scene | The ZIP reruns the automatic stages; manual review is separate |
+| AR works on site, or any drift figure | Simulated only; 23 cm was injected in simulation |
+| ₹1,117 is what we paid, or what a venue costs | Illustrative GPU time for one run at a listed rate |
 
-A 5 cm cell gives about 40 cells across a 2 m corridor before clearance. Halving cell width roughly quadruples horizontal cells for a fixed footprint. The default virtual walker has an 11 cm radius and can step up or down 30 cm. These are collision settings. We would need measured clearances, slopes and verified step-free links to assess accessibility.
+Also never claim seat-level navigation, step-free access, revenue or guaranteed results. Never name other teams.
 
-### How does A* choose between two routes?
+## Internal · final hall model
 
-The search keeps a priority queue ordered by cost so far plus a lower bound on remaining cost. It looks at eight neighbours, checks clearance and includes height change in distance. The estimate combines the shortest unobstructed diagonal and straight grid moves with remaining elevation. Ignoring walls and their extra cost makes it optimistic.
+Not for the jury unless asked which model is shown. Chosen at 03:10 on 17 December.
 
-Within roughly 1 m of a wall the cost increases quadratically. At half the range the cell weight is 1.5. Each move uses the average of its endpoint weights. The route can therefore take a longer line to avoid brushing a corner. We simplify clear, near-level stretches within a cost tolerance and keep stair changes. We do not promise the shortest physical distance.
+| | **Shown · 5090 hall 03** | Previous · H100 hall 03 |
+|---|---|---|
+| Model | `hall03-5090`, viewer `hall-18preview`, bundle `combined13` | `hall03-hpc`, viewer `hall-17preview` |
+| Camera input | 2,583 views: the reference run's 2,215 phone views + 368 V08 stage, overhead and seat-row views; 709,507 sparse points | 2,884 views, including 301 second-camera pictures |
+| Training | RTX 5090 laptop, 72,000 steps, up to 2.8 M splats, 163 min | H100, 23,000 steps, about 33 min |
+| Held-out (own split) | 323 views (every 8th) · **25.09 dB · 0.883** (colour-fitted 29.00 · 0.897, evaluation only) | 361 views · 24.37 dB · 0.870 |
+| Same 57 positions in the edited viewer vs the real frames · PSNR · SSIM | aisles **23.98 · 0.850**, stage 20.69 · 0.697, rows **22.74 · 0.835** | aisles 23.57 · 0.838, stage 20.00 · 0.688, rows 21.45 · 0.811 |
+| Splats exported · in viewer | 2,018,332 · **1,832,040** after the reviewed removals (186,292) | 1,817,338 · 1,661,842 |
+| SPZ in bundle | 47.1 MB, SHA-256 `e8a553f6855665ba…` | |
+| Grid | `e21083e8d5d3e73f`, unchanged | same |
 
-### How do you prove that a detour is necessary?
-
-Trace the straight line on the map, show where a wall or obstacle blocks it in 3D and follow the alternative. Use a checked example from the route report if available. Inspect the actual obstruction because a false blocked cell can also produce a detour. The rendered model and the walking grid come from the same capture.
-
-### What if a staircase fails or a place is cut off?
-
-Stair heights connect floors in the same grid. Inspect each stair take separately because another working staircase can hide a bad one in the route count. For a disconnected target, the viewer can stop at the closest reachable spot or report no path. A partial route counts as a failure to reach the door.
-
-### What does the all-pairs number prove?
-
-For N positioned pins the checker tries N × (N − 1) directed trips. It checks the floor and standing position of each pin, requires the exact goal and samples segments for clearance and correct end height. The older hostel test reached all 1,560 ordered pairs among 40 pins, including 800 across floors. That is a software check. A physical walk checks the real doorway, obstacle and stair.
-
-For this venue read `reached`, `pairs`, `crossFloorPairs` and `failures` from the final run. Cross-floor pairs count attempts. Subtract cross-floor failures before reporting successful crossings. With fewer than two pins there is no pair test.
-
-### Is Guide me a prerecorded walk?
-
-The filmed path is separate. Search by name, alias, floor or category, then choose Directions to route from your current position. Guide me turns and walks along that route under the usual collision rules. Move or turn to take over. Go there jumps to a place and provides no evidence of a traversable route.
-
-### How does the phone know where it is?
-
-WebXR tracks motion relative to the session. Stand at one known place and tap **I'm here**. Aim at a second known floor point and tap **Mark**. Both coordinate systems already have metres and an up direction. We solve the horizontal turn and translation, transform phone positions into the map and transform the route back to draw floor chevrons.
-
-### What if the alignment is wrong?
-
-The model points must be at least 3 m apart. A span mismatch over 12% fails the fit. Two wrong places with similar spacing can still pass. A longer baseline reduces heading error from a small pointing error. An upward-facing hit at least 40 cm below the phone can still be a table. Confirm the actual floor point.
-
-### What happens when you drift, turn around or climb stairs?
-
-The overlay points back towards the route. More than 1.2 m off route triggers replanning with at least 1.5 seconds between attempts. The viewer estimates foot height from the phone and looks for a nearby walking surface. Tracking loss interrupts guidance. One-point realignment corrects translation. Restart with two points if heading is wrong. The route uses the saved map and cannot see a newly blocked door.
-
-### Have you walked this on a real phone?
-
-The recorded baseline is a scripted desktop flow with simulated tracking and an Android 13 emulator running WebXR. The 0 to 6 cm fit was at virtual alignment marks. It says nothing about physical walking drift. Only claim a phone walk with its device, location, start, end, independent checks and any tracking loss. Supported ARCore Android phones running Chrome are the target. If immersive AR is unavailable, keep the desktop or touch route.
-
-See the [grid builder](../../pipeline/nav.py), [walker](../../viewer/src/nav.js), [router](../../viewer/src/route.js), [route checker](../../viewer/tools/check_routes.mjs), [guide](../../viewer/src/guide.js), [alignment](../../viewer/src/ar-math.js) and [AR session](../../viewer/src/ar.js). The [experiment log](../experiments.md) records the hostel routes in experiment 15. The [test log](../STATUS.md) records the emulator session.
-
-## 5. What would deployment at larger scale take?
-
-### What scales today and what becomes expensive?
-
-Mapping jobs for different floors can overlap on the CPU. The merged map still needs joint refinement. The training loop processes floors in sequence, then builds one walking grid. The viewer opens the starting floor first and loads others in the background. A jump waits for the destination floor. Memory use still grows with the full building. More destinations increase all-pairs test work quadratically. Doubling area alone tells us little about frames, room density or difficult joins.
-
-### How fast is the viewer?
-
-On an older hosted hostel build, Chrome at 1600 × 900 on an RTX 4050 laptop reached the display cap at 140 to 144 fps and took 11 to 16 seconds to show the first view on home Wi-Fi. A preloaded local demo measures neither cold download time nor phone performance. For a new claim give the device, browser, resolution, network and load state.
-
-### Can the organisers reproduce the build without you?
-
-The hand-over uses a Bash launcher, named videos, a survey, the built viewer and a compatible Linux NVIDIA environment. A prepared Apptainer or Docker image avoids downloading the build dependencies on site. Check the runtime, drivers, models and disk on the intended machine. The viewer can then run as a local static site.
-
-An earlier extracted ZIP completed the 40-second sample on an H100 in 7 min 10 s with a prepared image. The 11 December H200 hostel run placed 5,857 of 5,920 frames and trained both floors, then stopped during merged evaluation at 111 minutes without exporting a scene. The scoring fix landed in `506d48e`. On resume, a landing measured 132.5 cm against 150 cm and the strict build withheld publication. The 12 December GPU rehearsal unpacked the one-room sample ZIP, scored the merged model and verified the export in 5 min 3 s on an H200 with a prebuilt image. Quote the complete venue time only after checking the published site.
-
-### How much would a building cost?
-
-Measure crew time from first access through verification, including permission delays, survey, capture, repeats, place review and physical walks. Two people working for an hour use two person-hours. Add billable machine hours including retries, storage, delivery and maintenance at documented rates. Keep wall time separate from GPU use. Report rates per floor or per 100 m² only with a measured denominator and comparable layouts.
-
-### How would you connect a campus or a tower?
-
-Each building can be a separate scene. Surveyed markers place wings on one plan. A verified exit opens the next scene at its real entrance. Lift routes guide each walking leg and wait for confirmation between floors. We tested those transitions in example scenes. Continuous outdoor routing would require a campus path network, permission rules and checks at every boundary.
-
-### What changes when a room moves or a site is private?
-
-A rename can use a new pin export. A changed corridor needs fresh overlapping footage, a rebuilt scene and another check of connected routes before release. We have no demonstrated guarantee that every other floor can remain untouched. Agree access and retention with the venue. Restrict raw footage, omit sensitive areas, review people and signs in the export and obtain permission before publishing. Training masks leave the original recordings intact.
-
-### Why would a ride operator or venue want this?
-
-A passenger can reach the campus gate and still miss the right entrance or room. A pilot could hand over from a ride's drop-off to directions inside the building. Compare correct entrance choices, time to destination and arrivals without help against existing signs. Measure failed alignments separately. This is a proposed pilot without a ride-app integration.
-
-### What did your team build and what came from libraries?
-
-Our work connects the capture procedure, floor-aware matching, scale and path checks, recovery, place fitting, walkable grid, browser controls, routing and AR alignment. COLMAP solves camera geometry, gsplat trains the scene and Three.js with Spark renders it. Credit the libraries and models in the actual package. Use the [licence record](../../docs/licences.md) for specific terms and unresolved weight permissions.
-
-See the [hand-over script](../../setup/make_handover.sh), [runtime selection](../../namma.sh), [floor scheduling](../../pipeline/sfm.py), [training loop](../../pipeline/run.py) and [viewer loading](../../viewer/src/main.js). [Experiments](../experiments.md) 02 and 29 record the ZIP and browser trials.
+- The two held-out scores use different splits, so they don't rank the models. The 57 fixed positions are the like-for-like comparison: the shown model wins in all three groups.
+- The 5090 model trained in the same frame as the reviewed one (alignment check: scale 1.000, median offset 9 mm), so every reviewed removal carried over unchanged.
+- **Bundle checks on `combined13`:** two-scene walk at desktop and phone layouts passed; AR simulation passed; routes 90/90 hall and 306/306 corridor. Still to do on laptops A and B: detour 25.84 m ☐ W then G ☐ Esc then F ☐ load time and frame rate ______.
+- **If asked "which model is this?":** "Trained on Siddhant's laptop GPU for 72,000 steps from 2,583 views, the phone walk plus the stage and overhead clips. It uses the same reviewed walking grid."

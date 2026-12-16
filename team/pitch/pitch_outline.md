@@ -1,63 +1,158 @@
-# Namma Space | In-person finale, 17 December
+# Namma Space | Finale pitch, 17 December, 12:15 IST
 
-Abhinav and Siddhant have **10 minutes including the live demo**, then **5 minutes for the jury**. Start inside the new IIT Bombay venue captured on 16 December. Pick one visitor's trip between two official places. Show where they start, what blocks a straight line and how they recognise the destination.
+In person at IIT Bombay. **10 minutes including the live demo, then 5 minutes of questions.** The deck `New SAC.pptx` (d04) has 10 main slides and 4 backup slides. The main slides run **8:40**, leaving 1:20 for a slow load or an interruption. Answers and evidence for the questions are in the [Q&A bank](qa_bank.md).
 
-Use the five questions in the [finalist notice summary](../MASTER.md) in order. The [problem statement](../reference/problem_statement.pdf) asks for free roaming, search, jumping to a place and obstacle-aware directions. The [finals FAQ](../reference/01_portal_and_group.md) gives 20% each to capture, reconstruction, viewer, search and routing, and pitch with Q&A. On-site AR is a 10% bonus. Keep the desktop walk even if AR works.
+The jury asked about capture and tough areas, reconstruction and design choices, how places are found and placed, walkability and routing, and scale and deployment cost. Desktop navigation is mandatory. On-site phone AR is a bonus of up to 10%. We have no physical AR measurement, so slide 8 presents it as pending.
 
-## Running order
+The viewer shows bundle `combined13`: the 5090 hall retrain and the corridor with 18 places. Model-specific facts live in one place: [Internal · final hall model](qa_bank.md#internal--final-hall-model).
 
-The speaker leads each section. Abhinav drives the desktop by default. Siddhant changes slides, prepares the backup and signals the time. Swap roles in rehearsal. Both should be able to run the entire demo and answer every section of the [Q&A bank](qa_bank.md).
+## Setup, done by 12:00
 
-### 0:00 to 1:45 | Abhinav | How did we capture this venue?
+| Item | Owner | State at 12:15 |
+|---|---|---|
+| Laptop A · deck and demo | Abhinav | Wi-Fi off, charger in, brightness at maximum. Deck open at slide 1 in slideshow mode. The final bundle served locally in a clean browser profile, open at **Lift 1**, nothing selected. Browser zoom raised for the jury. Alt+Tab switches between deck and viewer. |
+| Laptop B · fallback | Siddhant | The same bundle, offline, already **inside the auditorium** at the entry by 3011, facing in, with directions to **Back row · far aisle** set. Untouched until needed. Evidence tabs behind it: posted plan photo, 3011 footage still, back-landing still, `metrics.json`, both routes logs. |
+| Phone | Abhinav | In a pocket. Not shown unless a physical walk was measured before the slot. |
+| Timer card | Siddhant | Stopwatch plus the checkpoints below. |
 
-- Open the live scene at the checked start. Name the venue, start, destination and obstacle. Walk a few steps with WASD and look around with the mouse before turning on any directions.
-- Put the actual marked plan beside a short take or still of the difficult turn. Trace the route with the pointer. Explain how you surveyed rooms, measured scale, marked landmarks, logged takes and divided the work between two people. Use the camera and settings you actually used.
-- Show how sideways separation gives depth. Cover each corridor both ways, include floor edges, keep a door or sign in view on wide turns and film through doorways. For stairs, show a separate take each way with corridor overlap at both ends. If there were crowds or glare, show the affected pass and how you recovered coverage.
-- Point to a real capture log entry and its playback, take check and quick map verdict. Explain the decision to keep or repeat it. Hand over at a frame the jury can recognise in 3D.
+If a display is offered, mirror laptop A. If not, turn laptop A toward the jury. Nothing depends on a second screen.
 
-### 1:45 to 3:45 | Siddhant | How did we reconstruct it and how good is it?
+## Roles
 
-- Trace one architecture diagram. Sharp video frames feed COLMAP. Matching repeated details gives camera positions and sparse points. Solve each floor separately to reduce confusion between similar corridors. Shared stair frames tie adjacent floors together. Refine the cameras and points together, then set metres from the survey.
-- Show one scale reference and a separate check if available. Explain the path test with a turn on the map. A jump can reveal a wrong match even with high frame placement. Give the actual attempts and any remaining warnings. Mention phone motion checks only for takes with usable logs.
-- Explain the two outputs. The trainer adjusts small coloured 3D Gaussians to reproduce the views. The browser draws compressed splats for appearance. A separate height grid governs where a visitor can walk.
-- Return live to the same view as the capture frame. Look along a door edge, move sideways and turn into the adjoining space. Point out what stays aligned and what changes. Give placed frames over sampled frames and the tape comparison. Keep any image score tied to its test views.
+- **Abhinav** drives laptop A and the viewer. He speaks on slides 1, 2, 7, 8 and 10.
+- **Siddhant** keeps time and speaks on slides 3, 4, 5, 6 and 9. He says "next" and Abhinav advances. He owns laptop B and calls the switch if laptop A fails.
+- Each person rehearses the other's slides once. Either can run the whole demo alone.
 
-### 3:45 to 5:20 | Abhinav | How did we detect, label and place destinations?
+## Checkpoints on Siddhant's card
 
-- Follow one real place from the official list to the door. Show the evidence that located it, such as a sign, a mark recorded at the door or a traced plan. Say which steps ran automatically, which needed human input and how you resolved any ambiguous match.
-- Show the plan fit or the mapped camera position, then the final pin on walkable floor. Give confirmed official places over the full list. Count automated suggestions separately from accepted pins.
-- Press **/**, search by the starting place's name or alias and choose **Go there**. Click its label to show the name and floor. This jump sets the start. Now search for the destination and choose **Directions**. Keep the visitor at the start.
+| Clock | Should be | Signal |
+|---|---|---|
+| 1:25 | Slide 3, Siddhant starts | none |
+| 4:20 | Slide 7, switch to viewer | tap the table |
+| 5:20 | Inside the hall, first guided walk done | hold up 1 finger if late |
+| 6:35 | Back on slide 8 | tap |
+| 8:15 | Slide 10 | tap |
+| 9:45 | Hard stop | say "time" |
 
-### 5:20 to 7:50 | Siddhant explains, Abhinav drives | How did we plan the walk?
+## Script
 
-- Press **M**. Trace the obstruction and the detour. Show both floor tabs and the connecting stair if present. Point to a narrow turn. By default, each 5 cm cell can store several foot heights. The map grows from the filmed path where it finds floor support and headroom.
-- Explain why the line turns early. A* checks the walker's clearance, charges more near walls and keeps changes in step height. Close the map. Press **G** for **Guide me**. Take over with a movement key, then resume. Show the turn and arrival at the correct door. Choose a route short enough to finish this live.
-- While walking, give the checked route count, including cross-floor cases if applicable. Distinguish simulated grid checks from routes physically walked. With only one floor, show a second obstacle or a different start.
-- Reserve the final 30 seconds for AR only if demonstrated. With directions active, tap **Walk with AR**, stand on the first named point and tap **I'm here**. Aim at the second floor mark on the same storey and tap **Mark**. Follow the chevrons. Use a prepared venue clip if alignment or mirroring would exceed the slot. Otherwise use the time for another live search or a detour.
+Spoken lines are targets, not a word-for-word script. Hit the facts in bold.
 
-### 7:50 to 9:40 | Both | What would a building or campus take?
+### Slide 1 · 0:00–0:25 · Abhinav · Finding the back row
 
-- **Siddhant** shows the actual crew time, processing time with machine and retries, and download size for this build. Explain the bottleneck. Floor mapping can overlap. Training runs one floor at a time, and the viewer opens the first visible floor while the rest load. More rooms add footage even at the same area.
-- **Abhinav** traces a proposed campus trip from a drop-off to a room. Link entrances and paths between separate building maps, load the next section on demand and have a venue owner verify access and changes. Distinguish our verified entrance links from the proposed outdoor route network. Explain what needs a new capture versus a pin edit.
-- Return to the live destination. Name the visible landmark that confirms arrival and summarise the coverage the team verified. Leave the final map ready for questions.
+> "A friend has saved you a seat in the back row, on the far side of the New SAC auditorium. You step out of Lift 1, see two staircases and climb the nearest. **Both sets of doors at the top were locked when we visited.** We'll take you in through the side door that worked, 3011, and show why your choice of aisle matters."
 
-**9:40 to 10:00** is spare time for transitions. If behind, drop the optional AR segment and extra examples. Stop by 10:00. For the next five minutes, answer the question first, then point to the evidence or show it live.
+### Slide 2 · 0:25–1:25 · Abhinav · How we filmed the route
 
-## Prepare on 16 December
+- **Under 40 minutes for both areas.** Before filming: posted plan checked, signs photographed, camera height, door and stage taped.
+- **Stock camera, 0.6× lens only, 1080p30 landscape, HDR off, held level at 1.40 m.** A short moving test clip first.
+- Two complementary passes, one facing in and one facing out.
+- **Turns:** keep moving round the corner so a landmark (the extinguisher) stays in common across frames. A pivot on the spot gives almost no depth. On plain walls, aim at the fire cabinet, a sign or a doorway, and film the reverse view.
+- **Seats:** film sideways across the rows. **Ceiling:** a separate overhead pass.
+- Before leaving, check the files and confirm which doors are usable.
 
-Follow the [venue runbook](../runbook_16dec.md) for commands and file locations. Keep the slides, [technical document](../../docs/technical_document.html), demo and answers tied to one accepted export. Identify whose machine produced it. Use the following as a checklist, leaving unmeasured results out of the talk.
+> "Siddhant, show what can go wrong even when almost every frame matches."
 
-| Evidence to keep open | What it supports |
-|---|---|
-| Capture log, survey, plan and take verdicts | Actual areas covered, missing rooms, settings, refilms, person-hours and the dimensions used to set scale |
-| Build log, report.json, map attempts and checks.json | Wall-clock duration including failed attempts, machine, frame counts, warnings and signed errors on other measured lengths. Stage times alone can miss work before a restart. |
-| Official list, plan_fit.json if used, marks or detection report, final pois.json | Source and corrections for the example pin, confirmed names over total, missing or duplicate places and any extra alignment pins |
-| acceptance.json after final edits | Reachable area, stair checks, exact routes over ordered pairs, cross-floor pairs and failures. Keep physical walk notes separate. |
-| Local site files, browser observations and phone recordings | Actual file sizes, device and load conditions, observed drift or failed tracking. Label every clip by location and device. |
+### Slide 3 · 1:25–2:10 · Siddhant · A 21.5 m jump exposed a bad map
 
-## Rehearse the failures
+> "These two frames are **less than half a second apart**, 29.175 and 29.650 seconds, and show the same door. The first corridor map **placed 99.2% of frames** and still put these two camera positions **21.48 metres apart**. It flagged six jumps and gave us a duplicate entrance. A pathfinder routes to the wrong door perfectly well, so **we discarded that map**."
 
-1. On both laptops, serve the accepted export with `bash namma.sh --serve` and open [the venue](http://127.0.0.1:8080/?scene=venue) in a clean profile. Reload offline, check the actual display setup and confirm the final pins. If available, use `routes.examples` in `acceptance.json` to shortlist trips. Walk them in the viewer before choosing. Time one full run. Swap roles and repeat with a forced fallback and five minutes of questions.
-2. If the preferred route fails, use a second checked route in the same venue. With fewer than two places, use a map waypoint and explain the missing coverage. If the viewer fails, switch to the second loaded laptop or play the verified local venue walkthrough. Identify playback aloud. Keep the MP4 on both laptops and the USB drive.
-3. Live AR needs a successful physical walk, a supported phone, permission, a tested display connection and two real alignment points in the mapped space. A stage elsewhere cannot substitute. If tracking fails, use the venue recording or stay on desktop. Label any rehearsal footage by building. Emulator results cannot establish on-site performance.
-4. If there is no usable venue export, show the actual venue input and where the run stopped. Label any hostel example as prior work. The live venue requirement remains unmet.
+- Rebuilt from **four overlapping cuts**: the route, ceiling, door and its approach. Denser sampling through turns. Positions checked in time order.
+- **2,924 of 2,924 frames placed, no jumps.** 3011 checked visually from both approaches; a local disagreement at the handle was corrected.
+
+If asked about the times: the exact times come from the placed frames; the path report rounds its own timestamps.
+
+### Slide 4 · 2:10–2:55 · Siddhant · Levelling a hall with tiered seating
+
+- Sharp frames from video, about six per second and ten around difficult turns. COLMAP matches, triangulates and jointly refines cameras and points. That gives shape, not true level or scale.
+- **One plane through the whole walk tilted the hall by 6.54°**, because the camera climbs the steps. We fitted **453 camera positions on the level front aisle** instead.
+- **Scale from the 7 m riser span on the posted plan**, seven one-metre intervals. That span calibrates, so it can't also validate.
+- **Held-out tape checks:** stage rise **43 cm taped, 43.3 cm in 3D**; door frame **120 cm taped, 119.4 cm in 3D**. Two local checks, not centimetre accuracy everywhere. Backup slide 11 has all five.
+- Reference hall run: **2,215 camera positions, 626,025 points, 0.553 px** mean reprojection error.
+
+### Slide 5 · 2:55–3:35 · Siddhant · The front aisle from the same camera position
+
+- Left: the phone frame, lens distortion removed. Right: the browser render from the same camera matrix. **Compare the stage lip, wall panels and seat backs; point out where it softens** under the seats and around the lights.
+- Gaussian splats: optimise centres, scales, opacity and view-dependent colour from the sparse points. A bilateral colour grid absorbs exposure changes between passes. Compressed to SPZ.
+- **Edits, said plainly:** we removed splats inside measured surface footprints, and projected photographs onto the floors, steps, selected ceiling areas and doors. **These change what you see. Routing uses its own geometry.**
+- This is a visual comparison. The training scores don't cover the edits.
+
+### Slide 6 · 3:35–4:20 · Siddhant · Door 3011 connects the two walks
+
+- **Two reconstructions, because we couldn't hold the door open** for a continuous view. We recorded a brief crossing and photographed the entrance.
+- **An operator** read the signs, placed the stops and added search terms such as "back row right". Door numbers come from the building; the two landing names are ours. **Automatic sign reading was off for this build.**
+- The label sits on the feature; the destination is where your feet go. Each stop passes three checks: **floor support, nearest-stop on arrival, and an arrival view that matches the photograph.**
+- **18 places in the corridor and lobby, 10 in the auditorium**, including every fire point, extinguisher and emergency exit we filmed, and the evacuation plan. The two pins at 3011 link the scenes in both directions.
+
+> "Abhinav, start at the lift."
+
+### Slide 7 · 4:20–6:35 · Abhinav · Live demo
+
+Alt+Tab to the viewer. It is already at **Lift 1**.
+
+**One search, lift to seat (4:20–5:20)**
+
+1. Press **/**, type `back row far aisle`, choose **Back row · far aisle**, then **Directions**. The panel reads *To door · 23 m*.
+2. Press **G** (Guide me). The dotted white line on the floor is the filmed path. While it walks, name what passes: the reception desk, the stairs up to the locked doors, the evacuation plan, the turn into the passage, the wooden box beside 3011.
+3. At 3011 choose **Enter auditorium** (or press **F** if the prompt was dismissed).
+   > "The viewer kept the goal, so the visitor doesn't search again. The hall opens facing in."
+4. The panel reads *18 m*. Press **G** again. At the landing, stop and show the arrival view across the seats.
+
+**Wrong aisle (5:20–6:20), only if the clock reads 5:20 or earlier**
+
+5. Press **/**, search `Back row · entrance aisle`, choose **Go there**. This is the landing a visitor entering by 3011 would naturally climb to.
+6. Press **/**, type `back row right`, choose **Directions**. The panel reads *26 m*.
+7. Press **M**. Trace the straight line across the seats and the route down, across the front and up.
+   > "7.4 metres apart, but fixed seats are in the way. The route is **25.8 metres** by the aisles."
+8. Close the map. Press **G**. After a few steps press **W** to take over, then **G** to resume.
+
+**If later than 5:20:** do steps 5–7 only, skip the walk.
+
+**Say once during the demo (6:20–6:35):** a **5 cm grid of supported floor heights, reviewed by hand**, an 11 cm body clearance, at most 30 cm up or down per move, and **A\* search that favours space away from walls**. Routing stays in the aisles because a folding seat can block a row.
+
+Alt+Tab back to the deck.
+
+### Slide 8 · 6:35–7:10 · Abhinav · Checking the route on a phone
+
+- WebXR in the browser. **Mark two thresholds on the floor: Lift 1 and Tech Room 5456, 9.9 m apart.** The pair sets direction and position.
+- Rejected pairs: under 3 m apart, spacing more than 12% off the model, or a height mismatch over 40 cm.
+- **Check a third point, Door 1396, before correcting**, which measures the residual. Then keep walking to 3011.
+- Tracking loss, resume and a known offset are **exercised in simulation only**.
+
+> "**We have no on-site accuracy measurement yet**, so we aren't claiming one."
+
+Only if a physical walk was measured before the slot: report the measured offset at 1396, any tracking loss or restart, and whether it arrived at 3011. Same 35 seconds.
+
+### Slide 9 · 7:10–8:15 · Siddhant · What changes at campus scale?
+
+- **Build and check one area at a time.** Link floors at measured landings or lifts and buildings at entrances. Search a campus directory first, route between links, then solve the local leg on the floor grid.
+- A caretaker reviews changed names, access rules and closures. Version and test a changed area before replacing a working one.
+- **Cost:** the first hall run took almost three hours on one H100. **Mapping about 151 minutes, training about 22.** At E2E Networks' listed **₹379.05 per H100 hour**, about **₹1,117**. We used university compute. Illustrative only: it excludes the corridor, iterations, labour, storage and traffic.
+- The visitor's device renders static files. No GPU at viewing time.
+- Commercial use: resolve the GPU SIFT licence or switch extractor and revalidate.
+
+### Slide 10 · 8:15–8:40 · Abhinav · The view from the far aisle
+
+> "The visitor asked for the back row once. The route kept that choice at the door, used the open aisles and arrived where they can see the seats. We can take another destination of your choice."
+
+Stop. Leave the viewer one Alt+Tab away. Backup slides 11–14 are for questions only.
+
+## If something goes wrong
+
+Siddhant makes the call.
+
+- **Laptop A freezes or the viewer fails.** Siddhant says "Switching machines" and turns laptop B round, within 15 seconds. Laptop B is already inside the hall with the far-landing route set: press **G** and continue from step 4. Don't go back for the lift leg. Slides continue on laptop A if it recovers; otherwise Siddhant gives slides 8–10 from memory with laptop B on the far landing.
+- **Late at 5:20.** Skip the second walk (steps 5–7 only).
+- **Late at 6:35.** Cut slide 8 to one sentence: "AR alignment is built and simulated; we haven't measured it in the room."
+- **A juror interrupts.** One-sentence answer, then "We'll show that in the questions." Siddhant notes it on the card.
+- **Hard stop at 9:45.** Say the closing sentence from wherever you are.
+
+## Rehearse
+
+Run all three before 12:00 on laptops A and B, offline.
+
+1. **Full timed run.** One clean run against the card. Write the actual time at each checkpoint.
+2. **Forced failure.** At about 4:50, mid-corridor, close the viewer tab on laptop A. Switch to laptop B and finish from step 4. Time the switch.
+3. **Swap roles.** Siddhant drives the demo, Abhinav keeps time. Then five minutes of questions from the Q&A bank, each answering their own topics, followed by one round where the other person answers.
+
+Before the first run, on the final bundle, repeat the passed checks: Lift 1 to Back row · far aisle in one search via Enter auditorium; the 25.84 m detour; W then G; dismiss the door prompt with Esc, then F; Exit to corridor back to Lift 1.

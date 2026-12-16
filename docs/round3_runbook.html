@@ -3,191 +3,178 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Namma Space | Finale runbook | Team mcarkade</title>
+<title>Namma Space | Final-day runbook | Team mcarkade</title>
 <link rel="stylesheet" href="round3_print.css">
+<style>
+  .blank { display:inline-block; min-width:30mm; border-bottom:.7pt solid #7f93ad; }
+  .blank.wide { min-width:62mm; }
+  .blank.short { min-width:14mm; }
+  .boxes li { list-style:none; position:relative; }
+  .boxes li::before { content:""; position:absolute; left:-15pt; top:3pt; width:8pt; height:8pt; border:.8pt solid var(--blue); border-radius:1.5pt; }
+  .say { color:#283d55; font-style:italic; }
+  .record td, .record th { padding-top:8pt; padding-bottom:8pt; }
+</style>
 </head>
 <body><main>
-<section aria-labelledby="depart" class="tight">
-  <header><span>NAMMA SPACE &nbsp; / &nbsp; Finale runbook</span><span>16 December &nbsp; / &nbsp; Mumbai</span></header>
-  <div style="display:grid;grid-template-columns:1fr 34mm;gap:8mm;align-items:center">
-    <div>
-      <h1 id="depart">Before leaving for New SAC</h1>
-      <p class="lead">Aim to report at 8:45 am. Earlier arrivals get earlier slots. The organisers ask teams to report before 2 pm.</p>
-      <p>Scan or <a href="https://namma-space-mcarkade.vercel.app/?scene=hostel29-diag-grid2&amp;entry=vk165&amp;poi=vk167">open the short phone rehearsal</a>. The route from VK 165 to VK 167 is preselected. See page 5.</p>
-    </div>
-    <a href="https://namma-space-mcarkade.vercel.app/?scene=hostel29-diag-grid2&amp;entry=vk165&amp;poi=vk167"><img src="round3_walk.svg" width="128" height="128" alt="Open the rehearsal from VK 165 to VK 167"></a>
-  </div>
-  <h3>Five checks before the slot</h3>
+
+<section aria-labelledby="day">
+  <header><span>NAMMA SPACE &nbsp; / &nbsp; Final-day runbook</span><span>Thursday 17 December &nbsp; / &nbsp; IIT Bombay</span></header>
+  <h1 id="day">Rehearse, test on site, then present</h1>
+  <p class="lead">Jury slot <strong>12:15 IST</strong>, in person. Ten minutes including the live demo, then five minutes of questions. The walkthrough on page 5 runs 8:40, leaving time for a slow load or a question.</p>
   <table class="schedule">
-    <thead><tr><th>Check</th><th>What to do</th><th>Lead</th></tr></thead>
+    <thead><tr><th>Time</th><th>What</th><th>Who</th></tr></thead>
     <tbody>
-      <tr><th>1 · Phone</th><td>Charge the OnePlus and clear space for the original recordings. In Android Chrome, open the link above. Tap <strong>Start → Walk with AR</strong>. Allow camera and AR access. In a clear space, try the measured practice walk on page 5.</td><td>Abhinav<br>+ spotter</td></tr>
-      <tr><th>2 · Camera</th><td>Clean the lens. Use stock video, <strong>0.6×, landscape, 1080p30, HDR off</strong>. Test one doorway turn. Check the saved clip for shake, blur and a gimbal arm in the frame. Keep the same lens. Gimbal controls are on SOP page 2.</td><td>Abhinav</td></tr>
-      <tr><th>3 · Build drive</th><td>Check the installed image and leave 40 GB free beyond the image, extracted files and footage. The SSD holds the backup. Ask Siddhant before any download or installation on his laptop.</td><td>Siddhant</td></tr>
-      <tr><th>4 · Copies</th><td>Keep the complete <strong>Round 3 Final</strong> folder on both laptops and the SSD. In WSL, run <code>sha256sum -c SHA256SUMS</code> inside each copy. The ZIP and launcher must both show <strong>OK</strong>. Keep kit 3014ffc separately as the GPU-tested fallback.</td><td>Both</td></tr>
-      <tr><th>5 · Offline demo</th><td>With Wi-Fi off, run <code>Open hostel.cmd</code> on each laptop with Python 3. Choose Start, press <strong>/</strong>, search VK 268 and choose Directions. Press <strong>G</strong> to follow, <strong>W</strong> to take control and <strong>G</strong> to resume.</td><td>Both</td></tr>
+      <tr><th>Before leaving</th><td>Charge both laptops, the phone and the power bank. On each laptop, open the kit offline (step 1 below) and confirm the Start screen lists <strong>Lift lobby &amp; corridor</strong> and <strong>Auditorium</strong>.</td><td>Both</td></tr>
+      <tr><th>Morning</th><td>Review the final build and the deck. Two timed rehearsals: a clean run, then a forced switch to laptop B.</td><td>Both</td></tr>
+      <tr><th>About 10:15</th><td>Phone AR test at New SAC, third floor, only if the coordinator allows it. Pages 2–3. Stop by 10:45 whatever the result.</td><td>Abhinav<br>+ Siddhant</td></tr>
+      <tr><th>After the test</th><td>Third rehearsal with roles swapped once. Five minutes of questions from page 6. Decide whether AR goes in the pitch.</td><td>Both</td></tr>
+      <tr><th>By 12:00</th><td>Report where the coordinator says. Set up both laptops as on page 4.</td><td>Both</td></tr>
+      <tr><th>12:15</th><td>Present. Laptop A faces the jury, opened at Lift 1.</td><td>Both</td></tr>
     </tbody>
   </table>
-  <h3>What goes in the bag</h3>
-  <p>IDs, passes, confirmations, slot card and latest reporting message saved offline. Phones, both laptops, chargers, power bank, gimbal and cable, tape measure, data cables, SSD, USB drive, display adapter and a pen.</p>
-  <p class="note"><strong>On arrival</strong> &nbsp; Confirm the permitted doors, areas, timekeeper, official place names and any rules on returning for AR. Record the handover format and processing deadline when announced.</p>
-  <p class="summary"><strong>Where to look</strong> &nbsp; Page 2 covers the slot, pages 3–4 the build, page 5 the walk and pages 6–7 the demo and evidence. The SOP covers filming and import. The abstract explains how the system works.</p>
-</section>
+  <p class="small">Only 12:15 is fixed. The other times are our plan. Follow the coordinator if anything changes.</p>
 
-<section aria-labelledby="venue" class="tight">
-  <header><span>NAMMA SPACE &nbsp; / &nbsp; Finale runbook</span><span>16 December &nbsp; / &nbsp; IIT Bombay</span></header>
-  <h2 id="venue">New SAC · Stop by minute 37</h2>
-  <p class="lead">Recording must stay <strong>under 40 minutes in total</strong>, including the corridor. The plan below leaves three minutes spare. Finish sooner when coverage is complete.</p>
-  <p class="note"><strong>Report from 8:45 am.</strong> New SAC is opposite DSSE. The previous briefing put check-in and check-out on floor 2 and filming on floor 3. Follow the slot card on site. The auditorium is the focus for visual quality. The outer passages count for navigation.</p>
-  <h3>Abhinav films · Siddhant times the walk and logs signs and gaps</h3>
-  <table class="two">
-    <thead><tr><th>Elapsed time</th><th>Walk in this order, adapting to open aisles and actual doors</th></tr></thead>
-    <tbody>
-      <tr><th>0–3 min<br>Find Home</th><td>Stand 3–5 m outside the main door facing in. Pick a visible floor detail here. Check the saved doorway test for flicker and exposure. Measure floor to lens and a separate level span between two fixed points. Write down the endpoints.</td></tr>
-      <tr><th>3–13 min<br>Hall perimeter</th><td>Start clip 1 at Home. Walk through the door, round both sides, past the front and across the back. Keep a door, wall edge or row end beside repeated seats. Film across glass at an angle. Stay off the stage unless allowed.</td></tr>
-      <tr><th>13–21 min<br>Open aisles</th><td>Walk one aisle forward and another back. Show seat fronts and backs from different positions. Include stage edges, side doors, any steps and changes in floor level. Slow down in darker areas.</td></tr>
-      <tr><th>21–24 min<br>Return to Home</th><td>Repeat any weak turn. Capture signs with the nearby door frame. Walk out through the same door. Turn in an arc and face in at Home. Hold three seconds, stop and check the saved file.</td></tr>
-      <tr><th>24–33 min<br>Outer route</th><td>Start clip 2 at Home. Repeat the first few metres into the hall and walk back out. Follow each allowed branch out and back. Include junctions, destinations and a real obstacle that forces a detour. Return to Home.</td></tr>
-      <tr><th>33–37 min<br>Check and finish</th><td>Replay the doorway in both clips and the hardest turn. If needed, repeat the short missing link with several metres in common on each side. Confirm the files saved. Stop recording and report back.</td></tr>
-    </tbody>
-  </table>
-  <p><strong>For every turn</strong> &nbsp; Walk an arc in 3–4 seconds per 90°. Keep the floor edge and two fixed details visible. If the wall fills the frame, return to the last clear view and turn wider. For a U-turn, start before the end.</p>
-  <p><strong>After check-out</strong> &nbsp; Process elsewhere. Back up the original files. Enter <code>3, auditorium</code> and <code>3, outer corridor</code>, or <code>3</code> for one continuous third-floor walk. Skip the test clip. Leave masking off for an empty space. Film stairs only if assigned.</p>
-  <p class="summary"><strong>16th evening</strong> &nbsp; Verify entrances, detours and AR on the new scene where permitted. Update measurements and rehearse twice. &nbsp; <strong>17th</strong> &nbsp; Show the assigned venue live, then take questions.</p>
-</section>
-
-<section aria-labelledby="operator" class="tight">
-  <header><span>NAMMA SPACE &nbsp; / &nbsp; Finale runbook</span><span>Operator &nbsp; / &nbsp; Before the GPU run</span></header>
-  <h2 id="operator">Prepare one clean handover</h2>
-  <p class="lead">Use the handover format, GPU and processing window the organizers confirm.</p>
-  <h3>Prepare the files on Windows</h3>
-  <p>Drag the folder of clips onto <strong>Prepare recordings.cmd</strong> in <strong>Round 3 Final</strong> on Abhinav’s laptop. Allow room for two extra copies. Answer the prompts on SOP page 3. The shortcut verifies the kit and decodes the clips before packing.</p>
-  <p>Find <code>venue.zip</code>, <code>run_zip.sh</code> and <code>venue.sha256</code> in the new folder ending in <code>- prepared</code>. Check the map on the GPU if possible. Manual steps are on SOP pages 3–4.</p>
-  <h3>Check the GPU laptop</h3>
-  <p>Leave 40 GB free after extraction. Ask Siddhant before any download or install. Set <code>NAMMA_SIF</code> for Apptainer. For Docker, check the image in Linux or WSL2.</p>
-  <pre>nvidia-smi &amp;&amp; df -h .
-docker image inspect namma-space --format '{{.Id}}'</pre>
-  <table class="two">
-    <thead><tr><th>What arrived</th><th>How to handle it</th></tr></thead>
-    <tbody>
-      <tr><th>Ordinary clips</th><td>Keep the phone filenames. Enter the floor for each clip. A continuous out-and-back on one floor needs one entry.</td></tr>
-      <tr><th>One video across floors</th><td>Type <code>multi</code> at the video prompt. At each change, hold for six seconds. Note the midpoint and verify it on the original recording.</td></tr>
-      <tr><th>Retakes</th><td>Keep one version per stair direction. Mark superseded takes <code>skip</code>. Keep a connecting pass if both clips need it. Use a new field folder after changing the selection.</td></tr>
-    </tbody>
-  </table>
-  <h3>A continuous walk, from ground floor to first and back</h3>
-  <p>Example only. Use elapsed times from zero and type <code>back</code> to correct a mistake.</p>
-  <table>
-    <thead><tr><th>Change time</th><th>Part of the walk</th><th>Enter</th></tr></thead>
-    <tbody>
-      <tr><th>Start</th><td>Ground corridor</td><td><code>0</code></td></tr>
-      <tr><th>1:20</th><td>Staircase A going up</td><td><code>0 1</code></td></tr>
-      <tr><th>2:15</th><td>First-floor corridor</td><td><code>1</code></td></tr>
-      <tr><th>3:40</th><td>Same staircase going down</td><td><code>1 0</code></td></tr>
-      <tr><th>4:35</th><td>Ground corridor through the end</td><td><code>0</code>, then Enter for no more changes</td></tr>
-    </tbody>
-  </table>
-  <p>The <code>_sections.csv</code> file records each boundary. Keep the video intact.</p>
-</section>
-
-<section aria-labelledby="recovery" class="tight">
-  <header><span>NAMMA SPACE &nbsp; / &nbsp; Finale runbook</span><span>Operator &nbsp; / &nbsp; During processing</span></header>
-  <h2 id="recovery">Know when to retry</h2>
-  <p class="lead">Let the launcher handle repeat attempts. An exit code of zero means a site was assembled. Open the report and check the actual result.</p>
-  <h3>Agree on the starting command</h3>
-  <pre>bash run_zip.sh venue.zip build --id venue --name "Venue"</pre>
-  <p>Replace the display name with the official venue name. If a cutoff is given, append <code>--budget-minutes N</code> using the minutes left for processing after allowing for setup, transfer and review. Never type a literal N. Omit the option if no cutoff was given.</p>
-  <table class="two">
-    <thead><tr><th>Decision</th><th>What the launcher does</th></tr></thead>
-    <tbody>
-      <tr><th>Camera map</th><td>Up to three attempts. Retry below 95% placement overall or 90% per clip or timed section. A missing floor, path jump, scale mismatch or doubled stairs can also trigger a retry.</td></tr>
-      <tr><th>Time is tight</th><td>With a usable map, it compares another attempt against the time left. It reserves an estimated 40 minutes per floor and 10 for the finish. It cannot stop a slow stage or guarantee a cutoff.</td></tr>
-      <tr><th>No clean result</th><td>Prefer more floors, then fewer geometry failures and smaller errors. With equal geometry, prioritise a weak section over extra views of the same area. Training needs a usable map.</td></tr>
-      <tr><th>Training stops</th><td>If a floor has no finished model, retry it once with half the Gaussian allowance and half the image dimensions. Keep a completed model if only scoring failed.</td></tr>
-      <tr><th>Optional steps</th><td>Use <code>--detect-places</code> for suggestions if time permits. Mask people with <code>--people</code> or answer yes during import. Review the report and place missing entrances by hand.</td></tr>
-    </tbody>
-  </table>
-  <h3>After a power loss or interruption</h3>
-  <p>Retain the extraction and its work folder. Run the same command inside it with the original options. For a different capture, use a new directory. Never let a second job write to the same folder.</p>
-  <pre>cd build/namma_space
-bash namma.sh --id venue --name "Venue"
-python3 -m json.tool output/work/venue/report.json</pre>
-  <p class="note"><strong>Inspect the result.</strong> Check <code>published</code>, <code>frames_by_take</code> and <code>problems</code>. Replay any flagged clip at the listed times. Verify scale, doors and turns in <code>output/site</code>. A route can pass on a misplaced corridor. Keep the matching report with the site. A failed run may leave an older site in place.</p>
+  <h3>Each rehearsal</h3>
+  <ol>
+    <li>On laptop A, turn Wi-Fi off and open <strong>Round 3 Final</strong>. Double-click <strong>Open New SAC.cmd</strong>. Keep its black window open; closing it stops the viewer. The browser opens at <code>http://127.0.0.1:…</code>.</li>
+    <li>Click <strong>Start</strong>. You stand by <strong>Lift 1</strong> in <strong>Lift lobby &amp; corridor</strong>. Click the view to look with the mouse.</li>
+    <li>Open the deck at slide 1 in slideshow mode. <strong>Alt+Tab</strong> switches between deck and viewer.</li>
+    <li>Siddhant starts the stopwatch. Run page 5 exactly, both speaking parts included, and write the time at each checkpoint.</li>
+    <li>In the second run, close laptop A's viewer tab at about 4:50. Siddhant says “Switching machines”, turns laptop B and presses <strong>G</strong>.</li>
+    <li>Write the finish time and what went wrong. Over 9:00 means applying the cuts on page 5.</li>
+  </ol>
+  <p class="summary"><strong>Run 1</strong> <span class="blank short"></span> &nbsp; <strong>Run 2</strong> <span class="blank short"></span> &nbsp; <strong>Run 3</strong> <span class="blank short"></span> &nbsp; <strong>Fix</strong> <span class="blank wide"></span></p>
+  <p><strong>Room</strong> <span class="blank"></span> &nbsp; <strong>Coordinator</strong> <span class="blank"></span> &nbsp; <strong>Phone</strong> <span class="blank"></span></p>
+  <p class="small"><strong>In the bag:</strong> IDs, passes and confirmations saved offline, both laptops and chargers, extension board, display adapter, the OnePlus, a second phone for hotspot and filming, power bank and cables, this sheet and a pen.</p>
 </section>
 
 <section aria-labelledby="ar" class="tight">
-  <header><span>NAMMA SPACE &nbsp; / &nbsp; Finale runbook</span><span>Validation &nbsp; / &nbsp; Android Chrome</span></header>
-  <h2 id="ar">Walk with the camera open</h2>
-  <p class="lead">The 3D viewer shows a virtual building. <strong>Walk with AR</strong> opens the phone camera. The white ring selects a spot on the real floor. After two marks, cyan arrows guide you as you move.</p>
-  <h3>A short rehearsal anywhere with 7 m of clear floor</h3>
-  <p>Use a flat, well-lit strip with a spotter. Pick three floor details or mark the positions beside the path. These stand in for three hostel doors. You can test tracking here. Only a walk at New SAC can show whether the venue’s pins match its doors.</p>
-  <figure>
-    <svg viewBox="0 0 680 84" role="img" aria-label="From A walk 3.40 metres to B. Continue another 3.25 metres then 15 centimetres right to C. The right turn is exaggerated for clarity.">
-      <rect x="1" y="1" width="678" height="82" rx="7" fill="#f6f9fd" stroke="#c6d4e3"/>
-      <path d="M54 39H615V62" class="line"/><path d="M205 34L215 39L205 44ZM484 34L494 39L484 44Z" fill="#194e9d"/>
-      <circle cx="54" cy="39" r="5" class="pin"/><circle cx="341" cy="39" r="5" class="pin"/><circle cx="615" cy="62" r="5" class="pin"/>
-      <text x="54" y="23" text-anchor="middle" class="key">A · VK 165</text><text x="341" y="23" text-anchor="middle" class="key">B · VK 166</text><text x="615" y="23" text-anchor="middle" class="key">C · VK 167</text>
-      <text x="192" y="63" text-anchor="middle">3.40 m</text><text x="423" y="63" text-anchor="middle">3.25 m</text><text x="596" y="67" text-anchor="end">15 cm right</text>
-    </svg>
-    <figcaption>Face from A towards B. For C, measure 6.65 m from A along the line, then 15 cm to your right. Diagram exaggerated.</figcaption>
-  </figure>
+  <header><span>NAMMA SPACE &nbsp; / &nbsp; Final-day runbook</span><span>About 10:15 &nbsp; / &nbsp; New SAC, third floor</span></header>
+  <h2 id="ar">Phone AR test, lift to door 3011</h2>
+  <p class="lead">AR has only been verified in browser simulation. Nothing has been measured on the real floor. This test either gives us a measured walk to quote or confirms that AR stays out.</p>
+  <ul class="boxes">
+    <li>The coordinator has agreed. Write down who, on page 3.</li>
+    <li>Siddhant spots: he walks beside Abhinav, watches ahead and stops the walk for people or obstacles.</li>
+    <li>No tape or marks on the floor. The app aims at features already there.</li>
+    <li>OnePlus in Android Chrome, by USB from laptop B: plug in, allow USB debugging, double-click <strong>Open New SAC on phone (USB).cmd</strong> in Round 3 Final and open <code>http://localhost:8765/</code> on the phone. No network or HTTPS host needed. Siddhant carries laptop B on the cable. Let the scene load completely before walking.</li>
+  </ul>
   <table class="two">
-    <thead><tr><th>Where</th><th>What to tap and what to look for</th></tr></thead>
+    <thead><tr><th>Step</th><th>On the phone, and where to stand</th></tr></thead>
     <tbody>
-      <tr><th>Open the route</th><td>Use the <a href="https://namma-space-mcarkade.vercel.app/?scene=hostel29-diag-grid2&amp;entry=vk165&amp;poi=vk167">VK 165 → VK 167 link</a> or scan page 1. Tap <strong>Start → Walk with AR</strong>. Allow access. If starting from the main viewer, use <strong>Navigation → VK 167 → Directions</strong> first.</td></tr>
-      <tr><th>A · Start</th><td>Stand at A. Check <strong>You are at → VK 165</strong>. Tap <strong>Change</strong> if needed. Move the phone slowly, aim at A by your feet and tap <strong>I'm here</strong> above the full-screen notice.</td></tr>
-      <tr><th>B · Heading</th><td>Walk close to B. Under <strong>Point at</strong>, tap <strong>Change → VK 166</strong> if another place is suggested. Centre the white ring on B. Tap <strong>Mark</strong>. Look ahead and slightly down. The arrows should stay on the floor as you turn the phone.</td></tr>
-      <tr><th>C · Check</th><td>Follow the cyan arrows. The distance should decrease and the card should say <strong>You have arrived</strong> near C. Tap <strong>Check</strong>, confirm <strong>VK 167</strong>, aim at C and tap <strong>Mark</strong>. Save the horizontal offset before any correction. Check leaves the alignment unchanged.</td></tr>
+      <tr><th>1 · Open</th><td>Tap <strong>Start</strong>, then <strong>Navigation</strong>. Type <code>3011</code>, choose <strong>Auditorium · 3011</strong>, tap <strong>Directions</strong>, then <strong>Walk with AR</strong>. Allow the camera. If <strong>Walk with AR</strong> is missing, this phone and browser cannot run AR: record that and stop.</td></tr>
+      <tr><th>2 · Start<br><small>1 of 2</small></th><td>The card reads <strong>You are at · Lift 1</strong>. Stand facing both lifts. Lift 1 is the right-hand one. Aim the white ring at the centre of its front sill and tap <strong>I'm here</strong>.</td></tr>
+      <tr><th>3 · Second place<br><small>2 of 2</small></th><td>Walk to <strong>Tech Room</strong>, about 9.9 m away: door 5456, with a small square window. Aim where the centre of the door meets the floor and tap <strong>Mark</strong>. The card shows how far apart the two marks were.</td></tr>
+      <tr><th>4 · Check</th><td>Walk on to <strong>Door 1396</strong>, opposite the evacuation plan. Tap <strong>Check position</strong>; use <strong>Change</strong> if another door is offered. Aim at the floor under the door centre and tap <strong>Mark</strong>. The card reads “Door 1396 was … off”. <strong>Write it down now</strong>, before any Realign. Over 50 cm the app shows a warning.</td></tr>
+      <tr><th>5 · Arrive</th><td>Follow the cyan arrows to <strong>3011</strong>, the side door opposite the wooden box. Note where the phone says you have arrived compared with the real door.</td></tr>
+      <tr><th>6 · Realign</th><td>Only after recording step 4, and only if the arrows are clearly off: tap <strong>Realign</strong> at a named door, then <strong>Mark</strong>. The card keeps “Before realigning, … was … off”. Quote that figure, never one taken after a realign.</td></tr>
     </tbody>
   </table>
-  <h3>At New SAC after processing</h3>
-  <p>Use two verified points on level ground at least 3 m apart, ideally about 6 m. Hold back a third known point for <strong>Check</strong>. Walk a real detour to the named door. Try the return. Record drift, lost tracking and the sign you reached. Our target is under 0.5 m at the check point.</p>
-  <p><strong>Private access.</strong> Use compatible Android Chrome with Google Play Services for AR. Serve by HTTPS or run <code>bash namma.sh --serve</code> on the laptop. With approved USB debugging, run <code>adb reverse tcp:8080 tcp:8080</code> and open <code>http://localhost:8080/?scene=venue</code> on the phone. Load the scene before unplugging.</p>
-  <p class="note"><strong>If tracking drops, stop.</strong> Aim at a well-lit floor and wait. For a shift use <strong>Realign</strong> at a known point. For a wrong heading use <strong>Realign → Start over</strong>. If unstable, return to the desktop route and describe the limitation.</p>
-  <p class="summary"><strong>Record</strong> &nbsp; Device __________ &nbsp; Walk ____ m &nbsp; Error ____ m &nbsp; Corrections ____ &nbsp; Door and floor __________</p>
+  <p class="note"><strong>Stop</strong> after two failed attempts, at 10:45, or if permission is refused. Never retry AR during the slot.</p>
 </section>
 
-<section aria-labelledby="demo" class="tight">
-  <header><span>NAMMA SPACE &nbsp; / &nbsp; Finale runbook</span><span>Jury &nbsp; / &nbsp; 10 minutes live + 5 minutes of questions</span></header>
-  <h2 id="demo">Show one complete trip</h2>
-  <p class="lead">Let a judge choose a real destination in the assigned space. Show what the visitor sees, then connect each decision to a feature of that same trip.</p>
+<section aria-labelledby="arfix" class="tight">
+  <header><span>NAMMA SPACE &nbsp; / &nbsp; Final-day runbook</span><span>About 10:15 &nbsp; / &nbsp; Troubleshooting and record</span></header>
+  <h2 id="arfix">When Mark is grey, read the line above it</h2>
   <table class="two">
-    <thead><tr><th>Time</th><th>Demonstration and explanation</th></tr></thead>
+    <thead><tr><th>Line on the card</th><th>What to do</th></tr></thead>
     <tbody>
-      <tr><th>0–1 min</th><td>Start in the outer area. Search an official name in the hall. Show the real obstacle that makes a direct line impossible.</td></tr>
-      <tr><th>1–2 min</th><td><strong>Capture.</strong> Show a real frame and the corresponding 3D view. Describe how you repeated a difficult corner, kept the same lens and checked the joins.</td></tr>
-      <tr><th>2–4 min</th><td><strong>Reconstruction.</strong> Shared image details locate the camera. A tape measurement sets scale. Gaussian splats reproduce the view. Give the processing time, hardware, attempted maps and one independent dimension.</td></tr>
-      <tr><th>4–5 min</th><td><strong>Places.</strong> Show the sign, its official name, floor and final pin. Identify any OCR or plan suggestion you used. Explain what a person changed and why. Human labelling is allowed.</td></tr>
-      <tr><th>5–8 min</th><td><strong>Navigation.</strong> Follow the route through the door. Show the detour and Guide me. A* checks neighbouring cells and body clearance. Inside, move sideways to show seats, front and entrance. Repeat with AR if verified.</td></tr>
-      <tr><th>8–9:30 min</th><td><strong>Scale.</strong> Explain how verified entrances connect separate scenes. A name change is a pin edit. Moving a wall needs a new survey, rebuild and route tests. Give measured file sizes and time. Leave 30 seconds to close.</td></tr>
+      <tr><th>Mark returns when tracking resumes</th><td>Tracking is paused. Stand still, then sweep the phone slowly from side to side with a door frame and the floor in view. Marks already made are kept. After about 8 seconds the card says <strong>Still paused</strong>: point at a well-lit door frame, sign or patterned floor.</td></tr>
+      <tr><th>No ring yet</th><td>Tilt the phone down at plain, level floor one or two steps ahead until the ring appears, then move it onto the spot.</td></tr>
+      <tr><th>Ring too close · 6.1 of 9.9 m from your start</th><td>Mark stays off until the ring is within about 12% of the distance in the model. Keep walking to the right door. <strong>Ring too far</strong> means you passed it or chose the wrong door.</td></tr>
+      <tr><th>Tracking restarted</th><td>The phone reset its position, so both marks are gone. Return to Lift 1 and start again at step 2.</td></tr>
     </tbody>
   </table>
-  <h3>Answers that need evidence</h3>
-  <p><strong>Why two representations?</strong> A scene can look sharp while a wall is missing. Rendering supplies appearance. The walking grid checks collisions. A reachable pin still needs its name, floor and doorway verified.</p>
-  <p><strong>How automatic?</strong> We automate camera mapping, training and routing. The operator measures scale and checks entrances. Describe a real miss. A poor sign reading never needs to hold up the build.</p>
-  <p><strong>What would deployment cost?</strong> Measure filming and review time, GPU minutes, memory and bytes per floor. Multiply by the actual rates and update frequency. A campus also needs verified outdoor links, access permissions, maintenance and checks for step-free routes.</p>
-  <p><strong>Why WebXR?</strong> The phone supplies local motion. Two verified points align that motion to the indoor map. A third measures error. Running the web viewer avoids a separate capture app installation.</p>
-  <p class="note"><strong>Scorecard.</strong> Capture, reconstruction, viewer, search and routes, and pitch with questions each carry 20%. Desktop navigation is required. Accurate on-site AR adds up to 10%. Working AR supports Juspay job consideration. No interview or offer is guaranteed.</p>
+  <p class="note"><strong>Backup clip.</strong> Siddhant films 20–40 seconds from behind Abhinav, showing the phone screen and the floor ahead. Keep bystanders' faces out of frame and pause if someone walks in. It is a labelled backup and replaces nothing live.</p>
+  <h3>Record</h3>
+  <table class="two record">
+    <tbody>
+      <tr><th>Permission</th><td>From <span class="blank"></span> at <span class="blank short"></span> &nbsp; Spotter <span class="blank short"></span></td></tr>
+      <tr><th>Phone and network</th><td>Chrome version <span class="blank short"></span> &nbsp; Network <span class="blank"></span></td></tr>
+      <tr><th>Alignment</th><td>Lift 1 to Tech Room: marks <span class="blank short"></span> m apart on the phone; 9.92 m in the model</td></tr>
+      <tr><th>Check at Door 1396</th><td><span class="blank short"></span> cm off, read <strong>before</strong> any Realign</td></tr>
+      <tr><th>Tracking</th><td>Pauses <span class="blank short"></span> &nbsp; Restarts <span class="blank short"></span> &nbsp; Realign used? <span class="blank short"></span></td></tr>
+      <tr><th>Arrival</th><td>Reached the physical door 3011? <span class="blank short"></span> &nbsp; Phone said arrived <span class="blank short"></span> m from it</td></tr>
+      <tr><th>Backup clip</th><td>Saved on <span class="blank"></span> at <span class="blank short"></span> &nbsp; Bystanders out of frame? <span class="blank short"></span></td></tr>
+      <tr><th>Decision</th><td>AR in the pitch: yes / no &nbsp; Reason <span class="blank wide"></span></td></tr>
+    </tbody>
+  </table>
 </section>
 
-<section aria-labelledby="evidence" class="tight">
-  <header><span>NAMMA SPACE &nbsp; / &nbsp; Finale runbook</span><span>Team reference &nbsp; / &nbsp; Evidence and release</span></header>
-  <h2 id="evidence">What we can show</h2>
-  <p class="lead">Use these rehearsal numbers to explain a decision. Replace them with the assigned venue’s results where available. State which building and run each number describes.</p>
-  <table class="two">
-    <thead><tr><th>Check</th><th>What the result tells us</th></tr></thead>
+<section aria-labelledby="setup" class="tight">
+  <header><span>NAMMA SPACE &nbsp; / &nbsp; Final-day runbook</span><span>By 12:00 &nbsp; / &nbsp; Setup and backup</span></header>
+  <h2 id="setup">Two laptops, one route</h2>
+  <p class="lead">The kit is <strong>Round 3 Final</strong>: the <strong>New SAC</strong> folder beside <strong>Open New SAC.cmd</strong>. It needs Python 3, runs only on the laptop itself and needs no network. Assume no projector and no particular room.</p>
+  <table class="schedule">
+    <thead><tr><th>Item</th><th>State at 12:15</th><th>Owner</th></tr></thead>
     <tbody>
-      <tr><th>Processing time</th><td>The 5090 ran kit 3014ffc offline in 3 min 44 s on a 241-frame sample with 2,000 training steps. A full two-floor rehearsal on an H100 took 3 h 24 min. It placed 5,857 of 5,920 frames but estimated a 1.30 m landing against an assumed 1.50 m.</td></tr>
-      <tr><th>November hostel</th><td>All 1,560 routes between 40 pins passed, including 800 between floors. In Chrome, Guide me went from VK 165 to VK 268 and back. Only a physical walk can verify alignment with the real doors.</td></tr>
-      <tr><th>Why turns matter</th><td>Two 5090 attempts placed 99.2% of the morning footage but jumped at the same three turns. We stopped before training. A separate November corridor test misplaced a stretch by 45 m. Keep a second landmark in view as you turn.</td></tr>
-      <tr><th>People masking</th><td>On the 5090, masking took 9.3 min and flagged 781 of 7,689 frames, excluding 0.25% of pixels on average. We also saw a grille flagged by mistake. Leave it off for empty footage. It cannot guarantee privacy.</td></tr>
-      <tr><th>Place suggestions</th><td>One frame read VK 175. Five views of that same door read VK 173. Both are real rooms. Check the neighbouring signs and the entrance before saving. A separate sketch test matched 13 of 40 places, or 36 with simulated references.</td></tr>
-      <tr><th>AR</th><td>Replayed positions test the arrows and routing logic. Only the phone walk can demonstrate physical tracking, drift, the right floor and a correct arrival. Keep the measurement from before realignment.</td></tr>
+      <tr><th>Laptop A<br>the demo</th><td>Kit open, Wi-Fi off, notifications silenced, no other windows. Charger in, brightness up, browser zoom raised so panels read across a table. Start pressed, at Lift 1, no directions set. Turned toward the jury.</td><td>Abhinav</td></tr>
+      <tr><th>Laptop B<br>recovery, evidence</th><td>Same kit, already inside the auditorium at the 3011 entry, facing in, with directions to <strong>Back row · far aisle</strong> set, so <strong>G</strong> resumes. Other windows: posted plan photo, the shown build's reports and route logs.</td><td>Siddhant</td></tr>
+      <tr><th>Phone</th><td>Only with a measured walk on page 3. Otherwise in a pocket.</td><td>Abhinav</td></tr>
+      <tr><th>Timer</th><td>Stopwatch and this sheet. Checkpoints on page 5.</td><td>Siddhant</td></tr>
     </tbody>
   </table>
-  <h3>Keep the release separate</h3>
-  <p>The private <a href="https://github.com/mcarkade/namma-space-round3/tree/round3">Round 3 repository</a> contains the source. Use all three files in <a href="https://github.com/mcarkade/namma-space/releases/tag/round3-kit-a2ae5c1">kit a2ae5c1</a>. It updates the phone viewer. The pipeline and launcher match kit 3014ffc byte for byte. The 5090 time above is for 3014ffc. The <a href="https://namma-space-mcarkade.vercel.app/">live hostel</a> is a rehearsal. Keep the venue files local until sharing is authorised.</p>
-  <p class="note"><strong>Before distribution,</strong> review <code>docs/licences.md</code>, notices and the actual runtime. The rehearsal uses SiftGPU, whose bundled licence limits use to education, research and non-profit purposes. The retrieval index and optional mask weights have unresolved grant questions. Do not claim commercial clearance. The code ZIP contains no prebuilt image or model weights.</p>
-  <p class="summary"><strong>Team target</strong> &nbsp; Capture ≥18, reconstruction 20, viewer 20, search and routing 20, pitch 18–20, AR 10. This is an internal goal. The jury assigns the scores.</p>
+  <h3>Before the timer starts</h3>
+  <ul class="boxes">
+    <li>Both Start screens list Lift lobby &amp; corridor and Auditorium, from the same final build.</li>
+    <li>On laptop A, set Directions to Back row · far aisle, check the route appears, then press <strong>X</strong> to clear it.</li>
+    <li>Both laptops above 90%, plugged in where there is a socket. Power bank out of the bag.</li>
+    <li>If a display is offered, duplicate laptop A (<strong>Win + P</strong>, <strong>Duplicate</strong>). Nothing depends on it.</li>
+  </ul>
+  <h3>If something fails</h3>
+  <table class="two">
+    <thead><tr><th>Problem</th><th>Response</th></tr></thead>
+    <tbody>
+      <tr><th>A freezes or won't load</th><td>Siddhant says “Switching machines” and turns B within 15 seconds. Press <strong>G</strong> and continue from where the talk is. Don't go back for a missed leg.</td></tr>
+      <tr><th>Launcher window closed</th><td>Double-click <strong>Open New SAC.cmd</strong> again; it opens a new address. Press <strong>Start</strong>. If Python or the launcher fails, use the other laptop.</td></tr>
+      <tr><th>Mouse escapes the view</th><td>Click the view. <strong>Esc</strong> opens the menu; <strong>Resume</strong> returns.</td></tr>
+      <tr><th>No socket</th><td>Run on battery. Close everything else on laptop B.</td></tr>
+      <tr><th>No measured AR</th><td>Leave the phone out. Use the AR line on page 5.</td></tr>
+      <tr><th>Juror names a place</th><td>Press <strong>/</strong> and type it. Search finds places on both sides of 3011, aliases included.</td></tr>
+    </tbody>
+  </table>
 </section>
+
+<section aria-labelledby="walk" class="tight">
+  <header><span>NAMMA SPACE &nbsp; / &nbsp; Final-day runbook</span><span>12:15 &nbsp; / &nbsp; 10 minutes, then 5 of questions</span></header>
+  <h2 id="walk">Deck and live demo, 8:40</h2>
+  <p class="lead">A visitor steps out of Lift 1 on the third floor and needs a back-row seat on the far aisle of the auditorium. A is Abhinav, S is Siddhant. The full script is <code>team/pitch/pitch_outline.md</code>.</p>
+  <table class="two">
+    <thead><tr><th>Time · slide · who</th><th>On screen, and what to say</th></tr></thead>
+    <tbody>
+      <tr><th>0:00–0:25<br>1 · A</th><td>The back-row seat. Both door sets at the top of the stairs were locked, so the way in is side door 3011.</td></tr>
+      <tr><th>0:25–1:25<br>2 · A</th><td>Capture: under 40 minutes for both areas, one stock phone at 0.6×, 1080p30, HDR off, held at 1.40 m. Two passes, wide turns round a landmark, a seat pass and a ceiling pass.</td></tr>
+      <tr><th>1:25–2:10<br>3 · S</th><td>Frames half a second apart placed 21.48 m apart: that map was discarded. Rebuilt from four cuts, 2,924 of 2,924 frames, no jumps.</td></tr>
+      <tr><th>2:10–2:55<br>4 · S</th><td>Levelled on 453 front-aisle cameras, not one plane (6.54° tilt). Scale from the 7 m riser span. Tape checks: stage 43 / 43.3 cm, door 120 / 119.4 cm.</td></tr>
+      <tr><th>2:55–3:35<br>5 · S</th><td>Phone frame beside the render from the same camera. Splats, colour grid, SPZ. Edits said plainly: removed splats, photo panels; routing uses its own grid.</td></tr>
+      <tr><th>3:35–4:20<br>6 · S</th><td>Two scenes linked at 3011. 18 places in the corridor and lobby, 10 in the hall, each checked three ways. <span class="say">“Abhinav, start at the lift.”</span></td></tr>
+      <tr><th>4:20–6:35<br>7 · A, viewer</th><td><strong>Alt+Tab</strong>. <strong>/</strong> <code>back row far aisle</code> → <strong>Directions</strong> → <strong>G</strong>. Name the reception desk, stairs, evacuation plan and 3011 as they pass. <strong>Enter auditorium</strong> (or <strong>F</strong>), then <strong>G</strong> to the landing. If at or before 5:20: <strong>Back row · entrance aisle</strong> → <strong>Go there</strong>, then <code>back row right</code> → <strong>Directions</strong> → <strong>M</strong>: 25.8 m by the aisles against 7.4 m straight. <strong>W</strong> takes over, <strong>G</strong> resumes. <strong>Alt+Tab</strong> back.</td></tr>
+      <tr><th>6:35–7:10<br>8 · A</th><td>AR: two marks, Lift 1 and Tech Room 5456, 9.9 m apart; check at Door 1396. Quote the page 3 record only. Otherwise: <span class="say">“AR is built and passes simulated checks. We haven't measured it in this building, so we're not claiming it.”</span></td></tr>
+      <tr><th>7:10–8:15<br>9 · S</th><td>Campus scale: one checked area at a time, linked at doors, lifts and landings. Mapping dominates build time. About ₹1,117 of H100 time for the reference hall run, illustrative. Static files, no GPU to view.</td></tr>
+      <tr><th>8:15–8:40<br>10 · A</th><td>The view from the far aisle. <span class="say">“We can take another destination of your choice.”</span></td></tr>
+    </tbody>
+  </table>
+  <p class="summary"><strong>Checkpoints</strong> 1:25 slide 3 <span class="blank short"></span> &nbsp; 4:20 viewer <span class="blank short"></span> &nbsp; 5:20 inside hall <span class="blank short"></span> &nbsp; 6:35 slide 8 <span class="blank short"></span> &nbsp; 8:15 slide 10 <span class="blank short"></span></p>
+  <p class="note"><strong>Cuts.</strong> Later than 5:20: skip the second walk and show only the map. Later than 6:35: slide 8 becomes one sentence. Answer a juror in one sentence, then “we'll show that in the questions”. Hard stop 9:45.</p>
+</section>
+
+<section aria-labelledby="qa" class="tight">
+  <header><span>NAMMA SPACE &nbsp; / &nbsp; Final-day runbook</span><span>Questions &nbsp; / &nbsp; 5 minutes</span></header>
+  <h2 id="qa">The five topics the jury named</h2>
+  <p class="lead">Give the short answer in about 20 seconds, then open the evidence on laptop B. Quote a number only from the shown build's files or the blanks below, with its machine and denominator.</p>
+  <table class="two">
+    <thead><tr><th>Topic · lead</th><th>Short answer and evidence</th></tr></thead>
+    <tbody>
+      <tr><th>Reproduce the capture<br><small>Abhinav</small></th><td>Two people, one stock phone, no extra hardware. The SOP is a fixed sequence: start outside, film both directions, turn in an arc with two fixed features in view, and return to a known view. <em>Open: field guide, clip log.</em></td></tr>
+      <tr><th>Reconstruction choices<br><small>Siddhant</small></th><td>COLMAP for cameras, Gaussian splats for appearance, a separate grid for walking. We check the camera path, not just the share of frames placed. The raked hall was levelled on its flat front aisle and scaled from the posted plan. <em>Open: report.json, scale checks.</em></td></tr>
+      <tr><th>Finding and labelling places<br><small>Siddhant</small></th><td>An operator placed every pin, which the organisers allow. Names come from signs or visitor words, with aliases. Each pin passes three checks: walkable floor, <strong>Go there</strong> and footage. Sign reading was off for this build: 28 places, all reviewed by hand. <em>Open: pois.json, footage stills.</em></td></tr>
+      <tr><th>Walkability and routing<br><small>Abhinav</small></th><td>5 cm multi-height grid, body radius and step limits, A* with wall cost, door links between areas. Final build: corridor 306 of 306 and hall 90 of 90 ordered trips reached, six simulated walks each. These are simulations on our map, not physical walks. <em>Open: route logs.</em></td></tr>
+      <tr><th>Scaling and deployment cost<br><small>Siddhant, Abhinav</small></th><td>Mapping dominates build time and grows with difficult turns. Hosting is static files. Reference hall run: 2 h 57 min on one H100, about ₹1,117 at a listed rate. Shown hall: a further 163 min of training on a laptop RTX 5090. It excludes crew time, retries and hosting; say so. GPU SIFT is licensed for non-commercial use only, so a commercial version needs CPU SIFT, not yet timed.</td></tr>
+      <tr><th>AR bonus<br><small>Abhinav</small></th><td>Supplemental. Give the page 3 record, or say it was not measured. Never describe unmeasured AR as working on site.</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><strong>Separate baseline, not the scene on screen.</strong> The first hall build placed 2,215 camera poses and trained on 969 views. On held-out views it scored 25.42 dB PSNR and 0.885 SSIM. Call it the baseline whenever you quote it. <strong>Shown hall:</strong> the same cameras plus 368 stage, overhead and seat-row views, 72,000 steps on the laptop RTX 5090; 323 held-out views, 25.09 dB and 0.883.</p>
+  <h3>Don't say</h3>
+  <p>That pins or the walkable area were found automatically. That the model is unedited. That 3011 was reconstructed as a passage or walked through in the model. Any AR accuracy without a measured walk. Any detour length not read from the final build. Step-free access, seat-level navigation, a score or a guaranteed result.</p>
+</section>
+
 </main></body></html>
