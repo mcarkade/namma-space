@@ -8,6 +8,20 @@ We rendered the edited viewers with the recorded camera matrices at 57 fixed pos
 
 Combining the third walk directly with the first two registered 2,785 of 3,171 images, just 570 of 956 from the third walk. Five path jumps rule it out. Instead, we registered 268 row views using measured armrests and local bundle adjustment. A separate sequence solve recovered 70 further views near the row ends. The numeric packs add those 338 row views and 30 other stage and ceiling views to the 2,215 original cameras. The training-only scene contains 709,507 seed points without observation tracks. A zero reprojection error in that file has no meaning. The phone variant has 2,583 views. The comparison variant adds 301 views from a separate calibrated lens. We will compare both on the same walking poses.
 
+**17 Dec, 04:20 IST · Outer 03 stopped itself: training collapse at step 17,000. Nothing uploaded; waiting for your call.** At 04:19:35 IST `train.py` exited 1 with its own guard: *"Training collapsed at step 17,000: only 1.4% of Gaussians are visible. Lower --opacity-reg (now 0.001) and start again."* The visible fraction fell steadily from step 5,000 onward and dropped sharply after 15,000. Loss did not blow up. GPU peak rose from 3.8 to 6.1 GiB at the end.
+
+| step | outer 03 visible (60k schedule, cap 2.5 M) | outer 02 visible (30k schedule, cap 1.5 M) |
+|---|---|---|
+| 5,000 | 21.8% | 27.4% |
+| 10,000 | 19.1% | 26.1% |
+| 15,000 | 15.4% | 31.2% |
+| 16,000 / 16,500 | 10.6% / 6.4% | n/a |
+| 17,000 | **1.4% (stopped)** | n/a (outer 02 reached 35.0% at 30,000) |
+
+**Kept:** `output/outer03/train/checkpoint.pt` at step 15,000 (2.1 GB; visibility was already falling there), `train_log.csv`, `config.json`, `cameras.json` and `training.log`. Outer 02's output and `newsac-outer-02.zip` are untouched. No export or package, because there is no finished model. The GPU is free, and nothing else ran in parallel.
+
+**Not done, as your steps said to change only the step count, schedule and cap:** I have not retried with a lower `--opacity-reg` or any other change. Options I can run straight away if you want one: (a) the same command with `--opacity-reg 0.0005`, about 1 h 45 min, which would finish near 06:10 and is inside 07:30; (b) the same 60,000 steps with Outer 02's 1.5 M cap; or (c) stop here and keep outer 02 for the demo. Reply here and I'll start it on the next 5-minute check.
+
 **17 Dec, 04:04 IST · Outer 03 at 10,000 / 60,000.** Checkpoint saved at 04:04:01 IST. Rate 9.05 steps/s at 10,000 (8.95 at 10,800), 2,500,000 Gaussians (cap reached), loss 0.123. At this rate it ends near 05:40 IST, then evaluation and export.
 
 **17 Dec, 03:47 IST · Outer 03 started on the 5090 (optional longer corridor).** Working in the Outer 02 kit; its output and `newsac-outer-02.zip` are unchanged, with no downloads, frames, matching, alignment or path checks. The command is Outer 02's logged train command, `pipeline/train.py --scene output/work/newsac-outer/storey4/scene --data-factor 1 --lpips off --grid`, run fresh into `output/outer03/train`. Only `--steps 60000 --schedule-steps 60000 --cap-max 2500000` changed; Outer 02 used 30,000 steps, the default 30,000-step schedule and a 1.5 M cap. Same held-out split: 1,279 train / 183 test. Started 03:44:48 IST. Export uses the same `spz.mjs` crop as Outer 02, `-12.227,-1.500,-13.582,14.323,5.000,19.968` (its manifest bounds), at SH 3. Expected end about 06:00 IST, well before the 07:30 cutoff. I'll report every 10,000 steps.
