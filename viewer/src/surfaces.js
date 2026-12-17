@@ -30,15 +30,22 @@ export function addSurfaces(scene, { base, surfaces = [] }, loader = new THREE.T
     }
     const entry = textures.get(p.texture);
     const [c0, c1, c2] = p.corners.map((c) => new THREE.Vector3(...c));
-    const { core, edge } = edgeMasks(c0.distanceTo(c1), c0.distanceTo(c2));
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(p.corners.flat(), 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(p.uv.flat(), 2));
     geo.setIndex([0, 2, 1, 1, 2, 3]);
-    const layers = [
-      [new THREE.MeshBasicMaterial({ map: entry.texture, alphaMap: core, alphaTest: 0.5 }), -10],
-      [new THREE.MeshBasicMaterial({ map: entry.texture, alphaMap: edge, transparent: true, depthWrite: false }), 1000],
-    ];
+    const normal = new THREE.Vector3().subVectors(c1, c0).cross(new THREE.Vector3().subVectors(c2, c0)).normalize();
+    // Only floors and ceilings fade. A door or wall photo sits just behind the wall's own splats, so a border
+    // blended over them would draw the photo's outline on the wall.
+    const layers = [[new THREE.MeshBasicMaterial({ map: entry.texture }), -10]];
+    if (Math.abs(normal.y) > 0.7) {
+      const { core, edge } = edgeMasks(c0.distanceTo(c1), c0.distanceTo(c2));
+      layers[0][0].alphaMap = core;
+      layers[0][0].alphaTest = 0.5;
+      layers.push([
+        new THREE.MeshBasicMaterial({ map: entry.texture, alphaMap: edge, transparent: true, depthWrite: false }), 1000,
+      ]);
+    }
     for (const [material, order] of layers) {
       material.visible = entry.loaded;
       entry.materials.push(material);
@@ -53,7 +60,7 @@ export function addSurfaces(scene, { base, surfaces = [] }, loader = new THREE.T
     for (const patch of patches) {
       scene.remove(patch);
       geometries.add(patch.geometry);
-      patch.material.alphaMap.dispose();
+      patch.material.alphaMap?.dispose();
       patch.material.dispose();
     }
     geometries.forEach((g) => g.dispose());

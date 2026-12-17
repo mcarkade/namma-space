@@ -56,3 +56,13 @@ test('a photo patch is opaque inside and fades out over its last 15 cm', () => {
   assert(at(edge, 0.001, 0.5) < 20);
   assert(at(edge, 0.03, 0.5) > 100); // 9 cm in from a 3 m edge: partly faded
 });
+
+test('a door or wall photo stays one opaque plane, so no outline is drawn over the wall splats', () => {
+  const scene = new Scene();
+  addSurfaces(scene, { base: '.', surfaces: [{
+    texture: 'door.jpg', corners: [[1, 2, -6], [1, 2, -5], [1, 0, -6], [1, 0, -5]], uv: [[0, 1], [1, 1], [0, 0], [1, 0]],
+  }] }, { load: () => new Texture() });
+  assert.equal(scene.children.length, 1);
+  assert.equal(scene.children[0].material.alphaMap, null);
+  assert.equal(scene.children[0].material.transparent, false);
+});
