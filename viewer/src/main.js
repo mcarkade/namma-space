@@ -60,6 +60,7 @@ let guideLook = 0; // px of mouse or touch look since the guide started; a delib
 let guideStuck = 0; // s the guided walker has pressed forward without moving
 let released = false;
 let warmAfter = Infinity;
+let pausedAt = 0;
 
 boot().catch(fatal);
 window.addEventListener('unhandledrejection', (e) => state === 'loading' && fatal(e.reason));
@@ -697,6 +698,7 @@ function endAr(position) {
 function pause() {
   if (state !== 'playing' || navigationUi?.open) return;
   state = 'paused';
+  pausedAt = performance.now();
   input.reset();
   player.stop();
   $('touch').hidden = true;
@@ -884,7 +886,11 @@ function setupUi() {
     if (e.code === 'Escape') {
       if (state === 'paused') {
         e.preventDefault();
-        enterPlay();
+        // Chrome may still deliver the Escape that released the mouse, after the unlock has paused.
+        if (performance.now() - pausedAt < 300) return;
+        // Escape is not a user gesture, so the browser refuses mouse capture here. Walk and drag-look until a click.
+        enterPlay(false);
+        if (!IS_TOUCH) toast(NO_LOCK ? 'Drag to look around.' : 'Drag to look around. Click the view to capture the mouse.');
       } else if (state === 'map' || (state === 'playing' && (input.dragLook || IS_TOUCH))) {
         e.preventDefault();
         if (state === 'map') closeMap(false);
