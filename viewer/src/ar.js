@@ -260,6 +260,7 @@ export class ArNavigation {
     this.note = note;
     // Walking needs only the route card and Exit; starting needs only one line of text.
     $('ar-actions').hidden = phase === 'guide' || phase === 'start';
+    this.overlay.classList.toggle('walking', phase === 'guide' || phase === 'start');
     if (phase === 'start') {
       $('ar-phase').hidden = $('ar-result').hidden = true;
       $('ar-step').textContent = 'Hold the phone up, facing the way the 3D view faced. Lining up…';
@@ -450,7 +451,7 @@ export class ArNavigation {
     }
     this.setPhase('guide');
     this.showEdges(true, 12000);
-    this.flash('Yellow lines off the real walls? Swipe sideways to turn them, two fingers to slide.', 12000);
+    this.flash('Yellow lines off the walls? Swipe to turn, two fingers to slide.', 8000);
   }
 
   flash(text, duration = 4000) {
