@@ -34,7 +34,7 @@ The launcher assembles the tested app and the selected scene in `output/site/`. 
 - Click or tap any place label or map pin to open its details. With the mouse captured,
   aim at the label and click or press **E**. The card shows its floor and distance. Choose
   **Directions** to walk there or **Go there** to teleport.
-- Press **M** for the full map and use the tabs to change floors. Scroll to zoom and drag to pan.
+- Press **M** for the full map and use the tabs to change floors. Scroll to zoom and drag to pan. An area behind a door, such as the auditorium beyond door 3011, is drawn in place on the same map when both sides of the door have a photo plane (`<pin id>-plane` in `surfaces`); select one of its places for directions through the door. Without the planes, each area gets its own tab.
   Click or tap open floor to set a walking waypoint. The map marks the route endpoint in blue.
   Close the map to follow the blue line.
 - The cyan line marks the walking route. The panel shows remaining distance, estimated

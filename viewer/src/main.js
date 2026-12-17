@@ -7,6 +7,7 @@ import { nearestFloorIndex } from './nav.js';
 import { Input } from './input.js';
 import { bindMapInput } from './map-input.js';
 import { Minimap } from './minimap.js';
+import { doorLink, invertLink } from './transfers.js';
 import { loadPlanFit, loadPlanImage } from './plan-fit.js';
 import { FrameStats } from './stats.js';
 import { PRESETS, ORDER, detectPreset, describeGpu, pixelRatio } from './quality.js';
@@ -44,7 +45,8 @@ let qualityMode = settings.quality ?? 'auto'; // 'auto' steps down on slow frame
 let sensitivity = settings.sensitivity ?? 1;
 let mapLevel = 0;
 let mapArea = null; // null: this area on the big map; else an index into mapAreas
-let mapAreas = []; // { name, door, map }: one tab per area behind a door
+let mapAreas = []; // { name, door, map, link }: the areas behind doors
+let venueMap = false; // true: they are drawn in place on this area's map, so no tabs
 let lastLevel = null;
 let framesRendered = 0;
 let tour = null;
@@ -776,21 +778,40 @@ function addMapAreas(doors, scenes) {
     map.labels = minimap.labels;
     map.showPlan = minimap.showPlan;
     map.setPois(door.goals);
-    const area = { id, name, door, map };
+    const link = doorLink(manifest.surfaces, door.via, door.surfaces, door.entrance);
+    const area = { id, name, door, map, link };
     mapAreas.push(area);
     loadManifest(id).then(async (next) => {
       for (const [index, { overlay }] of await loadPlanFit(next)) {
         const image = overlay && await loadPlanImage(next.base, overlay);
         if (!image) continue;
         map.planImages.set(index, image);
-        if (state === 'map' && activeMap() === map && mapLevel === index) {
+        if (state === 'map' && (activeMap() === map || venueMap)) {
           updatePlanToggle();
           drawMap();
         }
       }
     }).catch(() => {}); // the plan is optional; pins and walkable floor still show
   }
+  joinVenue();
   if (state === 'map') renderMapTabs();
+}
+
+/** One map for the whole venue: each area behind a door drawn where its door says it is. */
+function joinVenue() {
+  venueMap = mapAreas.length > 0 && mapAreas.every((a) => a.link);
+  if (!venueMap) return;
+  const joined = mapAreas.map((a) => ({
+    map: a.map, link: a.link, area: a, level: a.door.via.floor, farLevel: a.map.currentLevel(a.door.from.y),
+  }));
+  minimap.join(joined);
+  // Every area turns the venue the same way: as the area with the most floor would.
+  const size = (m) => m.levels.reduce((n, _, i) => n + m.level(i).cells.length, 0);
+  const anchor = joined.reduce((best, j) => (size(j.map) > size(best?.map ?? minimap) ? j : best), null);
+  if (anchor) {
+    const back = { map: minimap, link: invertLink(anchor.link), level: anchor.farLevel, farLevel: anchor.level };
+    minimap.axis = anchor.map.axisWith([back]) + Math.atan2(anchor.link.sin, anchor.link.cos);
+  }
 }
 
 /** Directions to a place in another area: walk to its door, cross, then continue there. */
@@ -831,14 +852,15 @@ function buildMapTabs() {
 }
 
 function updatePlanToggle() {
-  $('map-plan-toggle').hidden = !activeMap().planImages.has(mapLevel);
+  $('map-plan-toggle').hidden = !activeMap().planImages.has(mapLevel) &&
+    !(venueMap && minimap.joined.some((j) => j.level === mapLevel && j.map.planImages.size));
   $('map-plan').checked = activeMap().showPlan;
 }
 
 function renderMapTabs() {
   updatePlanToggle();
   const map = activeMap();
-  const categories = new Set(map.pois[mapLevel]?.map((p) => p.category));
+  const categories = new Set(map.bigPois(mapLevel).map((p) => p.category));
   const legend = $('map').querySelector('.legend');
   legend.hidden = !categories.size;
   for (const item of legend.children) item.hidden = !categories.has(item.dataset.category);
@@ -847,12 +869,13 @@ function renderMapTabs() {
   else {
     if (wayfinding) help.push('Choose open floor for a waypoint.');
     if (categories.size) help.push('Select a name or pin for details.');
+    if (venueMap) help.push(`Select a place in ${mapAreas.map((a) => a.name).join(' or ')} for directions.`);
   }
   help.push(IS_TOUCH ? 'Pinch to zoom. Drag to pan.' : 'Scroll to zoom. Drag to pan.');
   $('map-help').textContent = help.join(' ');
   const areas = $('map-areas');
-  areas.hidden = !mapAreas.length;
-  if (mapAreas.length) {
+  areas.hidden = !mapAreas.length || venueMap;
+  if (!areas.hidden) {
     areas.replaceChildren(...[{ name: manifest.name }, ...mapAreas].map((a, k) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -1070,6 +1093,7 @@ function setupUi() {
       return;
     }
     const poi = minimap.pickPoi(e);
+    if (poi?.area) return directionsThrough(poi.area, poi.source);
     if (poi) return navigationUi.openInfo(poi);
     const hit = minimap.pick(e);
     if (!hit) return;

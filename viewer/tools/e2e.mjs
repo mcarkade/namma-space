@@ -1172,6 +1172,60 @@ await page.context().close();
   await context.close();
 }
 
+/* ------------------------------------------------------------ one map for the whole venue */
+{
+  const { context, page: t, errors } = await open('about:blank');
+  const gallery = 'test-gallery';
+  const door = {
+    id: 'side-door', name: 'Gallery entrance', position: [4.6, 0, 2.35], entryYaw: 0,
+    floor: 0, aliases: [], category: 'facility',
+    connection: { scene: gallery, entry: 'inside', name: 'Gallery', action: 'Enter gallery' },
+  };
+  const inside = {
+    ...door, id: 'inside', name: 'Gallery exit', position: [2.5, 0, 0.95], entryYaw: Math.PI,
+    connection: { scene: 'test-house', entry: door.id, name: 'Lobby', action: 'Exit gallery' },
+  };
+  const goal = { id: 'stage', name: 'Stage', position: [4.6, 0, 2.35], floor: 0, aliases: [], category: 'item' };
+  // The door's photo planes on each side place the gallery on this map.
+  const plane = (id, a, b) => ({ texture: `${id}-plane.jpg`, corners: [[a[0], 2, a[1]], [b[0], 2, b[1]], [a[0], 0, a[1]], [b[0], 0, b[1]]], uv: [[0, 1], [1, 1], [0, 0], [1, 0]] });
+  await t.route('**/scenes/index.json', (r) => r.fulfill({ json: [{ id: 'test-house' }, { id: gallery }] }));
+  await t.route('**/scenes/test-house/pois.json', (r) => r.fulfill({ json: [door] }));
+  await t.route('**/scenes/test-house/manifest.json', async (r) => {
+    const data = await (await r.fetch()).json();
+    return r.fulfill({ json: { ...data, surfaces: [plane('side-door', [5, 1.9], [5, 2.8])] } });
+  });
+  await t.route('**/scenes/test-gallery/**', async (r) => {
+    const url = r.request().url().replace('/test-gallery/', '/test-house/');
+    if (url.endsWith('pois.json')) return r.fulfill({ json: [inside, goal] });
+    if (url.endsWith('manifest.json')) {
+      const data = await (await r.fetch({ url })).json();
+      return r.fulfill({ json: { ...data, name: 'Gallery exhibition hall', surfaces: [plane('inside', [2, 0.5], [3, 0.5])] } });
+    }
+    return r.continue({ url });
+  });
+  await t.goto(`${base}?scene=test-house&debug=1&lock=0`);
+  await t.waitForSelector('#start:enabled');
+  await t.click('#start');
+  await t.waitForFunction(() => __viewer.wayfinding.doors.length && __viewer.minimap.joined.length);
+  await t.keyboard.press('m');
+  await t.waitForFunction(() => __viewer.state === 'map');
+  const stage = await V(t, () => {
+    const { minimap } = __viewer, v = minimap.bigView, cv = document.querySelector('#map-canvas');
+    const poi = minimap.bigPois(v.li).find((p) => p.id === 'stage');
+    const r = cv.getBoundingClientRect(), k = cv.width / r.width;
+    const [x, , z] = poi.position;
+    return { x: r.left + (v.a * x + v.c * z + v.e) / k, y: r.top + (v.b * x + v.d * z + v.f) / k, at: poi.position };
+  });
+  check(await t.isHidden('#map-areas') && /Select a place in test-gallery for directions/.test(await t.textContent('#map-help')) &&
+    Math.abs(stage.at[0] - 7) < 0.05 && Math.abs(stage.at[2] - 0.25) < 0.05,
+    'one map shows the area behind the door in place beyond it, with no tabs', JSON.stringify(stage.at));
+  await t.mouse.click(stage.x, stage.y);
+  await t.waitForFunction(() => __viewer.state !== 'map');
+  check(await V(t, () => __viewer.wayfinding.destination?.id === 'side-door' && __viewer.wayfinding.transfer?.goal?.id === 'stage') && !errors.length,
+    'selecting a place behind the door gives directions through it', errors.join(' | '));
+  await context.close();
+}
+
 /* ------------------------------------------------------------ linked entrance and delayed floor */
 {
   const { context, page: t, errors } = await open('about:blank');
