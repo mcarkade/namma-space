@@ -65,7 +65,14 @@ let released = false;
 let warmAfter = Infinity;
 let unlockedAt = -Infinity; // when the mouse was last released by Escape or focus loss
 let blurAt = -Infinity;
-let toggleFloor = () => {};
+let cycleFloor = () => {};
+let floorMode = 'moving'; // walkable-floor tint: 'moving' (while walking), 'always' or 'off'; B shows it while held
+const FLOOR_MODES = ['moving', 'always', 'off'];
+const FLOOR_TOASTS = {
+  moving: 'Walkable floor: shown while you move',
+  always: 'Walkable floor: always on',
+  off: 'Walkable floor: off. Hold B to see it',
+};
 
 boot().catch(fatal);
 window.addEventListener('unhandledrejection', (e) => state === 'loading' && fatal(e.reason));
@@ -165,6 +172,7 @@ async function boot() {
   selectFloor(firstMesh);
   input = new Input({
     isActive: () => state === 'playing' && !navigationUi?.open,
+    view: renderer.domElement,
     onLook: (dx, dy) => {
       if (guide && (guideLook += Math.abs(dx) + Math.abs(dy)) > 40) stopGuide();
       if (!guide) player.look(dx, dy, BASE_LOOK * sensitivity);
@@ -469,7 +477,7 @@ function frame(now) {
     const p = player.pos;
     const speed = tintFrom && dt > 0 ? Math.hypot(p.x - tintFrom.x, p.z - tintFrom.z) / dt : 0;
     tintFrom = { x: p.x, z: p.z };
-    wayfinding.floorTint.fade(dt, speed, active && !tour && wayfinding.showFloor);
+    wayfinding.floorTint.fade(dt, speed, input.showFloor ? 'always' : floorMode, active && !tour);
   }
   showStorey();
   renderer.render(scene, camera);
@@ -635,20 +643,37 @@ function updateDebug() {
 
 /* ------------------------------------------------------------------ states */
 
+/**
+ * Resolves true once the view holds the mouse. Some browsers return no promise and report only through
+ * pointerlockchange or pointerlockerror; Chrome also refuses a request made within about a second of Escape.
+ */
+function lockOnce(el, options) {
+  return new Promise((resolve) => {
+    const done = (ok) => {
+      clearTimeout(timer);
+      document.removeEventListener('pointerlockchange', change);
+      document.removeEventListener('pointerlockerror', fail);
+      resolve(ok);
+    };
+    const change = () => document.pointerLockElement === el && done(true);
+    const fail = () => done(false);
+    const timer = setTimeout(() => done(document.pointerLockElement === el), 1500);
+    document.addEventListener('pointerlockchange', change);
+    document.addEventListener('pointerlockerror', fail);
+    try {
+      el.requestPointerLock(options)?.catch?.(fail);
+    } catch {
+      fail();
+    }
+  });
+}
+
 async function requestLock() {
   const el = renderer.domElement;
-  try {
-    await el.requestPointerLock({ unadjustedMovement: true });
-    return true;
-  } catch {
-    /* raw input unsupported or refused: try the plain request */
-  }
-  try {
-    await el.requestPointerLock();
-    return true;
-  } catch {
-    return false;
-  }
+  if (await lockOnce(el, { unadjustedMovement: true }) || document.pointerLockElement === el) return true;
+  // Raw input may be unsupported. Let the refusal's error event pass before the plain request.
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  return lockOnce(el);
 }
 
 async function enterPlay(captureMouse = true) {
@@ -945,7 +970,9 @@ function setupUi() {
     if (document.pointerLockElement === view && wayfinding?.aimed) {
       navigationUi.openInfo(wayfinding.aimed);
     } else if (!NO_LOCK && input.dragLook && !dragged) {
-      requestLock();
+      requestLock().then((ok) => {
+        if (!ok && state === 'playing' && !navigationUi?.open) toast('Click the view again to capture the mouse. Drag to look meanwhile.');
+      });
     }
   });
 
@@ -977,7 +1004,7 @@ function setupUi() {
   // Place names on the walls and the maps, and the corner map itself.
   const labels = $('opt-labels');
   const mini = $('opt-mini');
-  const floor = $('opt-floor');
+  const floorPick = $('floor-pick');
   const hint = $('opt-hint');
   const showOptions = () => {
     document.body.classList.toggle('no-labels', !labels.checked);
@@ -986,24 +1013,31 @@ function setupUi() {
     minimap.labels = labels.checked;
     for (const { map } of mapAreas) map.labels = labels.checked;
     minimap.lastKey = '';
-    if (wayfinding) wayfinding.showFloor = floor.checked;
+    for (const b of floorPick.querySelectorAll('button')) b.setAttribute('aria-checked', String(b.dataset.mode === floorMode));
   };
   labels.checked = settings.labels ?? true;
   mini.checked = settings.mini ?? true;
-  floor.checked = settings.floor ?? manifest.showWalkway;
+  floorMode = FLOOR_MODES.includes(settings.floorMode) ? settings.floorMode
+    : settings.floor === false || !manifest.showWalkway ? 'off' : 'moving';
   hint.checked = settings.hint ?? true;
   showOptions();
   labels.addEventListener('change', () => (showOptions(), saveSettings({ labels: labels.checked })));
   mini.addEventListener('change', () => (showOptions(), saveSettings({ mini: mini.checked })));
-  floor.addEventListener('change', () => (showOptions(), saveSettings({ floor: floor.checked })));
-  toggleFloor = () => {
-    floor.checked = !floor.checked;
+  const setFloor = (mode) => {
+    floorMode = mode;
     showOptions();
-    saveSettings({ floor: floor.checked });
-    toast(floor.checked ? 'Walkable floor shown' : 'Walkable floor hidden', 1600);
+    saveSettings({ floorMode });
+  };
+  floorPick.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b) setFloor(b.dataset.mode);
+  });
+  cycleFloor = () => {
+    setFloor(FLOOR_MODES[(FLOOR_MODES.indexOf(floorMode) + 1) % FLOOR_MODES.length]);
+    toast(FLOOR_TOASTS[floorMode], 2200);
   };
   hint.addEventListener('change', () => (showOptions(), saveSettings({ hint: hint.checked })));
-  floor.closest('label').hidden = $('floor-hint').hidden = !wayfinding;
+  floorPick.closest('.setting').hidden = $('floor-hint').hidden = $('floor-start-hint').hidden = !wayfinding;
   $('opt-hint').closest('label').hidden = IS_TOUCH;
   // Switching windows or tabs keeps play going: nothing may walk on alone, and a click recaptures the mouse.
   window.addEventListener('blur', () => {
@@ -1069,7 +1103,7 @@ function setupUi() {
       navigationUi.crossDoor();
     } else if (state === 'playing' && e.code === 'KeyV' && wayfinding) {
       e.preventDefault();
-      toggleFloor();
+      cycleFloor();
     } else if (state === 'playing' && e.code === 'KeyG' && wayfinding?.destination) {
       e.preventDefault();
       if (guide) stopGuide();
@@ -1134,6 +1168,7 @@ function exposeDebug() {
     gpu: describeGpu(renderer.getContext()),
     get state() { return state; },
     get quality() { return quality; },
+    get floorMode() { return floorMode; },
     applyQuality,
     setLook(yaw, pitch = 0) { player.yaw = yaw; player.pitch = pitch; },
   };

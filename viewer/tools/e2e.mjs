@@ -195,13 +195,22 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
     const stopped = await tint();
     check(!still.on && walking.on && walking.level === 1 && !stopped.on,
       'the walkable floor tint shows while walking and fades out after stopping');
+    await lp.keyboard.down('KeyB');
+    await sleep(450);
+    const held = await tint();
+    await lp.keyboard.up('KeyB');
+    await lp.keyboard.press('KeyV');
+    await sleep(450);
+    const always = await tint();
     await lp.keyboard.press('KeyV');
     await lp.keyboard.down('KeyW');
     await sleep(300);
     const off = await tint();
     await lp.keyboard.up('KeyW');
     await lp.keyboard.press('KeyV');
-    check(!off.on && await lp.isChecked('#opt-floor'), 'V turns the walkable floor tint off and on');
+    check(held.on && always.on && !off.on &&
+      await lp.getAttribute('#floor-pick [data-mode="moving"]', 'aria-checked') === 'true',
+    'B shows the walkable floor while held; V cycles it through always, off and back to while moving');
     await lp.keyboard.press('KeyX');
     check(await lp.isHidden('#route-panel'), 'X clears directions while the mouse is locked');
 
@@ -1125,7 +1134,7 @@ await page.context().close();
     const { mesh, renderer, THREE, camera, wayfinding } = __viewer;
     return mesh.position.distanceTo(new THREE.Vector3(0.1, -0.04, 0.02)) < 1e-7 &&
       mesh.scale.equals(new THREE.Vector3(0.99, 0.99, 0.99)) && camera.fov === 57 &&
-      renderer.getClearColor(new THREE.Color()).getHexString() === '979290' && !wayfinding.showFloor;
+      renderer.getClearColor(new THREE.Color()).getHexString() === '979290' && __viewer.floorMode === 'off';
   }), 'the new room applies its own mesh alignment and view settings, leaving routes in world coordinates');
   check(requests.join() === 'GET,HEAD' && await V(t, () => sessionStorage.getItem('test-release') === 'true'),
     'crossing releases the old GPU context and reuses the gallery after a version check');

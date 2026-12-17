@@ -208,7 +208,8 @@ floors. Walk these examples in the viewer to check the grid against visible room
   transform. Generate the walkable grid, places, spawn and camera path in the corrected coordinates.
   The optional `background` colour (`#RRGGBB`) shows through transparent areas. Choose it against
   the original footage. `verticalFov` sets the vertical field of view in degrees. `showWalkway: false`
-  hides the walkable-floor tint until a visitor turns it on (menu: **Walkable floor**, or **V**). Directions still show when requested.
+  starts the walkable-floor tint off instead of showing it while the visitor moves. Visitors switch it
+  between while moving, always and off (menu: **Walkable floor**, or **V**) and hold **B** to see it at any time. Directions still show when requested.
   Optional `surfaces` hold photographs projected onto measured flat areas such as a stair tread.
   Each entry has a local `texture` filename (JPEG, PNG or WebP), four world-space `corners` and
   matching `uv` pairs. List corners in reading order as seen from the room. The triangles use

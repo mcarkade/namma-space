@@ -51,7 +51,7 @@
         <span><kbd>M</kbd> map</span>
         <span id="wayfinding-hint"><kbd>/</kbd> search</span>
         <span id="wayfinding-hint-e"><kbd>E</kbd> place info</span>
-        <span id="floor-hint"><kbd>V</kbd> walkable floor</span>
+        <span id="floor-hint"><kbd>B</kbd> hold for walkable floor · <kbd>V</kbd> on/off</span>
         <span><kbd>Esc</kbd> menu</span>
       </div>
       <div id="toast" role="status" aria-live="polite"></div>
@@ -84,6 +84,7 @@
           <div><span class="keys"><kbd>Mouse</kbd></span><span>Look around</span></div>
           <div id="wayfinding-start-hint" hidden><span class="keys"><kbd>/</kbd></span><span>Find a place and get directions</span></div>
           <div><span class="keys"><kbd>M</kbd></span><span>Open the map</span></div>
+          <div id="floor-start-hint"><span class="keys"><kbd>B</kbd><kbd>V</kbd></span><span>Hold B to see walkable floor. V switches it</span></div>
           <div class="edit-only"><span class="keys"><kbd>T</kbd></span><span>Edit places on the map</span></div>
           <div><span class="keys"><kbd>Esc</kbd></span><span>Pause or resume</span></div>
         </div>
@@ -113,7 +114,14 @@
           </div>
           <label class="setting toggle" for="opt-labels">Place names <input id="opt-labels" type="checkbox" role="switch" checked /></label>
           <label class="setting toggle" for="opt-mini">Corner map <input id="opt-mini" type="checkbox" role="switch" checked /></label>
-          <label class="setting toggle" for="opt-floor">Walkable floor <input id="opt-floor" type="checkbox" role="switch" checked /></label>
+          <div class="setting">
+            <span id="floor-label">Walkable floor <kbd>V</kbd></span>
+            <div id="floor-pick" class="segmented" role="radiogroup" aria-labelledby="floor-label">
+              <button type="button" role="radio" data-mode="moving">While moving</button>
+              <button type="button" role="radio" data-mode="always">Always</button>
+              <button type="button" role="radio" data-mode="off">Off</button>
+            </div>
+          </div>
           <label class="setting toggle" for="opt-hint">Controls bar <input id="opt-hint" type="checkbox" role="switch" checked /></label>
           <div class="setting field">
             <label for="sens">Look sensitivity <output id="sens-out">1.0×</output></label>

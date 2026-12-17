@@ -84,7 +84,6 @@ export class Wayfinding {
     });
     scene.add(this.routeGroup);
     this.floorTint = new FloorTint(this.nav);
-    this.showFloor = true;
     this.pending = new Map();
     this.requestId = 0;
     this.checkAt = 0;

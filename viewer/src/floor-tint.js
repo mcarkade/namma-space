@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { NOT_WALKABLE } from './nav.js';
 
-// While the walker moves, a soft tint shows the whole walkable floor; standing still shows the clean capture.
+// A tint over the whole walkable floor. By default it shows while the walker moves, so standing still shows
+// the clean capture; the visitor can keep it always on or off, and hold B to see it at any time.
 // Built once per scene from the nav grid. Splats write no depth, so walls from the same grid
 // are drawn into the depth buffer only, and they hide the floor behind them pixel by pixel.
 const EDGE = 0.2; // m over which the tint fades toward the edge of the walkable floor
-const OPACITY = 0.33;
+const OPACITY = 0.45;
+const LINE = 0.75; // opacity of the brighter line along the edge of the walkable floor
 const FADE_IN = 0.3; // s
 const FADE_OUT = 0.6; // s
 const WALL_HEIGHT = 2.6; // m above the floor
@@ -86,8 +88,9 @@ export class FloorTint {
         field: { value: this.field },
         origin: { value: new THREE.Vector2(nav.x0, nav.z0) },
         size: { value: new THREE.Vector2(nav.width * nav.cell, nav.depth * nav.cell) },
-        color: { value: new THREE.Color(0xa8f0e6) },
+        color: { value: new THREE.Color(0x5ce8dc) },
         opacity: { value: 0 },
+        line: { value: 0 },
       },
       vertexShader: `
         uniform vec2 origin, size;
@@ -99,10 +102,12 @@ export class FloorTint {
       fragmentShader: `
         uniform sampler2D field;
         uniform vec3 color;
-        uniform float opacity;
+        uniform float opacity, line;
         varying vec2 vUv;
         void main() {
-          float a = smoothstep(0.0, 1.0, texture2D(field, vUv).r) * opacity;
+          float f = texture2D(field, vUv).r;
+          float edge = smoothstep(0.02, 0.12, f) * (1.0 - smoothstep(0.3, 0.55, f));
+          float a = max(smoothstep(0.0, 1.0, f) * opacity, edge * line);
           if (a < 0.002) discard;
           gl_FragColor = vec4(color, a);
           #include <colorspace_fragment>
@@ -114,14 +119,19 @@ export class FloorTint {
     this.overlay.add(occluders, slabs, this.mesh);
   }
 
-  /** Fade in while the walker travels, out when they stop. Off at once when disabled. */
-  fade(dt, speed, enabled) {
+  /**
+   * @param {'moving' | 'always' | 'off'} mode  'moving': fade in while the walker travels, out when they stop
+   * @param {boolean} active  false hides the tint at once (menus, map, tour)
+   */
+  fade(dt, speed, mode, active) {
     const step = Math.min(Math.max(dt, 0), 0.1);
-    if (!enabled) this.level = 0;
-    else if (speed > MOVING) this.level = Math.min(1, this.level + step / FADE_IN);
+    if (!active) this.level = 0;
+    else if (mode === 'always' || (mode === 'moving' && speed > MOVING)) this.level = Math.min(1, this.level + step / FADE_IN);
     else this.level = Math.max(0, this.level - step / FADE_OUT);
     const t = this.level;
-    this.mesh.material.uniforms.opacity.value = OPACITY * t * t * (3 - 2 * t);
+    const k = t * t * (3 - 2 * t);
+    this.mesh.material.uniforms.opacity.value = OPACITY * k;
+    this.mesh.material.uniforms.line.value = LINE * k;
     this.mesh.visible = t > 0;
   }
 
