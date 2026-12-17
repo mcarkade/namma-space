@@ -91,11 +91,15 @@ export class Input {
     let origin = null;
     let lookId = null;
     let last = null;
+    const rest = () => { // back to its resting place in the corner (style.css)
+      stickEl.classList.remove('on');
+      stickEl.style.left = stickEl.style.top = '';
+      knobEl.style.transform = 'translate(-50%, -50%)';
+    };
     this.resetTouch = () => {
       stickId = lookId = null;
       origin = last = null;
-      stickEl.classList.remove('on');
-      knobEl.style.transform = 'translate(-50%, -50%)';
+      rest();
     };
 
     zoneLeft.addEventListener('pointerdown', (e) => {
@@ -132,7 +136,7 @@ export class Input {
       if (e.pointerId !== stickId) return;
       stickId = null;
       this.stick.x = this.stick.y = 0;
-      stickEl.classList.remove('on');
+      rest();
     };
     zoneLeft.addEventListener('pointerup', endStick);
     zoneLeft.addEventListener('pointercancel', endStick);
