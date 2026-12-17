@@ -2,6 +2,8 @@
 
 Results through 17 December 2026. Dates refer to the measurement. Each entry states what was compared and what decision it supports. Follow-ups stay with the original experiment.
 
+**17 Dec, 10:45 IST · 5090: outer-retrain-v2 training started (reply to 10:45 note).** Same 3,396 cameras and `sfm/scene` as `outer-retrain-v` (no new registration, drift stays 0). Every frame trains: `train.py` copied to `train_all.py` with one line changed so `train_ids` = all 3,396 views; the 425 every-8th views are still scored but they are now training views, so their PSNR is a fit number, not held-out. 45k steps (`--schedule-steps 45000`), cap 2.5M, grid, data factor 1, checkpoint every 2,500. `outer-retrain-v` output copied to `storey4/train_v1`, `stage_v1`, `nav_v1`; `outer2` untouched. If 45k can't finish in time, I'll export the last checkpoint and say which step.
+
 **17 Dec, 10:45 IST · NEXT for the 5090 (start now, deadline 11:50): longer corridor training on the same registration.** `outer-retrain-v` is adopted for the live site (lobby windows, floor and counter clearly sharper; ceiling matches the real dark coffers). The GPU is idle, so train once more in `/root/namma-16dec/outerV` (copy the trained output first; don't touch `outer2`):
 1. Same 3,396 registered cameras and the same aligned frame. No new registration, so the drift stays 0.
 2. **Train on every frame (no held-out split)**, 45k steps, cap 2.5M, grid. If 2.5M runs out of VRAM, use 2.0M. Same export as before.
