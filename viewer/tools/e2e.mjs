@@ -130,6 +130,13 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
     await sleep(400);
     check((await V(lp, () => __viewer.state)) === 'paused' && (await lp.isVisible('#pause')), 'losing pointer lock shows the pause overlay');
     check(await lp.isHidden('#route-panel') && await V(lp, () => Boolean(__viewer.wayfinding.route)), 'pause hides the route panel and preserves directions');
+    check(await lp.isHidden('#ar-phone'), 'the phone AR offer stays hidden on a local address a phone cannot open');
+    await V(lp, () => { document.getElementById('ar-phone').hidden = false; });
+    await lp.click('#ar-phone');
+    await lp.waitForSelector('#ar-qr:not([hidden])');
+    check(/^data:image\/svg/.test(await lp.getAttribute('#ar-qr img', 'src')), 'the phone AR offer shows a QR code of this scene');
+    await lp.click('#ar-phone');
+    await V(lp, () => { document.getElementById('ar-phone').hidden = true; });
     await lp.keyboard.press('Escape');
     await lp.waitForFunction(() => __viewer.state === 'playing' && (document.pointerLockElement || __viewer.input.dragLook));
     check(await lp.isHidden('#pause'), 'Escape resumes from the pause menu');

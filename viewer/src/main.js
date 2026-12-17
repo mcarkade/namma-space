@@ -14,7 +14,7 @@ import { loadSettings, saveSettings } from './settings.js';
 import { ViewerError, resolveSceneId, loadSceneList, loadManifest, loadNav, loadDoorways, fetchBytes } from './scene.js';
 import { $, showScreen, setLoading, showError, toast, flashFloor, mb } from './ui.js';
 import { PoiStore } from './pois.js';
-import { NavigationUi } from './navigation-ui.js';
+import { NavigationUi, canShareQr } from './navigation-ui.js';
 import { Wayfinding } from './wayfinding.js';
 import { ArNavigation, arSupported } from './ar.js';
 import { alignmentPair } from './ar-places.js';
@@ -668,6 +668,24 @@ async function enterPlay(captureMouse = true) {
 
 /* ------------------------------------------------------------------ AR directions */
 
+/** QR code for this scene, to open on an Android phone and walk there with AR. */
+async function togglePhoneQr() {
+  const figure = $('ar-qr');
+  if (figure.hidden) {
+    const url = new URL(location.href);
+    url.search = url.hash = '';
+    url.searchParams.set('scene', manifest.id);
+    try {
+      const { renderSVG } = await import('uqr');
+      figure.querySelector('img').src = `data:image/svg+xml,${encodeURIComponent(renderSVG(url.href, { border: 4, ecc: 'M' }))}`;
+    } catch {
+      return toast('Could not show a QR code.');
+    }
+  }
+  figure.hidden = !figure.hidden;
+  $('ar-phone').setAttribute('aria-expanded', String(!figure.hidden));
+}
+
 function startAr() {
   const destination = wayfinding?.destination;
   if (arActive || state !== 'playing' || !destination?.position || wayfinding.pendingRoute) return;
@@ -857,8 +875,10 @@ function updatePlaceControls() {
     $(id).hidden = !places.length;
   }
   $('opt-labels').closest('label').hidden = !places.length && !wayfinding?.pins.length;
-  $('route-ar-hint').hidden = $('route-ar').hidden =
-    !canOpenAr || !places.some((a) => places.some((b) => alignmentPair(a, b)));
+  const arPlaces = places.some((a) => places.some((b) => alignmentPair(a, b)));
+  $('route-ar-hint').hidden = $('route-ar').hidden = !canOpenAr || !arPlaces;
+  // A computer cannot run AR: offer the same page on a phone, when the phone can reach this address.
+  $('ar-phone').hidden = canOpenAr || IS_TOUCH || !arPlaces || !canShareQr(location);
   if (state === 'map') renderMapTabs();
 }
 
@@ -869,6 +889,7 @@ function setupUi() {
       if (state === 'playing' && !arActive && !navigationUi.open) navigationUi.crossDoor();
     });
     $('route-ar').addEventListener('click', startAr);
+    $('ar-phone').addEventListener('click', togglePhoneQr);
     $('route-guide').addEventListener('click', () => (guide ? stopGuide() : startGuide()));
     arSupported().then((ok) => { canOpenAr = ok; updatePlaceControls(); });
   }
