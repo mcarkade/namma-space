@@ -1037,6 +1037,15 @@ await page.context().close();
       sessionStorage.setItem('test-release', String(released));
     });
   });
+  await t.keyboard.press('m');
+  await t.waitForSelector('#map-areas:not([hidden])');
+  const areaTabs = await t.locator('#map-areas button').allTextContents();
+  await t.locator('#map-areas button').nth(1).tap();
+  check(areaTabs.length === 2 && /directions through Gallery entrance/.test(await t.textContent('#map-help')) &&
+    await V(t, () => __viewer.mapAreas[0].map.pois.flat().some((p) => p.id === 'stage')),
+    'the map shows the area behind the door as its own tab, with its places');
+  await t.keyboard.press('m');
+  await t.waitForFunction(() => __viewer.state === 'playing');
   await t.tap('#open-search');
   await t.fill('#place-query', 'stage');
   check(/via Gallery entrance/.test(await t.textContent('#place-results')) && await t.isHidden('#search-jump'),

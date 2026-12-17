@@ -43,6 +43,8 @@ let quality = 'medium';
 let qualityMode = settings.quality ?? 'auto'; // 'auto' steps down on slow frames; a named preset stays put
 let sensitivity = settings.sensitivity ?? 1;
 let mapLevel = 0;
+let mapArea = null; // null: this area on the big map; else an index into mapAreas
+let mapAreas = []; // { name, door, map }: one tab per area behind a door
 let lastLevel = null;
 let framesRendered = 0;
 let tour = null;
@@ -170,7 +172,7 @@ async function boot() {
     wayfinding = new Wayfinding({
       player, minimap, camera, scene, store: await storeRequest,
       walkway, notices: manifest.notices,
-      redrawMap: () => state === 'map' && minimap.drawBig(player, mapLevel),
+      redrawMap: () => state === 'map' && drawMap(),
       onPin: (poi) => state === 'playing' && navigationUi.openInfo(poi),
     });
     navigationUi = new NavigationUi(wayfinding, {
@@ -205,15 +207,16 @@ async function boot() {
     if (suggestionsRequest) suggestionsRequest.then((items) => navigationUi.editor.setSuggestions(items));
     if (namesRequest) namesRequest.then((items) => navigationUi.editor.setPlaceNames(items));
     if (!EDIT && wayfinding.placed.some((p) => p.connection?.action)) {
-      sceneList.then((list) => loadDoorways(wayfinding, list)).then((doors) => {
+      sceneList.then((list) => loadDoorways(wayfinding, list).then((doors) => {
         wayfinding.doors = doors;
         if (doors.length) lastLevel = null;
+        addMapAreas(doors, list);
         // A shared link may already have started a walking route to this door.
         if (wayfinding.destination && !wayfinding.transfer) {
           wayfinding.transfer = wayfinding.transferFor(wayfinding.destination);
         }
         if (navigationUi.open && navigationUi.mode === 'search') navigationUi.renderSearch();
-      });
+      }));
     }
   }
   buildMapTabs();
@@ -226,9 +229,9 @@ async function boot() {
         if (!image) return;
         minimap.planImages.set(index, image);
         navigationUi?.editor?.draw();
-        if (state === 'map' && mapLevel === index) {
+        if (state === 'map' && mapArea === null && mapLevel === index) {
           updatePlanToggle();
-          minimap.drawBig(player, mapLevel);
+          drawMap();
         }
       });
     }
@@ -387,7 +390,7 @@ function onResize() {
   camera.updateProjectionMatrix();
   renderer.setPixelRatio(pixelRatio(quality));
   renderer.setSize(innerWidth, innerHeight, false);
-  if (state === 'map') minimap.drawBig(player, mapLevel);
+  if (state === 'map') drawMap();
 }
 
 // Auto mode: if the first seconds of play run slow, step the preset down once per window.
@@ -712,11 +715,60 @@ function openMap() {
   player.stop();
   $('touch').hidden = true;
   if (document.pointerLockElement) document.exitPointerLock();
-  mapLevel = minimap.playerLevel(player.pos.y);
   showScreen('map');
+  showMapArea(null);
+}
+
+/** The big map's current area: this one (with the walker) or one behind a door. */
+const activeMap = () => mapArea === null ? minimap : mapAreas[mapArea].map;
+
+function drawMap() {
+  activeMap().drawBig(mapArea === null ? player : null, mapLevel);
+}
+
+function showMapArea(i) {
+  mapArea = i;
+  const map = activeMap();
+  mapLevel = i === null ? minimap.playerLevel(player.pos.y) : map.currentLevel(mapAreas[i].door.from.y);
   renderMapTabs();
-  minimap.resetZoom();
-  minimap.drawBig(player, mapLevel);
+  map.resetZoom();
+  drawMap();
+}
+
+/** One map tab per area behind a door, so the whole venue's places can be seen and chosen. */
+function addMapAreas(doors, scenes) {
+  for (const door of doors) {
+    const id = door.via.connection.scene;
+    const name = scenes.find((s) => s.id === id)?.name;
+    if (!name || mapAreas.some((a) => a.id === id)) continue;
+    const map = new Minimap(door.nav, door.floors, { big: $('map-canvas') });
+    map.pick = () => null; // waypoints only exist where the walker is
+    map.labels = minimap.labels;
+    map.showPlan = minimap.showPlan;
+    map.setPois(door.goals);
+    const area = { id, name, door, map };
+    mapAreas.push(area);
+    loadManifest(id).then(async (next) => {
+      for (const [index, { overlay }] of await loadPlanFit(next)) {
+        const image = overlay && await loadPlanImage(next.base, overlay);
+        if (!image) continue;
+        map.planImages.set(index, image);
+        if (state === 'map' && activeMap() === map && mapLevel === index) {
+          updatePlanToggle();
+          drawMap();
+        }
+      }
+    }).catch(() => {}); // the plan is optional; pins and walkable floor still show
+  }
+  if (state === 'map') renderMapTabs();
+}
+
+/** Directions to a place in another area: walk to its door, cross, then continue there. */
+function directionsThrough(area, poi) {
+  const leg = wayfinding.transferFor(area.door.via, poi);
+  if (!leg) return toast('The connecting door is unavailable.');
+  closeMap(true);
+  wayfinding.directions(area.door.via, performance.now(), leg);
 }
 
 function closeMap(resume) {
@@ -730,39 +782,60 @@ function closeMap(resume) {
 
 function buildMapTabs() {
   const tabs = $('map-tabs');
-  tabs.hidden = minimap.levels.length < 2;
   tabs.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     mapLevel = Number(b.dataset.i);
     renderMapTabs();
-    minimap.drawBig(player, mapLevel);
+    drawMap();
+  });
+  $('map-areas').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b) showMapArea(b.dataset.area === '' ? null : Number(b.dataset.area));
   });
   $('map-plan').addEventListener('change', (e) => {
-    minimap.showPlan = e.target.checked;
-    minimap.resetZoom();
-    minimap.drawBig(player, mapLevel);
+    for (const map of [minimap, ...mapAreas.map((a) => a.map)]) map.showPlan = e.target.checked;
+    activeMap().resetZoom();
+    drawMap();
   });
 }
 
 function updatePlanToggle() {
-  $('map-plan-toggle').hidden = !minimap.planImages.has(mapLevel);
-  $('map-plan').checked = minimap.showPlan;
+  $('map-plan-toggle').hidden = !activeMap().planImages.has(mapLevel);
+  $('map-plan').checked = activeMap().showPlan;
 }
 
 function renderMapTabs() {
   updatePlanToggle();
-  const categories = new Set(minimap.pois[mapLevel]?.map((p) => p.category));
+  const map = activeMap();
+  const categories = new Set(map.pois[mapLevel]?.map((p) => p.category));
   const legend = $('map').querySelector('.legend');
   legend.hidden = !categories.size;
   for (const item of legend.children) item.hidden = !categories.has(item.dataset.category);
   const help = [];
-  if (wayfinding) help.push('Choose open floor for a waypoint.');
-  if (categories.size) help.push('Select a name or pin for details.');
+  if (mapArea !== null) help.push(`Select a place for directions through ${mapAreas[mapArea].door.via.name}.`);
+  else {
+    if (wayfinding) help.push('Choose open floor for a waypoint.');
+    if (categories.size) help.push('Select a name or pin for details.');
+  }
   help.push(IS_TOUCH ? 'Pinch to zoom. Drag to pan.' : 'Scroll to zoom. Drag to pan.');
   $('map-help').textContent = help.join(' ');
-  if (minimap.levels.length < 2) return;
-  const buttons = minimap.levels.map((l, i) => {
+  const areas = $('map-areas');
+  areas.hidden = !mapAreas.length;
+  if (mapAreas.length) {
+    areas.replaceChildren(...[{ name: manifest.name }, ...mapAreas].map((a, k) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.role = 'tab';
+      b.dataset.area = k ? String(k - 1) : '';
+      b.setAttribute('aria-selected', String((k ? k - 1 : null) === mapArea));
+      b.textContent = a.name;
+      return b;
+    }));
+  }
+  $('map-tabs').hidden = map.levels.length < 2;
+  if (map.levels.length < 2) return;
+  const buttons = map.levels.map((l, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.role = 'tab';
@@ -855,6 +928,7 @@ function setupUi() {
     document.body.classList.toggle('no-mini', !mini.checked);
     document.body.classList.toggle('no-hint', !hint.checked);
     minimap.labels = labels.checked;
+    for (const { map } of mapAreas) map.labels = labels.checked;
     minimap.lastKey = '';
     if (wayfinding) wayfinding.showWalkway = walk.checked;
   };
@@ -936,8 +1010,13 @@ function setupUi() {
     }
   });
 
-  bindMapInput(minimap, () => minimap.drawBig(player, mapLevel), (e) => {
+  bindMapInput(activeMap, drawMap, (e) => {
     if (!wayfinding || state !== 'map') return;
+    if (mapArea !== null) {
+      const poi = activeMap().pickPoi(e);
+      if (poi) directionsThrough(mapAreas[mapArea], poi);
+      return;
+    }
     const poi = minimap.pickPoi(e);
     if (poi) return navigationUi.openInfo(poi);
     const hit = minimap.pick(e);
@@ -975,6 +1054,7 @@ function exposeDebug() {
     Spark, THREE, renderer, camera, scene, spark, meshes, player, nav, minimap, input, stats, manifest, wayfinding,
     get editorMap() { return navigationUi?.editor?.map; },
     get mesh() { return mesh; },
+    get mapAreas() { return mapAreas; },
     gpu: describeGpu(renderer.getContext()),
     get state() { return state; },
     get quality() { return quality; },

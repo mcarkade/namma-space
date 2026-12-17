@@ -51,7 +51,7 @@ export function doorDirectory(via, { places, nav, floors, splats }) {
   if (poi && !goal) return null;
   const [x, y, z] = entrance.position;
   const file = splats?.[splats.length === 1 ? 0 : entrance.floor];
-  return { via, goals, floors, from: { x, y, z }, goal, file };
+  return { via, goals, nav, floors, from: { x, y, z }, goal, file };
 }
 
 export function searchAcrossDoors(local, doors, query) {

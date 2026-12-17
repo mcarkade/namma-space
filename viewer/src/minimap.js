@@ -337,7 +337,7 @@ export class Minimap {
     return li;
   }
 
-  /** Redraw the large map for level `li`. */
+  /** Redraw the large map for level `li`, with the walker unless `player` is null. */
   drawBig(player, li) {
     const cv = this.els.big;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -407,7 +407,7 @@ export class Minimap {
       this.pinLabels = drawLabels(this, active);
     }
     this._drawRouteEnd(ctx, v, dpr, false);
-    if (this.playerLevel(player.pos.y) === li) {
+    if (player && this.playerLevel(player.pos.y) === li) {
       const [px, py] = toScreen(v, player.pos.x, player.pos.z);
       this._marker(ctx, px, py, headingAngle(player.yaw) + angle, dpr * 1.4);
     }
