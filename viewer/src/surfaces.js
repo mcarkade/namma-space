@@ -68,22 +68,18 @@ function edgeMasks(w, h) {
     return t * t * (3 - 2 * t);
   };
   const make = (pick) => {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = MASK;
-    const ctx = canvas.getContext('2d');
-    const img = ctx.createImageData(MASK, MASK);
+    const data = new Uint8Array(MASK * MASK * 4);
     for (let j = 0; j < MASK; j++) {
       for (let i = 0; i < MASK; i++) {
         const u = (i + 0.5) / MASK, v = (j + 0.5) / MASK;
         const a = Math.round(255 * pick(ease(Math.min(u, 1 - u), w) * ease(Math.min(v, 1 - v), h)));
         const k = (j * MASK + i) * 4;
-        img.data[k] = img.data[k + 1] = img.data[k + 2] = a;
-        img.data[k + 3] = 255;
+        data[k] = data[k + 1] = data[k + 2] = a;
+        data[k + 3] = 255;
       }
     }
-    ctx.putImageData(img, 0, 0);
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.NoColorSpace;
+    const tex = new THREE.DataTexture(data, MASK, MASK);
+    tex.needsUpdate = true;
     // Nearest sampling keeps the core and the border meeting on the same texel edge: no gap, no overlap.
     tex.magFilter = tex.minFilter = THREE.NearestFilter;
     tex.generateMipmaps = false;
