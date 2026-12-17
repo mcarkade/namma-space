@@ -52,6 +52,9 @@ async function ensurePlaying(page) {
   else if (st === 'map') await page.keyboard.press('KeyM');
   await sleep(1500);
 }
+// A point where the 3D view itself takes the click, not a place label drawn over it.
+const openView = (page) => V(page, () => [[640, 360], [640, 600], [200, 600], [1080, 600], [200, 200], [1080, 300]]
+  .find(([x, y]) => document.elementFromPoint(x, y)?.id === 'view'));
 const pos = (page) => V(page, () => ({ ...__viewer.player.pos, eyeY: __viewer.player.eyeY, yaw: __viewer.player.yaw }));
 
 /** Walk toward a world point holding W, steering by setting the yaw; resolves when within tol. */
@@ -131,6 +134,18 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
     await lp.click('#resume');
     await sleep(900);
     check((await V(lp, () => __viewer.state)) === 'playing' && (await V(lp, () => Boolean(document.pointerLockElement))), 'Resume re-acquires pointer lock');
+    await V(lp, () => {
+      document.hasFocus = () => false;
+      window.dispatchEvent(new Event('blur'));
+      document.exitPointerLock();
+    });
+    await sleep(400);
+    check(await V(lp, () => __viewer.state === 'playing' && !document.pointerLockElement && __viewer.input.dragLook) &&
+      await lp.isHidden('#pause'), 'losing the mouse to another window keeps playing, without the menu');
+    await V(lp, () => delete document.hasFocus);
+    await sleep(800); // Chrome refuses a new capture right after an unlock
+    await lp.mouse.click(...await openView(lp));
+    await lp.waitForFunction(() => Boolean(document.pointerLockElement));
     await lp.mouse.click(640, 360, { button: 'right' });
     await sleep(300);
     check(await V(lp, () => __viewer.state === 'playing' && !document.pointerLockElement && __viewer.input.dragLook) &&
@@ -150,7 +165,7 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
     });
     await lp.keyboard.up('KeyW');
     check(dropped, 'a context menu outside the view drops held keys, so the walker cannot run on alone');
-    await lp.mouse.click(640, 360);
+    await lp.mouse.click(...await openView(lp));
     await lp.waitForFunction(() => Boolean(document.pointerLockElement));
     check(await V(lp, () => __viewer.state === 'playing'), 'left click on the view captures the mouse again');
     const tint = () => V(lp, () => ({ on: __viewer.wayfinding.floorTint.mesh.visible, tiles: __viewer.wayfinding.floorTint.mesh.geometry.drawRange.count }));

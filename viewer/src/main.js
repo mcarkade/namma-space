@@ -61,7 +61,8 @@ let guideLook = 0; // px of mouse or touch look since the guide started; a delib
 let guideStuck = 0; // s the guided walker has pressed forward without moving
 let released = false;
 let warmAfter = Infinity;
-let pausedAt = 0;
+let unlockedAt = -Infinity; // when the mouse was last released by Escape or focus loss
+let blurAt = -Infinity;
 let toggleFloor = () => {};
 
 boot().catch(fatal);
@@ -180,8 +181,7 @@ async function boot() {
       mapFloor: () => state === 'map' ? mapLevel : null,
       onPlacesChanged: updatePlaceControls,
       suspend: () => {
-        input.reset();
-        player.stop();
+        stopWalking();
         $('touch').hidden = true;
         if (document.pointerLockElement) {
           navigationUnlockPending = true;
@@ -697,12 +697,17 @@ function endAr(position) {
   renderer.setAnimationLoop(frame);
 }
 
+/** Drop held keys and the guide, so the walker cannot keep moving without input. */
+function stopWalking() {
+  input?.reset();
+  stopGuide();
+  player?.stop();
+}
+
 function pause() {
   if (state !== 'playing' || navigationUi?.open) return;
   state = 'paused';
-  pausedAt = performance.now();
-  input.reset();
-  player.stop();
+  stopWalking();
   $('touch').hidden = true;
   showScreen('pause');
   if (document.pointerLockElement) document.exitPointerLock();
@@ -711,8 +716,7 @@ function pause() {
 function openMap() {
   if (state !== 'playing' || !minimap) return;
   state = 'map';
-  input.reset();
-  player.stop();
+  stopWalking();
   $('touch').hidden = true;
   if (document.pointerLockElement) document.exitPointerLock();
   showScreen('map');
@@ -949,8 +953,13 @@ function setupUi() {
   hint.addEventListener('change', () => (showOptions(), saveSettings({ hint: hint.checked })));
   floor.closest('label').hidden = $('floor-hint').hidden = !wayfinding;
   $('opt-hint').closest('label').hidden = IS_TOUCH;
-  window.addEventListener('blur', pause);
-  document.addEventListener('visibilitychange', () => document.hidden && pause());
+  // Switching windows or tabs keeps play going: nothing may walk on alone, and a click recaptures the mouse.
+  window.addEventListener('blur', () => {
+    blurAt = performance.now();
+    stopWalking();
+  });
+  document.addEventListener('visibilitychange', () => document.hidden && stopWalking());
+  window.addEventListener('contextmenu', (e) => e.defaultPrevented || stopWalking());
   document.addEventListener('pointerlockchange', () => {
     if (document.pointerLockElement) {
       if (navigationUi?.open) {
@@ -967,9 +976,16 @@ function setupUi() {
       navigationUnlockPending = false;
       return;
     }
-    if (state === 'playing' && !input.dragLook && !navigationUi?.open) {
-      pause();
-    }
+    if (state !== 'playing' || navigationUi?.open) return;
+    stopWalking();
+    if (input.dragLook) return; // a right click released the mouse
+    // Chrome keeps the Escape that ends mouse capture to itself. An unlock while the page keeps focus is that
+    // Escape and opens the menu; one caused by switching windows or tabs is not.
+    input.dragLook = true;
+    const lostAt = unlockedAt = performance.now();
+    setTimeout(() => {
+      if (state === 'playing' && !document.pointerLockElement && document.hasFocus() && blurAt < lostAt - 250) pause();
+    }, 150);
   });
   document.addEventListener('keydown', (e) => {
     if (e.repeat || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || navigationUi?.open) return;
@@ -977,7 +993,7 @@ function setupUi() {
       if (state === 'paused') {
         e.preventDefault();
         // Chrome may still deliver the Escape that released the mouse, after the unlock has paused.
-        if (performance.now() - pausedAt < 300) return;
+        if (performance.now() - unlockedAt < 300) return;
         // Escape is not a user gesture, so the browser refuses mouse capture here. Walk and drag-look until a click.
         enterPlay(false);
         if (!IS_TOUCH) toast(NO_LOCK ? 'Drag to look around.' : 'Drag to look around. Click the view to capture the mouse.');
