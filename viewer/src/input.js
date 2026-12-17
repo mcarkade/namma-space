@@ -71,6 +71,10 @@ export class Input {
       }, left));
     });
     window.addEventListener('blur', () => this.reset());
+    // An open context menu takes the keyboard without blurring the window, so the keyup of a held key never
+    // arrives and the walker keeps going. The 3D view suppresses its menu; any other one drops held keys.
+    window.addEventListener('contextmenu', (e) => e.defaultPrevented || this.reset());
+    document.addEventListener('visibilitychange', () => document.hidden && this.reset());
 
     // Pointer-locked mouse look. Chrome occasionally emits a huge spurious delta; clamp it.
     document.addEventListener('mousemove', (e) => {
