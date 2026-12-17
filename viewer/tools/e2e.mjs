@@ -184,15 +184,24 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
     await lp.mouse.click(...await openView(lp));
     await lp.waitForFunction(() => Boolean(document.pointerLockElement));
     check(await V(lp, () => __viewer.state === 'playing'), 'left click on the view captures the mouse again');
-    const tint = () => V(lp, () => ({ on: __viewer.wayfinding.floorTint.mesh.visible, tiles: __viewer.wayfinding.floorTint.mesh.geometry.drawRange.count }));
-    const tintOn = await tint();
+    const tint = () => V(lp, () => ({ on: __viewer.wayfinding.floorTint.mesh.visible, level: __viewer.wayfinding.floorTint.level }));
+    await sleep(800);
+    const still = await tint();
+    await lp.keyboard.down('KeyW');
+    await sleep(450);
+    const walking = await tint();
+    await lp.keyboard.up('KeyW');
+    await sleep(900);
+    const stopped = await tint();
+    check(!still.on && walking.on && walking.level === 1 && !stopped.on,
+      'the walkable floor tint shows while walking and fades out after stopping');
     await lp.keyboard.press('KeyV');
-    await sleep(100);
-    const tintOff = await tint();
+    await lp.keyboard.down('KeyW');
+    await sleep(300);
+    const off = await tint();
+    await lp.keyboard.up('KeyW');
     await lp.keyboard.press('KeyV');
-    await sleep(100);
-    check(tintOn.on && tintOn.tiles > 0 && !tintOff.on && (await tint()).on && await lp.isChecked('#opt-floor'),
-      'the walkable floor tint is on by default and V toggles it');
+    check(!off.on && await lp.isChecked('#opt-floor'), 'V turns the walkable floor tint off and on');
     await lp.keyboard.press('KeyX');
     check(await lp.isHidden('#route-panel'), 'X clears directions while the mouse is locked');
 

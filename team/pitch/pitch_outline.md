@@ -93,7 +93,7 @@ Alt+Tab to the viewer. It is already at **Lift 1**.
 **One search, lift to seat (4:20–5:20)**
 
 1. Press **/**, type `back row far aisle`, choose **Back row · far aisle**, then **Directions**. The panel reads *To door · 23 m*.
-2. Press **G** (Guide me). The light tint on the floor is where you can walk (V turns it off). While it walks, name what passes: the reception desk, the stairs up to the locked doors, the evacuation plan, the turn into the passage, the wooden box beside 3011.
+2. Press **G** (Guide me). While you walk, a light tint shows where you can walk; it fades when you stop (V turns it off). While it walks, name what passes: the reception desk, the stairs up to the locked doors, the evacuation plan, the turn into the passage, the wooden box beside 3011.
 3. At 3011 choose **Enter auditorium** (or press **E** if the prompt was dismissed).
    > "The viewer kept the goal, so the visitor doesn't search again. The hall opens facing in."
 4. The panel reads *18 m*. Press **G** again. At the landing, stop and show the arrival view across the seats.

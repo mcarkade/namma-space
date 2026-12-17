@@ -439,6 +439,7 @@ function warmNeighbour(now) {
 }
 
 let debugAt = 0;
+let tintFrom = null;
 function frame(now) {
   const t0 = performance.now();
   const dt = (now - last) / 1000;
@@ -463,9 +464,14 @@ function frame(now) {
     const active = state === 'playing' && !navigationUi.open;
     wayfinding.setViewActive(active);
     wayfinding.updateView(minimap.playerLevel(player.pos.y), Boolean(document.pointerLockElement));
+    const p = player.pos;
+    const speed = tintFrom && dt > 0 ? Math.hypot(p.x - tintFrom.x, p.z - tintFrom.z) / dt : 0;
+    tintFrom = { x: p.x, z: p.z };
+    wayfinding.floorTint.fade(dt, speed, active && !tour && wayfinding.showFloor);
   }
   showStorey();
   renderer.render(scene, camera);
+  wayfinding?.floorTint.render(renderer, camera);
   framesRendered++;
   // intervals over 250 ms are tab switches / stalls, not rendering cost
   if (dt < 0.25) stats.push(dt * 1000, performance.now() - t0);

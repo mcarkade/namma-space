@@ -226,7 +226,7 @@ floors. Walk these examples in the viewer to check the grid against visible room
   cell centre `x = x0 + (col+0.5)*cell`, `z = z0 + (row+0.5)*cell`.
 - optional `tour.json`: `{step, points: [[x, eyeY, z, yaw, pitch], ...]}`, points `step` metres apart:
   the filmed path. The viewer puts a walker that is boxed in on every side back on its nearest point.
-  The light tint on the floor comes from `nav.bin`, not from this path.
+  The light tint that shows the walkable floor while you walk, and fades when you stop, comes from `nav.bin`, not from this path.
 - optional `pois.json`: an array of places. IDs are stable and unique within a scene.
   Categories are `room`, `zone`, `item` and `facility`. Position is `[x, footY, z]` in
   metres and `floor` is the zero-based index in the manifest's `floors` array. An
