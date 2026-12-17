@@ -41,44 +41,6 @@ function splitRoute(points, floors) {
 }
 
 /**
- * The filmed path as short floor dashes, one level per floor. Where the path was walked more than
- * once, a dash near one already kept is dropped, so each stretch reads as a single line.
- */
-function walkwayDashes(points, nav, eyeHeight, floors) {
-  const SPACING = 0.25, NEAR = 0.45;
-  const resampled = [];
-  let last = null;
-  for (const [x, eyeY, z] of points) {
-    if (last && Math.hypot(x - last[0], z - last[2]) < SPACING) continue;
-    const y = nav.probeCell(nav.col(x), nav.row(z), eyeY - eyeHeight, 0.35, 0.35);
-    if (y === null) { last = null; resampled.push(null); continue; }
-    last = [x, y, z];
-    resampled.push(last);
-  }
-  const kept = new Map(), levels = floors.map(() => []);
-  const key = (x, z, f) => `${Math.floor(x / NEAR)},${Math.floor(z / NEAR)},${f}`;
-  for (let i = 1; i < resampled.length; i += 2) {
-    const a = resampled[i - 1], b = resampled[i];
-    if (!a || !b || Math.hypot(b[0] - a[0], b[2] - a[2]) > 0.6) continue;
-    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, mz = (a[2] + b[2]) / 2;
-    const f = nearestFloorIndex(floors, my);
-    const cx = Math.floor(mx / NEAR), cz = Math.floor(mz / NEAR);
-    let near = false;
-    for (let dx = -1; dx <= 1 && !near; dx++) for (let dz = -1; dz <= 1 && !near; dz++) {
-      for (const [px, pz] of kept.get(`${cx + dx},${cz + dz},${f}`) ?? []) {
-        if (Math.hypot(px - mx, pz - mz) < NEAR) { near = true; break; }
-      }
-    }
-    if (near) continue;
-    const k = key(mx, mz, f);
-    if (!kept.has(k)) kept.set(k, []);
-    kept.get(k).push([mx, mz]);
-    levels[f].push([a, b]);
-  }
-  return levels;
-}
-
-/**
  * Cells that hide what is behind them: unwalkable cells joined to the edge of the grid, which are walls
  * and rooms nobody filmed. Unwalkable islands inside the floor (a counter, a bin, a pillar) are left
  * out, since you can see the floor beyond most of them.
@@ -113,6 +75,75 @@ function inSight(nav, wall, from, [x, , z]) {
   return true;
 }
 
+const TINT_RADIUS = 8; // m around the walker
+const TINT_TILE = 0.1; // m
+
+/**
+ * A light tint on the walkable floor near the walker, from the nav grid. One mesh, rebuilt as the walker moves.
+ * A tile hides when a wall stands between it and the walker, since splats write no depth.
+ */
+class FloorTint {
+  constructor(nav, scene) {
+    this.nav = nav;
+    this.walls = null;
+    this.from = null;
+    this.step = Math.max(1, Math.round(TINT_TILE / nav.cell));
+    const span = Math.ceil(TINT_RADIUS / (this.step * nav.cell));
+    const tiles = (2 * span + 1) ** 2;
+    this.span = span;
+    this.position = new Float32Array(tiles * 18);
+    this.alpha = new Float32Array(tiles * 24);
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(this.position, 3).setUsage(THREE.DynamicDrawUsage));
+    geometry.setAttribute('color', new THREE.BufferAttribute(this.alpha, 4).setUsage(THREE.DynamicDrawUsage));
+    geometry.setDrawRange(0, 0);
+    this.mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+      color: 0xa8f0e6, side: THREE.DoubleSide, depthTest: false, depthWrite: false, transparent: true, opacity: 0.25,
+      vertexColors: true,
+    }));
+    this.mesh.renderOrder = 98;
+    this.mesh.frustumCulled = false;
+    this.mesh.visible = false;
+    scene.add(this.mesh);
+  }
+
+  /** Rebuild the tiles around the feet after the walker has moved 20 cm. */
+  update(pos) {
+    const last = this.from;
+    if (last && Math.hypot(pos.x - last.x, pos.z - last.z) < 0.2 && Math.abs(pos.y - last.y) < 0.1) return;
+    this.from = { x: pos.x, y: pos.y, z: pos.z };
+    const { nav, step, span, position, alpha } = this;
+    this.walls ??= wallMask(nav);
+    const size = step * nav.cell, half = size / 2;
+    const c0 = Math.floor(nav.col(pos.x) / step) * step, r0 = Math.floor(nav.row(pos.z) / step) * step;
+    let n = 0;
+    for (let dr = -span; dr <= span; dr++) {
+      for (let dc = -span; dc <= span; dc++) {
+        const c = c0 + dc * step + (step >> 1), r = r0 + dr * step + (step >> 1);
+        const x = nav.cellX(c), z = nav.cellZ(r);
+        const d = Math.hypot(x - pos.x, z - pos.z);
+        if (d > TINT_RADIUS) continue;
+        const y = nav.probeCell(c, r, pos.y, 0.35, 0.35);
+        if (y === null || !inSight(nav, this.walls, pos, [x, y, z])) continue;
+        const h = y + 0.03, x0 = x - half, x1 = x + half, z0 = z - half, z1 = z + half;
+        position.set([x0, h, z0, x1, h, z0, x1, h, z1, x0, h, z0, x1, h, z1, x0, h, z1], n * 18);
+        const a = 1 - (d / TINT_RADIUS) ** 2;
+        for (let v = 0; v < 6; v++) alpha.set([1, 1, 1, a], (n * 6 + v) * 4);
+        n++;
+      }
+    }
+    const { geometry } = this.mesh;
+    geometry.setDrawRange(0, n * 6);
+    geometry.attributes.position.needsUpdate = true;
+    geometry.attributes.color.needsUpdate = true;
+  }
+
+  dispose() {
+    this.mesh.geometry.dispose();
+    this.mesh.material.dispose();
+  }
+}
+
 // Keep the routing and collision points intact. A shared edge at each bend closes the cracks
 // between adjacent strips. Average only the rendered stair height across a few centimetres.
 function ribbon(segments, material, edge = EDGE) {
@@ -142,7 +173,7 @@ function ribbon(segments, material, edge = EDGE) {
 }
 
 export class Wayfinding {
-  constructor({ player, minimap, camera, scene, store, redrawMap, onPin, walkway = [], notices = [] }) {
+  constructor({ player, minimap, camera, scene, store, redrawMap, onPin, notices = [] }) {
     Object.assign(this, { player, minimap, camera, store, redrawMap, onPin, notices });
     this.nav = player.nav;
     this.floors = minimap.levels;
@@ -155,24 +186,8 @@ export class Wayfinding {
       color: 0x60e5ff, side: THREE.DoubleSide, depthTest: false, depthWrite: false, transparent: true, opacity: 0.91,
     });
     scene.add(this.routeGroup);
-    // Dashed white line along the filmed path: where the floor is walkable and the model clearest.
-    this.walkGroup = new THREE.Group();
-    this.showWalkway = true;
-    const walkMaterial = new THREE.MeshBasicMaterial({
-      color: 0xffffff, side: THREE.DoubleSide, depthTest: false, depthWrite: false, transparent: true, opacity: 0.42,
-      vertexColors: true,
-    });
-    for (const segments of walkwayDashes(walkway, this.nav, player.eyeHeight, this.floors)) {
-      const mesh = ribbon(segments, walkMaterial, 0.025);
-      mesh.renderOrder = 99;
-      // Each dash is its own six-vertex strip; its alpha says whether it is in sight.
-      mesh.geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(segments.length * 24).fill(1), 4));
-      mesh.userData.dashes = segments.map(([a, b]) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]);
-      this.walkGroup.add(mesh);
-    }
-    this.walls = this.walkGroup.children.length ? wallMask(this.nav) : null;
-    this.sightFrom = null;
-    scene.add(this.walkGroup);
+    this.floorTint = new FloorTint(this.nav, scene);
+    this.showFloor = true;
     this.pending = new Map();
     this.requestId = 0;
     this.checkAt = 0;
@@ -281,22 +296,6 @@ export class Wayfinding {
     return facingDoor(this.doors, this.player, this.minimap.currentLevel(this.player.pos.y), this.placed, this.pendingDoor?.via);
   }
 
-  /** Recheck which walkway dashes are in sight whenever the player has moved 20 cm. */
-  hideDashesBehindWalls() {
-    const { pos } = this.player;
-    const last = this.sightFrom;
-    if (last && Math.hypot(pos.x - last.x, pos.z - last.z) < 0.2 && Math.abs(pos.y - last.y) < 0.1) return;
-    this.sightFrom = { x: pos.x, y: pos.y, z: pos.z };
-    for (const mesh of this.walkGroup.children) {
-      const alpha = mesh.geometry.getAttribute('color');
-      mesh.userData.dashes.forEach((dash, k) => {
-        const a = inSight(this.nav, this.walls, pos, dash) ? 1 : 0;
-        for (let v = 6 * k; v < 6 * k + 6; v++) alpha.array[v * 4 + 3] = a;
-      });
-      alpha.needsUpdate = true;
-    }
-  }
-
   updateView(floor, locked) {
     const { camera, player } = this;
     if (this.doors.length) {
@@ -312,13 +311,11 @@ export class Wayfinding {
       }
     }
     this.routeGroup.visible = !this.pinLayer.hidden;
-    // The walkway gives way to a route, so only one line is on the floor at a time.
-    this.walkGroup.visible = !this.pinLayer.hidden && this.showWalkway && !this.destination;
     // On the stairs, show the route on both floors so the next flight stays visible.
     const onStairs = this.minimap.levelAt(player.pos.y) === null;
     for (let i = 0; i < this.routeGroup.children.length; i++) this.routeGroup.children[i].visible = onStairs || i === floor;
-    for (let i = 0; i < this.walkGroup.children.length; i++) this.walkGroup.children[i].visible = onStairs || i === floor;
-    if (this.walkGroup.visible) this.hideDashesBehindWalls();
+    this.floorTint.mesh.visible = !this.pinLayer.hidden && this.showFloor;
+    if (this.floorTint.mesh.visible) this.floorTint.update(player.pos);
     if (this.pinLayer.hidden) {
       this.aim.hidden = true;
       return;

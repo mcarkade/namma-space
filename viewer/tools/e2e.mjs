@@ -153,6 +153,15 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
     await lp.mouse.click(640, 360);
     await lp.waitForFunction(() => Boolean(document.pointerLockElement));
     check(await V(lp, () => __viewer.state === 'playing'), 'left click on the view captures the mouse again');
+    const tint = () => V(lp, () => ({ on: __viewer.wayfinding.floorTint.mesh.visible, tiles: __viewer.wayfinding.floorTint.mesh.geometry.drawRange.count }));
+    const tintOn = await tint();
+    await lp.keyboard.press('KeyV');
+    await sleep(100);
+    const tintOff = await tint();
+    await lp.keyboard.press('KeyV');
+    await sleep(100);
+    check(tintOn.on && tintOn.tiles > 0 && !tintOff.on && (await tint()).on && await lp.isChecked('#opt-floor'),
+      'the walkable floor tint is on by default and V toggles it');
     await lp.keyboard.press('KeyX');
     check(await lp.isHidden('#route-panel'), 'X clears directions while the mouse is locked');
 
@@ -1076,7 +1085,7 @@ await page.context().close();
     const { mesh, renderer, THREE, camera, wayfinding } = __viewer;
     return mesh.position.distanceTo(new THREE.Vector3(0.1, -0.04, 0.02)) < 1e-7 &&
       mesh.scale.equals(new THREE.Vector3(0.99, 0.99, 0.99)) && camera.fov === 57 &&
-      renderer.getClearColor(new THREE.Color()).getHexString() === '979290' && !wayfinding.showWalkway;
+      renderer.getClearColor(new THREE.Color()).getHexString() === '979290' && !wayfinding.showFloor;
   }), 'the new room applies its own mesh alignment and view settings, leaving routes in world coordinates');
   check(requests.join() === 'GET,HEAD' && await V(t, () => sessionStorage.getItem('test-release') === 'true'),
     'crossing releases the old GPU context and reuses the gallery after a version check');

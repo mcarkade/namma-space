@@ -36,7 +36,7 @@ The launcher assembles the tested app and the selected scene in `output/site/`. 
   **Directions** to walk there or **Go there** to teleport.
 - Press **M** for the full map and use the tabs to change floors. Scroll to zoom and drag to pan.
   Click or tap open floor to set a walking waypoint. The map marks the route endpoint in blue.
-  Close the map to follow the blue line, which replaces the dotted filmed path during a route.
+  Close the map to follow the blue line.
 - The cyan line marks the walking route. The panel shows remaining distance, estimated
   walking time at 1.3 m/s and the next floor change. Routes update when you leave the line.
   **Guide me** or **G** walks the route for you, up and down stairs, at walking pace. Moving, a deliberate look,
@@ -208,7 +208,7 @@ floors. Walk these examples in the viewer to check the grid against visible room
   transform. Generate the walkable grid, places, spawn and camera path in the corrected coordinates.
   The optional `background` colour (`#RRGGBB`) shows through transparent areas. Choose it against
   the original footage. `verticalFov` sets the vertical field of view in degrees. `showWalkway: false`
-  hides the capture trace until a visitor turns it on. Directions still show when requested.
+  hides the walkable-floor tint until a visitor turns it on (menu: **Walkable floor**, or **V**). Directions still show when requested.
   Optional `surfaces` hold photographs projected onto measured flat areas such as a stair tread.
   Each entry has a local `texture` filename (JPEG, PNG or WebP), four world-space `corners` and
   matching `uv` pairs. List corners in reading order as seen from the room. The triangles use
@@ -225,8 +225,8 @@ floors. Walk these examples in the viewer to check the grid against visible room
   floor height in millimetres (world Y), `-32768` = not walkable. Column runs along +X, row along +Z,
   cell centre `x = x0 + (col+0.5)*cell`, `z = z0 + (row+0.5)*cell`.
 - optional `tour.json`: `{step, points: [[x, eyeY, z, yaw, pitch], ...]}`, points `step` metres apart:
-  the filmed path. The viewer draws it as a dotted line on the floor (menu: **Walking path**) and
-  puts a walker that is boxed in on every side back on its nearest point.
+  the filmed path. The viewer puts a walker that is boxed in on every side back on its nearest point.
+  The light tint on the floor comes from `nav.bin`, not from this path.
 - optional `pois.json`: an array of places. IDs are stable and unique within a scene.
   Categories are `room`, `zone`, `item` and `facility`. Position is `[x, footY, z]` in
   metres and `floor` is the zero-based index in the manifest's `floors` array. An

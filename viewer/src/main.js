@@ -62,6 +62,7 @@ let guideStuck = 0; // s the guided walker has pressed forward without moving
 let released = false;
 let warmAfter = Infinity;
 let pausedAt = 0;
+let toggleFloor = () => {};
 
 boot().catch(fatal);
 window.addEventListener('unhandledrejection', (e) => state === 'loading' && fatal(e.reason));
@@ -77,10 +78,9 @@ function releaseScene() {
   renderer.setAnimationLoop(null);
   window.removeEventListener('resize', onResize);
   wayfinding?.worker?.terminate();
-  for (const group of [wayfinding?.routeGroup, wayfinding?.walkGroup]) {
-    for (const line of group?.children ?? []) line.geometry.dispose();
-    group?.children[0]?.material.dispose();
-  }
+  wayfinding?.floorTint.dispose();
+  for (const line of wayfinding?.routeGroup.children ?? []) line.geometry.dispose();
+  wayfinding?.routeGroup.children[0]?.material.dispose();
   spark?.dispose();
   removeSurfaces?.();
   for (const m of meshes) m?.dispose();
@@ -171,7 +171,7 @@ async function boot() {
   if (!tour) {
     wayfinding = new Wayfinding({
       player, minimap, camera, scene, store: await storeRequest,
-      walkway, notices: manifest.notices,
+      notices: manifest.notices,
       redrawMap: () => state === 'map' && drawMap(),
       onPin: (poi) => state === 'playing' && navigationUi.openInfo(poi),
     });
@@ -921,7 +921,7 @@ function setupUi() {
   // Place names on the walls and the maps, and the corner map itself.
   const labels = $('opt-labels');
   const mini = $('opt-mini');
-  const walk = $('opt-walkway');
+  const floor = $('opt-floor');
   const hint = $('opt-hint');
   const showOptions = () => {
     document.body.classList.toggle('no-labels', !labels.checked);
@@ -930,20 +930,24 @@ function setupUi() {
     minimap.labels = labels.checked;
     for (const { map } of mapAreas) map.labels = labels.checked;
     minimap.lastKey = '';
-    if (wayfinding) wayfinding.showWalkway = walk.checked;
+    if (wayfinding) wayfinding.showFloor = floor.checked;
   };
   labels.checked = settings.labels ?? true;
   mini.checked = settings.mini ?? true;
-  walk.checked = settings.walkway ?? manifest.showWalkway;
+  floor.checked = settings.floor ?? manifest.showWalkway;
   hint.checked = settings.hint ?? true;
   showOptions();
   labels.addEventListener('change', () => (showOptions(), saveSettings({ labels: labels.checked })));
   mini.addEventListener('change', () => (showOptions(), saveSettings({ mini: mini.checked })));
-  walk.addEventListener('change', () => (showOptions(), saveSettings({ walkway: walk.checked })));
+  floor.addEventListener('change', () => (showOptions(), saveSettings({ floor: floor.checked })));
+  toggleFloor = () => {
+    floor.checked = !floor.checked;
+    showOptions();
+    saveSettings({ floor: floor.checked });
+    toast(floor.checked ? 'Walkable floor shown' : 'Walkable floor hidden', 1600);
+  };
   hint.addEventListener('change', () => (showOptions(), saveSettings({ hint: hint.checked })));
-  // Without a filmed path (or without wayfinding) there is no line to show or explain.
-  walk.closest('label').hidden = !wayfinding || walkway.length < 2;
-  $('loading').querySelector('.walk-note').hidden = walk.closest('label').hidden || !walk.checked;
+  floor.closest('label').hidden = $('floor-hint').hidden = !wayfinding;
   $('opt-hint').closest('label').hidden = IS_TOUCH;
   window.addEventListener('blur', pause);
   document.addEventListener('visibilitychange', () => document.hidden && pause());
@@ -995,6 +999,9 @@ function setupUi() {
       // E crosses at a door prompt; anywhere else it opens the aimed place.
       e.preventDefault();
       navigationUi.crossDoor();
+    } else if (state === 'playing' && e.code === 'KeyV' && wayfinding) {
+      e.preventDefault();
+      toggleFloor();
     } else if (state === 'playing' && e.code === 'KeyG' && wayfinding?.destination) {
       e.preventDefault();
       if (guide) stopGuide();
