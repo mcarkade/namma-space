@@ -94,7 +94,7 @@ Alt+Tab to the viewer. It is already at **Lift 1**.
 
 1. Press **/**, type `back row far aisle`, choose **Back row · far aisle**, then **Directions**. The panel reads *To door · 23 m*.
 2. Press **G** (Guide me). The dotted white line on the floor is the filmed path. While it walks, name what passes: the reception desk, the stairs up to the locked doors, the evacuation plan, the turn into the passage, the wooden box beside 3011.
-3. At 3011 choose **Enter auditorium** (or press **F** if the prompt was dismissed).
+3. At 3011 choose **Enter auditorium** (or press **E** if the prompt was dismissed).
    > "The viewer kept the goal, so the visitor doesn't search again. The hall opens facing in."
 4. The panel reads *18 m*. Press **G** again. At the landing, stop and show the arrival view across the seats.
 
@@ -155,4 +155,4 @@ Run all three before 12:00 on laptops A and B, offline.
 2. **Forced failure.** At about 4:50, mid-corridor, close the viewer tab on laptop A. Switch to laptop B and finish from step 4. Time the switch.
 3. **Swap roles.** Siddhant drives the demo, Abhinav keeps time. Then five minutes of questions from the Q&A bank, each answering their own topics, followed by one round where the other person answers.
 
-Before the first run, on the final bundle, repeat the passed checks: Lift 1 to Back row · far aisle in one search via Enter auditorium; the 25.84 m detour; W then G; dismiss the door prompt with Esc, then F; Exit to corridor back to Lift 1.
+Before the first run, on the final bundle, repeat the passed checks: Lift 1 to Back row · far aisle in one search via Enter auditorium; the 25.84 m detour; W then G; dismiss the door prompt with Esc, then E; Exit to corridor back to Lift 1.

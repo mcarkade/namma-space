@@ -1055,7 +1055,7 @@ await page.context().close();
   await t.keyboard.press('Escape');
   await t.waitForSelector('#doorway');
   check(/Stage/.test(await t.textContent('#doorway')), 'dismissing the prompt retains the destination at this door');
-  await t.keyboard.press('f');
+  await t.keyboard.press('e');
   await t.waitForURL('**/?scene=test-gallery&**');
   await t.waitForFunction(() => document.getElementById('scene-name').textContent === 'Opening Gallery exhibition hall');
   check(await t.isHidden('#loading .controls') && await t.isHidden('#start') && await t.isHidden('#loading .touch-note'),
@@ -1074,7 +1074,7 @@ await page.context().close();
   check(entry.x === 2.5 && entry.z === 0.95 && entry.yaw === Math.PI &&
     new URL(t.url()).searchParams.get('poi') === 'stage' && await V(t, () => __viewer.wayfinding.destination.id === 'stage') &&
     await t.textContent('#floor-flash') === 'Gallery exhibition hall',
-    'Escape then F enters the named area at the given heading and continues to the stage');
+    'Escape then E enters the named area at the given heading and continues to the stage');
   const label = await t.locator('#floor-flash').boundingBox();
   const mini = await t.locator('#mini').boundingBox();
   check(label.x + label.width < mini.x || label.y > mini.y + mini.height, 'the arrival label leaves the map clear');

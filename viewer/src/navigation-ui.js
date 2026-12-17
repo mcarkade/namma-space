@@ -59,6 +59,11 @@ export class NavigationUi {
       });
     }
     this.wayfinding.onTransfer = (leg) => this.openTransfer(leg);
+    this.dialog.addEventListener('keydown', (e) => {
+      if (e.code !== 'KeyE' || e.repeat || this.mode !== 'transfer' || e.target.matches('input, textarea')) return;
+      e.preventDefault();
+      $('transfer-continue').click();
+    });
     $('transfer-cancel').addEventListener('click', () => {
       this.wayfinding.clear();
       this.close();

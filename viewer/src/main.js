@@ -917,7 +917,8 @@ function setupUi() {
       navigationUi.openSearch();
     } else if (state === 'playing' && e.code === 'KeyX' && wayfinding?.clear()) {
       e.preventDefault();
-    } else if (state === 'playing' && !arActive && navigationUi && e.code === 'KeyF') {
+    } else if (state === 'playing' && !arActive && navigationUi && e.code === 'KeyE' && !$('doorway').hidden) {
+      // E crosses at a door prompt; anywhere else it opens the aimed place.
       e.preventDefault();
       navigationUi.crossDoor();
     } else if (state === 'playing' && e.code === 'KeyG' && wayfinding?.destination) {
