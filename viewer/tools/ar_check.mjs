@@ -251,7 +251,7 @@ const results = await page.evaluate(async () => {
   const scan = mark.disabled && mark.textContent === 'Mark' && /level floor/i.test($('ar-target').innerText);
   // A ring near the start is not yet the second place: Mark stays off and says how far to go.
   frame('ok', [ar.startGuess[0] + 1, ar.startGuess[1], ar.startGuess[2]]);
-  const early = mark.disabled && ar.reticle.visible && /Ring too close/.test($('ar-target').innerText);
+  const early = mark.disabled && ar.reticle.visible && /Keep walking/.test($('ar-target').innerText);
   frame('ok', second, 0);
   const wallRejected = mark.disabled && !ar.reticle.visible;
   frame('ok', [second[0], second[1] + 0.8, second[2]]);
