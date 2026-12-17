@@ -131,6 +131,21 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
     await lp.click('#resume');
     await sleep(900);
     check((await V(lp, () => __viewer.state)) === 'playing' && (await V(lp, () => Boolean(document.pointerLockElement))), 'Resume re-acquires pointer lock');
+    await lp.mouse.click(640, 360, { button: 'right' });
+    await sleep(300);
+    check(await V(lp, () => __viewer.state === 'playing' && !document.pointerLockElement && __viewer.input.dragLook) &&
+      await lp.isHidden('#pause'), 'right click releases the mouse without opening the menu');
+    check(await V(lp, () => !__viewer.renderer.domElement.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))),
+      'the 3D view suppresses the browser context menu');
+    const released = await pos(lp);
+    await lp.keyboard.down('KeyS');
+    await sleep(500);
+    await lp.keyboard.up('KeyS');
+    const walked = await pos(lp);
+    check(Math.hypot(walked.x - released.x, walked.z - released.z) > 0.1, 'walking still works after a right-click release');
+    await lp.mouse.click(640, 360);
+    await lp.waitForFunction(() => Boolean(document.pointerLockElement));
+    check(await V(lp, () => __viewer.state === 'playing'), 'left click on the view captures the mouse again');
     await lp.keyboard.press('KeyX');
     check(await lp.isHidden('#route-panel'), 'X clears directions while the mouse is locked');
 

@@ -42,7 +42,6 @@ const settings = loadSettings();
 let quality = 'medium';
 let qualityMode = settings.quality ?? 'auto'; // 'auto' steps down on slow frames; a named preset stays put
 let sensitivity = settings.sensitivity ?? 1;
-let lockEverWorked = false;
 let mapLevel = 0;
 let lastLevel = null;
 let framesRendered = 0;
@@ -798,11 +797,25 @@ function setupUi() {
   }
   $('start').addEventListener('click', () => state === 'menu' && enterPlay());
   $('resume').addEventListener('click', () => state === 'paused' && enterPlay());
-  renderer.domElement.addEventListener('click', () => {
+  // Left click captures the mouse; a drag-look that ends on the view is not a click.
+  // Right click releases it and keeps walking. Esc still opens the menu.
+  const view = renderer.domElement;
+  let downAt = null;
+  view.addEventListener('mousedown', (e) => {
+    if (e.button === 0) downAt = { x: e.clientX, y: e.clientY };
+    if (e.button !== 2 || state !== 'playing' || document.pointerLockElement !== view) return;
+    input.dragLook = true; // the unlock below then does not pause
+    document.exitPointerLock();
+    toast('Mouse released. Click the view to capture it again.');
+  });
+  view.addEventListener('contextmenu', (e) => e.preventDefault());
+  view.addEventListener('click', (e) => {
     if (state !== 'playing' || navigationUi?.open) return;
-    if (document.pointerLockElement === renderer.domElement && wayfinding?.aimed) {
+    const dragged = downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 5;
+    downAt = null;
+    if (document.pointerLockElement === view && wayfinding?.aimed) {
       navigationUi.openInfo(wayfinding.aimed);
-    } else if (!NO_LOCK && (lockEverWorked || params.get('door') === '1') && input.dragLook) {
+    } else if (!NO_LOCK && input.dragLook && !dragged) {
       requestLock();
     }
   });
@@ -868,7 +881,6 @@ function setupUi() {
       } else {
         // The browser can deliver the unlock event after a fast relock.
         navigationUnlockPending = false;
-        lockEverWorked = true;
         input.dragLook = false;
       }
       return;
