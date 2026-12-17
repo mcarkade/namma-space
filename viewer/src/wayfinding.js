@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { nearestFloorIndex } from './nav.js';
+import { NOT_WALKABLE, nearestFloorIndex } from './nav.js';
 import { Router } from './route.js';
 import { arrivalLookAt, labelPosition } from './pois.js';
 import { facingDoor, liftPairs, onFloor, sceneTransfer } from './transfers.js';
@@ -77,10 +77,45 @@ function inSight(nav, wall, from, [x, , z]) {
 
 const TINT_RADIUS = 8; // m around the walker
 const TINT_TILE = 0.1; // m
+const TINT_EDGE = 0.2; // m over which the tint fades out toward the edge of the walkable floor
+
+/** Distance (m) from each walkable cell to the nearest unwalkable one, capped at `cap`, as 0..255. */
+function edgeField(nav, cap) {
+  const { width: W, depth: D, cell } = nav, n = W * D, d = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    let open = false;
+    for (let l = 0; l < nav.layers && !open; l++) open = nav.data[l * n + i] !== NOT_WALKABLE;
+    d[i] = open ? Infinity : 0;
+  }
+  const diag = Math.SQRT2 * cell;
+  const relax = (i, j, w) => { if (d[j] + w < d[i]) d[i] = d[j] + w; };
+  for (let r = 0; r < D; r++) for (let c = 0; c < W; c++) {
+    const i = r * W + c;
+    if (c === 0 || r === 0 || c === W - 1 || r === D - 1) d[i] = Math.min(d[i], 0.5 * cell);
+    if (c > 0) relax(i, i - 1, cell);
+    if (r > 0) {
+      relax(i, i - W, cell);
+      if (c > 0) relax(i, i - W - 1, diag);
+      if (c < W - 1) relax(i, i - W + 1, diag);
+    }
+  }
+  for (let r = D - 1; r >= 0; r--) for (let c = W - 1; c >= 0; c--) {
+    const i = r * W + c;
+    if (c < W - 1) relax(i, i + 1, cell);
+    if (r < D - 1) {
+      relax(i, i + W, cell);
+      if (c < W - 1) relax(i, i + W + 1, diag);
+      if (c > 0) relax(i, i + W - 1, diag);
+    }
+  }
+  // A walkable cell's centre is half a cell from the edge of its unwalkable neighbour.
+  return Uint8Array.from(d, (v) => v === 0 ? 0 : Math.round(255 * Math.min(1, (v - 0.5 * cell) / cap)));
+}
 
 /**
- * A light tint on the walkable floor near the walker, from the nav grid. One mesh, rebuilt as the walker moves.
- * A tile hides when a wall stands between it and the walker, since splats write no depth.
+ * A soft tint on the walkable floor near the walker, from the nav grid. One mesh, rebuilt as the walker moves.
+ * Splats write no depth, so floor hidden behind a wall is left out; a distance-to-edge texture fades the
+ * edges and per-corner sight blends the cut, so neither shows cell steps.
  */
 class FloorTint {
   constructor(nav, scene) {
@@ -92,14 +127,46 @@ class FloorTint {
     const tiles = (2 * span + 1) ** 2;
     this.span = span;
     this.position = new Float32Array(tiles * 18);
-    this.alpha = new Float32Array(tiles * 24);
+    this.alpha = new Float32Array(tiles * 6);
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(this.position, 3).setUsage(THREE.DynamicDrawUsage));
-    geometry.setAttribute('color', new THREE.BufferAttribute(this.alpha, 4).setUsage(THREE.DynamicDrawUsage));
+    geometry.setAttribute('alpha', new THREE.BufferAttribute(this.alpha, 1).setUsage(THREE.DynamicDrawUsage));
     geometry.setDrawRange(0, 0);
-    this.mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
-      color: 0xa8f0e6, side: THREE.DoubleSide, depthTest: false, depthWrite: false, transparent: true, opacity: 0.25,
-      vertexColors: true,
+    this.field = new THREE.DataTexture(edgeField(nav, TINT_EDGE), nav.width, nav.depth, THREE.RedFormat, THREE.UnsignedByteType);
+    this.field.magFilter = this.field.minFilter = THREE.LinearFilter;
+    this.field.unpackAlignment = 1; // rows are one byte per cell, and the grid width need not be a multiple of 4
+    this.field.needsUpdate = true;
+    this.mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
+      uniforms: {
+        field: { value: this.field },
+        origin: { value: new THREE.Vector2(nav.x0, nav.z0) },
+        size: { value: new THREE.Vector2(nav.width * nav.cell, nav.depth * nav.cell) },
+        color: { value: new THREE.Color(0xa8f0e6) },
+        opacity: { value: 0.26 },
+      },
+      vertexShader: `
+        attribute float alpha;
+        uniform vec2 origin, size;
+        varying vec2 vUv;
+        varying float vAlpha;
+        void main() {
+          vUv = (position.xz - origin) / size;
+          vAlpha = alpha;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: `
+        uniform sampler2D field;
+        uniform vec3 color;
+        uniform float opacity;
+        varying vec2 vUv;
+        varying float vAlpha;
+        void main() {
+          float a = smoothstep(0.0, 1.0, texture2D(field, vUv).r) * vAlpha * opacity;
+          if (a < 0.002) discard;
+          gl_FragColor = vec4(color, a);
+          #include <colorspace_fragment>
+        }`,
+      side: THREE.DoubleSide, depthTest: false, depthWrite: false, transparent: true,
     }));
     this.mesh.renderOrder = 98;
     this.mesh.frustumCulled = false;
@@ -107,40 +174,51 @@ class FloorTint {
     scene.add(this.mesh);
   }
 
-  /** Rebuild the tiles around the feet after the walker has moved 20 cm. */
+  /** Rebuild the tiles around the feet after the walker has moved 30 cm. */
   update(pos) {
     const last = this.from;
-    if (last && Math.hypot(pos.x - last.x, pos.z - last.z) < 0.2 && Math.abs(pos.y - last.y) < 0.1) return;
+    if (last && Math.hypot(pos.x - last.x, pos.z - last.z) < 0.3 && Math.abs(pos.y - last.y) < 0.1) return;
     this.from = { x: pos.x, y: pos.y, z: pos.z };
     const { nav, step, span, position, alpha } = this;
     this.walls ??= wallMask(nav);
-    const size = step * nav.cell, half = size / 2;
+    const size = step * nav.cell;
     const c0 = Math.floor(nav.col(pos.x) / step) * step, r0 = Math.floor(nav.row(pos.z) / step) * step;
-    let n = 0;
-    for (let dr = -span; dr <= span; dr++) {
-      for (let dc = -span; dc <= span; dc++) {
-        const c = c0 + dc * step + (step >> 1), r = r0 + dr * step + (step >> 1);
-        const x = nav.cellX(c), z = nav.cellZ(r);
+    // Corner weights: in sight and near enough, shared by the four tiles around each corner.
+    const side = 2 * span + 2, corner = new Float32Array(side * side).fill(-1);
+    const weight = (i, j) => {
+      const k = (j + span) * side + i + span;
+      if (corner[k] < 0) {
+        const x = nav.x0 + (c0 + i * step) * nav.cell, z = nav.z0 + (r0 + j * step) * nav.cell;
         const d = Math.hypot(x - pos.x, z - pos.z);
-        if (d > TINT_RADIUS) continue;
+        corner[k] = d >= TINT_RADIUS || !inSight(nav, this.walls, pos, [x, 0, z]) ? 0 : 1 - (d / TINT_RADIUS) ** 2;
+      }
+      return corner[k];
+    };
+    let n = 0;
+    for (let j = -span; j <= span; j++) {
+      for (let i = -span; i <= span; i++) {
+        const c = c0 + i * step + (step >> 1), r = r0 + j * step + (step >> 1);
         const y = nav.probeCell(c, r, pos.y, 0.35, 0.35);
-        if (y === null || !inSight(nav, this.walls, pos, [x, y, z])) continue;
-        const h = y + 0.03, x0 = x - half, x1 = x + half, z0 = z - half, z1 = z + half;
+        if (y === null) continue;
+        const w = [weight(i, j), weight(i + 1, j), weight(i + 1, j + 1), weight(i, j + 1)];
+        if (!(w[0] + w[1] + w[2] + w[3] > 0)) continue;
+        const h = y + 0.03, x0 = nav.x0 + (c0 + i * step) * nav.cell, z0 = nav.z0 + (r0 + j * step) * nav.cell;
+        const x1 = x0 + size, z1 = z0 + size;
         position.set([x0, h, z0, x1, h, z0, x1, h, z1, x0, h, z0, x1, h, z1, x0, h, z1], n * 18);
-        const a = 1 - (d / TINT_RADIUS) ** 2;
-        for (let v = 0; v < 6; v++) alpha.set([1, 1, 1, a], (n * 6 + v) * 4);
+        alpha.set([w[0], w[1], w[2], w[0], w[2], w[3]], n * 6);
         n++;
       }
     }
     const { geometry } = this.mesh;
     geometry.setDrawRange(0, n * 6);
     geometry.attributes.position.needsUpdate = true;
-    geometry.attributes.color.needsUpdate = true;
+    geometry.attributes.alpha.needsUpdate = true;
   }
 
   dispose() {
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();
+    this.field.dispose();
   }
 }
 
