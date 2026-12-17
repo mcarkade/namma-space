@@ -100,9 +100,16 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
     // Aim at the entrance label, which sits on the nearest wall at door-sign height.
     await aimAtEntrance(lp);
     await lp.waitForFunction(() => __viewer.wayfinding.aimed?.id === 'entrance');
+    await V(lp, () => {
+      for (const [id, text] of [['entrance', 'Main door, facing the stairs.'], ['reading-room', 'Quiet room past the stairs.']]) {
+        __viewer.wayfinding.placed.find((p) => p.id === id).description = text;
+      }
+    });
     await lp.keyboard.press('KeyE');
     check(await lp.textContent('#place-title') === 'Entrance' && await lp.isVisible('#place-info'),
       'E opens the aimed pin while pointer locked');
+    check(await lp.textContent('#place-desc') === 'Main door, facing the stairs.' && await lp.isVisible('#place-desc'),
+      'the place card shows its description');
     await lp.click('#place-close');
     await lp.waitForFunction(() => Boolean(document.pointerLockElement));
     // Moving the locked mouse to a coordinate first turns the player away from the pin.
@@ -114,6 +121,8 @@ async function walkTo(page, x, z, { tol = 0.12, ms = 20000, fast = true } = {}) 
     await lp.waitForFunction(() => Boolean(document.pointerLockElement));
     await lp.keyboard.press('/');
     await lp.fill('#place-query', 'reading room');
+    check(await lp.textContent('#place-result-0 .description') === 'Quiet room past the stairs.',
+      'search results show a description under the name');
     await lp.keyboard.press('Enter');
     await lp.waitForFunction(() => Boolean(document.pointerLockElement && __viewer.wayfinding.route));
     // a programmatic unlock stands in for Esc (Chrome swallows the Esc keydown while locked)

@@ -23,6 +23,11 @@ export function canShareQr({ protocol, hostname }) {
     !/(^|\.)(localhost|local)\.?$|^\d+\.\d+\.\d+\.\d+$/.test(hostname);
 }
 
+/** A place's optional one-line description, or '' when it has none. */
+export function placeDescription(poi) {
+  return typeof poi?.description === 'string' ? poi.description.trim() : '';
+}
+
 export class NavigationUi {
   constructor(wayfinding, { edit, mapFloor, suspend, resume, dismiss, onPlacesChanged, onCross }) {
     this.wayfinding = wayfinding;
@@ -130,6 +135,9 @@ export class NavigationUi {
     const distance = metres(Math.hypot(x - player.x, y - player.y, z - player.z));
     const floor = this.wayfinding.floorName(poi.floor);
     this.show('info', poi.name);
+    const description = placeDescription(poi);
+    $('place-desc').textContent = description;
+    $('place-desc').hidden = !description;
     $('place-meta').textContent = `${poi.category} · ${floor} · ${distance} in a straight line`;
     const photo = $('place-photo');
     const src = placePhoto(this.store.sceneId, poi.photo);
@@ -205,6 +213,13 @@ export class NavigationUi {
       const meta = document.createElement('small');
       meta.textContent = via ? `${floor} · via ${via.name}` : `${poi.category} · ${floor} · ${metres(distance)} direct`;
       option.append(name, meta);
+      const description = placeDescription(poi);
+      if (description) {
+        const line = document.createElement('small');
+        line.className = 'description';
+        line.textContent = description;
+        option.append(line);
+      }
       option.addEventListener('click', () => {
         this.selectResult(i);
         this.query.focus();

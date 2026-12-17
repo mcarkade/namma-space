@@ -457,6 +457,8 @@ button.poi-pin { touch-action: manipulation; }
 #place-results [role="option"]:hover { background: rgba(255, 255, 255, 0.06); }
 #place-results [role="option"][aria-selected="true"] { background: rgba(255, 255, 255, 0.13); }
 #place-results small { display: block; color: var(--muted); }
+#place-results .description { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+#place-desc { margin: 0 0 6px; font-size: 14px; }
 #place-meta, #poi-location, #place-status { margin: 0 0 12px; font-size: 13px; }
 #place-photo { display: block; margin: 0 auto 14px; max-width: 100%; max-height: min(24dvh, 190px); border-radius: var(--r-sm); }
 #place-info:has(#place-qr:not([hidden])) #place-photo { display: none; }
