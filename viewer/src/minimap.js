@@ -3,9 +3,9 @@
 // plus the route, POIs and player marker.
 //
 // The corner map turns with the walker, so ahead is always up. The full map is
-// turned once per scene so the building's long axis runs along the screen's
-// long side, which fills the screen instead of leaving a thin strip.
-import { levelHeights, nearestFloorIndex } from './nav.js';
+// turned once per scene so the walls stand square to the screen and the
+// building's long side runs along the screen's long side.
+import { NOT_WALKABLE, levelHeights, nearestFloorIndex } from './nav.js';
 
 const RANGE = 1.2; // metres either side of the level height that still count as "this level"
 const SMALL_VIEW = 7; // metres from the player to the minimap edge
@@ -122,6 +122,36 @@ export function smallLabels(pins, dots, { width, height, gap, half, near, measur
   return labelled;
 }
 
+/**
+ * Dominant wall direction of a walkable mask (row-major, width x depth), in radians within [-pi/4, pi/4].
+ * Edge gradients of the lightly blurred mask vote with angle x4, so walls at right angles agree.
+ */
+export function wallAngle(mask, width, depth, blur = 2) {
+  const W = width + 1, sum = new Float64Array(W * (depth + 1));
+  for (let r = 0; r < depth; r++) {
+    for (let c = 0; c < width; c++) {
+      sum[(r + 1) * W + c + 1] = mask[r * width + c] + sum[r * W + c + 1] + sum[(r + 1) * W + c] - sum[r * W + c];
+    }
+  }
+  const box = (r, c) => {
+    const r0 = Math.max(0, r - blur), r1 = Math.min(depth, r + blur + 1);
+    const c0 = Math.max(0, c - blur), c1 = Math.min(width, c + blur + 1);
+    return sum[r1 * W + c1] - sum[r0 * W + c1] - sum[r1 * W + c0] + sum[r0 * W + c0];
+  };
+  let vc = 0, vs = 0;
+  for (let r = 1; r < depth - 1; r++) {
+    for (let c = 1; c < width - 1; c++) {
+      const gx = box(r, c + 1) - box(r, c - 1), gz = box(r + 1, c) - box(r - 1, c);
+      const w = gx * gx + gz * gz;
+      if (!w) continue;
+      const a = 4 * Math.atan2(gz, gx);
+      vc += w * Math.cos(a);
+      vs += w * Math.sin(a);
+    }
+  }
+  return vc || vs ? Math.atan2(vs, vc) / 4 : 0;
+}
+
 export class Minimap {
   /**
    * @param {import('./nav.js').NavGrid} nav
@@ -215,24 +245,19 @@ export class Minimap {
     return lv;
   }
 
-  /** Angle of the building's long axis on (x, z), from the walkable cells of every level. */
+  /** The wall direction along the building's longer side, on (x, z). */
   longAxis() {
     if (this.axis !== undefined) return this.axis;
-    let n = 0, mx = 0, mz = 0, sxx = 0, szz = 0, sxz = 0;
+    const { nav } = this, n = nav.width * nav.depth, mask = new Uint8Array(n);
+    for (let i = 0; i < nav.layers * n; i++) if (nav.data[i] !== NOT_WALKABLE) mask[i % n] = 1;
+    const wall = wallAngle(mask, nav.width, nav.depth);
+    let u = 0, v = 0;
     for (let i = 0; i < this.levels.length; i++) {
-      const { cells } = this.level(i);
-      for (let k = 0; k < cells.length; k += 2) {
-        // Welford-style running moments keep large coordinates accurate.
-        n++;
-        const dx = cells[k] - mx, dz = cells[k + 1] - mz;
-        mx += dx / n;
-        mz += dz / n;
-        sxx += dx * (cells[k] - mx);
-        szz += dz * (cells[k + 1] - mz);
-        sxz += dx * (cells[k + 1] - mz);
-      }
+      const [u0, v0, u1, v1] = this.rotatedExtent(i, -wall);
+      u = Math.max(u, u1 - u0);
+      v = Math.max(v, v1 - v0);
     }
-    this.axis = n > 1 ? 0.5 * Math.atan2(2 * sxz, sxx - szz) : 0;
+    this.axis = v > u ? wall + Math.PI / 2 : wall;
     return this.axis;
   }
 
