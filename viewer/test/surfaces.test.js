@@ -19,7 +19,7 @@ test('surveyed planes share one texture, wait for it and release it when leaving
   ] }, loader);
   assert.equal(requests.length, 1);
   assert.equal(requests[0].url, './hall/carpet.jpg');
-  // Each patch is an opaque core plus a feathered border blended over the splats.
+  // Each patch is an opaque core plus a feathered border.
   assert.equal(scene.children.length, 4);
   const [core, edge, other] = scene.children;
   assert.equal(core.geometry, edge.geometry);
@@ -31,7 +31,8 @@ test('surveyed planes share one texture, wait for it and release it when leaving
   assert.equal(core.material.depthWrite, true);
   assert.equal(edge.material.depthWrite, false);
   assert.equal(edge.material.transparent, true);
-  assert(core.renderOrder < 0 && edge.renderOrder > 0);
+  // Splats write no depth and draw at renderOrder 0: both layers go first, so seats in front cover them.
+  assert(core.renderOrder < edge.renderOrder && edge.renderOrder < 0);
   core.geometry.computeVertexNormals();
   assert.equal(core.geometry.attributes.normal.getY(0), 1);
   let freed = 0;

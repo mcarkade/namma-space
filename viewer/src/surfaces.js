@@ -7,9 +7,10 @@ const FEATHER = 0.15; // m: each patch fades into the splats over this much of e
 const MASK = 256; // px
 
 /**
- * Draw measured photo planes. The opaque core is drawn before the translucent splats and hides what is
- * behind it; the feathered border writes no depth and is blended after them, so the photo fades into the
- * splats instead of ending in a hard edge. Walkability comes from the grid alone.
+ * Draw measured photo planes. Both layers are drawn before the translucent splats: the opaque core hides
+ * what is behind it, and the feathered border writes no depth, so the splats in front of it (seats, desks)
+ * still cover it while the photo fades into the floor splats. Splats write no depth, so anything drawn after
+ * them would show through them. Walkability comes from the grid alone.
  */
 export function addSurfaces(scene, { base, surfaces = [] }, loader = new THREE.TextureLoader()) {
   const textures = new Map(); // image -> { texture, loaded, materials waiting for it }
@@ -43,7 +44,7 @@ export function addSurfaces(scene, { base, surfaces = [] }, loader = new THREE.T
       layers[0][0].alphaMap = core;
       layers[0][0].alphaTest = 0.5;
       layers.push([
-        new THREE.MeshBasicMaterial({ map: entry.texture, alphaMap: edge, transparent: true, depthWrite: false }), 1000,
+        new THREE.MeshBasicMaterial({ map: entry.texture, alphaMap: edge, transparent: true, depthWrite: false }), -9,
       ]);
     }
     for (const [material, order] of layers) {
