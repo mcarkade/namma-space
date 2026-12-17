@@ -614,6 +614,7 @@ function updateHud() {
 function updateDebug() {
   const s = stats.summary(60);
   const p = player.pos;
+  const a = input.axes();
   const surfaces = nav ? nav.surfacesAt(p.x, p.z) : [];
   const surf = nav ? surfaces.map((h) => (h === null ? '-' : h.toFixed(2))).join(' / ') : 'n/a';
   let layer = -1; // the layer whose surface is nearest the feet
@@ -624,6 +625,7 @@ function updateDebug() {
     `${s.fps.toFixed(0)} fps  ${s.avg.toFixed(1)} ms (p95 ${s.p95.toFixed(1)}, max ${s.max.toFixed(1)})  cpu ${s.cpu.toFixed(1)} ms\n` +
     `pos ${p.x.toFixed(2)} ${p.y.toFixed(2)} ${p.z.toFixed(2)}  yaw ${((player.yaw * 180) / Math.PI).toFixed(0)}°\n` +
     `layer ${layer}  surfaces ${surf}\n` +
+    `keys ${[...input.keys].join(' ') || '-'}  forward ${a.fwd}  right ${a.right}  turn ${a.turn}  lock ${document.pointerLockElement ? 'on' : 'off'}${document.fullscreenElement ? '  fullscreen' : ''}\n` +
     `floor ${minimap ? minimap.levels[minimap.playerLevel(p.y)].name : '-'}  state ${state}${meshes.length > 1 ? `  storey splat ${meshes.indexOf(mesh) + 1}` : ''}\n` +
     `quality ${quality} (${qualityMode})  dpr ${renderer.getPixelRatio().toFixed(2)}  ${renderer.domElement.width}x${renderer.domElement.height}\n` +
     `splats ${(mesh?.packedSplats?.numSplats || mesh?.numSplats || 0).toLocaleString('en')}  active ${spark.activeSplats?.toLocaleString?.('en') ?? '?'}`;

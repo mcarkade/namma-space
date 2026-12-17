@@ -603,7 +603,7 @@ console.log('FRAME moving:', f(moving));
 const dbg = await page.textContent('#debug');
 console.log('debug overlay:\n' + dbg);
 check(idle.frames > 100 && idle.fps > 50, 'idle frame rate >= 50 fps (vsync-bound)', f(idle));
-check(/fps/.test(dbg) && /pos /.test(dbg) && /layer /.test(dbg), 'debug overlay shows fps, position and layer');
+check(/fps/.test(dbg) && /pos /.test(dbg) && /layer /.test(dbg) && /keys .* right -?\d/.test(dbg), 'debug overlay shows fps, position, layer, held keys and movement axes');
 await shot(page, '10-debug');
 
 // --- render pauses when the tab is hidden
