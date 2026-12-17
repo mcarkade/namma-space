@@ -8,6 +8,7 @@ import { WALK_SPEED } from './player.js';
 import { metres } from './navigation-ui.js';
 import { closestToPlace, hasArrived, routeProgress, nextCue, pointAt } from './path.js';
 import { $, toast } from './ui.js';
+import { say } from './voice.js';
 
 const PIN_DISTANCE = 25;
 const LABEL_HEIGHT = 30;   // px; labels closer than this vertically and overlapping horizontally collide
@@ -478,9 +479,14 @@ export class Wayfinding {
       const leg = this.transfer, via = this.destination;
       if (leg && $('place-dialog').open) return;
       this.clear();
+      this.spokenGoal = null;
       if (leg?.doorway && leg.goal) this.pendingDoor = { via, leg };
       if (leg) this.onTransfer(leg);
-      else toast(labelPosition(via) ? `Arrived at ${via.name}` : 'You have arrived');
+      else {
+        const text = labelPosition(via) ? `Arrived at ${via.name}` : 'You have arrived';
+        toast(text);
+        say(text);
+      }
       return;
     }
     const progress = routeProgress(route.points, pos);
@@ -527,5 +533,11 @@ export class Wayfinding {
       }));
     }
     if ($('route-cue').textContent !== secondary) $('route-cue').textContent = secondary;
+    if (route.points.length < 2) return;
+    if (this.spokenGoal !== this.destination) {
+      this.spokenGoal = this.destination;
+      say(`Walking to ${$('route-name').textContent}, ${Math.max(1, Math.round(distance))} metres`);
+    } else if (next !== undefined || face === 'Turn around') say(face === 'Turn around' ? face : cue);
+    else if ((turn?.kind === 'left' || turn?.kind === 'right') && turn.in < 3) say(`Turn ${turn.kind} ${turn.in < 1.5 ? 'now' : 'ahead'}`);
   }
 }

@@ -12,6 +12,7 @@ import { loadPlanFit, loadPlanImage } from './plan-fit.js';
 import { FrameStats } from './stats.js';
 import { PRESETS, ORDER, detectPreset, describeGpu, pixelRatio } from './quality.js';
 import { loadSettings, saveSettings } from './settings.js';
+import { setVoice, voiceAvailable } from './voice.js';
 import { ViewerError, resolveSceneId, loadSceneList, loadManifest, loadNav, loadDoorways, fetchBytes } from './scene.js';
 import { $, showScreen, setLoading, showError, toast, flashFloor, mb } from './ui.js';
 import { PoiStore } from './pois.js';
@@ -1037,6 +1038,11 @@ function setupUi() {
     toast(FLOOR_TOASTS[floorMode], 2200);
   };
   hint.addEventListener('change', () => (showOptions(), saveSettings({ hint: hint.checked })));
+  const voice = $('opt-voice');
+  voice.checked = settings.voice ?? true;
+  setVoice(voice.checked);
+  voice.addEventListener('change', () => (setVoice(voice.checked), saveSettings({ voice: voice.checked })));
+  voice.closest('label').hidden = !voiceAvailable || !wayfinding;
   floorPick.closest('.setting').hidden = $('floor-hint').hidden = $('floor-start-hint').hidden = !wayfinding;
   $('opt-hint').closest('label').hidden = IS_TOUCH;
   // Switching windows or tabs keeps play going: nothing may walk on alone, and a click recaptures the mouse.

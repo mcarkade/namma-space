@@ -8,6 +8,7 @@ import { WALK_SPEED } from './player.js';
 import { onFloor } from './transfers.js';
 import { metres } from './navigation-ui.js';
 import { $, toast } from './ui.js';
+import { say } from './voice.js';
 
 const cm = (m) => (m < 1 ? `${Math.round(m * 100)} cm` : metres(m));
 
@@ -594,6 +595,7 @@ export class ArNavigation {
       const transfer = leg?.doorway && !leg.goal ? null : leg;
       this.direction(transfer ? '' : 'arrived');
       $('ar-detail').textContent = transfer?.instruction ?? 'You have arrived';
+      say(transfer?.instruction ?? `You have arrived at ${this.destination.name}`);
       $('ar-cue').textContent = transfer?.doorway ? 'Exit AR here. Realign after crossing.'
         : transfer ? 'Exit AR, then realign on the other side.' : '';
       return;
@@ -666,6 +668,10 @@ export class ArNavigation {
     }
     if ($('ar-detail').textContent !== detail) $('ar-detail').textContent = detail;
     if ($('ar-cue').textContent !== text) $('ar-cue').textContent = text;
+    if (cue.kind === 'floor' && !facingAway) say(text.replace(/ in .*$/, ''));
+    else if ((cue.kind === 'left' || cue.kind === 'right') && !facingAway && cue.in < 3) {
+      say(`Turn ${cue.kind} ${cue.in < 1.5 ? 'now' : 'ahead'}`);
+    }
   }
 
   async plan(pos, time) {

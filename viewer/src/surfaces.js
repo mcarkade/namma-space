@@ -5,12 +5,12 @@ const matrix = (v, n) => Array.isArray(v) && v.length === 4 &&
 
 const FEATHER = 0.15; // m: each patch fades into the splats over this much of every edge
 const MASK = 256; // px
+const CEILING = 1.8; // m: a horizontal patch above this is a ceiling
 
 /**
- * Draw measured photo planes. Both layers are drawn before the translucent splats: the opaque core hides
- * what is behind it, and the feathered border writes no depth, so the splats in front of it (seats, desks)
- * still cover it while the photo fades into the floor splats. Splats write no depth, so anything drawn after
- * them would show through them. Walkability comes from the grid alone.
+ * Draw measured photo planes. The opaque core is drawn before the translucent splats and hides what is
+ * behind it; the feathered border writes no depth, so the photo fades out instead of ending in a hard edge.
+ * Splats write no depth, so anything drawn after them shows through them. Walkability comes from the grid alone.
  */
 export function addSurfaces(scene, { base, surfaces = [] }, loader = new THREE.TextureLoader()) {
   const textures = new Map(); // image -> { texture, loaded, materials waiting for it }
@@ -44,7 +44,10 @@ export function addSurfaces(scene, { base, surfaces = [] }, loader = new THREE.T
       layers[0][0].alphaMap = core;
       layers[0][0].alphaTest = 0.5;
       layers.push([
-        new THREE.MeshBasicMaterial({ map: entry.texture, alphaMap: edge, transparent: true, depthWrite: false }), -9,
+        // A ceiling border blends over the splats and hides their broken edges; nothing stands in front of a
+        // ceiling. A floor border goes before the splats, or it would show through seats and desks.
+        new THREE.MeshBasicMaterial({ map: entry.texture, alphaMap: edge, transparent: true, depthWrite: false }),
+        (c0.y + c1.y + c2.y) / 3 > CEILING ? 1000 : -9,
       ]);
     }
     for (const [material, order] of layers) {
